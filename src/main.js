@@ -328,7 +328,7 @@ class App {
   async action(kind) {
     try {
       if (kind === 'new') await this.createProject(emptyProject(), 'Untitled house');
-      else if (kind === 'sample') await this.createProject(sampleProject(), 'Classical villa');
+      else if (kind === 'sample') await this.createProject(sampleProject(), 'Modern classical house');
       else if (kind === 'duplicate') await this.createProject(this.model.data, this.model.data.settings.name + ' copy');
       else if (kind === 'projects') await this.showProjects();
       else if (kind === 'history') await this.showHistory();
@@ -866,7 +866,7 @@ class App {
         lib.append(more);
       }
     }
-    if (!shown) { const e = document.createElement('div'); e.className = 'lib-empty'; e.textContent = !q && this.libCat === 'Imported' ? 'Nothing imported yet. Use Import to add your own .glb models; they are kept in your account.' : 'Nothing matches that search.'; lib.appendChild(e); }
+    if (!shown) { const e = document.createElement('div'); e.className = 'lib-empty'; e.textContent = !q && this.libCat === 'Imported' ? 'Nothing imported yet. Use Import to add your own .glb models.' : 'Nothing matches that search.'; lib.appendChild(e); }
     $('#lib-count').textContent = count.toLocaleString() + ' items';
   }
 
@@ -900,6 +900,17 @@ class App {
         model.touch();
       });
       input.addEventListener('change', () => { model.commit(); this.renderProps(true); });
+      row.append(l, input);
+    };
+    const colour = (label, value, fallback, set) => {
+      const row = add('div', 'field');
+      const l = document.createElement('label');
+      l.textContent = label;
+      const input = document.createElement('input');
+      input.type = 'color';
+      input.value = value ?? fallback;
+      input.addEventListener('input', () => { set(input.value); model.touch(); });
+      input.addEventListener('change', () => model.commit());
       row.append(l, input);
     };
     const buttons = (...defs) => {
@@ -970,6 +981,7 @@ class App {
       }, { min: 0.1, max: 200 });
       num('Thickness (m)', o.thickness, (v) => (o.thickness = v), { min: 0.05, max: 0.6, step: 0.01 });
       num('Height (m)', o.height, (v) => (o.height = v), { min: 0.3, max: 6, step: 0.1 });
+      colour('Finish colour', o.color, '#f1eee8', (v) => (o.color = v));
       buttons(['Delete', () => this.deleteSelection(), 'danger']);
       add('div', 'note', 'Drag the wall to move it, or drag an end handle to reshape. Joined corners move together.');
     } else if (s.kind === 'opening') {
@@ -980,12 +992,14 @@ class App {
       num('Height (m)', o.height, (v) => (o.height = v), { min: 0.3, max: 4 });
       if (!door) num('Sill height (m)', o.sill, (v) => (o.sill = v), { min: 0, max: 3 });
       num('Position (m)', openingSpan(o, wall).c, (v) => (o.t = clamp(v / wallFrame(wall).L, 0, 1)), { min: 0, max: 200 });
+      colour(door ? 'Door colour' : 'Frame colour', o.color, door ? '#c79a6b' : '#fafafa', (v) => (o.color = v));
       if (door) {
         num('Open angle (°)', o.open ?? 0, (v) => (o.open = v), { min: 0, max: 120, step: 5, digits: 0 });
         buttons(
           ['Flip hinge', () => { o.flip = !o.flip; model.commit(); }],
           ['Flip swing', () => { o.swing = !o.swing; model.commit(); }],
         );
+        buttons([o.glazed ? 'Make solid' : 'Make glazed', () => { o.glazed = !o.glazed; model.commit(); this.renderProps(true); }]);
       }
       buttons(['Duplicate', () => this.duplicateSelection()], ['Delete', () => this.deleteSelection(), 'danger']);
     } else if (s.kind === 'dim') {
@@ -1035,6 +1049,8 @@ class App {
       num(o.type === 'stair' ? 'Run length (m)' : 'Depth (m)', o.d, (v) => { o.d = v; syncRoof(o); }, { min: 0.2, max: def.roof ? 40 : 12 });
       if (def.roof) num('Pitch (°)', o.pitch ?? 35, (v) => { o.pitch = v; syncRoof(o); }, { min: 5, max: 70, step: 1, digits: 0 });
       else num(o.type === 'stair' ? 'Rise (m)' : 'Height (m)', o.h, (v) => (o.h = v), { min: 0.01, max: 6 });
+      if (def.roof) { colour('Tile colour', o.color, '#8a5140', (v) => (o.color = v)); colour('Soffit colour', o.soffit, '#e9e6df', (v) => (o.soffit = v)); }
+      if (def.tint) colour('Colour', o.color, '#c9c4b8', (v) => (o.color = v));
       if (o.type !== 'stair') num('Above floor (m)', o.z || 0, (v) => { if (v > 0) o.z = v; else delete o.z; }, { min: 0, max: 20 });
       buttons(
         ['Rotate 90°', () => this.rotateSelection(90)],

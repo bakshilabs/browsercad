@@ -14,6 +14,7 @@ npm run dev
 - **Plan editor** — draw walls with snapping (grid, wall ends, wall lines), place doors and windows on walls, drop in stairs and furniture from the library. Closed wall loops become rooms with a floor and an area label.
 - **Storeys and roofs** — a project holds any number of storeys, edited one at a time from the tabs over the plan (the storey below shows in grey). Hip and gable roofs are placed like objects on the storey above the walls they cover; overlap several for a complex roof.
 - **3D view** — generated from the plan as you draw: stacked storeys with floor slabs and stair openings, walls with real door and window openings, roofs, stairs and furniture. Click an object to select it. Show the whole building or only up to the storey being edited. Orbit, zoom and pan; perspective, top and front presets.
+- **Finishes** — walls take a finish colour, windows and doors a frame colour, doors can be glazed, and roofs have tile and soffit colours. A *Block* (lintels, panels, rails, steps) and a *Floor opening* (double-height rooms, stairwells) are in the Structure category.
 - **Photo render** — the camera menu in the 3D pane can path-trace the current view (soft shadows, bounced light, real glass) and save it as an image.
 - **Dimensions and annotations** — a dimension tool (two points, then place the line), text notes, and section lines.
 - **Elevations and sections** — the right-hand pane can show the four elevations and any section you have drawn, generated from the model and updated live.
@@ -114,7 +115,7 @@ DWG is a proprietary binary format and is not written directly. The DXF files op
 
 ## Code map
 
-- `src/model.js` — project data, undo/redo, sample house
+- `src/model.js` — project data, undo/redo; `src/houses.js` — the example house
 - `src/geometry.js` — wall maths and room detection
 - `src/catalog.js` — parametric furniture and stairs, shared by plan and 3D
 - `src/plan2d.js` — canvas plan editor

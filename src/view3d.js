@@ -216,16 +216,19 @@ export class View3D {
 
 
       // Floors, one per detected room. Above the ground they are slabs, open over the stairs below.
-      const stairs = li ? all.levels[li - 1].items.filter((it) => it.type === 'stair') : [];
+      // Floor openings cut their own storey; stairs cut the one above, unless an opening already covers them.
+      const rect = (st) => {
+        const c = Math.cos((st.rot * Math.PI) / 180), s = Math.sin((st.rot * Math.PI) / 180);
+        const m = CATALOG[st.type]?.hole ? 0 : 0.05, hw = st.w / 2 + m, hd = st.d / 2 + m;
+        return [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([x, y]) => new THREE.Vector2(st.x + x * c - y * s, st.y + x * s + y * c));
+      };
+      const voids = d.items.filter((it) => CATALOG[it.type]?.hole).map(rect);
+      const stairs = (li ? all.levels[li - 1].items.filter((it) => it.type === 'stair') : []).map(rect)
+        .filter((q) => !voids.some((v) => q.some((pt) => inside(pt, v))));
+      const cuts = [...voids, ...stairs];
       for (const r of findRooms(d.walls)) {
         const shape = new THREE.Shape(r.poly.map((p) => new THREE.Vector2(p.x, p.y)));
-        for (const st of stairs) {
-          if (!inside(st, r.poly)) continue;
-          const c = Math.cos((st.rot * Math.PI) / 180), s = Math.sin((st.rot * Math.PI) / 180);
-          const hw = st.w / 2 + 0.05, hd = st.d / 2 + 0.05;
-          const corners = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([x, y]) => new THREE.Vector2(st.x + x * c - y * s, st.y + x * s + y * c));
-          if (corners.every((q) => inside(q, r.poly))) shape.holes.push(new THREE.Path(corners));
-        }
+        for (const corners of cuts) if (corners.every((q) => inside(q, r.poly))) shape.holes.push(new THREE.Path(corners));
         const geo = li
           ? new THREE.ExtrudeGeometry(shape, { depth: SLAB, bevelEnabled: false }).rotateX(Math.PI / 2)
           : new THREE.ShapeGeometry(shape).rotateX(Math.PI / 2);
@@ -248,11 +251,13 @@ export class View3D {
         const [ea, eb] = wallExtensions(w, d.walls);
         this.layer = 'WALLS';
         const H = w.height, T = w.thickness;
+        const wallMat = this.mat(w.color ?? '#f1eee8');
+        const cap = w.color || H < 2 ? wallMat : this.capMat; // low and finished walls are capped in their own colour
         const piece = (x0, x1, y0, y1) => {
           const m = this.box(g, x1 - x0, y1 - y0, T, (x0 + x1) / 2, (y0 + y1) / 2, 0, wallMat);
           if (m) {
             m.userData.wallPiece = true;
-            if (y1 >= H - 1e-6) m.material = [wallMat, wallMat, this.capMat, wallMat, wallMat, wallMat]; // +y face is the cut top
+            if (y1 >= H - 1e-6) m.material = [wallMat, wallMat, cap, wallMat, wallMat, wallMat]; // +y face is the cut top
           }
         };
         const holes = [];
@@ -272,7 +277,7 @@ export class View3D {
           holes.push({ x0, x1: sp.x1, y0: bottom, y1: top });
           this.layer = o.type === 'door' ? 'DOORS' : 'WINDOWS';
           if (o.type === 'door') this.buildDoor(g, o, x0, sp.x1, top, T);
-          else this.buildWindow(g, x0, sp.x1, bottom, top, T);
+          else this.buildWindow(g, x0, sp.x1, bottom, top, T, o.color);
           this.layer = 'WALLS';
           cursor = sp.x1;
         }
@@ -374,12 +379,12 @@ export class View3D {
     }
     // Soffit and fascia: closes the gap above the walls and carries the eaves.
     this.layer = 'ROOF';
-    this.box(g, it.w + 2 * EAVE, SLAB, it.d + 2 * EAVE, 0, -SLAB / 2, 0, this.mat('#e9e6df'));
+    this.box(g, it.w + 2 * EAVE, SLAB, it.d + 2 * EAVE, 0, -SLAB / 2, 0, this.mat(it.soffit ?? '#e9e6df'));
   }
 
   buildDoor(g, o, x0, x1, top, T) {
-    const frame = this.mat('#8a6a4c');
-    const leafMat = this.mat('#c79a6b');
+    const frame = this.mat(o.color ?? '#8a6a4c');
+    const leafMat = this.mat(o.color ?? '#c79a6b');
     const depth = T + 0.03;
     this.box(g, FRAME, top, depth, x0 + FRAME / 2, top / 2, 0, frame);
     this.box(g, FRAME, top, depth, x1 - FRAME / 2, top / 2, 0, frame);
@@ -392,7 +397,18 @@ export class View3D {
     pivot.position.set(o.flip ? x1 - FRAME : x0 + FRAME, 0, s * (T / 2 - 0.02));
     pivot.rotation.y = (-s * dir * (o.open ?? 0) * Math.PI) / 180;
     g.add(pivot);
-    this.box(pivot, lw, lh, 0.04, (dir * lw) / 2, lh / 2 + 0.005, 0, leafMat);
+    if (o.glazed) {
+      // A glazed door: stiles and rails round a pane, in leaves no wider than 1.1 m.
+      const n = Math.max(1, Math.ceil(lw / 1.1)), w1 = lw / n, st = 0.07;
+      for (let i = 0; i < n; i++) {
+        const cx = dir * (i + 0.5) * w1;
+        this.box(pivot, st, lh, 0.05, cx - (w1 - st) / 2, lh / 2, 0, frame);
+        this.box(pivot, st, lh, 0.05, cx + (w1 - st) / 2, lh / 2, 0, frame);
+        this.box(pivot, w1 - 2 * st, st, 0.05, cx, st / 2, 0, frame);
+        this.box(pivot, w1 - 2 * st, st, 0.05, cx, lh - st / 2, 0, frame);
+        this.box(pivot, w1 - 2 * st, lh - 2 * st, 0.012, cx, lh / 2, 0, this.glassMat, false);
+      }
+    } else this.box(pivot, lw, lh, 0.04, (dir * lw) / 2, lh / 2 + 0.005, 0, leafMat);
     const steel = this.mat('#9aa0a8');
     for (const side of [-1, 1]) {
       this.box(pivot, 0.12, 0.02, 0.02, dir * (lw - 0.1), 1.0, side * 0.05, steel);
@@ -400,20 +416,20 @@ export class View3D {
     }
   }
 
-  buildWindow(g, x0, x1, bottom, top, T) {
-    const frame = this.mat('#fafafa');
+  buildWindow(g, x0, x1, bottom, top, T, color) {
+    const frame = this.mat(color ?? '#fafafa');
     const depth = Math.min(T, 0.1);
     const w = x1 - x0, h = top - bottom, cx = (x0 + x1) / 2;
     this.box(g, w, FRAME, depth, cx, bottom + FRAME / 2, 0, frame);
     this.box(g, w, FRAME, depth, cx, top - FRAME / 2, 0, frame);
     this.box(g, FRAME, h - 2 * FRAME, depth, x0 + FRAME / 2, bottom + h / 2, 0, frame);
     this.box(g, FRAME, h - 2 * FRAME, depth, x1 - FRAME / 2, bottom + h / 2, 0, frame);
-    const panes = Math.max(1, Math.round(w / 0.9));
+    const panes = Math.max(1, Math.round(w / (color ? 1.3 : 0.9)));
     for (let i = 1; i < panes; i++) {
       this.box(g, FRAME * 0.8, h - 2 * FRAME, depth, x0 + (w * i) / panes, bottom + h / 2, 0, frame);
     }
     this.box(g, w - 2 * FRAME, h - 2 * FRAME, 0.012, cx, bottom + h / 2, 0, this.glassMat, false);
-    this.box(g, w + 0.08, 0.03, T + 0.08, cx, bottom - 0.015, 0, frame); // sill board
+    if (bottom > 0.2) this.box(g, w + 0.08, 0.03, T + 0.08, cx, bottom - 0.015, 0, frame); // sill board
   }
 
   bounds() {

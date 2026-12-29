@@ -62,6 +62,8 @@ export function makeItem(type, x, y, rot = 0, over = {}) {
   return it;
 }
 
+const HEX = /^#[0-9a-f]{6}$/i;
+
 export const OPENING_DEFAULTS = {
   door: { width: 0.9, height: 2.1, sill: 0, flip: false, swing: true, open: 35 },
   window: { width: 1.2, height: 1.2, sill: 0.9 },
@@ -202,6 +204,7 @@ export function normalize(d) {
         id: String(w.id ?? uid()), a: pt(w.a), b: pt(w.b),
         thickness: lim(num(w.thickness, base.settings.wallThickness), 0.03, 1),
         height: lim(num(w.height, base.settings.wallHeight), 0.3, 10),
+        ...(HEX.test(w.color) ? { color: w.color } : {}),
       });
     }
     const wallIds = new Set(out.walls.map((w) => w.id));
@@ -211,7 +214,8 @@ export function normalize(d) {
       out.openings.push({
         ...def, id: String(o.id ?? uid()), type: o.type, wall: String(o.wall), t: num(o.t, 0.5),
         width: lim(num(o.width, def.width), 0.2, 10), height: lim(num(o.height, def.height), 0.2, 6), sill: lim(num(o.sill, def.sill), 0, 5),
-        ...(o.type === 'door' ? { flip: !!o.flip, swing: !!o.swing, open: num(o.open, def.open) } : {}),
+        ...(o.type === 'door' ? { flip: !!o.flip, swing: !!o.swing, open: num(o.open, def.open), ...(o.glazed ? { glazed: true } : {}) } : {}),
+        ...(HEX.test(o.color) ? { color: o.color } : {}),
       });
     }
     for (const i of src.items ?? []) {
@@ -222,7 +226,8 @@ export function normalize(d) {
         w: lim(num(i.w, def.w), 0.05, def.flat ? 200 : 40), d: lim(num(i.d, def.d), 0.05, def.flat ? 200 : 40), h: lim(num(i.h, def.h), 0.005, 12),
         ...(num(i.z, 0) > 0 ? { z: lim(num(i.z, 0), 0, 20) } : {}),
         ...(def.roof ? { pitch: num(i.pitch, PITCH) } : {}),
-        ...(def.roof && /^#[0-9a-f]{6}$/i.test(i.color) ? { color: i.color } : {}),
+        ...((def.roof || def.tint) && HEX.test(i.color) ? { color: i.color } : {}),
+        ...(def.roof && HEX.test(i.soffit) ? { soffit: i.soffit } : {}),
       });
       syncRoof(out.items.at(-1));
     }

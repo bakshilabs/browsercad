@@ -610,7 +610,11 @@ export class Plan2D {
     // Rugs first so walls and furniture sit on top of them.
     for (const it of d.items) if (CATALOG[it.type]?.flat && !CATALOG[it.type].ground) this.drawItem(it);
 
+    // Room areas are sized in screen pixels, so step out of the plan's own scale to draw them.
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.drawRoomAreas();
+    ctx.restore();
 
     // Walls
     ctx.fillStyle = WALL;
@@ -618,7 +622,8 @@ export class Plan2D {
 
     for (const op of d.openings) this.drawOpening(op);
     for (const it of d.items) if (!CATALOG[it.type]?.flat) this.drawItem(it);
-    drawPrims(ctx, annotationPrims(d), this.px(1));
+    // Zoomed far out, names and dimension figures would pile up: keep the lines, drop the text.
+    drawPrims(ctx, annotationPrims(d).filter((q) => q.t !== 'text' || this.scale >= 12 || q.layer === 'SECTIONS'), this.px(1));
 
     this.drawSelection();
     this.drawToolPreview();
@@ -637,7 +642,7 @@ export class Plan2D {
 
   drawGrid(W, H) {
     const ctx = this.ctx;
-    const steps = this.scale > 110 ? [0.1, 1] : this.scale > 28 ? [0.5, 1] : [1, 5];
+    const steps = this.scale > 110 ? [0.1, 1] : this.scale > 28 ? [0.5, 1] : this.scale > 11 ? [1, 5] : [5, 10];
     steps.forEach((step, i) => {
       ctx.strokeStyle = i ? 'rgba(60,70,90,0.16)' : 'rgba(60,70,90,0.07)';
       ctx.lineWidth = 1;
@@ -721,6 +726,24 @@ export class Plan2D {
       ctx.beginPath();
       for (const [p, q] of [r.ridge, ...r.hips]) { ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); }
       ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.restore();
+      return;
+    }
+    if (def.hole) {
+      // A floor opening: dashed outline with a cross, the usual sign for a void.
+      const hw = it.w / 2, hd = it.d / 2;
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.fillRect(-hw, -hd, it.w, it.d);
+      ctx.strokeStyle = '#6b7280';
+      ctx.lineWidth = this.px(1.2);
+      ctx.setLineDash([this.px(6), this.px(4)]);
+      ctx.beginPath();
+      ctx.rect(-hw, -hd, it.w, it.d);
+      ctx.moveTo(-hw, -hd); ctx.lineTo(hw, hd); ctx.moveTo(hw, -hd); ctx.lineTo(-hw, hd);
+      ctx.stroke();
+      ctx.setLineDash([]);
       ctx.globalAlpha = 1;
       ctx.restore();
       return;
@@ -889,7 +912,7 @@ export class Plan2D {
   /** Area of each room, drawn under the furniture so it never hides an object. */
   drawRoomAreas() {
     const d = this.model.data;
-    if (this.scale > 13) {
+    if (this.scale >= 12) {
       for (const r of this.app.rooms) {
         // The area sits under the room's name when it has one, so the two never overlap.
         const inside = (n) => { let c = false; for (let i = 0, j = r.poly.length - 1; i < r.poly.length; j = i++) { const a = r.poly[i], b = r.poly[j]; if ((a.y > n.y) !== (b.y > n.y) && n.x < ((b.x - a.x) * (n.y - a.y)) / (b.y - a.y) + a.x) c = !c; } return c; };

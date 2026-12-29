@@ -96,6 +96,10 @@ export const CATALOG = {
     name: 'Column', cat: 'Structure', w: 0.5, d: 0.5, h: 3,
     parts: (w, d, h) => [box(0, 0, 0, w, d, 0.18, COL.white), cyl(0, 0, 0.18, Math.min(w, d) * 0.38, h - 0.4, COL.white), box(0, 0, h - 0.22, w, d, 0.22, COL.white)],
   },
+  // A plain coloured block: lintels, canopies, cladding panels, plinths, steps.
+  block: { name: 'Block', cat: 'Structure', w: 1.2, d: 0.3, h: 0.4, tint: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.stone)] },
+  // Cuts the floor of its storey: double-height rooms and stairwells.
+  void: { name: 'Floor opening', cat: 'Structure', w: 3, d: 3, h: 0.02, flat: true, hole: true, parts: () => [] },
   chimney: {
     name: 'Chimney', cat: 'Structure', w: 1.1, d: 0.7, h: 4,
     parts: (w, d, h) => [box(0, 0, 0, w, d, h - 0.25, COL.brick), box(0, 0, h - 0.25, w + 0.16, d + 0.16, 0.14, COL.stone),
@@ -103,7 +107,7 @@ export const CATALOG = {
   },
   // Site surfaces lie flat on the ground; a lawn is picked by its edge so the plan over it still pans.
   lawn: { name: 'Lawn', cat: 'Garden & outdoor', w: 10, d: 8, h: 0.02, flat: true, ground: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.grass)] },
-  paving: { name: 'Paving', cat: 'Garden & outdoor', w: 4, d: 3, h: 0.05, flat: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.stone)] },
+  paving: { name: 'Paving', cat: 'Garden & outdoor', w: 4, d: 3, h: 0.05, flat: true, tint: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.stone)] },
   gravel: { name: 'Gravel', cat: 'Garden & outdoor', w: 6, d: 4, h: 0.04, flat: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.gravel)] },
   pool: {
     name: 'Swimming pool', cat: 'Garden & outdoor', w: 10, d: 4.5, h: 0.09, flat: true,
@@ -356,7 +360,9 @@ export function userPlaceholder(item) {
 /** Solids for a placed item, using its own (possibly resized) dimensions. */
 export function itemParts(item) {
   const def = CATALOG[item.type];
-  return def ? def.parts(item.w, item.d, item.h) : [];
+  if (!def) return [];
+  const parts = def.parts(item.w, item.d, item.h);
+  return def.tint && item.color ? parts.map((p) => ({ ...p, c: item.color })) : parts;
 }
 
 /** Draw parts top-down, lowest first. The context must already be in item-local metres. */
