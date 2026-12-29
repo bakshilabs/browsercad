@@ -9,7 +9,7 @@ import { planDxf, modelDxf, drawingsPdf, planPrimitives, download } from './expo
 import { DrawingView, ELEVATIONS, projectScene } from './drawing.js';
 import { ProjectStore } from './storage.js';
 import { Sync, signature } from './cloud.js';
-import { toast, initTooltips, contextMenu, closeContextMenu, confirmDialog } from './ui.js';
+import { toast, initTooltips, contextMenu, closeContextMenu, confirmDialog, clearToasts } from './ui.js';
 
 const SAVE_DELAY = 400;            // ms after the last change before writing to IndexedDB
 const SNAPSHOT_EVERY = 5 * 60000;  // at most one automatic history snapshot per 5 minutes
@@ -342,7 +342,8 @@ class App {
     if (tool !== 'select') this.selection = null;
     this.plan.cancel();
     document.body.className = document.body.className.replace(/\btool-\S+/g, '').trim() + ' tool-' + tool;
-    document.querySelectorAll('.tools button').forEach((b) => b.classList.toggle('active', b.dataset.tool === tool));
+    document.querySelectorAll('.tools button').forEach((b) => { b.classList.toggle('active', b.dataset.tool === tool); b.setAttribute('aria-pressed', b.dataset.tool === tool); });
+    clearToasts();
     document.querySelectorAll('#library button').forEach((b) => b.classList.toggle('active', tool === 'place' && b.dataset.type === placeType));
     $('#hint').textContent = this.hint();
     this.toolStateChanged();
@@ -354,7 +355,7 @@ class App {
     const changed = JSON.stringify(sel) !== JSON.stringify(this.selection);
     this.selection = sel;
     // On a narrow screen the properties panel is a drawer: open it when something is picked.
-    if (sel && changed && innerWidth <= 900) document.body.classList.remove('hide-props');
+    if (sel && changed && innerWidth <= 900) { document.body.classList.remove('hide-props'); document.body.classList.add('hide-side'); }
     if (changed) this.renderProps(true);
     this.plan.draw();
   }
@@ -442,14 +443,133 @@ class App {
     contextMenu(e.clientX, e.clientY, items);
   }
 
-  undo() { if (this.model.undoStack.length) { this.model.undo(); toast('Undone', { ms: 1400 }); } }
-  redo() { if (this.model.redoStack.length) { this.model.redo(); toast('Redone', { ms: 1400 }); } }
+  undo() { if (this.model.undoStack.length) { this.model.undo(); clearToasts(); toast('Undone', { ms: 1400 }); } }
+  redo() { if (this.model.redoStack.length) { this.model.redo(); clearToasts(); toast('Redone', { ms: 1400 }); } }
+
+  /** A click on something in the 3D view selects it, exactly as a click in the plan would. */
+  pick3d(sel) {
+    if (this.tool !== 'select') { if (!sel) return; this.setTool('select'); }
+    this.select(sel);
+  }
+
+  /** Arrow keys move the selected object one grid step (a centimetre with Alt). */
+  nudge(dx, dy, fine) {
+    const s = this.selected();
+    if (s?.kind !== 'item' && s?.kind !== 'note') return false;
+    const step = fine ? 0.01 : 0.05;
+    s.obj.x = +(s.obj.x + dx * step).toFixed(3);
+    s.obj.y = +(s.obj.y + dy * step).toFixed(3);
+    this.model.commit();
+    this.renderProps(true);
+    return true;
+  }
+
+  copySelection() {
+    const s = this.selected();
+    if (!s || (s.kind !== 'item' && s.kind !== 'opening')) return;
+    this.clip = { kind: s.kind, obj: JSON.parse(JSON.stringify(s.obj)), n: 0 };
+    toast(`Copied ${s.kind === 'item' ? CATALOG[s.obj.type].name : s.obj.type}`, { ms: 1400 });
+  }
+
+  paste() {
+    const c = this.clip;
+    if (!c) return;
+    const copy = { ...JSON.parse(JSON.stringify(c.obj)), id: uid() };
+    c.n++;
+    if (c.kind === 'item') {
+      copy.x += 0.4 * c.n; copy.y += 0.4 * c.n;
+      this.model.data.items.push(copy);
+    } else {
+      const w = this.model.wall(copy.wall);
+      if (!w) return toast('The wall that opening was on is gone', { kind: 'warn' });
+      copy.t = clamp(copy.t + (c.n * (copy.width + 0.3)) / wallFrame(w).L, 0, 1);
+      this.model.data.openings.push(copy);
+    }
+    if (this.tool !== 'select') this.setTool('select');
+    this.selection = { kind: c.kind, id: copy.id };
+    this.model.commit();
+    this.renderProps(true);
+  }
+
+  /** Dragging a library card onto the plan places the object where it is dropped. */
+  startLibraryDrag(card, type, e) {
+    const start = { x: e.clientX, y: e.clientY };
+    let ghost = null;
+    const over = (ev) => { const r = $('#plan').getBoundingClientRect(); return r.width && ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; };
+    const move = (ev) => {
+      if (!ghost) {
+        if (Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < 8) return;
+        ghost = document.createElement('div');
+        ghost.className = 'drag-ghost';
+        const pic = card.querySelector('.pic img, .pic canvas');
+        if (pic?.tagName === 'IMG') ghost.append(Object.assign(new Image(), { src: pic.src }));
+        else if (pic) { const c = document.createElement('canvas'); c.width = pic.width; c.height = pic.height; c.getContext('2d').drawImage(pic, 0, 0); ghost.append(c); }
+        document.body.append(ghost);
+        this.placeRot = 0;
+        this.setTool('place', type);
+      }
+      ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
+      ghost.style.visibility = over(ev) ? 'hidden' : 'visible'; // over the plan the real outline takes over
+      if (over(ev)) this.plan.onMove(ev);
+    };
+    const end = (ev) => {
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', end);
+      document.removeEventListener('pointercancel', end);
+      if (!ghost) return; // a plain click: the card's own handler picks the object
+      ghost.remove();
+      this.dragged = true; setTimeout(() => { this.dragged = false; }, 0); // swallow the click that follows
+      if (ev.type === 'pointerup' && over(ev)) {
+        const m = this.plan.eventPos(ev);
+        const it = this.plan.placeItem(this.plan.toWorld(m.x, m.y), ev);
+        this.setTool('select');
+        this.select({ kind: 'item', id: it.id });
+      } else this.setTool('select');
+    };
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', end);
+    document.addEventListener('pointercancel', end);
+  }
+
+  /** Open the photo-render window and trace the current 3D view. */
+  async photoRender() {
+    const dlg = $('#photo');
+    const { PhotoRender } = await import('./render.js');
+    this.view.snapshot(); // make sure the scene reflects the latest edits
+    let job = null;
+    const status = (n, total, text) => {
+      $('#photo-fill').style.width = Math.round((n / total) * 100) + '%';
+      $('#photo-status').textContent = text ?? `Pass ${n} of ${total}`;
+    };
+    const run = (quality) => {
+      job?.stop();
+      for (const b of dlg.querySelectorAll('#photo-quality button')) b.classList.toggle('active', b.dataset.q === quality);
+      try {
+        job = new PhotoRender(this.view, { canvasHost: $('#photo-stage'), onProgress: status });
+        job.start(quality).catch((err) => { console.error(err); status(0, 1, 'This device could not make a photo render'); });
+      } catch (err) {
+        console.error(err);
+        status(0, 1, 'This device could not make a photo render');
+      }
+    };
+    $('#photo-quality').onclick = (e) => { const q = e.target.closest('button')?.dataset.q; if (q) run(q); };
+    $('#photo-save').onclick = async () => {
+      const blob = job && job.samples > 0 ? await job.blob() : null;
+      if (!blob) return this.flash('Wait for the first pass to finish');
+      download(`${this.fileBase()}-photo.png`, blob);
+      this.flash('Saved the photo render');
+    };
+    $('#photo-close').onclick = () => dlg.close();
+    dlg.onclose = () => { job?.stop(); job = null; $('#photo-stage').replaceChildren(); };
+    dlg.showModal();
+    run('good');
+  }
 
   showShortcuts() {
     this.showDialog('Keyboard shortcuts', 'On a tablet, every action here also has a button on screen.');
     const grid = Object.assign(document.createElement('div'), { className: 'keys' });
     const rows = [['Select and move', 'V'], ['Draw walls', 'W'], ['Door', 'D'], ['Window', 'N'], ['Measure', 'M'], ['Text note', 'T'], ['Section line', 'S'],
-      ['Rotate selected object', 'R'], ['Rotate by 15°', 'Shift R'], ['Duplicate', 'Ctrl D'], ['Delete', 'Del'], ['Undo', 'Ctrl Z'], ['Redo', 'Ctrl Y'],
+      ['Rotate selected object', 'R'], ['Rotate by 15°', 'Shift R'], ['Duplicate', 'Ctrl D'], ['Copy / paste', 'Ctrl C / V'], ['Nudge selected object', '← ↑ → ↓'], ['Delete', 'Del'], ['Undo', 'Ctrl Z'], ['Redo', 'Ctrl Y'],
       ['Fit plan to window', 'F'], ['Pan', 'Space drag'], ['Lock walls to 45°', 'Shift'], ['Place without snapping', 'Alt'], ['Finish / cancel', 'Esc']];
     for (const [label, keys] of rows) {
       const k = document.createElement('span');
@@ -572,6 +692,7 @@ class App {
         if (def.model) {
           const img = document.createElement('img');
           img.loading = 'lazy';
+          img.draggable = false; // the card is dragged by our own code, not as an image
           img.alt = '';
           img.src = new URL(`lib/${def.model}.thumb.webp`, document.baseURI).href;
           pic.appendChild(img);
@@ -592,7 +713,9 @@ class App {
         dims.textContent = `${def.w.toFixed(2)} × ${def.d.toFixed(2)} m`;
         cap.appendChild(dims);
         b.append(pic, cap);
+        b.addEventListener('pointerdown', (e) => { if (e.button === 0) this.startLibraryDrag(b, type, e); });
         b.addEventListener('click', () => {
+          if (this.dragged) return;
           this.placeRot = 0;
           this.setTool('place', type);
           if (innerWidth <= 900) document.body.classList.add('hide-side'); // the floating library would cover the plan
@@ -861,6 +984,8 @@ class App {
         const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
         const buf = await new GLTFExporter().parseAsync(this.view.root, { binary: true });
         download(base + '.glb', new Blob([buf], { type: 'model/gltf-binary' }));
+      } else if (kind === 'photo') {
+        await this.photoRender();
       } else if (kind.startsWith('render-')) {
         const width = +kind.slice(7);
         const blob = await (await fetch(this.view.renderImage(width))).blob();
@@ -899,7 +1024,7 @@ class App {
     const presets = [...document.querySelectorAll('#view-presets button')];
     const markPreset = (kind) => presets.forEach((b) => b.classList.toggle('active', b.dataset.view === kind));
     presets.forEach((b) => b.addEventListener('click', () => { this.view.frameView(b.dataset.view); markPreset(b.dataset.view); }));
-    this.view.controls.addEventListener('start', () => markPreset(null)); // orbiting leaves the preset
+    this.view.onUserMove = () => markPreset(null); // orbiting leaves the preset
 
     $('#btn-undo').addEventListener('click', () => this.undo());
     $('#btn-redo').addEventListener('click', () => this.redo());
@@ -977,6 +1102,8 @@ class App {
       else if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? this.redo() : this.undo(); }
       else if (mod && k === 'y') { e.preventDefault(); this.redo(); }
       else if (mod && k === 'd') { e.preventDefault(); this.duplicateSelection(); }
+      else if (mod && k === 'c') this.copySelection();
+      else if (mod && k === 'v') { if (this.clip) { e.preventDefault(); this.paste(); } }
       else if (mod) return;
       else if (e.key === 'Escape') {
         if (this.tool === 'wall' && this.plan.wallStart) this.plan.endChain();
@@ -984,6 +1111,10 @@ class App {
         else this.select(null);
       }
       else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); this.deleteSelection(); }
+      else if (e.key.startsWith('Arrow')) {
+        const [dx, dy] = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+        if (this.nudge(dx, dy, e.altKey)) e.preventDefault();
+      }
       else if (k === 'r') this.rotateSelection(e.shiftKey ? 15 : 90);
       else if (k === 'v') this.setTool('select');
       else if (k === 'w') this.setTool('wall');

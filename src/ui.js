@@ -17,6 +17,9 @@ export function toast(msg, { action, ms = 3200, kind = '' } = {}) {
   setTimeout(close, action ? Math.max(ms, 5000) : ms);
 }
 
+/** Remove every toast at once (a new tool or an undo makes the old messages stale). */
+export function clearToasts() { document.querySelector('#toasts').replaceChildren(); }
+
 /** Styled tooltips: every [title] becomes a tooltip with its "(X)" shortcut shown as a key cap. */
 export function initTooltips() {
   const tip = document.querySelector('#tooltip');

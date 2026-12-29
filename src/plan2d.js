@@ -11,7 +11,7 @@ import { uid, makeItem, OPENING_DEFAULTS } from './model.js';
 
 const PAPER = '#f7f5f0';
 const WALL = '#3b4048';
-const ACCENT = '#0e8f7e';
+const ACCENT = '#00a0d1';
 const GRID = 0.1;
 
 export class Plan2D {
@@ -73,7 +73,8 @@ export class Plan2D {
     if (!pts.length) { this.scale = 55; this.ox = w / 2 - 5 * 55; this.oy = h / 2 - 4 * 55; this.fitted = true; return; }
     const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    this.scale = clamp(Math.min((w - 120) / Math.max(x1 - x0, 1), (h - 120) / Math.max(y1 - y0, 1)), 15, 160);
+    const m = Math.max(44, Math.min(w, h) * 0.1); // breathing room around the drawing
+    this.scale = clamp(Math.min((w - 2 * m) / Math.max(x1 - x0, 1), (h - 2 * m) / Math.max(y1 - y0, 1)), 15, 160);
     this.ox = w / 2 - ((x0 + x1) / 2) * this.scale;
     this.oy = h / 2 - ((y0 + y1) / 2) * this.scale;
     this.fitted = true;
@@ -527,6 +528,7 @@ export class Plan2D {
     if (CATALOG[it.type].ceiling) it.z = Math.max(0, +(this.model.data.settings.wallHeight - it.h).toFixed(2));
     this.model.data.items.push(it);
     this.model.commit();
+    return it;
   }
 
   // ---- drawing ----------------------------------------------------------

@@ -4,6 +4,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { wallFrame, wallExtensions, openingSpan } from './geometry.js';
 import { CATALOG, itemParts } from './catalog.js';
 import { loadModel } from './models3d.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const FRAME = 0.05; // door / window frame section
 
@@ -47,7 +52,13 @@ export class View3D {
     this.controls.minDistance = 1.5;
     this.controls.maxDistance = 120;
 
-    scene.add(new THREE.HemisphereLight('#ffffff', '#8a8f80', 1.5));
+    // Light from all around (a neutral studio environment) so surfaces facing away from the sun
+    // are not flat, with a weaker sky light on top.
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.12;
+    pmrem.dispose();
+    scene.add(new THREE.HemisphereLight("#ffffff", "#8a8f80", 1.0));
     const sun = new THREE.DirectionalLight('#fff4e0', 2.6);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -71,7 +82,19 @@ export class View3D {
     scene.add(grid);
     // The cut tops of walls are darker than their faces, so the plan reads clearly from above.
     this.capMat = new THREE.MeshStandardMaterial({ color: '#59616b', roughness: 0.9 });
-    this.controls.addEventListener('start', () => { this.userMoved = true; });
+    // A plain click is not a camera move: only count it once the view actually changes.
+    this.controls.addEventListener('start', () => { this.interacting = true; });
+    this.controls.addEventListener('end', () => { this.interacting = false; });
+    this.controls.addEventListener('change', () => {
+      if (this.interacting && !this.userMoved) { this.userMoved = true; this.onUserMove?.(); }
+    });
+    // Clicking (not dragging) an object in 3D selects it, as in the plan.
+    let down = null;
+    renderer.domElement.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5 || e.button !== 0) return;
+      this.app.pick3d?.(this.pick(e.clientX, e.clientY));
+    });
 
     this.floorMat = new THREE.MeshStandardMaterial({ map: plankTexture(), roughness: 0.75, side: THREE.DoubleSide });
     this.glassMat = new THREE.MeshStandardMaterial({ color: '#bfe3f2', transparent: true, opacity: 0.32, roughness: 0.05, metalness: 0.1, side: THREE.DoubleSide });
@@ -81,13 +104,80 @@ export class View3D {
 
     new ResizeObserver(() => this.resize()).observe(container);
     this.model.on(() => { this.dirty = true; });
+    this.controls.addEventListener('change', () => { this.needsRender = true; });
+    this.setupComposer();
     renderer.setAnimationLoop(() => this.frame());
+  }
+
+  /** Ambient occlusion (soft shading where surfaces meet) on top of the normal render. */
+  setupComposer() {
+    try {
+      const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
+      const composer = new EffectComposer(this.renderer, target);
+      composer.addPass(new RenderPass(this.scene, this.camera));
+      const ao = new GTAOPass(this.scene, this.camera, 4, 4);
+      ao.updateGtaoMaterial({ radius: 0.45, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: 12 });
+      ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
+      ao.blendIntensity = 1;
+      composer.addPass(ao);
+      composer.addPass(new OutputPass());
+      this.composer = composer;
+    } catch (err) {
+      console.warn('Ambient occlusion is unavailable', err);
+      this.composer = null;
+    }
+  }
+
+  /** What is under a point of the 3D view: { kind, id } of a wall or object, or null. */
+  pick(clientX, clientY) {
+    const r = this.renderer.domElement.getBoundingClientRect();
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1), this.camera);
+    for (const hit of ray.intersectObject(this.root, true)) {
+      let sel = null, shown = true;
+      for (let o = hit.object; o && o !== this.root; o = o.parent) { shown &&= o.visible; sel ??= o.userData.sel; }
+      if (shown && sel) return sel;
+      if (shown) return null; // a floor or other fixed surface is in front
+    }
+    return null;
+  }
+
+  /** Outline whatever is selected in the plan. */
+  syncSelection() {
+    const sel = this.app.selection;
+    const key = sel ? sel.kind + sel.id : '';
+    if (key === this.selKey) return;
+    this.selKey = key;
+    if (this.selBox) { this.scene.remove(this.selBox); this.selBox.geometry.dispose(); this.selBox = null; }
+    const g = sel && this.root.children.find((c) => c.userData.sel?.kind === sel.kind && c.userData.sel.id === sel.id);
+    if (g) {
+      const box = new THREE.Box3();
+      g.updateWorldMatrix(true, true);
+      g.traverse((o) => { if (o.isMesh && o.visible) box.expandByObject(o); });
+      if (!box.isEmpty()) {
+        this.selBox = new THREE.Box3Helper(box.expandByScalar(0.02), '#00a0d1');
+        this.selBox.material.depthTest = false;
+        this.selBox.renderOrder = 10;
+        this.scene.add(this.selBox);
+      }
+    }
+    this.needsRender = true;
+  }
+
+  /** Draw one frame, through the effects when they are available. */
+  draw() {
+    this.needsRender = false;
+    if (this.composer) this.composer.render();
+    else this.renderer.render(this.scene, this.camera);
   }
 
   resize() {
     const w = this.container.clientWidth, h = this.container.clientHeight;
     if (!w || !h) return;
     this.renderer.setSize(w, h, false);
+    this.composer?.setPixelRatio(this.renderer.getPixelRatio());
+    this.composer?.setSize(w, h);
+    this.needsRender = true;
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     // Until the camera has been moved by hand, keep the model framed as the pane changes shape.
@@ -96,9 +186,10 @@ export class View3D {
 
   frame() {
     if (!this.container.clientWidth) return; // hidden in plan-only mode
-    if (this.dirty) { this.rebuild(); this.dirty = false; }
+    if (this.dirty) { this.rebuild(); this.dirty = false; this.needsRender = true; this.selKey = null; }
+    this.syncSelection();
     this.controls.update();
-    this.renderer.render(this.scene, this.camera);
+    if (this.needsRender) this.draw(); // only when something changed: easy on tablet batteries
   }
 
   mat(color, opacity) {
@@ -143,6 +234,7 @@ export class View3D {
       const f = wallFrame(w);
       if (f.L < 0.01) continue;
       const g = new THREE.Group();
+      g.userData.sel = { kind: 'wall', id: w.id };
       g.position.set(w.a.x, 0, w.a.y);
       g.rotation.y = -f.ang; // local +x runs along the wall, local +z is the plan normal
       root.add(g);
@@ -184,6 +276,7 @@ export class View3D {
 
     for (const it of d.items) {
       const g = new THREE.Group();
+      g.userData.sel = { kind: 'item', id: it.id };
       g.position.set(it.x, it.z || 0, it.y);
       const def = CATALOG[it.type];
       const proxies = [];
@@ -216,6 +309,8 @@ export class View3D {
           c.scale.set(it.w / size.x, it.h / size.y, it.d / size.z);
           c.traverse((o) => { if (o.isMesh) o.userData.layer = 'FURNITURE'; });
           g.add(c);
+          this.selKey = null; // redraw the selection outline around the real model
+          this.needsRender = true;
         }).catch(() => { for (const m of proxies) m.visible = true; });
       }
     }
@@ -322,18 +417,22 @@ export class View3D {
     try {
       r.setPixelRatio(1);
       r.setSize(width, height, false);
+      this.composer?.setPixelRatio(1);
+      this.composer?.setSize(width, height);
       this.camera.aspect = width / height;
       this.camera.updateProjectionMatrix();
       setShadow(4096);
-      r.render(this.scene, this.camera);
+      this.draw();
       return r.domElement.toDataURL(type, 0.92);
     } finally {
       setShadow(2048);
       r.setPixelRatio(ratio);
       r.setSize(size.x, size.y, false);
+      this.composer?.setPixelRatio(ratio);
+      this.composer?.setSize(size.x, size.y);
       this.camera.aspect = aspect;
       this.camera.updateProjectionMatrix();
-      r.render(this.scene, this.camera);
+      this.draw();
     }
   }
 
@@ -358,7 +457,7 @@ export class View3D {
 
   snapshot(type = 'image/png') {
     if (this.dirty) { this.rebuild(); this.dirty = false; }
-    this.renderer.render(this.scene, this.camera);
+    this.draw();
     const el = this.renderer.domElement;
     return { url: el.toDataURL(type, 0.92), aspect: el.width / Math.max(1, el.height) };
   }
