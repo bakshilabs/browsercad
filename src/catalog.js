@@ -86,7 +86,7 @@ function stair(w, d, h) {
   return parts;
 }
 
-export const CATEGORIES = ['Structure', 'Sofas & armchairs', 'Chairs & stools', 'Tables & desks', 'Storage & shelving', 'Living room', 'Kitchen', 'Bedroom', 'Bathroom', 'Office', 'Lighting', 'Appliances & media', 'Plants & decor', 'Outdoor', 'Miscellaneous'];
+export const CATEGORIES = ['Structure', 'Sofas & armchairs', 'Chairs & stools', 'Tables', 'Desks & office', 'Beds', 'Wardrobes & storage', 'Kitchen units', 'Appliances', 'Bathroom', 'Lighting', 'Equipment & leisure', 'Rugs & plants', 'Garden & outdoor'];
 
 export const CATALOG = {
   stair: { name: 'Stairs', cat: 'Structure', w: 1.0, d: 4.05, h: 2.7, parts: stair },
@@ -95,11 +95,11 @@ export const CATALOG = {
   roofHip: { name: 'Hip roof', cat: 'Structure', w: 8, d: 6, h: 2.2, roof: 'hip', parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.roof)] },
   roofGable: { name: 'Gable roof', cat: 'Structure', w: 6, d: 8, h: 2.2, roof: 'gable', parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.roof)] },
 
-  sofa: { name: 'Sofa', cat: 'Living', w: 2.2, d: 0.95, h: 0.82, parts: sofa },
-  armchair: { name: 'Armchair', cat: 'Living', w: 0.95, d: 0.9, h: 0.82, parts: sofa },
-  coffeeTable: { name: 'Coffee table', cat: 'Living', w: 1.1, d: 0.6, h: 0.42, parts: (w, d, h) => table(w, d, h) },
+  sofa: { name: 'Sofa', cat: 'Equipment & leisure', w: 2.2, d: 0.95, h: 0.82, parts: sofa },
+  armchair: { name: 'Armchair', cat: 'Equipment & leisure', w: 0.95, d: 0.9, h: 0.82, parts: sofa },
+  coffeeTable: { name: 'Coffee table', cat: 'Equipment & leisure', w: 1.1, d: 0.6, h: 0.42, parts: (w, d, h) => table(w, d, h) },
   tvUnit: {
-    name: 'TV unit', cat: 'Living', w: 1.6, d: 0.42, h: 0.45,
+    name: 'TV unit', cat: 'Equipment & leisure', w: 1.6, d: 0.42, h: 0.45,
     parts: (w, d, h) => [
       box(0, 0, 0.04, w, d, h - 0.04, COL.woodDark),
       box(0, 0, h, 0.3, 0.2, 0.03, COL.black),
@@ -107,7 +107,7 @@ export const CATALOG = {
     ],
   },
   bookshelf: {
-    name: 'Bookshelf', cat: 'Living', w: 0.9, d: 0.32, h: 1.9,
+    name: 'Bookshelf', cat: 'Equipment & leisure', w: 0.9, d: 0.32, h: 1.9,
     parts: (w, d, h) => {
       const parts = [
         box(-w / 2 + 0.015, 0, 0, 0.03, d, h, COL.wood),
@@ -166,28 +166,28 @@ export const CATALOG = {
     ],
   },
 
-  diningTable: { name: 'Dining table', cat: 'Dining', w: 1.8, d: 0.9, h: 0.75, parts: (w, d, h) => table(w, d, h, COL.woodLight, COL.wood) },
+  diningTable: { name: 'Dining table', cat: 'Tables', w: 1.8, d: 0.9, h: 0.75, parts: (w, d, h) => table(w, d, h, COL.woodLight, COL.wood) },
   roundTable: {
-    name: 'Round table', cat: 'Dining', w: 1.1, d: 1.1, h: 0.75,
+    name: 'Round table', cat: 'Tables', w: 1.1, d: 1.1, h: 0.75,
     parts: (w, d, h) => [cyl(0, 0, 0, 0.22, 0.03, COL.woodDark), cyl(0, 0, 0.03, 0.05, h - 0.07, COL.woodDark), cyl(0, 0, h - 0.04, Math.min(w, d) / 2, 0.04, COL.woodLight)],
   },
   chair: {
-    name: 'Chair', cat: 'Dining', w: 0.45, d: 0.48, h: 0.9,
+    name: 'Chair', cat: 'Tables', w: 0.45, d: 0.48, h: 0.9,
     parts: (w, d, h) => [...legs(w, d, 0.43, 0.04, COL.woodDark, 0.02), box(0, 0, 0.43, w, d, 0.05, COL.fabric), box(0, -d / 2 + 0.025, 0.48, w, 0.05, h - 0.48, COL.woodDark)],
   },
   desk: {
-    name: 'Desk', cat: 'Dining', w: 1.3, d: 0.65, h: 0.75,
+    name: 'Desk', cat: 'Tables', w: 1.3, d: 0.65, h: 0.75,
     parts: (w, d, h) => [...table(w, d, h), box(w / 2 - 0.25, 0, h - 0.34, 0.4, d - 0.1, 0.3, COL.woodDark)],
   },
 
-  bedDouble: { name: 'Double bed', cat: 'Bedroom', w: 1.6, d: 2.05, h: 1.0, parts: bed },
-  bedSingle: { name: 'Single bed', cat: 'Bedroom', w: 0.95, d: 2.05, h: 0.9, parts: bed },
+  bedDouble: { name: 'Double bed', cat: 'Beds', w: 1.6, d: 2.05, h: 1.0, parts: bed },
+  bedSingle: { name: 'Single bed', cat: 'Beds', w: 0.95, d: 2.05, h: 0.9, parts: bed },
   nightstand: {
-    name: 'Nightstand', cat: 'Bedroom', w: 0.45, d: 0.4, h: 0.5,
+    name: 'Nightstand', cat: 'Beds', w: 0.45, d: 0.4, h: 0.5,
     parts: (w, d, h) => [box(0, 0, 0.05, w, d, h - 0.05, COL.wood), box(0, d / 2, h * 0.6, 0.1, 0.02, 0.02, COL.steel), cyl(0, 0, h, 0.07, 0.02, COL.black), cyl(0, 0, h + 0.02, 0.012, 0.2, COL.black), cyl(0, 0, h + 0.2, 0.11, 0.15, '#f2e2b8')],
   },
   wardrobe: {
-    name: 'Wardrobe', cat: 'Bedroom', w: 1.8, d: 0.6, h: 2.1,
+    name: 'Wardrobe', cat: 'Beds', w: 1.8, d: 0.6, h: 2.1,
     parts: (w, d, h) => {
       const parts = [box(0, -0.01, 0, w, d - 0.02, h, COL.woodLight)];
       const n = Math.max(1, Math.round(w / 0.6));
@@ -267,18 +267,51 @@ export const CATALOG = {
 
 // The built-in shapes above are grouped with the model library's categories.
 const RECAT = {
-  sofa: 'Sofas & armchairs', armchair: 'Sofas & armchairs', coffeeTable: 'Tables & desks', tvUnit: 'Storage & shelving', bookshelf: 'Storage & shelving',
-  diningTable: 'Tables & desks', roundTable: 'Tables & desks', chair: 'Chairs & stools', desk: 'Tables & desks',
-  bedDouble: 'Bedroom', bedSingle: 'Bedroom', nightstand: 'Tables & desks', wardrobe: 'Storage & shelving',
-  plant: 'Plants & decor', rug: 'Plants & decor', floorLamp: 'Lighting',
+  sofa: 'Sofas & armchairs', armchair: 'Sofas & armchairs', coffeeTable: 'Tables', tvUnit: 'Wardrobes & storage', bookshelf: 'Wardrobes & storage',
+  diningTable: 'Tables', roundTable: 'Tables', chair: 'Chairs & stools', desk: 'Desks & office',
+  bedDouble: 'Beds', bedSingle: 'Beds', nightstand: 'Tables', wardrobe: 'Wardrobes & storage',
+  plant: 'Rugs & plants', rug: 'Rugs & plants', floorLamp: 'Lighting',
 };
 for (const [type, cat] of Object.entries(RECAT)) { CATALOG[type].cat = cat; CATALOG[type].basic = true; }
+for (const def of Object.values(CATALOG)) {
+  if (def.cat === 'Kitchen') def.cat = /fridge|stove/i.test(def.name) ? 'Appliances' : 'Kitchen units';
+  if (def.cat === 'Decor') def.cat = 'Rugs & plants';
+}
 
 // 3D models from Poly Haven and the Sweet Home 3D model libraries. Until a model has loaded, and in
 // plan exports and elevations, an item is represented by its bounding box.
+// The library is for space planning: furniture, casework, fixtures and large equipment. Small
+// props, clothing, road pieces and the like stay loadable (a saved project may use one) but are
+// not listed. Categories are worked out from what a thing is, not which pack it came from.
+const NOT_LISTED = /\b(frame|picture|road|lanes?|crossroad|parking|railroad|rail crossing|pedestrian|arrow|bridge|highway|bump|sidewalk|edge|wire|heap|symbol|sphere|newspaper|racket|pliers|saw|shovel|tool|grinder|bread|bowl|bottles?|basket|box|clothes heap|dress|jacket|short|trousers|hanging|sleeping bag|train|xylophone|blocks|doll|rocking horse|litter|suitcase|cinder|crate|barrel|pallet|container|cornice|arch|beam|polygonal roof|slate roof|imac|monitor|keyboard|microphone|stereo|amplifier|projector|vacuum|fryer|coffee machine|ironing|dart|cage|cat tree|doormat|bathmat|grab bar|shower head|faucet|towel rack|clothes lines?|cloth lines|antenna|flag|mailbox|motorbike|trashcan|pole|basketball|football goal|diving|pool ladder|tent|barnum|chimney|slope|rail|contemporary living room|drums|air mattress|ladder|trunck|flipper|blind|curtain rod|punching|pump|mower|wheelchair|tablecloth|gnome|folding table and chair|child hut|children game|game|snow|flashlight|traffic|switch|camping|oil lamp|brush|dispenser|little lamp|painting light|christmas|artwork|vase)\b/i;
+const RULES = [
+  ['Structure', /stair|escalator|lift\b/],
+  ['Equipment & leisure', /piano|organ|fireplace|aquarium|treadmill|bike|fitness|abdominal|pool table|football table|table tennis|sewing|water heater|internal unit|clothes horse|step ladder/],
+  ['Lighting', /lamp|light|chandelier|pendant|fluorescent/],
+  ['Garden & outdoor', /tree|palm|\bpine\b|birch|acacia|bamboo|poplar|maple|beech|cypress|aspen|tupelo|ficus|hydrangea|bush|hedge|blossom|fence|gate|pergola|awning|greenhouse|garden|deck|beach|swimming|pool lounge|jacuzzi|fountain|barbecue|grill|hammock|umbrella|swing|dog house|picnic|cafe|concrete bench|painted bench|plant box|flower box|street light|park light|external unit|railing|balustrade|handrail|sauna/],
+  ['Bathroom', /bath|toilet|washbasin|basin|shower|bidet|vanity|lavatory|towel|mirror cabinet|cupboard mirror/],
+  ['Appliances', /fridge|refrigerator|freezer|oven|cooker|stove|hob|cooktop|hood|dishwasher|washing|washer|dryer|microwave|television|\btv\b|radiator|heater|furnace|air conditioning|ceiling fan/],
+  ['Kitchen units', /cabinet with (basin|sink)|sink|island|pantry|lower cabinet|upper cabinet|corner cabinet|drawers cabinet|\bgray |\bred |wood (corner|drawer|glass|lower|upper|pantry)|counter|kitchen|bar table|cart|waitress|corner shelves/],
+  ['Beds', /\bbed\b|bunk|crib|futon|daybed|trundle|mezzanine/],
+  ['Sofas & armchairs', /sofa|couch|armchair|settee|ottoman|puff|pouf|lounge chair|upholstered|recliner/],
+  ['Desks & office', /desk|office|filing|photocopier|printer|white board|safe|school|class seat|pc table|technical table|secretary/],
+  ['Chairs & stools', /chair|stool|bench|seat/],
+  ['Tables', /table|nightstand/],
+  ['Wardrobes & storage', /wardrobe|bookcase|bookshel|shel[fv]|cabinet|cupboard|dresser|chest|commode|sideboard|rack|drawer|storage|locker|hat and coat/],
+  ['Rugs & plants', /rug|carpet|tatami|plant|fern|yucca|bonsai|spathiphyllum|mirror|curtain|screen|clock/],
+];
+function classify(m) {
+  const name = m.name.toLowerCase();
+  // Ceiling and wall fittings are small on plan but belong; other things under 45 cm are props.
+  const small = Math.max(m.w, m.d) < 0.45 && !/lamp|light|chandelier|pendant|toilet|basin|stool|radiator/.test(name);
+  const cat = (name.includes('table') && /bar|kitchen/.test(name) ? 'Tables' : null) ?? RULES.find(([, re]) => re.test(name))?.[0];
+  return { cat: cat ?? 'Equipment & leisure', hidden: small || NOT_LISTED.test(name) || !cat };
+}
+
 for (const [id, m] of Object.entries(MODELS)) {
   CATALOG['m_' + id] = {
-    name: m.name, cat: m.cat, w: m.w, d: m.d, h: m.h, model: m.file ?? id, z: m.z, ceiling: m.ceiling,
+    ...classify(m),
+    name: m.name, w: m.w, d: m.d, h: m.h, model: m.file ?? id, z: m.z, ceiling: m.ceiling,
     parts: (w, d, h) => [box(0, 0, 0, w, d, h, '#cfc8bb')],
   };
 }

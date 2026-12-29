@@ -6,10 +6,6 @@ import { CATALOG, itemParts, roofLines, EAVE } from './catalog.js';
 import { SLAB, levelElevation } from './model.js';
 import { loadModel } from './models3d.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const FRAME = 0.05; // door / window frame section
 
@@ -106,28 +102,7 @@ export class View3D {
     new ResizeObserver(() => this.resize()).observe(container);
     this.model.on(() => { this.dirty = true; });
     this.controls.addEventListener('change', () => { this.needsRender = true; });
-    this.setupComposer();
     renderer.setAnimationLoop(() => this.frame());
-  }
-
-  /** Ambient occlusion (soft shading where surfaces meet) on top of the normal render. */
-  setupComposer() {
-    try {
-      const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
-      const composer = new EffectComposer(this.renderer, target);
-      composer.addPass(new RenderPass(this.scene, this.camera));
-      const ao = new GTAOPass(this.scene, this.camera, 4, 4);
-      ao.updateGtaoMaterial({ radius: 0.45, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: 12 });
-      ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
-      ao.blendIntensity = 1;
-      composer.addPass(ao);
-      this.ao = ao;
-      composer.addPass(new OutputPass());
-      this.composer = composer;
-    } catch (err) {
-      console.warn('Ambient occlusion is unavailable', err);
-      this.composer = null;
-    }
   }
 
   /** What is under a point of the 3D view: { kind, id } of a wall or object, or null. */
@@ -167,23 +142,20 @@ export class View3D {
     this.needsRender = true;
   }
 
-  /** Draw one frame, through the effects when they are available. */
+  /** Draw one frame. */
   draw() {
     this.needsRender = false;
     // Haze starts beyond the model however far the camera has pulled back.
     const dist = this.camera.position.distanceTo(this.controls.target);
     this.scene.fog.near = Math.max(30, dist * 1.3);
     this.scene.fog.far = Math.max(95, dist * 3.6);
-    if (this.composer) this.composer.render();
-    else this.renderer.render(this.scene, this.camera);
+    this.renderer.render(this.scene, this.camera);
   }
 
   resize() {
     const w = this.container.clientWidth, h = this.container.clientHeight;
     if (!w || !h) return;
     this.renderer.setSize(w, h, false);
-    this.composer?.setPixelRatio(this.renderer.getPixelRatio());
-    this.composer?.setSize(w, h);
     this.needsRender = true;
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
@@ -353,8 +325,6 @@ export class View3D {
       }
     }
 
-    // With nothing to shade the occlusion pass only produces artefacts.
-    if (this.ao) this.ao.enabled = all.levels.some((l) => l.walls.length || l.items.length);
     this.updateSun();
     if (!this.framed && all.levels.some((l) => l.walls.length || l.items.length)) { this.resize(); this.frameView('iso'); this.framed = true; }
   }
@@ -510,8 +480,6 @@ export class View3D {
     try {
       r.setPixelRatio(1);
       r.setSize(width, height, false);
-      this.composer?.setPixelRatio(1);
-      this.composer?.setSize(width, height);
       this.camera.aspect = width / height;
       this.camera.updateProjectionMatrix();
       setShadow(4096);
@@ -521,8 +489,6 @@ export class View3D {
       setShadow(2048);
       r.setPixelRatio(ratio);
       r.setSize(size.x, size.y, false);
-      this.composer?.setPixelRatio(ratio);
-      this.composer?.setSize(size.x, size.y);
       this.camera.aspect = aspect;
       this.camera.updateProjectionMatrix();
       this.draw();

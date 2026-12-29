@@ -147,7 +147,7 @@ h3 { margin: 14px 0 6px; font-size: 11px; font-weight: 650; text-transform: uppe
 h3:first-child { margin-top: 0; }
 
 /* ---- views ---- */
-#views { grid-area: views; display: grid; grid-template-columns: 1fr 1fr; min-width: 0; min-height: 0; }
+#views { position: relative; grid-area: views; display: grid; grid-template-columns: 1fr 1fr; min-width: 0; min-height: 0; }
 #pane-2d, #pane-3d { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
 #pane-3d { border-left: 1px solid var(--line); }
 .mode-2d #views, .mode-3d #views { grid-template-columns: 1fr; }
@@ -350,4 +350,7 @@ body:not(.tool-select) #hint { visibility: hidden; }
   #props::before { content: ''; display: block; width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 8px; }
   .save-status { min-width: 0; }
 }
-@media (max-width: 1250px) { .save-status { min-width: 0; max-width: 150px; overflow: hidden; text-overflow: ellipsis; } }
+@media (max-width: 1250px) { .save-status { min-width: 0; max-width: 170px; overflow: hidden; justify-content: flex-start; } }
+
+.overlay button.labelled { padding: 0 10px; font-size: 12.5px; white-space: nowrap; }
+.show-drawing #btn-above { display: none; }

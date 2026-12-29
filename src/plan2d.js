@@ -175,7 +175,9 @@ export class Plan2D {
       const g = dimGeometry(m);
       if (distToSegment(p, g.A, g.B) < this.tol(7) || Math.hypot(p.x - g.text.p.x, p.y - g.text.p.y) < this.tol(14)) return { kind: 'dim', id: m.id };
     }
-    for (const s of d.sections) if (distToSegment(p, s.a, s.b) < this.tol(7)) return { kind: 'section', id: s.id };
+    // A section line crosses the whole plan, so furniture under it wins; right on the line it still does.
+    const section = d.sections.find((s) => distToSegment(p, s.a, s.b) < this.tol(7));
+    if (section && distToSegment(p, section.a, section.b) < this.px(4)) return { kind: 'section', id: section.id };
     const inItem = (it) => {
       const l = this.itemLocal(it, p);
       return Math.abs(l.x) <= it.w / 2 && Math.abs(l.y) <= it.d / 2;
@@ -183,6 +185,7 @@ export class Plan2D {
     // Flat things (rugs) sit under everything else, so test them last.
     const items = [...d.items].reverse();
     for (const it of items) if (!CATALOG[it.type]?.flat && inItem(it)) return { kind: 'item', id: it.id };
+    if (section) return { kind: 'section', id: section.id };
     for (const op of d.openings) {
       const w = this.model.wall(op.wall);
       if (!w) continue;
@@ -348,6 +351,7 @@ export class Plan2D {
     } else if (dr?.type === 'item') {
       dr.it.x = snapTo(p.x - dr.dx, g);
       dr.it.y = snapTo(p.y - dr.dy, g);
+      if (!e.altKey) this.wallSnap(dr.it);
       dr.moved = true;
     } else if (dr?.type === 'rotate') {
       let deg = (Math.atan2(p.y - dr.it.y, p.x - dr.it.x) * 180) / Math.PI + 90;
@@ -524,9 +528,36 @@ export class Plan2D {
     this.model.commit();
   }
 
+  /**
+   * Furniture brought close to a wall turns its back to it and sits flush against it,
+   * which is how most of it is placed. Hold Alt to position freely.
+   */
+  wallSnap(it) {
+    const def = CATALOG[it.type];
+    if (!def || def.flat || def.roof || def.ceiling || it.z || it.type === 'stair') return;
+    let best = null;
+    for (const w of this.model.data.walls) {
+      const f = wallFrame(w);
+      if (f.L < 0.05) continue;
+      const rx = it.x - w.a.x, ry = it.y - w.a.y;
+      const s = rx * f.u.x + ry * f.u.y;
+      if (s < 0 || s > f.L) continue;
+      const nx = -f.u.y, ny = f.u.x;
+      const dn = rx * nx + ry * ny;
+      const gap = Math.abs(dn) - w.thickness / 2 - it.d / 2;
+      if (gap > 0.3 || Math.abs(dn) < 0.02 || (best && Math.abs(gap) >= Math.abs(best.gap))) continue;
+      const side = Math.sign(dn);
+      best = { gap, x: w.a.x + f.u.x * s + nx * side * (w.thickness / 2 + it.d / 2), y: w.a.y + f.u.y * s + ny * side * (w.thickness / 2 + it.d / 2), rot: (Math.atan2(-nx * side, ny * side) * 180) / Math.PI };
+    }
+    if (!best) return;
+    it.x = +best.x.toFixed(3); it.y = +best.y.toFixed(3);
+    it.rot = (Math.round(best.rot * 100) / 100 + 360) % 360;
+  }
+
   placeItem(p, e) {
     const g = e.altKey ? 0.001 : GRID / 2;
     const it = makeItem(this.app.placeType, snapTo(p.x, g), snapTo(p.y, g), this.app.placeRot);
+    if (!e.altKey) this.wallSnap(it);
     if (it.type === 'stair') it.h = this.model.data.settings.wallHeight + SLAB; // reach the floor above
     if (CATALOG[it.type].ceiling) it.z = Math.max(0, +(this.model.data.settings.wallHeight - it.h).toFixed(2));
     this.model.data.items.push(it);
@@ -825,6 +856,7 @@ export class Plan2D {
       }
     } else if (app.tool === 'place') {
       const it = makeItem(app.placeType, snapTo(c.x, GRID / 2), snapTo(c.y, GRID / 2), app.placeRot);
+      this.wallSnap(it);
       this.drawItem(it, 0.6);
     }
   }

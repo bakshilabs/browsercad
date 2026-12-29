@@ -21,7 +21,7 @@ const HINTS = {
   wall: 'Click to start a wall, click again for each corner · Shift locks 45° · Esc or right-click to finish',
   door: 'Click a wall to place a door — the side you click from sets the swing',
   window: 'Click a wall to place a window',
-  place: 'Click to place · R rotates · Alt for free positioning · Esc when done',
+  place: 'Click to place · snaps flush to walls · R rotates · Alt for free positioning · Esc when done',
   dim: 'Click the two points to measure, then click again to position the dimension line · Esc when done',
   note: 'Click where the text should go, then type it in the panel on the right',
   section: 'Click two points to draw a section line across the plan · Shift locks 45°',
@@ -33,7 +33,7 @@ const TOUCH_HINTS = {
   wall: 'Pencil: press, drag and lift to draw each wall (or tap corner to corner) · finger pans · tap Finish wall when done',
   door: 'Tap a wall to place a door',
   window: 'Tap a wall to place a window',
-  place: 'Tap to place · use Rotate in the panel · tap Done when finished',
+  place: 'Tap to place · snaps flush to walls · tap Done when finished',
   dim: 'Drag between the two points to measure, then drag out to position the line',
   note: 'Tap where the text should go, then type it in the panel',
   section: 'Drag a line across the plan to cut a section',
@@ -393,7 +393,7 @@ class App {
     const d = this.model.data;
     const empty = d.levels.every((l) => !l.walls.length && !l.items.length) && this.tool === 'select' && !this.plan.drag;
     $('#empty').hidden = !empty;
-    $('#empty-3d').hidden = !!(d.walls.length || d.items.length) || this.drawingKey !== '3d';
+    $('#empty-3d').hidden = d.levels.some((l) => l.walls.length || l.items.length) || this.drawingKey !== '3d';
     this.placeSelBar();
   }
 
@@ -486,10 +486,15 @@ class App {
 
   addLevel() {
     const d = this.model.data;
-    d.levels.push(emptyLevel(`Floor ${d.levels.length}`));
+    // A storey that holds only roofs stays on top: the new one goes beneath it.
+    const top = d.levels.at(-1);
+    const roofOnTop = d.levels.length > 1 && !top.walls.length && top.items.length && top.items.every((it) => CATALOG[it.type]?.roof);
+    const at = roofOnTop ? d.levels.length - 1 : d.levels.length;
+    const level = emptyLevel(`Floor ${at}`);
+    d.levels.splice(at, 0, level);
     this.model.commit();
-    this.setLevel(d.levels.length - 1);
-    toast(`Added "${d.levels.at(-1).name}" — the storey below shows in grey to build over`, { ms: 3600 });
+    this.setLevel(at);
+    toast(`Added "${level.name}" — the walls below show in grey to build over`, { ms: 3600 });
   }
 
   async deleteLevel() {
@@ -748,7 +753,7 @@ class App {
       if (!q && this.libCat !== 'All' && cat !== this.libCat) continue;
       // Textured models first, then the plain built-in shapes.
       const entries = Object.entries(CATALOG)
-        .filter(([, def]) => def.cat === cat && (!q || (def.name + ' ' + def.cat).toLowerCase().includes(q)))
+        .filter(([, def]) => !def.hidden && def.cat === cat && (!q || (def.name + ' ' + def.cat).toLowerCase().includes(q)))
         .sort(([, a], [, b]) => (cat === 'Structure' ? -1 : 1) * ((a.model ? 0 : 1) - (b.model ? 0 : 1)));
       if (!entries.length) continue;
       // The overview shows a few of each kind; the chip (or "Show all") opens the whole category.
@@ -1124,6 +1129,7 @@ class App {
     $('#btn-above').addEventListener('click', (e) => {
       this.showAbove = !this.showAbove;
       e.currentTarget.setAttribute('aria-pressed', this.showAbove);
+      e.currentTarget.querySelector('span').textContent = this.showAbove ? 'All storeys' : 'Up to this storey';
       this.view.dirty = true;
       toast(this.showAbove ? 'Showing the whole building' : `Showing up to "${this.model.data.levels[this.model.level].name}"`, { ms: 1800 });
     });

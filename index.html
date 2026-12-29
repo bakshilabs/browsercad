@@ -84,9 +84,9 @@
   </aside>
 
   <main id="views">
+    <div id="levels" class="levels" role="tablist" aria-label="Storeys"></div>
     <section id="pane-2d">
       <canvas id="plan"></canvas>
-      <div id="levels" class="levels" role="tablist" aria-label="Storeys"></div>
       <div id="hint-pill" class="hint-pill" hidden></div>
       <div id="empty" class="empty" hidden>
         <div class="empty-card">
@@ -112,7 +112,7 @@
       <canvas id="drawing" hidden></canvas>
       <div class="overlay">
         <select id="drawing-select" title="Choose the 3D view or a generated drawing"></select>
-        <button id="btn-above" aria-pressed="true" title="Show the whole building, or only up to the storey being edited"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5.5 10v9h13v-9"/><path d="M5.5 14.5h13"/></svg></button>
+        <button id="btn-above" class="labelled" aria-pressed="true" title="Show every storey, or only up to the one being edited so you can see inside"><span>All storeys</span></button>
         <button id="btn-fit-right" title="Fit the model to the window"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
         <div class="seg small" id="view-presets"><button data-view="iso" class="active" title="Perspective view">3D</button><button data-view="top" title="Look straight down">Top</button><button data-view="front" title="Look from the front">Front</button></div>
         <div class="menu right" id="render-menu">

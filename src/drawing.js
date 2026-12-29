@@ -133,9 +133,10 @@ export function projectScene(root, { origin, v, cut = false }) {
   });
 
   // Each wall side as a single face with the openings as holes, so there are no seams.
-  for (const g of root.children) {
+  const wallGroups = [];
+  root.traverse((g) => { if (g.userData.wallFaces) wallGroups.push(g); }); // walls sit inside their storey's group
+  for (const g of wallGroups) {
     const wf = g.userData.wallFaces;
-    if (!wf) continue;
     for (const sz of [-1, 1]) {
       const n = tmp.set(0, 0, sz).transformDirection(g.matrixWorld);
       if (n.x * v.x + n.z * v.y > -1e-6) continue;

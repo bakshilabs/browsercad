@@ -12,7 +12,9 @@ npm run dev
 ## What it does
 
 - **Plan editor** — draw walls with snapping (grid, wall ends, wall lines), place doors and windows on walls, drop in stairs and furniture from the library. Closed wall loops become rooms with a floor and an area label.
-- **3D view** — generated from the plan as you draw: walls with real door and window openings, door leaves, glazed windows, stairs and furniture. Orbit, zoom and pan; perspective, top and front presets.
+- **Storeys and roofs** — a project holds any number of storeys, edited one at a time from the tabs over the plan (the storey below shows in grey). Hip and gable roofs are placed like objects on the storey above the walls they cover; overlap several for a complex roof.
+- **3D view** — generated from the plan as you draw: stacked storeys with floor slabs and stair openings, walls with real door and window openings, roofs, stairs and furniture. Click an object to select it. Show the whole building or only up to the storey being edited. Orbit, zoom and pan; perspective, top and front presets.
+- **Photo render** — the camera menu in the 3D pane can path-trace the current view (soft shadows, bounced light, real glass) and save it as an image.
 - **Dimensions and annotations** — a dimension tool (two points, then place the line), text notes, and section lines.
 - **Elevations and sections** — the right-hand pane can show the four elevations and any section you have drawn, generated from the model and updated live.
 - **Properties** — every wall, opening and object has editable dimensions; furniture is parametric (a wider sofa gets more cushions, a taller stair gets more steps).
@@ -68,11 +70,13 @@ npm run build && npx wrangler dev
 
 ## Furniture library
 
-The library holds 72 textured 3D models (sofas, chairs, tables, storage, beds, lighting, appliances, plants) next to the built-in parametric shapes (kitchen, bathroom, stairs and basic furniture). The models are public domain (CC0) from Poly Haven; `models/CREDITS.md` lists each one and its authors.
+The library lists about 800 objects for space planning: seating, tables, desks, beds, storage, kitchen units, appliances, bathroom fixtures, lighting, large equipment, plants and garden furniture, next to the built-in parametric shapes. Furniture brought near a wall turns its back to it and sits flush (hold Alt to position freely); cards can be dragged onto the plan.
 
-- `models/glb/` holds the web-ready files, `src/models.json` their names, sizes and categories, and `public/lib/` a plan-view picture and a thumbnail for each.
+The models come from Poly Haven and the Sweet Home 3D model libraries. `src/models.json` holds all 1,400 converted models; `src/catalog.js` decides which are listed (small props, clothing, road pieces and the like are left out) and files them into categories by name.
+
+- `models/glb/` holds the web-ready files, `src/models.json` their names and sizes, and `models/lib/` a plan-view picture and a thumbnail for each.
 - `scripts/build-models.mjs` is the pipeline that produced them (download, simplify to about 9,000 triangles, 512 px WebP textures, Meshopt compression).
-- When deployed, the Worker serves them at `/models/<name>.glb` from the D1 `assets` table; `npm run models:upload` fills that table. In `npm run dev` and `npm run preview` they are read straight from `models/glb/`.
+- When deployed, the Worker serves models at `/models/<name>.glb` and pictures at `/lib/<name>.webp` from the D1 `assets` table; `npm run models:upload` fills that table. In `npm run dev` and `npm run preview` they are read straight from `models/`.
 - In the plan a model is drawn from its top-down picture. In DXF and PDF plan exports and in elevations and sections it is drawn as its bounding box.
 - Each object has an "Above floor" height, used for ceiling lights, wall shelves and things standing on tables.
 
