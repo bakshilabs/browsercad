@@ -285,7 +285,7 @@ export class View3D {
       for (const it of d.items) {
         const g = new THREE.Group();
         g.userData.sel = { kind: 'item', id: it.id, level: li };
-        g.position.set(it.x, it.z || 0, it.y);
+        g.position.set(it.x, CATALOG[it.type]?.ground ? -0.015 : it.z || 0, it.y);
         const def = CATALOG[it.type];
         const proxies = [];
         g.rotation.y = (-it.rot * Math.PI) / 180;
@@ -361,7 +361,9 @@ export class View3D {
       m.castShadow = true; m.receiveShadow = true;
       g.add(m);
     };
-    mesh(tris, polys, this.roofMat ??= new THREE.MeshStandardMaterial({ color: '#8a5140', roughness: 0.85, side: THREE.DoubleSide }));
+    const tile = it.color ?? '#8a5140';
+    this.roofMats ??= {};
+    mesh(tris, polys, this.roofMats[tile] ??= new THREE.MeshStandardMaterial({ color: tile, roughness: 0.85, side: THREE.DoubleSide }));
     if (kind === 'gable') {
       // Gable ends stand on the walls, set back from the edge of the roof.
       const y = it.d / 2, k = (it.w / 2) / (it.w / 2 + EAVE);

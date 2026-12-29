@@ -48,7 +48,7 @@ export function initTooltips() {
       tip.hidden = false;
       const r = node.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
       let x, y;
-      if (node.closest('#rail')) { x = r.right + 8; y = r.top + r.height / 2 - h / 2; }
+      if (node.closest('#rail, .levels')) { x = r.right + 8; y = r.top + r.height / 2 - h / 2; }
       else { x = r.left + r.width / 2 - w / 2; y = r.bottom + 8; if (y + h > innerHeight - 4) y = r.top - h - 8; }
       tip.style.left = Math.max(6, Math.min(x, innerWidth - w - 6)) + 'px';
       tip.style.top = Math.max(6, y) + 'px';

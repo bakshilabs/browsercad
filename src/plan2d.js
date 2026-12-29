@@ -57,7 +57,9 @@ export class Plan2D {
     if (!w || !h) return;
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
-    if (!this.fitted) this.fit();
+    // Keep the whole plan in view as the pane changes size, until the user sets their own view.
+    const v = this.fitView;
+    if (!this.fitted || (v && v[0] === this.scale && v[1] === this.ox && v[2] === this.oy)) this.fit();
     this.draw();
   }
 
@@ -81,6 +83,7 @@ export class Plan2D {
     this.ox = w / 2 - ((x0 + x1) / 2) * this.scale;
     this.oy = h / 2 - ((y0 + y1) / 2) * this.scale;
     this.fitted = true;
+    this.fitView = [this.scale, this.ox, this.oy];
   }
 
   toWorld(sx, sy) { return { x: (sx - this.ox) / this.scale, y: (sy - this.oy) / this.scale }; }
@@ -193,7 +196,8 @@ export class Plan2D {
       const sp = openingSpan(op, w);
       if (pr.s >= sp.x0 && pr.s <= sp.x1 && Math.abs(pr.off) <= w.thickness / 2 + this.tol(6)) return { kind: 'opening', id: op.id };
     }
-    for (const it of items) if (CATALOG[it.type]?.flat && inItem(it)) {
+    const onEdge = (it) => { const l = this.itemLocal(it, p), m = Math.max(0.4, this.tol(10)); return Math.abs(l.x) > it.w / 2 - m || Math.abs(l.y) > it.d / 2 - m; };
+    for (const it of items) if (CATALOG[it.type]?.flat && inItem(it) && (!CATALOG[it.type].ground || onEdge(it))) {
       // Let walls win over a rug lying beneath them.
       const wallHit = this.nearestWall(p, this.px(5));
       if (!wallHit || wallHit.pr.dist > wallHit.wall.thickness / 2) return { kind: 'item', id: it.id };
@@ -583,6 +587,9 @@ export class Plan2D {
     ctx.scale(this.scale, this.scale);
     ctx.lineJoin = 'round';
 
+    // Lawns lie under everything, floors included.
+    for (const it of d.items) if (CATALOG[it.type]?.ground) this.drawItem(it);
+
     // The storey below, greyed, to build over.
     const below = d.levels[this.model.level - 1];
     if (below) {
@@ -600,7 +607,7 @@ export class Plan2D {
     }
 
     // Rugs first so walls and furniture sit on top of them.
-    for (const it of d.items) if (CATALOG[it.type]?.flat) this.drawItem(it);
+    for (const it of d.items) if (CATALOG[it.type]?.flat && !CATALOG[it.type].ground) this.drawItem(it);
 
     // Walls
     ctx.fillStyle = WALL;
@@ -882,7 +889,13 @@ export class Plan2D {
     // Room areas
     if (this.scale > 22) {
       for (const r of this.app.rooms) {
-        this.pill(r.area.toFixed(1) + ' m²', polygonCentroid(r.poly), { bg: 'rgba(255,253,247,0.9)', color: '#6b5a36', size: 11 });
+        // The area sits under the room's name when it has one, so the two never overlap.
+        const inside = (n) => { let c = false; for (let i = 0, j = r.poly.length - 1; i < r.poly.length; j = i++) { const a = r.poly[i], b = r.poly[j]; if ((a.y > n.y) !== (b.y > n.y) && n.x < ((b.x - a.x) * (n.y - a.y)) / (b.y - a.y) + a.x) c = !c; } return c; };
+        const name = d.notes.find(inside);
+        const xs = r.poly.map((q) => q.x);
+        if ((Math.max(...xs) - Math.min(...xs)) * this.scale < 58) continue;
+        const at = name ? { x: name.x, y: name.y + Math.max(name.size, this.px(9)) * 0.7 + this.px(11) } : polygonCentroid(r.poly);
+        this.pill(r.area.toFixed(1) + ' m²', at, { bg: 'rgba(255,253,247,0.9)', color: '#6b5a36', size: 11 });
       }
     }
     // Wall lengths

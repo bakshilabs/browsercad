@@ -12,7 +12,7 @@ const sph = (x, y, z, r, c) => ({ s: 'sph', x, y, z, r, c });
 export const EAVE = 0.45;
 
 const COL = {
-  roof: '#8a5140',
+  roof: '#8a5140', stone: '#d8d3c6', gravel: '#c9c1ae', grass: '#86ab6c', brick: '#b9b2a3',
   fabric: '#7b8da6', fabricDark: '#5d6f88', fabricLight: '#94a5bc',
   wood: '#b98a5a', woodDark: '#7a573a', woodLight: '#d2ab7f',
   white: '#f3f2ee', linen: '#fbfaf7', steel: '#b4bac1', black: '#2a2c30',
@@ -92,6 +92,23 @@ export const CATALOG = {
   stair: { name: 'Stairs', cat: 'Structure', w: 1.0, d: 4.05, h: 2.7, parts: stair },
   // Roofs are placed like any object, on the storey above the walls they cover. Width and depth
   // are the walls underneath (the eaves overhang them); height is the rise to the ridge.
+  column: {
+    name: 'Column', cat: 'Structure', w: 0.5, d: 0.5, h: 3,
+    parts: (w, d, h) => [box(0, 0, 0, w, d, 0.18, COL.white), cyl(0, 0, 0.18, Math.min(w, d) * 0.38, h - 0.4, COL.white), box(0, 0, h - 0.22, w, d, 0.22, COL.white)],
+  },
+  chimney: {
+    name: 'Chimney', cat: 'Structure', w: 1.1, d: 0.7, h: 4,
+    parts: (w, d, h) => [box(0, 0, 0, w, d, h - 0.25, COL.brick), box(0, 0, h - 0.25, w + 0.16, d + 0.16, 0.14, COL.stone),
+      cyl(-w / 4, 0, h - 0.11, 0.13, 0.36, COL.pot), cyl(w / 4, 0, h - 0.11, 0.13, 0.36, COL.pot)],
+  },
+  // Site surfaces lie flat on the ground; a lawn is picked by its edge so the plan over it still pans.
+  lawn: { name: 'Lawn', cat: 'Garden & outdoor', w: 10, d: 8, h: 0.02, flat: true, ground: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.grass)] },
+  paving: { name: 'Paving', cat: 'Garden & outdoor', w: 4, d: 3, h: 0.05, flat: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.stone)] },
+  gravel: { name: 'Gravel', cat: 'Garden & outdoor', w: 6, d: 4, h: 0.04, flat: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.gravel)] },
+  pool: {
+    name: 'Swimming pool', cat: 'Garden & outdoor', w: 10, d: 4.5, h: 0.09, flat: true,
+    parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.stone), box(0, 0, h, w - 0.7, d - 0.7, 0.004, '#5fb4d6')],
+  },
   roofHip: { name: 'Hip roof', cat: 'Structure', w: 8, d: 6, h: 2.2, roof: 'hip', parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.roof)] },
   roofGable: { name: 'Gable roof', cat: 'Structure', w: 6, d: 8, h: 2.2, roof: 'gable', parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.roof)] },
 

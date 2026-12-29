@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { findRooms } from '../src/geometry.js';
-import { Model, sampleProject, normalize, levelElevation } from '../src/model.js';
+import { Model, normalize, levelElevation } from '../src/model.js';
+import { sampleProject } from '../src/houses.js';
 
 /** The sample house opened on a given storey, as the editor sees it. */
 const open = (level = 0) => { const m = new Model(); m.data = sampleProject(); m.level = level; return m.data; };
@@ -35,12 +36,13 @@ test('crossing walls are split at the crossing', () => {
 test('sample house: rooms on both storeys add up to their footprints', () => {
   const area = (p) => findRooms(p.walls).reduce((s, r) => s + r.area, 0);
   const ground = open(0), first = open(1);
-  assert.equal(findRooms(ground.walls).length, 5);
-  assert.ok(Math.abs(area(ground) - (96 + 9 + 27)) < 1e-6); // main block, entrance bay, garage
-  assert.equal(findRooms(first.walls).length, 5);
-  assert.ok(Math.abs(area(first) - (96 + 9)) < 1e-6);
-  assert.equal(levelElevation(first, 1), 3);
-  assert.equal(levelElevation(first, 2), 6);
+  const footprint = 220 + 2 * 63 + 15; // main block, two wings, garden bay
+  assert.equal(findRooms(ground.walls).length, 10);
+  assert.ok(Math.abs(area(ground) - footprint) < 1e-6);
+  assert.equal(findRooms(first.walls).length, 16);
+  assert.ok(Math.abs(area(first) - footprint) < 1e-6);
+  assert.ok(Math.abs(levelElevation(first, 1) - 3.3) < 1e-9);
+  assert.ok(Math.abs(levelElevation(first, 2) - 6.6) < 1e-9);
   const plain = JSON.parse(JSON.stringify(ground));
   assert.deepEqual(normalize(plain), plain);
 });
@@ -61,7 +63,7 @@ test('plan DXF is well formed and door arcs sweep 90 degrees', () => {
   assert.equal(dxf.at(-2), 'EOF');
   assert.equal(dxf.length % 2, 1); // code/value pairs plus trailing newline
   const count = (name) => dxf.filter((l, i) => i % 2 === 1 && l === name && dxf[i - 1] === '0').length;
-  assert.equal(count('ARC'), 6);
+  assert.equal(count('ARC'), p.openings.filter((o) => o.type === 'door').length);
   assert.equal(count('POLYLINE'), count('SEQEND'));
   for (let i = 0; i < dxf.length; i++) {
     if (dxf[i] === 'ARC') {
@@ -70,8 +72,8 @@ test('plan DXF is well formed and door arcs sweep 90 degrees', () => {
       assert.ok(Math.abs(((a1 - a0 + 360) % 360) - 90) < 1e-3);
     }
   }
-  // Walls are broken at openings: 15 walls + 14 openings = 29 solid pieces.
-  assert.equal(planPrimitives(p, []).filter((q) => q.layer === 'WALLS').length, 29);
+  // Walls are broken at openings: one more solid piece for each opening.
+  assert.equal(planPrimitives(p, []).filter((q) => q.layer === 'WALLS').length, p.walls.length + p.openings.length);
 });
 
 test('3D DXF writes one z-up 3DFACE per triangle', () => {

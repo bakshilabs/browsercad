@@ -1,8 +1,9 @@
 // Application shell: toolbars, object library, properties panel, shortcuts, exports.
 import * as THREE from 'three';
-import { Model, sampleProject, emptyProject, uid, emptyLevel, SLAB, syncRoof } from './model.js';
+import { Model, emptyProject, uid, emptyLevel, SLAB, syncRoof } from './model.js';
 import { Plan2D } from './plan2d.js';
 import { View3D } from './view3d.js';
+import { sampleProject } from './houses.js';
 import { CATALOG, CATEGORIES, drawPartsTopDown } from './catalog.js';
 import { findRooms, wallFrame, openingSpan, same, clamp, sectionView } from './geometry.js';
 import { planDxf, modelDxf, drawingsPdf, planPrimitives, download } from './export.js';
@@ -315,8 +316,9 @@ class App {
     for (const s of snaps) {
       const d = JSON.parse(s.json);
       const same = s.json === this.model.saved;
+      const count = (k) => (d.levels ?? [d]).reduce((n, l) => n + (l[k]?.length ?? 0), 0);
       row(new Date(s.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'medium' }),
-        `${s.reason} · ${d.walls.length} walls, ${d.openings.length} openings, ${d.items.length} objects${same ? ' · same as now' : ''}`, '',
+        `${s.reason} · ${count('walls')} walls, ${count('openings')} openings, ${count('items')} objects${same ? ' · same as now' : ''}`, '',
         ...(same ? [] : [['Restore', () => restore(d, s.at)]]));
     }
   }
@@ -324,7 +326,7 @@ class App {
   async action(kind) {
     try {
       if (kind === 'new') await this.createProject(emptyProject(), 'Untitled house');
-      else if (kind === 'sample') await this.createProject(sampleProject(), 'Sample house');
+      else if (kind === 'sample') await this.createProject(sampleProject(), 'Classical villa');
       else if (kind === 'duplicate') await this.createProject(this.model.data, this.model.data.settings.name + ' copy');
       else if (kind === 'projects') await this.showProjects();
       else if (kind === 'history') await this.showHistory();
