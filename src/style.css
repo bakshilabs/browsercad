@@ -288,7 +288,8 @@ dialog.confirm { width: min(400px, 92vw); padding: 20px; }
     position: fixed; z-index: 15; left: calc(68px + env(safe-area-inset-left)); right: 0; bottom: 28px; top: auto; width: auto; max-height: 36dvh; padding-bottom: 18px;
     border-top: 1px solid var(--line); border-left: 0; border-radius: 14px 14px 0 0; box-shadow: 0 -12px 30px rgba(20, 28, 45, 0.18);
   }
-  #pane-2d .overlay { justify-content: flex-start; }
+  #pane-2d .overlay { justify-content: flex-end; }
+  .levels button { min-height: 44px; }
   #btn-export span { display: none; }
   .proj-name { width: 92px; }
   .save-status { min-width: 0; font-size: 0; gap: 0; padding: 6px; }
@@ -326,6 +327,7 @@ dialog.photo { width: min(1100px, 94vw); max-height: 92vh; overflow: hidden; }
 #pane-3d { container-type: inline-size; }
 #pane-3d .overlay select { flex: 0 1 150px; min-width: 104px; }
 @container (max-width: 430px) { #view-presets { display: none; } }
+@container (max-width: 350px) { #pane-3d .overlay { flex-wrap: wrap; justify-content: flex-end; } }
 #pane-3d .overlay > * { flex-shrink: 0; }
 #pane-3d .overlay > select { flex-shrink: 1; }
 .show-drawing #view-presets { display: none; }

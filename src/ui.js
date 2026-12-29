@@ -32,11 +32,12 @@ export function initTooltips() {
     node.removeAttribute('title');
   };
   document.querySelectorAll('[title]').forEach(adopt);
-  const hide = () => { clearTimeout(timer); tip.hidden = true; };
+  let quietUntil = 0; // after a click the tip stays away, even if the control is redrawn under the pointer
+  const hide = (e) => { clearTimeout(timer); tip.hidden = true; if (e?.type === 'pointerdown') quietUntil = performance.now() + 1200; };
   document.addEventListener('pointerover', (e) => {
     if (e.pointerType !== 'mouse') return;
     const node = e.target.closest?.('[title], [data-tip]');
-    if (!node) return hide();
+    if (!node || performance.now() < quietUntil) return hide();
     adopt(node);
     clearTimeout(timer);
     timer = setTimeout(() => {

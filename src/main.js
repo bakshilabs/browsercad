@@ -159,13 +159,13 @@ class App {
     } catch (err) {
       console.error(err);
       this.store = null;
-      this.setSaveStatus(this.model.mirrorOk ? 'saving' : 'error', this.model.mirrorOk ? 'Saved (basic mode, no history)' : 'Not saved — download a backup');
+      this.setSaveStatus(this.model.mirrorOk ? 'saving' : 'error', this.model.mirrorOk ? 'Saved (basic mode, no history)' : 'Not saved · get backup');
     }
   }
 
   scheduleSave() {
     if (!this.store) {
-      if (this.saveChain) this.setSaveStatus(this.model.mirrorOk ? 'saving' : 'error', this.model.mirrorOk ? 'Saved (basic mode, no history)' : 'Not saved — download a backup');
+      if (this.saveChain) this.setSaveStatus(this.model.mirrorOk ? 'saving' : 'error', this.model.mirrorOk ? 'Saved (basic mode, no history)' : 'Not saved · get backup');
       return;
     }
     this.setSaveStatus('saving', 'Saving…');
@@ -197,7 +197,7 @@ class App {
         clearTimeout(this.retryTimer);
       } catch (err) {
         console.error('Autosave failed', err);
-        this.setSaveStatus('error', 'Not saved — click to download a backup');
+        this.setSaveStatus('error', 'Not saved · get backup');
         clearTimeout(this.retryTimer);
         this.retryTimer = setTimeout(() => this.saveNow(), 5000);
       }
@@ -526,7 +526,7 @@ class App {
     const add = document.createElement('button');
     add.className = 'add';
     add.textContent = '+ Storey';
-    add.title = 'Add a storey above the top one';
+    add.title = 'Add a storey on top (under the roof, if there is one)';
     add.addEventListener('click', () => this.addLevel());
     host.prepend(add);
   }
@@ -735,7 +735,7 @@ class App {
     for (const cat of ['All', ...CATEGORIES]) {
       const b = document.createElement('button');
       b.textContent = cat;
-      b.addEventListener('click', () => { this.libCat = cat; this.renderLibrary(); });
+      b.addEventListener('click', () => { this.libCat = cat; this.renderLibrary(); $('#library').scrollTop = 0; });
       cats.appendChild(b);
     }
     $('#lib-search').addEventListener('input', () => { if ($('#lib-search').value.trim()) this.libCat = 'All'; this.renderLibrary(); });
@@ -744,6 +744,7 @@ class App {
 
   /** Library cards, filtered by the search box and the chosen category. */
   renderLibrary() {
+    const rank = (name, q) => { const n = name.toLowerCase(); return n.startsWith(q) ? 0 : new RegExp('\\b' + q.replace(/[^a-z0-9 ]/g, '')).test(n) ? 1 : n.includes(q) ? 2 : 3; };
     const lib = $('#library');
     const q = $('#lib-search').value.trim().toLowerCase();
     document.querySelectorAll('#lib-cats button').forEach((b) => b.classList.toggle('active', b.textContent === this.libCat));
@@ -754,7 +755,8 @@ class App {
       // Textured models first, then the plain built-in shapes.
       const entries = Object.entries(CATALOG)
         .filter(([, def]) => !def.hidden && def.cat === cat && (!q || (def.name + ' ' + def.cat).toLowerCase().includes(q)))
-        .sort(([, a], [, b]) => (cat === 'Structure' ? -1 : 1) * ((a.model ? 0 : 1) - (b.model ? 0 : 1)));
+        // Names that match the search come before those found only through their category.
+        .sort(([, a], [, b]) => (q ? rank(a.name, q) - rank(b.name, q) : 0) || (cat === 'Structure' ? -1 : 1) * ((a.model ? 0 : 1) - (b.model ? 0 : 1)));
       if (!entries.length) continue;
       // The overview shows a few of each kind; the chip (or "Show all") opens the whole category.
       const total = entries.length;
