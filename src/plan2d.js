@@ -1,0 +1,595 @@
+// 2D floor plan editor on a canvas: drawing, snapping, selection and dragging.
+import {
+  wallFrame, projectOnWall, wallPolygon, openingSpan, polygonCentroid, same, snapTo, clamp,
+} from './geometry.js';
+import { CATALOG, itemParts, drawPartsTopDown } from './catalog.js';
+import { uid, makeItem, OPENING_DEFAULTS } from './model.js';
+
+const PAPER = '#f7f5f0';
+const WALL = '#3b4048';
+const ACCENT = '#2f7df6';
+const GRID = 0.1;
+
+export class Plan2D {
+  constructor(canvas, app) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.app = app;
+    this.model = app.model;
+    this.scale = 55; // pixels per metre
+    this.ox = 60;
+    this.oy = 60;
+    this.mouse = { x: 0, y: 0 };
+    this.cursor = null; // snapped world position under the pointer
+    this.drag = null;
+    this.wallStart = null;
+    this.showDims = true;
+    this.spaceDown = false;
+    this.fitted = false;
+
+    new ResizeObserver(() => this.resize()).observe(canvas);
+    canvas.addEventListener('pointerdown', (e) => this.onDown(e));
+    canvas.addEventListener('pointermove', (e) => this.onMove(e));
+    canvas.addEventListener('pointerup', (e) => this.onUp(e));
+    canvas.addEventListener('pointerleave', () => { this.cursor = null; this.draw(); });
+    canvas.addEventListener('dblclick', () => this.endChain());
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    canvas.addEventListener('wheel', (e) => this.onWheel(e), { passive: false });
+  }
+
+  // ---- view -------------------------------------------------------------
+
+  resize() {
+    const dpr = window.devicePixelRatio || 1;
+    const { clientWidth: w, clientHeight: h } = this.canvas;
+    if (!w || !h) return;
+    this.canvas.width = Math.round(w * dpr);
+    this.canvas.height = Math.round(h * dpr);
+    if (!this.fitted) this.fit();
+    this.draw();
+  }
+
+  fit() {
+    const { clientWidth: w, clientHeight: h } = this.canvas;
+    if (!w || !h) return;
+    const pts = [];
+    for (const wl of this.model.data.walls) pts.push(wl.a, wl.b);
+    for (const it of this.model.data.items) pts.push(it);
+    if (!pts.length) { this.scale = 55; this.ox = w / 2 - 5 * 55; this.oy = h / 2 - 4 * 55; this.fitted = true; return; }
+    const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    this.scale = clamp(Math.min((w - 120) / Math.max(x1 - x0, 1), (h - 120) / Math.max(y1 - y0, 1)), 15, 160);
+    this.ox = w / 2 - ((x0 + x1) / 2) * this.scale;
+    this.oy = h / 2 - ((y0 + y1) / 2) * this.scale;
+    this.fitted = true;
+  }
+
+  toWorld(sx, sy) { return { x: (sx - this.ox) / this.scale, y: (sy - this.oy) / this.scale }; }
+  toScreen(p) { return { x: p.x * this.scale + this.ox, y: p.y * this.scale + this.oy }; }
+  px(n) { return n / this.scale; }
+
+  eventPos(e) {
+    const r = this.canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  onWheel(e) {
+    e.preventDefault();
+    const m = this.eventPos(e);
+    const before = this.toWorld(m.x, m.y);
+    this.scale = clamp(this.scale * Math.exp(-e.deltaY * 0.0015), 12, 400);
+    this.ox = m.x - before.x * this.scale;
+    this.oy = m.y - before.y * this.scale;
+    this.draw();
+  }
+
+  // ---- snapping & hit testing -------------------------------------------
+
+  /** Snap to wall ends, then wall centrelines, then the grid. */
+  snap(p, { exclude = null, free = false } = {}) {
+    const tol = this.px(11);
+    let best = null;
+    for (const w of this.model.data.walls) {
+      if (exclude?.has(w.id)) continue;
+      for (const e of [w.a, w.b]) {
+        const d = Math.hypot(p.x - e.x, p.y - e.y);
+        if (d < tol && (!best || d < best.d)) best = { d, x: e.x, y: e.y, kind: 'end' };
+      }
+    }
+    if (best) return best;
+    for (const w of this.model.data.walls) {
+      if (exclude?.has(w.id)) continue;
+      const pr = projectOnWall(p, w);
+      if (pr.dist < tol && pr.s > 0 && pr.s < pr.L && (!best || pr.dist < best.d)) {
+        const f = wallFrame(w);
+        const s = free ? pr.s : clamp(snapTo(pr.s, GRID / 2), 0, pr.L);
+        best = { d: pr.dist, x: w.a.x + f.u.x * s, y: w.a.y + f.u.y * s, kind: 'wall' };
+      }
+    }
+    if (best) return best;
+    if (free) return { x: p.x, y: p.y, kind: 'free' };
+    return { x: snapTo(p.x, GRID), y: snapTo(p.y, GRID), kind: 'grid' };
+  }
+
+  nearestWall(p, maxDist) {
+    let best = null;
+    for (const w of this.model.data.walls) {
+      const pr = projectOnWall(p, w);
+      if (pr.dist <= maxDist && (!best || pr.dist < best.pr.dist)) best = { wall: w, pr };
+    }
+    return best;
+  }
+
+  itemLocal(it, p) {
+    const a = (-it.rot * Math.PI) / 180;
+    const dx = p.x - it.x, dy = p.y - it.y;
+    return { x: dx * Math.cos(a) - dy * Math.sin(a), y: dx * Math.sin(a) + dy * Math.cos(a) };
+  }
+
+  rotateHandle(it) {
+    const a = (it.rot * Math.PI) / 180;
+    const r = it.d / 2 + this.px(22);
+    return { x: it.x + Math.sin(a) * r, y: it.y - Math.cos(a) * r };
+  }
+
+  hitTest(p) {
+    const d = this.model.data;
+    const inItem = (it) => {
+      const l = this.itemLocal(it, p);
+      return Math.abs(l.x) <= it.w / 2 && Math.abs(l.y) <= it.d / 2;
+    };
+    // Flat things (rugs) sit under everything else, so test them last.
+    const items = [...d.items].reverse();
+    for (const it of items) if (!CATALOG[it.type]?.flat && inItem(it)) return { kind: 'item', id: it.id };
+    for (const op of d.openings) {
+      const w = this.model.wall(op.wall);
+      if (!w) continue;
+      const pr = projectOnWall(p, w);
+      const sp = openingSpan(op, w);
+      if (pr.s >= sp.x0 && pr.s <= sp.x1 && Math.abs(pr.off) <= w.thickness / 2 + this.px(6)) return { kind: 'opening', id: op.id };
+    }
+    for (const it of items) if (CATALOG[it.type]?.flat && inItem(it)) {
+      // Let walls win over a rug lying beneath them.
+      const wallHit = this.nearestWall(p, this.px(5));
+      if (!wallHit || wallHit.pr.dist > wallHit.wall.thickness / 2) return { kind: 'item', id: it.id };
+    }
+    let best = null;
+    for (const w of d.walls) {
+      const pr = projectOnWall(p, w);
+      if (pr.dist <= w.thickness / 2 + this.px(5) && (!best || pr.dist < best.dist)) best = { dist: pr.dist, id: w.id };
+    }
+    return best ? { kind: 'wall', id: best.id } : null;
+  }
+
+  /** Endpoints of any wall that coincide with p, so corners stay joined when moved. */
+  coincidentEnds(p) {
+    const out = [];
+    for (const w of this.model.data.walls) {
+      if (same(w.a, p)) out.push(w.a);
+      if (same(w.b, p)) out.push(w.b);
+    }
+    return out;
+  }
+
+  // ---- pointer handling -------------------------------------------------
+
+  onDown(e) {
+    this.canvas.setPointerCapture(e.pointerId);
+    const m = this.eventPos(e);
+    const p = this.toWorld(m.x, m.y);
+    const app = this.app;
+
+    if (e.button === 2 && app.tool === 'wall' && this.wallStart) { this.endChain(); return; }
+    if (e.button === 2 && app.tool !== 'select') { app.setTool('select'); return; }
+    if (e.button === 1 || e.button === 2 || this.spaceDown) { this.startPan(m); return; }
+    if (e.button !== 0) return;
+
+    if (app.tool === 'wall') return this.wallClick(p, e);
+    if (app.tool === 'door' || app.tool === 'window') return this.placeOpening(p);
+    if (app.tool === 'place') return this.placeItem(p, e);
+
+    // Select tool: handles of the current selection take priority.
+    const sel = app.selection;
+    if (sel?.kind === 'item') {
+      const it = this.model.item(sel.id);
+      const h = it && this.rotateHandle(it);
+      if (h && Math.hypot(p.x - h.x, p.y - h.y) < this.px(9)) { this.drag = { type: 'rotate', it }; return; }
+    }
+    if (sel?.kind === 'wall') {
+      const w = this.model.wall(sel.id);
+      for (const end of w ? [w.a, w.b] : []) {
+        if (Math.hypot(p.x - end.x, p.y - end.y) < this.px(9)) {
+          this.drag = { type: 'endpoint', pts: this.coincidentEnds(end), exclude: new Set([w.id]) };
+          return;
+        }
+      }
+    }
+
+    const hit = this.hitTest(p);
+    app.select(hit);
+    if (!hit) { this.startPan(m); return; }
+    if (hit.kind === 'item') {
+      const it = this.model.item(hit.id);
+      this.drag = { type: 'item', it, dx: p.x - it.x, dy: p.y - it.y };
+    } else if (hit.kind === 'opening') {
+      this.drag = { type: 'opening', op: this.model.opening(hit.id) };
+    } else {
+      const w = this.model.wall(hit.id);
+      const pts = [...new Set([...this.coincidentEnds(w.a), ...this.coincidentEnds(w.b)])];
+      this.drag = { type: 'wall', start: p, pts: pts.map((ref) => ({ ref, x: ref.x, y: ref.y })) };
+    }
+  }
+
+  startPan(m) { this.drag = { type: 'pan', mx: m.x, my: m.y, ox: this.ox, oy: this.oy }; }
+
+  onMove(e) {
+    const m = this.eventPos(e);
+    this.mouse = m;
+    const p = this.toWorld(m.x, m.y);
+    const g = e.altKey ? 0.001 : GRID / 2;
+    const dr = this.drag;
+
+    if (dr?.type === 'pan') {
+      this.ox = dr.ox + m.x - dr.mx;
+      this.oy = dr.oy + m.y - dr.my;
+    } else if (dr?.type === 'item') {
+      dr.it.x = snapTo(p.x - dr.dx, g);
+      dr.it.y = snapTo(p.y - dr.dy, g);
+      dr.moved = true;
+    } else if (dr?.type === 'rotate') {
+      let deg = (Math.atan2(p.y - dr.it.y, p.x - dr.it.x) * 180) / Math.PI + 90;
+      if (!e.altKey) deg = snapTo(deg, 15);
+      dr.it.rot = ((deg % 360) + 360) % 360;
+      dr.moved = true;
+    } else if (dr?.type === 'opening') {
+      const near = this.nearestWall(p, 1.0) ?? { wall: this.model.wall(dr.op.wall), pr: projectOnWall(p, this.model.wall(dr.op.wall)) };
+      dr.op.wall = near.wall.id;
+      dr.op.t = clamp(snapTo(near.pr.sc, g), 0, near.pr.L) / near.pr.L;
+      dr.moved = true;
+    } else if (dr?.type === 'wall') {
+      const dx = snapTo(p.x - dr.start.x, g), dy = snapTo(p.y - dr.start.y, g);
+      for (const q of dr.pts) { q.ref.x = q.x + dx; q.ref.y = q.y + dy; }
+      dr.moved = true;
+    } else if (dr?.type === 'endpoint') {
+      const s = this.snap(p, { exclude: dr.exclude, free: e.altKey });
+      for (const ref of dr.pts) { ref.x = s.x; ref.y = s.y; }
+      dr.moved = true;
+    }
+
+    this.cursor = this.app.tool === 'wall' ? this.wallCursor(p, e) : p;
+    if (dr?.moved) this.model.touch(); else this.draw();
+    this.app.setStatusCoords(this.cursor);
+  }
+
+  onUp() {
+    const dr = this.drag;
+    this.drag = null;
+    if (dr?.moved) this.model.commit();
+    this.draw();
+  }
+
+  // ---- tools ------------------------------------------------------------
+
+  /** Snapped cursor for the wall tool; Shift locks to 45° steps from the start point. */
+  wallCursor(p, e) {
+    const s = this.snap(p, { free: e.altKey });
+    const a = this.wallStart;
+    if (a && e.shiftKey) {
+      const ang = snapTo(Math.atan2(p.y - a.y, p.x - a.x), Math.PI / 4);
+      const len = snapTo(Math.hypot(p.x - a.x, p.y - a.y), GRID);
+      return { x: a.x + Math.cos(ang) * len, y: a.y + Math.sin(ang) * len, kind: 'grid' };
+    }
+    return s;
+  }
+
+  wallClick(p, e) {
+    const s = this.wallCursor(p, e);
+    if (!this.wallStart) { this.wallStart = { x: s.x, y: s.y }; this.draw(); return; }
+    const a = this.wallStart;
+    if (Math.hypot(s.x - a.x, s.y - a.y) < 0.05) return;
+    const st = this.model.data.settings;
+    this.model.data.walls.push({ id: uid(), a: { x: a.x, y: a.y }, b: { x: s.x, y: s.y }, thickness: st.wallThickness, height: st.wallHeight });
+    // Landing on an existing wall closes the run; otherwise keep chaining.
+    this.wallStart = s.kind === 'end' || s.kind === 'wall' ? null : { x: s.x, y: s.y };
+    this.model.commit();
+  }
+
+  endChain() {
+    if (this.wallStart) { this.wallStart = null; this.draw(); }
+  }
+
+  cancel() {
+    this.wallStart = null;
+    this.drag = null;
+    this.draw();
+  }
+
+  openingGhost(p) {
+    const type = this.app.tool;
+    const near = this.nearestWall(p, 0.8);
+    if (!near) return null;
+    return {
+      id: 'ghost', type, wall: near.wall.id, ...OPENING_DEFAULTS[type],
+      t: clamp(snapTo(near.pr.sc, GRID / 2), 0, near.pr.L) / near.pr.L,
+      ...(type === 'door' ? { swing: near.pr.off >= 0 } : {}),
+    };
+  }
+
+  placeOpening(p) {
+    const g = this.openingGhost(p);
+    if (!g) { this.app.flash('Click on a wall to place a ' + this.app.tool); return; }
+    const op = { ...g, id: uid() };
+    this.model.data.openings.push(op);
+    this.model.commit();
+  }
+
+  placeItem(p, e) {
+    const g = e.altKey ? 0.001 : GRID / 2;
+    const it = makeItem(this.app.placeType, snapTo(p.x, g), snapTo(p.y, g), this.app.placeRot);
+    if (it.type === 'stair') it.h = this.model.data.settings.wallHeight;
+    this.model.data.items.push(it);
+    this.model.commit();
+  }
+
+  // ---- drawing ----------------------------------------------------------
+
+  draw() {
+    const ctx = this.ctx;
+    const dpr = window.devicePixelRatio || 1;
+    const W = this.canvas.clientWidth, H = this.canvas.clientHeight;
+    if (!W || !H) return;
+    const d = this.model.data;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = PAPER;
+    ctx.fillRect(0, 0, W, H);
+    this.drawGrid(W, H);
+
+    ctx.save();
+    ctx.translate(this.ox, this.oy);
+    ctx.scale(this.scale, this.scale);
+    ctx.lineJoin = 'round';
+
+    // Rooms
+    for (const r of this.app.rooms) {
+      ctx.beginPath();
+      r.poly.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+      ctx.closePath();
+      ctx.fillStyle = '#efe7d6';
+      ctx.fill();
+    }
+
+    // Rugs first so walls and furniture sit on top of them.
+    for (const it of d.items) if (CATALOG[it.type]?.flat) this.drawItem(it);
+
+    // Walls
+    ctx.fillStyle = WALL;
+    for (const w of d.walls) this.pathPoly(wallPolygon(w, d.walls)), ctx.fill();
+
+    for (const op of d.openings) this.drawOpening(op);
+    for (const it of d.items) if (!CATALOG[it.type]?.flat) this.drawItem(it);
+
+    this.drawSelection();
+    this.drawToolPreview();
+    ctx.restore();
+
+    this.drawLabels();
+  }
+
+  pathPoly(poly) {
+    const ctx = this.ctx;
+    ctx.beginPath();
+    poly.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+    ctx.closePath();
+  }
+
+  drawGrid(W, H) {
+    const ctx = this.ctx;
+    const steps = this.scale > 110 ? [0.1, 1] : this.scale > 28 ? [0.5, 1] : [1, 5];
+    steps.forEach((step, i) => {
+      ctx.strokeStyle = i ? 'rgba(60,70,90,0.16)' : 'rgba(60,70,90,0.07)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      const x0 = Math.floor(-this.ox / this.scale / step) * step;
+      for (let x = x0; x * this.scale + this.ox < W; x += step) {
+        const sx = Math.round(x * this.scale + this.ox) + 0.5;
+        ctx.moveTo(sx, 0); ctx.lineTo(sx, H);
+      }
+      const y0 = Math.floor(-this.oy / this.scale / step) * step;
+      for (let y = y0; y * this.scale + this.oy < H; y += step) {
+        const sy = Math.round(y * this.scale + this.oy) + 0.5;
+        ctx.moveTo(0, sy); ctx.lineTo(W, sy);
+      }
+      ctx.stroke();
+    });
+  }
+
+  drawOpening(op, alpha = 1) {
+    const w = this.model.wall(op.wall);
+    if (!w) return;
+    const ctx = this.ctx;
+    const f = wallFrame(w);
+    const sp = openingSpan(op, w);
+    const t = w.thickness;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(w.a.x, w.a.y);
+    ctx.rotate(f.ang);
+    ctx.fillStyle = '#fdfcf9';
+    ctx.fillRect(sp.x0, -t / 2 - this.px(0.5), sp.width, t + this.px(1));
+    ctx.strokeStyle = WALL;
+    ctx.lineWidth = this.px(1.4);
+    if (op.type === 'door') {
+      const dir = op.flip ? -1 : 1;
+      const s = op.swing ? 1 : -1;
+      const hx = op.flip ? sp.x1 : sp.x0;
+      ctx.beginPath();
+      ctx.moveTo(sp.x0, -t / 2); ctx.lineTo(sp.x0, t / 2);
+      ctx.moveTo(sp.x1, -t / 2); ctx.lineTo(sp.x1, t / 2);
+      ctx.stroke();
+      ctx.lineWidth = this.px(2.2);
+      ctx.beginPath();
+      ctx.moveTo(hx, 0); ctx.lineTo(hx, s * sp.width);
+      ctx.stroke();
+      ctx.lineWidth = this.px(1);
+      ctx.setLineDash([this.px(4), this.px(3)]);
+      ctx.beginPath();
+      ctx.arc(hx, 0, sp.width, dir > 0 ? 0 : Math.PI, (s * Math.PI) / 2, dir * s < 0);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    } else {
+      ctx.fillStyle = '#d8ecf5';
+      ctx.fillRect(sp.x0, -t / 2, sp.width, t);
+      ctx.strokeRect(sp.x0, -t / 2, sp.width, t);
+      ctx.beginPath();
+      ctx.moveTo(sp.x0, 0); ctx.lineTo(sp.x1, 0);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  drawItem(it, alpha = 1) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(it.x, it.y);
+    ctx.rotate((it.rot * Math.PI) / 180);
+    drawPartsTopDown(ctx, itemParts(it), this.px(1), alpha);
+    if (it.type === 'stair') {
+      // Arrow pointing up the flight.
+      const y0 = it.d / 2 - 0.12, y1 = -it.d / 2 + 0.2, a = Math.min(0.18, it.w / 4);
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = '#30343a';
+      ctx.lineWidth = this.px(1.5);
+      ctx.beginPath();
+      ctx.moveTo(0, y0); ctx.lineTo(0, y1);
+      ctx.moveTo(-a, y1 + a); ctx.lineTo(0, y1); ctx.lineTo(a, y1 + a);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  drawSelection() {
+    const sel = this.app.selection;
+    if (!sel) return;
+    const ctx = this.ctx;
+    ctx.strokeStyle = ACCENT;
+    ctx.fillStyle = '#fff';
+    ctx.lineWidth = this.px(2);
+    const handle = (p) => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, this.px(5.5), 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    };
+    if (sel.kind === 'wall') {
+      const w = this.model.wall(sel.id);
+      if (!w) return;
+      this.pathPoly(wallPolygon(w, this.model.data.walls));
+      ctx.fillStyle = 'rgba(47,125,246,0.35)';
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff';
+      handle(w.a); handle(w.b);
+    } else if (sel.kind === 'opening') {
+      const op = this.model.opening(sel.id);
+      const w = op && this.model.wall(op.wall);
+      if (!w) return;
+      const sp = openingSpan(op, w);
+      ctx.save();
+      ctx.translate(w.a.x, w.a.y);
+      ctx.rotate(wallFrame(w).ang);
+      ctx.fillStyle = 'rgba(47,125,246,0.25)';
+      const m = this.px(3);
+      ctx.fillRect(sp.x0 - m, -w.thickness / 2 - m, sp.width + 2 * m, w.thickness + 2 * m);
+      ctx.strokeRect(sp.x0 - m, -w.thickness / 2 - m, sp.width + 2 * m, w.thickness + 2 * m);
+      ctx.restore();
+    } else if (sel.kind === 'item') {
+      const it = this.model.item(sel.id);
+      if (!it) return;
+      ctx.save();
+      ctx.translate(it.x, it.y);
+      ctx.rotate((it.rot * Math.PI) / 180);
+      const m = this.px(4);
+      ctx.setLineDash([this.px(5), this.px(4)]);
+      ctx.strokeRect(-it.w / 2 - m, -it.d / 2 - m, it.w + 2 * m, it.d + 2 * m);
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(0, -it.d / 2 - m); ctx.lineTo(0, -it.d / 2 - this.px(22));
+      ctx.stroke();
+      ctx.restore();
+      handle(this.rotateHandle(it));
+    }
+  }
+
+  drawToolPreview() {
+    const ctx = this.ctx;
+    const app = this.app;
+    const c = this.cursor;
+    if (!c || this.drag) return;
+    if (app.tool === 'wall') {
+      const st = this.model.data.settings;
+      if (this.wallStart && Math.hypot(c.x - this.wallStart.x, c.y - this.wallStart.y) > 0.01) {
+        const ghost = { id: 'ghost', a: this.wallStart, b: c, thickness: st.wallThickness };
+        this.pathPoly(wallPolygon(ghost, []));
+        ctx.fillStyle = 'rgba(47,125,246,0.45)';
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, this.px(c.kind === 'end' ? 7 : 4.5), 0, Math.PI * 2);
+      ctx.fillStyle = c.kind === 'grid' || c.kind === 'free' ? ACCENT : '#f08a24';
+      ctx.fill();
+    } else if (app.tool === 'door' || app.tool === 'window') {
+      const g = this.openingGhost(c);
+      if (g) {
+        // Temporarily resolve the ghost against its wall without touching the model.
+        this.drawOpening(g, 0.75);
+      }
+    } else if (app.tool === 'place') {
+      const it = makeItem(app.placeType, snapTo(c.x, GRID / 2), snapTo(c.y, GRID / 2), app.placeRot);
+      this.drawItem(it, 0.6);
+    }
+  }
+
+  pill(text, p, { color = '#fff', bg = 'rgba(40,46,56,0.88)', size = 11 } = {}) {
+    const ctx = this.ctx;
+    const s = this.toScreen(p);
+    ctx.font = `600 ${size}px system-ui, sans-serif`;
+    const w = ctx.measureText(text).width + 10;
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.roundRect(s.x - w / 2, s.y - size / 2 - 4, w, size + 8, 4);
+    ctx.fill();
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, s.x, s.y + 0.5);
+  }
+
+  drawLabels() {
+    const d = this.model.data;
+    const ctx = this.ctx;
+    // Room areas
+    if (this.scale > 22) {
+      for (const r of this.app.rooms) {
+        this.pill(r.area.toFixed(1) + ' m²', polygonCentroid(r.poly), { bg: 'rgba(255,253,247,0.9)', color: '#6b5a36', size: 11 });
+      }
+    }
+    // Wall lengths
+    const sel = this.app.selection;
+    for (const w of d.walls) {
+      const selected = sel?.kind === 'wall' && sel.id === w.id;
+      if (!selected && !(this.showDims && this.scale > 30)) continue;
+      const f = wallFrame(w);
+      if (f.L * this.scale < 46) continue;
+      const off = w.thickness / 2 + this.px(13);
+      const mid = { x: (w.a.x + w.b.x) / 2 - f.n.x * off, y: (w.a.y + w.b.y) / 2 - f.n.y * off };
+      this.pill(f.L.toFixed(2) + ' m', mid, selected ? { bg: ACCENT } : { bg: 'rgba(247,245,240,0.85)', color: '#5b6370', size: 10 });
+    }
+    // Live length while drawing
+    if (this.app.tool === 'wall' && this.wallStart && this.cursor) {
+      const a = this.wallStart, c = this.cursor;
+      const L = Math.hypot(c.x - a.x, c.y - a.y);
+      if (L > 0.01) {
+        const deg = Math.round((Math.atan2(-(c.y - a.y), c.x - a.x) * 180) / Math.PI);
+        this.pill(`${L.toFixed(2)} m  ·  ${((deg % 360) + 360) % 360}°`, { x: (a.x + c.x) / 2, y: (a.y + c.y) / 2 - this.px(18) }, { bg: ACCENT });
+      }
+    }
+  }
+}

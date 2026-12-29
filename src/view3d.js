@@ -1,0 +1,330 @@
+// 3D view: rebuilds a three.js scene from the plan whenever the model changes.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { wallFrame, wallExtensions, openingSpan } from './geometry.js';
+import { itemParts } from './catalog.js';
+
+const FRAME = 0.05; // door / window frame section
+
+export class View3D {
+  constructor(container, app) {
+    this.container = container;
+    this.app = app;
+    this.model = app.model;
+    this.dirty = true;
+    this.framed = false;
+    this.materials = new Map();
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    container.appendChild(renderer.domElement);
+    this.renderer = renderer;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#cfe2f3');
+    scene.fog = new THREE.Fog('#cfe2f3', 60, 160);
+    this.scene = scene;
+
+    this.camera = new THREE.PerspectiveCamera(45, 1, 0.1, 400);
+    this.camera.position.set(14, 14, 18);
+    this.controls = new OrbitControls(this.camera, renderer.domElement);
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = 0.1;
+    this.controls.maxPolarAngle = Math.PI / 2 - 0.03;
+    this.controls.minDistance = 1.5;
+    this.controls.maxDistance = 120;
+
+    scene.add(new THREE.HemisphereLight('#ffffff', '#8a8f80', 1.5));
+    const sun = new THREE.DirectionalLight('#fff4e0', 2.6);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.bias = -0.0004;
+    sun.shadow.normalBias = 0.03;
+    scene.add(sun, sun.target);
+    this.sun = sun;
+
+    const ground = new THREE.Mesh(
+      new THREE.CircleGeometry(200, 64).rotateX(-Math.PI / 2),
+      new THREE.MeshStandardMaterial({ color: '#a3b58c', roughness: 1 }),
+    );
+    ground.position.y = -0.03;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    this.floorMat = new THREE.MeshStandardMaterial({ map: plankTexture(), roughness: 0.75, side: THREE.DoubleSide });
+    this.glassMat = new THREE.MeshStandardMaterial({ color: '#bfe3f2', transparent: true, opacity: 0.32, roughness: 0.05, metalness: 0.1, side: THREE.DoubleSide });
+
+    this.root = new THREE.Group();
+    scene.add(this.root);
+
+    new ResizeObserver(() => this.resize()).observe(container);
+    this.model.on(() => { this.dirty = true; });
+    renderer.setAnimationLoop(() => this.frame());
+  }
+
+  resize() {
+    const w = this.container.clientWidth, h = this.container.clientHeight;
+    if (!w || !h) return;
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+  }
+
+  frame() {
+    if (!this.container.clientWidth) return; // hidden in plan-only mode
+    if (this.dirty) { this.rebuild(); this.dirty = false; }
+    this.controls.update();
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  mat(color, opacity) {
+    const key = color + (opacity ?? '');
+    if (!this.materials.has(key)) {
+      this.materials.set(key, new THREE.MeshStandardMaterial({
+        color, roughness: 0.8, ...(opacity ? { transparent: true, opacity, roughness: 0.1 } : {}),
+      }));
+    }
+    return this.materials.get(key);
+  }
+
+  box(parent, w, h, d, x, y, z, material, shadow = true) {
+    if (w < 1e-4 || h < 1e-4 || d < 1e-4) return null;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+    m.position.set(x, y, z);
+    m.userData.layer = this.layer;
+    m.castShadow = shadow;
+    m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+
+  rebuild() {
+    const root = this.root;
+    root.traverse((o) => o.geometry?.dispose());
+    root.clear();
+    const d = this.model.data;
+    const wallMat = this.mat('#f1eee8');
+
+    // Floors, one per detected room
+    for (const r of this.app.rooms) {
+      const shape = new THREE.Shape(r.poly.map((p) => new THREE.Vector2(p.x, p.y)));
+      const floor = new THREE.Mesh(new THREE.ShapeGeometry(shape).rotateX(Math.PI / 2), this.floorMat);
+      floor.position.y = 0.012;
+      floor.userData.layer = 'FLOORS';
+      floor.receiveShadow = true;
+      root.add(floor);
+    }
+
+    for (const w of d.walls) {
+      const f = wallFrame(w);
+      if (f.L < 0.01) continue;
+      const g = new THREE.Group();
+      g.position.set(w.a.x, 0, w.a.y);
+      g.rotation.y = -f.ang; // local +x runs along the wall, local +z is the plan normal
+      root.add(g);
+      const [ea, eb] = wallExtensions(w, d.walls);
+      this.layer = 'WALLS';
+      const H = w.height, T = w.thickness;
+      const piece = (x0, x1, y0, y1) => this.box(g, x1 - x0, y1 - y0, T, (x0 + x1) / 2, (y0 + y1) / 2, 0, wallMat);
+
+      const ops = d.openings.filter((o) => o.wall === w.id)
+        .map((o) => ({ o, sp: openingSpan(o, w) }))
+        .sort((a, b) => a.sp.x0 - b.sp.x0);
+      let cursor = -ea;
+      for (const { o, sp } of ops) {
+        const x0 = Math.max(sp.x0, cursor);
+        if (sp.x1 <= x0) continue; // fully overlapped by the previous opening
+        const bottom = o.type === 'window' ? Math.min(o.sill, H - 0.1) : 0;
+        const top = Math.min(bottom + o.height, H);
+        piece(cursor, x0, 0, H);
+        piece(x0, sp.x1, 0, bottom);
+        piece(x0, sp.x1, top, H);
+        this.layer = o.type === 'door' ? 'DOORS' : 'WINDOWS';
+        if (o.type === 'door') this.buildDoor(g, o, x0, sp.x1, top, T);
+        else this.buildWindow(g, x0, sp.x1, bottom, top, T);
+        this.layer = 'WALLS';
+        cursor = sp.x1;
+      }
+      piece(cursor, f.L + eb, 0, H);
+    }
+
+    for (const it of d.items) {
+      const g = new THREE.Group();
+      g.position.set(it.x, 0, it.y);
+      g.rotation.y = (-it.rot * Math.PI) / 180;
+      this.layer = it.type === 'stair' ? 'STAIRS' : 'FURNITURE';
+      for (const p of itemParts(it)) {
+        const material = this.mat(p.c, p.op);
+        let mesh;
+        if (p.s === 'box') {
+          mesh = this.box(g, p.w, p.h, p.d, p.x, p.z + p.h / 2, p.y, material, !p.op);
+        } else if (p.s === 'cyl') {
+          mesh = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r, p.h, 28), material);
+          mesh.position.set(p.x, p.z + p.h / 2, p.y);
+          g.add(mesh);
+        } else {
+          mesh = new THREE.Mesh(new THREE.SphereGeometry(p.r, 20, 14), material);
+          mesh.position.set(p.x, p.z + p.r, p.y);
+          g.add(mesh);
+        }
+        if (mesh) { mesh.userData.layer = this.layer; mesh.castShadow = !p.op; mesh.receiveShadow = true; }
+      }
+      root.add(g);
+    }
+
+    this.updateSun();
+    if (!this.framed && (d.walls.length || d.items.length)) { this.resize(); this.frameView('iso'); this.framed = true; }
+  }
+
+  buildDoor(g, o, x0, x1, top, T) {
+    const frame = this.mat('#8a6a4c');
+    const leafMat = this.mat('#c79a6b');
+    const depth = T + 0.03;
+    this.box(g, FRAME, top, depth, x0 + FRAME / 2, top / 2, 0, frame);
+    this.box(g, FRAME, top, depth, x1 - FRAME / 2, top / 2, 0, frame);
+    this.box(g, x1 - x0 - 2 * FRAME, FRAME, depth, (x0 + x1) / 2, top - FRAME / 2, 0, frame);
+
+    const dir = o.flip ? -1 : 1;
+    const s = o.swing ? 1 : -1;
+    const lw = x1 - x0 - 2 * FRAME, lh = top - FRAME - 0.01;
+    const pivot = new THREE.Group();
+    pivot.position.set(o.flip ? x1 - FRAME : x0 + FRAME, 0, s * (T / 2 - 0.02));
+    pivot.rotation.y = (-s * dir * (o.open ?? 0) * Math.PI) / 180;
+    g.add(pivot);
+    this.box(pivot, lw, lh, 0.04, (dir * lw) / 2, lh / 2 + 0.005, 0, leafMat);
+    const steel = this.mat('#9aa0a8');
+    for (const side of [-1, 1]) {
+      this.box(pivot, 0.12, 0.02, 0.02, dir * (lw - 0.1), 1.0, side * 0.05, steel);
+      this.box(pivot, 0.02, 0.02, 0.05, dir * (lw - 0.05), 1.0, side * 0.035, steel);
+    }
+  }
+
+  buildWindow(g, x0, x1, bottom, top, T) {
+    const frame = this.mat('#fafafa');
+    const depth = Math.min(T, 0.1);
+    const w = x1 - x0, h = top - bottom, cx = (x0 + x1) / 2;
+    this.box(g, w, FRAME, depth, cx, bottom + FRAME / 2, 0, frame);
+    this.box(g, w, FRAME, depth, cx, top - FRAME / 2, 0, frame);
+    this.box(g, FRAME, h - 2 * FRAME, depth, x0 + FRAME / 2, bottom + h / 2, 0, frame);
+    this.box(g, FRAME, h - 2 * FRAME, depth, x1 - FRAME / 2, bottom + h / 2, 0, frame);
+    const panes = Math.max(1, Math.round(w / 0.9));
+    for (let i = 1; i < panes; i++) {
+      this.box(g, FRAME * 0.8, h - 2 * FRAME, depth, x0 + (w * i) / panes, bottom + h / 2, 0, frame);
+    }
+    this.box(g, w - 2 * FRAME, h - 2 * FRAME, 0.012, cx, bottom + h / 2, 0, this.glassMat, false);
+    this.box(g, w + 0.08, 0.03, T + 0.08, cx, bottom - 0.015, 0, frame); // sill board
+  }
+
+  bounds() {
+    const b = new THREE.Box3();
+    for (const w of this.model.data.walls) {
+      b.expandByPoint(new THREE.Vector3(w.a.x, 0, w.a.y));
+      b.expandByPoint(new THREE.Vector3(w.b.x, w.height, w.b.y));
+    }
+    for (const it of this.model.data.items) b.expandByPoint(new THREE.Vector3(it.x, it.h, it.y));
+    if (b.isEmpty()) b.set(new THREE.Vector3(0, 0, 0), new THREE.Vector3(10, 2.7, 8));
+    return b;
+  }
+
+  updateSun() {
+    const b = this.bounds();
+    const c = b.getCenter(new THREE.Vector3());
+    const r = Math.max(8, b.getSize(new THREE.Vector3()).length() * 0.6);
+    this.sun.position.set(c.x - r * 0.7, r * 1.5, c.z + r * 0.9);
+    this.sun.target.position.set(c.x, 0, c.z);
+    const cam = this.sun.shadow.camera;
+    cam.left = -r; cam.right = r; cam.top = r; cam.bottom = -r;
+    cam.near = 0.5; cam.far = r * 4;
+    cam.updateProjectionMatrix();
+  }
+
+  /** Move the camera to a preset looking at the whole building. */
+  frameView(kind) {
+    const b = this.bounds();
+    const c = b.getCenter(new THREE.Vector3());
+    // Distance at which the bounding sphere fits both the vertical and horizontal field of view.
+    const radius = Math.max(b.getSize(new THREE.Vector3()).length() / 2, 3);
+    const vfov = (this.camera.fov * Math.PI) / 360;
+    const hfov = Math.atan(Math.tan(vfov) * this.camera.aspect);
+    const dist = (radius / Math.sin(Math.min(vfov, hfov))) * 0.92;
+    const dir = kind === 'top' ? new THREE.Vector3(0, 1, 0.001)
+      : kind === 'front' ? new THREE.Vector3(0, 0.25, 1)
+      : new THREE.Vector3(0.5, 0.85, 0.85);
+    this.controls.target.set(c.x, 0.6, c.z);
+    this.camera.position.copy(this.controls.target).addScaledVector(dir.normalize(), dist);
+    this.controls.update();
+  }
+
+  /**
+   * Render the current camera to an image at a chosen size (0 = on-screen size).
+   * The renderer is resized for one frame, with a sharper shadow map, then restored.
+   */
+  renderImage(width = 0, type = 'image/png') {
+    if (!width) return this.snapshot(type).url;
+    const r = this.renderer;
+    const height = Math.round((width * 9) / 16);
+    const size = r.getSize(new THREE.Vector2());
+    const ratio = r.getPixelRatio();
+    const aspect = this.camera.aspect;
+    const shadow = this.sun.shadow;
+    const setShadow = (n) => { shadow.mapSize.set(n, n); shadow.map?.dispose(); shadow.map = null; };
+    if (this.dirty) { this.rebuild(); this.dirty = false; }
+    try {
+      r.setPixelRatio(1);
+      r.setSize(width, height, false);
+      this.camera.aspect = width / height;
+      this.camera.updateProjectionMatrix();
+      setShadow(4096);
+      r.render(this.scene, this.camera);
+      return r.domElement.toDataURL(type, 0.92);
+    } finally {
+      setShadow(2048);
+      r.setPixelRatio(ratio);
+      r.setSize(size.x, size.y, false);
+      this.camera.aspect = aspect;
+      this.camera.updateProjectionMatrix();
+      r.render(this.scene, this.camera);
+    }
+  }
+
+  snapshot(type = 'image/png') {
+    if (this.dirty) { this.rebuild(); this.dirty = false; }
+    this.renderer.render(this.scene, this.camera);
+    const el = this.renderer.domElement;
+    return { url: el.toDataURL(type, 0.92), aspect: el.width / Math.max(1, el.height) };
+  }
+}
+
+/** Procedural timber floor so rooms do not look flat. One tile covers 2 m. */
+function plankTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const g = c.getContext('2d');
+  const rows = 10, rh = 512 / rows;
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let r = 0; r < rows; r++) {
+    let x = -rnd() * 300;
+    while (x < 512) {
+      const len = 220 + rnd() * 200;
+      const l = 62 + rnd() * 10;
+      g.fillStyle = `hsl(${28 + rnd() * 6}, 38%, ${l}%)`;
+      g.fillRect(x, r * rh, len, rh);
+      g.fillStyle = 'rgba(60,35,15,0.35)';
+      g.fillRect(x, r * rh, 1.5, rh);
+      x += len;
+    }
+    g.fillStyle = 'rgba(60,35,15,0.35)';
+    g.fillRect(0, r * rh, 512, 1.5);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(0.5, 0.5);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}

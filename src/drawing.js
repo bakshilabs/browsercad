@@ -1,0 +1,271 @@
+// Elevation and section drawings, generated from the live 3D scene by projecting
+// every solid onto a vertical plane and painting faces far-to-near (hidden-line look).
+// Output is the same primitive list the plan export uses: metres, x right, y down.
+import * as THREE from 'three';
+import { arcPoints } from './export.js';
+
+export const ELEVATIONS = {
+  south: { name: 'South elevation', v: { x: 0, y: -1 } },
+  north: { name: 'North elevation', v: { x: 0, y: 1 } },
+  east: { name: 'East elevation', v: { x: -1, y: 0 } },
+  west: { name: 'West elevation', v: { x: 1, y: 0 } },
+};
+
+const INK = '#2b2f36';
+const WHITE = new THREE.Color('#ffffff');
+const BOX_FACES = [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]];
+const BOX_EDGES = [];
+for (let i = 0; i < 8; i++) for (const bit of [1, 2, 4]) if (!(i & bit)) BOX_EDGES.push([i, i | bit]);
+
+function hull(points) {
+  const p = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
+  if (p.length < 3) return p;
+  const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const half = (list) => {
+    const h = [];
+    for (const q of list) {
+      while (h.length >= 2 && cross(h[h.length - 2], h[h.length - 1], q) <= 1e-12) h.pop();
+      h.push(q);
+    }
+    h.pop();
+    return h;
+  };
+  return [...half(p), ...half(p.reverse())];
+}
+
+/** Keep the part of a polygon at or beyond the cut plane (d >= 0). */
+function clip(poly) {
+  const out = [];
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length];
+    if (a.d >= 0) out.push(a);
+    if ((a.d >= 0) !== (b.d >= 0)) {
+      const t = a.d / (a.d - b.d);
+      out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, d: 0 });
+    }
+  }
+  return out;
+}
+
+/**
+ * Project the scene. `v` is the horizontal view direction in plan coordinates and
+ * `origin` a plan point on the picture plane; with `cut`, everything in front of
+ * that plane is removed and solids crossing it are shown as cut (poché).
+ */
+export function projectScene(root, { origin, v, cut = false }) {
+  const r = { x: -v.y, y: v.x };
+  const P = (p) => ({
+    x: (p.x - origin.x) * r.x + (p.z - origin.y) * r.y,
+    y: -p.y,
+    d: (p.x - origin.x) * v.x + (p.z - origin.y) * v.y,
+  });
+  const faces = [];
+  const cuts = [];
+  const tmp = new THREE.Vector3();
+  const depth = (pts) => pts.reduce((s, q) => s + q.d, 0) / pts.length;
+  const addFace = (pts, style, holes) => {
+    if (cut) pts = clip(pts);
+    if (pts.length < 3) return;
+    if (holes) holes = holes.map((h) => (cut ? clip(h) : h)).filter((h) => h.length >= 3);
+    faces.push({ d: depth(pts), prim: { t: 'poly', pts, holes, ink: INK, ...style } });
+  };
+
+  root.updateMatrixWorld(true);
+  root.traverse((mesh) => {
+    if (!mesh.isMesh) return;
+    const g = mesh.geometry, par = g.parameters;
+    const wallish = mesh.userData.layer === 'WALLS';
+    const glass = mesh.material.transparent;
+    const fill = glass ? '#dcedf5' : wallish ? '#f6f3ec' : '#' + mesh.material.color.clone().lerp(WHITE, 0.55).getHexString();
+    const cutFill = wallish ? '#3b4048' : '#a9aeb6';
+    const style = { fill, lw: wallish ? 1.3 : 0.8, layer: mesh.userData.layer };
+
+    if (g.type === 'BoxGeometry') {
+      const c = [];
+      for (let i = 0; i < 8; i++) {
+        tmp.set(((i & 4 ? 1 : -1) * par.width) / 2, ((i & 2 ? 1 : -1) * par.height) / 2, ((i & 1 ? 1 : -1) * par.depth) / 2);
+        c.push(P(tmp.applyMatrix4(mesh.matrixWorld)));
+      }
+      if (cut && c.every((q) => q.d < 0)) return;
+      const centre = { x: 0, y: 0, d: 0 };
+      for (const q of c) { centre.x += q.x / 8; centre.y += q.y / 8; centre.d += q.d / 8; }
+      BOX_FACES.forEach((idx, fi) => {
+        if (mesh.userData.wallPiece && fi >= 4) return; // drawn as one face per wall, below
+        const pts = idx.map((i) => c[i]);
+        const fd = depth(pts) - centre.d;
+        if (fd < -1e-5) addFace(pts, style);
+      });
+      if (cut && c.some((q) => q.d < 0)) {
+        const pts = [];
+        for (const [i, j] of BOX_EDGES) {
+          const a = c[i], b = c[j];
+          if ((a.d >= 0) !== (b.d >= 0)) {
+            const t = a.d / (a.d - b.d);
+            pts.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+          }
+        }
+        const h = hull(pts);
+        if (h.length >= 3) cuts.push({ t: 'poly', pts: h, fill: cutFill, ink: INK, lw: 1.6, layer: mesh.userData.layer });
+      }
+    } else if (g.type === 'CylinderGeometry' || g.type === 'SphereGeometry') {
+      const c = P(mesh.getWorldPosition(tmp));
+      const rad = g.type === 'SphereGeometry' ? par.radius : par.radiusTop;
+      if (cut && c.d < -rad) return;
+      const crossing = cut && Math.abs(c.d) < rad;
+      const k = crossing ? Math.sqrt(rad * rad - c.d * c.d) : rad;
+      const st = crossing ? { fill: cutFill, ink: INK, lw: 1.6, layer: mesh.userData.layer } : { ...style, ink: INK };
+      let prim;
+      if (g.type === 'SphereGeometry') prim = { t: 'circle', c: { x: c.x, y: c.y }, r: k, ...st };
+      else {
+        const hh = par.height / 2;
+        prim = { t: 'poly', pts: [{ x: c.x - k, y: c.y - hh }, { x: c.x + k, y: c.y - hh }, { x: c.x + k, y: c.y + hh }, { x: c.x - k, y: c.y + hh }], ...st };
+      }
+      if (crossing) cuts.push(prim); else faces.push({ d: c.d - rad, prim });
+    }
+  });
+
+  // Each wall side as a single face with the openings as holes, so there are no seams.
+  for (const g of root.children) {
+    const wf = g.userData.wallFaces;
+    if (!wf) continue;
+    for (const sz of [-1, 1]) {
+      const n = tmp.set(0, 0, sz).transformDirection(g.matrixWorld);
+      if (n.x * v.x + n.z * v.y > -1e-6) continue;
+      const z = (sz * wf.T) / 2;
+      const rect = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => P(tmp.set(x, y, z).applyMatrix4(g.matrixWorld)));
+      addFace(rect(wf.x0, wf.x1, 0, wf.H), { fill: '#f6f3ec', lw: 1.3, layer: 'WALLS' }, wf.holes.map((h) => rect(h.x0, h.x1, h.y0, h.y1)));
+    }
+  }
+
+  faces.sort((a, b) => b.d - a.d);
+  const prims = [...faces.map((f) => f.prim), ...cuts];
+  let x0 = Infinity, x1 = -Infinity;
+  for (const p of prims) for (const q of p.pts ?? [{ x: p.c.x - p.r }, { x: p.c.x + p.r }]) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); }
+  if (Number.isFinite(x0)) prims.push({ t: 'line', a: { x: x0 - 1.2, y: 0 }, b: { x: x1 + 1.2, y: 0 }, ink: INK, lw: 2.4, layer: 'WALLS' });
+  return prims;
+}
+
+/** Paint primitives on a canvas whose transform is already in metres; px = metres per pixel. */
+export function drawPrims(ctx, prims, px) {
+  ctx.lineJoin = 'round';
+  const path = (pts) => { pts.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); };
+  for (const p of prims) {
+    ctx.lineWidth = (p.lw ?? 1) * px;
+    ctx.strokeStyle = p.ink ?? '#30343a';
+    ctx.setLineDash(p.dash ? p.dash.map((n) => n * px) : []);
+    if (p.t === 'poly') {
+      ctx.beginPath();
+      path(p.pts); ctx.closePath();
+      for (const h of p.holes ?? []) { path(h); ctx.closePath(); }
+      if (p.fill) { ctx.fillStyle = p.fill; ctx.fill('evenodd'); }
+      if (p.stroke !== false) ctx.stroke();
+    } else if (p.t === 'line') {
+      ctx.beginPath(); ctx.moveTo(p.a.x, p.a.y); ctx.lineTo(p.b.x, p.b.y); ctx.stroke();
+    } else if (p.t === 'circle') {
+      ctx.beginPath(); ctx.arc(p.c.x, p.c.y, p.r, 0, Math.PI * 2);
+      if (p.fill) { ctx.fillStyle = p.fill; ctx.fill(); }
+      ctx.stroke();
+    } else if (p.t === 'arc') {
+      ctx.setLineDash([4 * px, 3 * px]);
+      ctx.beginPath(); path(arcPoints(p)); ctx.stroke();
+    } else if (p.t === 'text') {
+      ctx.save();
+      ctx.translate(p.p.x, p.p.y);
+      ctx.rotate(p.rot ?? 0);
+      ctx.scale(px, px);
+      ctx.font = `${p.bold ? 600 : 400} ${Math.max(9, p.h / px)}px system-ui, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = p.ink ?? '#30343a';
+      ctx.fillText(p.text, 0, 0);
+      ctx.restore();
+    }
+  }
+  ctx.setLineDash([]);
+}
+
+export function primsExtent(prims) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const grow = (p, pad = 0) => { x0 = Math.min(x0, p.x - pad); y0 = Math.min(y0, p.y - pad); x1 = Math.max(x1, p.x + pad); y1 = Math.max(y1, p.y + pad); };
+  for (const p of prims) {
+    if (p.t === 'line') { grow(p.a); grow(p.b); }
+    else if (p.t === 'poly') p.pts.forEach((q) => grow(q));
+    else if (p.t === 'circle' || p.t === 'arc') grow(p.c, p.r);
+    else if (p.t === 'text') grow(p.p, 0.3);
+  }
+  return Number.isFinite(x0) ? { x0, y0, x1, y1 } : { x0: 0, y0: -3, x1: 10, y1: 0 };
+}
+
+/** Pan/zoom viewer for a generated drawing, shown over the 3D pane. */
+export class DrawingView {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.prims = [];
+    this.title = '';
+    this.scale = 40; this.ox = 0; this.oy = 0;
+    this.needsFit = true;
+    new ResizeObserver(() => this.resize()).observe(canvas);
+    let drag = null;
+    canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, ox: this.ox, oy: this.oy }; });
+    canvas.addEventListener('pointermove', (e) => { if (!drag) return; this.ox = drag.ox + e.clientX - drag.x; this.oy = drag.oy + e.clientY - drag.y; this.draw(); });
+    canvas.addEventListener('pointerup', () => { drag = null; });
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const r = canvas.getBoundingClientRect();
+      const mx = e.clientX - r.left, my = e.clientY - r.top;
+      const k = Math.exp(-e.deltaY * 0.0015);
+      const ns = Math.max(5, Math.min(800, this.scale * k));
+      this.ox = mx - ((mx - this.ox) * ns) / this.scale;
+      this.oy = my - ((my - this.oy) * ns) / this.scale;
+      this.scale = ns;
+      this.draw();
+    }, { passive: false });
+  }
+
+  set(prims, title, refit) {
+    this.prims = prims;
+    this.title = title;
+    if (refit) this.needsFit = true;
+    this.draw();
+  }
+
+  resize() {
+    const dpr = window.devicePixelRatio || 1;
+    const { clientWidth: w, clientHeight: h } = this.canvas;
+    if (!w || !h) return;
+    this.canvas.width = Math.round(w * dpr);
+    this.canvas.height = Math.round(h * dpr);
+    this.draw();
+  }
+
+  fit() {
+    const { clientWidth: w, clientHeight: h } = this.canvas;
+    if (!w || !h) return;
+    const e = primsExtent(this.prims);
+    this.scale = Math.max(5, Math.min((w - 80) / Math.max(e.x1 - e.x0, 1), (h - 140) / Math.max(e.y1 - e.y0, 1), 300));
+    this.ox = w / 2 - ((e.x0 + e.x1) / 2) * this.scale;
+    this.oy = h / 2 + 10 - ((e.y0 + e.y1) / 2) * this.scale;
+    this.needsFit = false;
+    this.draw();
+  }
+
+  draw() {
+    const { clientWidth: w, clientHeight: h } = this.canvas;
+    if (!w || !h) return;
+    if (this.needsFit) { this.fit(); return; }
+    const ctx = this.ctx, dpr = window.devicePixelRatio || 1;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#fbfaf7';
+    ctx.fillRect(0, 0, w, h);
+    ctx.save();
+    ctx.translate(this.ox, this.oy);
+    ctx.scale(this.scale, this.scale);
+    drawPrims(ctx, this.prims, 1 / this.scale);
+    ctx.restore();
+    ctx.fillStyle = '#30343a';
+    ctx.font = '600 14px system-ui, sans-serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText(this.title, 16, 52);
+  }
+}

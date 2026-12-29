@@ -1,0 +1,201 @@
+// Document model: plain JSON data plus undo/redo and change notification.
+import { CATALOG } from './catalog.js';
+
+const STORAGE_KEY = 'browsercad.project.v1';
+
+let counter = 0;
+export const uid = () => 'e' + Date.now().toString(36) + (counter++).toString(36);
+
+export const emptyProject = () => ({
+  version: 1,
+  settings: { name: 'Untitled house', wallHeight: 2.7, wallThickness: 0.2 },
+  walls: [],
+  openings: [],
+  items: [],
+});
+
+export function makeItem(type, x, y, rot = 0, over = {}) {
+  const def = CATALOG[type];
+  return { id: uid(), type, x, y, rot, w: def.w, d: def.d, h: def.h, ...over };
+}
+
+export const OPENING_DEFAULTS = {
+  door: { width: 0.9, height: 2.1, sill: 0, flip: false, swing: true, open: 35 },
+  window: { width: 1.2, height: 1.2, sill: 0.9 },
+};
+
+export class Model {
+  constructor() {
+    this.data = emptyProject();
+    this.listeners = [];
+    this.undoStack = [];
+    this.redoStack = [];
+    this.saved = JSON.stringify(this.data);
+  }
+
+  on(fn) { this.listeners.push(fn); }
+  emit(kind) { for (const fn of this.listeners) fn(kind); }
+
+  /** Notify of an in-progress change (e.g. during a drag) without an undo step. */
+  touch() { this.emit('touch'); }
+
+  /** Record the current state as an undo step. */
+  commit() {
+    const s = JSON.stringify(this.data);
+    if (s === this.saved) { this.emit('touch'); return; }
+    this.undoStack.push(this.saved);
+    if (this.undoStack.length > 200) this.undoStack.shift();
+    this.redoStack = [];
+    this.saved = s;
+    this.persist();
+    this.emit('commit');
+  }
+
+  undo() {
+    if (!this.undoStack.length) return;
+    this.redoStack.push(this.saved);
+    this.restore(this.undoStack.pop());
+  }
+
+  redo() {
+    if (!this.redoStack.length) return;
+    this.undoStack.push(this.saved);
+    this.restore(this.redoStack.pop());
+  }
+
+  restore(s) {
+    this.saved = s;
+    this.data = JSON.parse(s);
+    this.persist();
+    this.emit('replace');
+  }
+
+  /** Replace the whole project (undoable). */
+  load(data) {
+    this.undoStack.push(this.saved);
+    this.redoStack = [];
+    this.restore(JSON.stringify(normalize(data)));
+  }
+
+  persist() {
+    try { localStorage.setItem(STORAGE_KEY, this.saved); } catch { /* storage unavailable */ }
+  }
+
+  loadFromStorage() {
+    try {
+      const s = localStorage.getItem(STORAGE_KEY);
+      if (!s) return false;
+      this.data = normalize(JSON.parse(s));
+      this.saved = JSON.stringify(this.data);
+      return true;
+    } catch { return false; }
+  }
+
+  wall(id) { return this.data.walls.find((w) => w.id === id); }
+  opening(id) { return this.data.openings.find((o) => o.id === id); }
+  item(id) { return this.data.items.find((i) => i.id === id); }
+}
+
+/** Validate loaded data enough that the editor cannot crash on it. */
+export function normalize(d) {
+  const base = emptyProject();
+  if (!d || typeof d !== 'object') return base;
+  const num = (v, f) => (Number.isFinite(+v) ? +v : f);
+  if (typeof d.settings?.name === 'string') base.settings.name = d.settings.name.slice(0, 80);
+  base.settings.wallHeight = num(d.settings?.wallHeight, 2.7);
+  base.settings.wallThickness = num(d.settings?.wallThickness, 0.2);
+  for (const w of d.walls ?? []) {
+    if (!w?.a || !w?.b) continue;
+    base.walls.push({
+      id: String(w.id ?? uid()),
+      a: { x: num(w.a.x, 0), y: num(w.a.y, 0) },
+      b: { x: num(w.b.x, 0), y: num(w.b.y, 0) },
+      thickness: num(w.thickness, base.settings.wallThickness),
+      height: num(w.height, base.settings.wallHeight),
+    });
+  }
+  const wallIds = new Set(base.walls.map((w) => w.id));
+  for (const o of d.openings ?? []) {
+    if (!o || !wallIds.has(String(o.wall)) || !OPENING_DEFAULTS[o.type]) continue;
+    const def = OPENING_DEFAULTS[o.type];
+    base.openings.push({
+      ...def, id: String(o.id ?? uid()), type: o.type, wall: String(o.wall), t: num(o.t, 0.5),
+      width: num(o.width, def.width), height: num(o.height, def.height), sill: num(o.sill, def.sill),
+      ...(o.type === 'door' ? { flip: !!o.flip, swing: !!o.swing, open: num(o.open, def.open) } : {}),
+    });
+  }
+  for (const i of d.items ?? []) {
+    const def = CATALOG[i?.type];
+    if (!def) continue;
+    base.items.push({
+      id: String(i.id ?? uid()), type: i.type, x: num(i.x, 0), y: num(i.y, 0), rot: num(i.rot, 0),
+      w: num(i.w, def.w), d: num(i.d, def.d), h: num(i.h, def.h),
+    });
+  }
+  return base;
+}
+
+/** A furnished single-storey house so the app opens with something to look at. */
+export function sampleProject() {
+  const p = emptyProject();
+  p.settings.name = 'Sample house';
+  const W = (ax, ay, bx, by) => {
+    const w = { id: uid(), a: { x: ax, y: ay }, b: { x: bx, y: by }, thickness: 0.2, height: 2.7 };
+    p.walls.push(w);
+    return w.id;
+  };
+  const top = W(0, 0, 12, 0);
+  const right = W(12, 0, 12, 8);
+  const bottom = W(12, 8, 0, 8);
+  const left = W(0, 8, 0, 0);
+  const spine = W(7.5, 0, 7.5, 8);
+  const cross = W(7.5, 4.4, 12, 4.4);
+  const bath = W(9.6, 4.4, 9.6, 8);
+
+  const door = (wall, t, o = {}) => p.openings.push({ id: uid(), type: 'door', wall, t, ...OPENING_DEFAULTS.door, ...o });
+  const win = (wall, t, o = {}) => p.openings.push({ id: uid(), type: 'window', wall, t, ...OPENING_DEFAULTS.window, ...o });
+  door(bottom, 0.2875, { width: 1.0 });                 // front door
+  door(spine, 0.65, { swing: false });                  // hall -> living
+  door(cross, 0.222, { swing: false, flip: true });     // hall -> bedroom
+  door(bath, 0.53, { width: 0.8, swing: false });       // hall -> bathroom
+  win(top, 0.25);
+  win(left, 0.725, { width: 1.4 });
+  win(left, 0.275, { width: 1.4 });
+  win(bottom, 0.708, { width: 2.4, height: 1.5, sill: 0.6 });
+  win(right, 0.275, { width: 1.6 });
+  win(right, 0.775, { width: 0.7, height: 0.6, sill: 1.5 });
+
+  const I = (type, x, y, rot = 0, over) => p.items.push(makeItem(type, x, y, rot, over));
+  // Kitchen along the top wall
+  I('fridge', 0.47, 0.47);
+  I('counter', 1.62, 0.43, 0, { w: 1.6 });
+  I('sinkCounter', 3.02, 0.43);
+  I('stove', 3.92, 0.43);
+  I('counter', 4.82, 0.43);
+  // Dining
+  I('diningTable', 2.8, 2.7);
+  I('chair', 2.3, 2.0); I('chair', 3.3, 2.0);
+  I('chair', 2.3, 3.4, 180); I('chair', 3.3, 3.4, 180);
+  // Living
+  I('rug', 4.4, 6.2, 90);
+  I('sofa', 3.0, 6.2, 270);
+  I('coffeeTable', 4.5, 6.2, 90);
+  I('armchair', 4.6, 7.35, 180);
+  I('tvUnit', 7.18, 6.9, 90);
+  I('plant', 0.5, 7.5);
+  I('floorLamp', 2.9, 7.55);
+  I('stair', 6.9, 2.25);
+  // Bedroom
+  I('bedDouble', 10.3, 1.15);
+  I('nightstand', 9.15, 0.32); I('nightstand', 11.45, 0.32);
+  I('wardrobe', 7.9, 1.6, 270);
+  I('desk', 11.55, 3.5, 90, { w: 1.2 });
+  I('chair', 10.95, 3.5, 270);
+  // Bathroom
+  I('bathtub', 11.5, 6.1, 90);
+  I('toilet', 10.4, 7.55, 180);
+  I('washbasin', 10.4, 4.75);
+  // Hall
+  I('plant', 9.15, 7.55, 0, { w: 0.45, d: 0.45, h: 0.9 });
+  return p;
+}

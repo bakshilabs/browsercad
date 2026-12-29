@@ -1,0 +1,55 @@
+# BrowserCAD
+
+Draw a house as a floor plan in the browser and see it as a furnished 3D model, live.
+
+```bash
+npm install
+npm run dev
+```
+
+`npm run build` produces a static site in `dist/` that can be hosted anywhere. `npm test` runs the unit tests.
+
+## What it does
+
+- **Plan editor** — draw walls with snapping (grid, wall ends, wall lines), place doors and windows on walls, drop in stairs and furniture from the library. Closed wall loops become rooms with a floor and an area label.
+- **3D view** — generated from the plan as you draw: walls with real door and window openings, door leaves, glazed windows, stairs and furniture. Orbit, zoom and pan; perspective, top and front presets.
+- **Properties** — every wall, opening and object has editable dimensions; furniture is parametric (a wider sofa gets more cushions, a taller stair gets more steps).
+- **Undo/redo**, autosave to the browser, and save/open of project files (`.json`).
+
+## Exports
+
+| Export | Format | Notes |
+| --- | --- | --- |
+| Drawings | PDF | A3 landscape: floor plan at a standard scale (1:50, 1:100 …) with dimensions, room areas, scale bar and title block, then the 3D view |
+| Floor plan | DXF | 2D, on layers (WALLS, DOORS, WINDOWS, FURNITURE, STAIRS, DIMENSIONS, ROOMS), units in metres |
+| 3D model | DXF | 3D faces on the same layers, z-up, units in metres |
+| 3D model | GLB | glTF binary with materials, for Blender, SketchUp, game engines and web viewers |
+| Rendered image | PNG | The current 3D camera at screen size, Full HD or 4K |
+| Floor plan | PNG | The plan view as shown |
+
+DWG is a proprietary binary format and is not written directly. The DXF files open in AutoCAD, ArchiCAD, Revit, BricsCAD, LibreCAD and others, and can be saved as DWG from there.
+
+## Shortcuts
+
+| Key | Action |
+| --- | --- |
+| `V` `W` `D` `N` | Select, Wall, Door, Window |
+| `R` / `Shift+R` | Rotate object 90° / 15° |
+| `Del` | Delete selection |
+| `Ctrl+Z` / `Ctrl+Shift+Z` | Undo / redo |
+| `Ctrl+D` | Duplicate |
+| `F` | Fit plan to view |
+| `Shift` (wall tool) | Lock to 45° steps |
+| `Alt` | Disable grid snapping |
+| `Esc` / right-click | Finish the wall run, or leave the tool |
+| Scroll, middle-drag, `Space`+drag | Zoom and pan the plan |
+
+## Code map
+
+- `src/model.js` — project data, undo/redo, sample house
+- `src/geometry.js` — wall maths and room detection
+- `src/catalog.js` — parametric furniture and stairs, shared by plan and 3D
+- `src/plan2d.js` — canvas plan editor
+- `src/view3d.js` — three.js scene built from the plan
+- `src/export.js` — DXF, PDF and download helpers
+- `src/main.js` — toolbars, library, properties panel, shortcuts

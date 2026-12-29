@@ -1,0 +1,280 @@
+// Parametric object library. Each object is a list of simple solids in local
+// coordinates (origin at the footprint centre, "back" towards -y, z = height off
+// the floor). The same parts are drawn top-down in the plan and built in 3D.
+
+const box = (x, y, z, w, d, h, c, o) => ({ s: 'box', x, y, z, w, d, h, c, ...o });
+const cyl = (x, y, z, r, h, c, o) => ({ s: 'cyl', x, y, z, r, h, c, ...o });
+const sph = (x, y, z, r, c) => ({ s: 'sph', x, y, z, r, c });
+
+const COL = {
+  fabric: '#7b8da6', fabricDark: '#5d6f88', fabricLight: '#94a5bc',
+  wood: '#b98a5a', woodDark: '#7a573a', woodLight: '#d2ab7f',
+  white: '#f3f2ee', linen: '#fbfaf7', steel: '#b4bac1', black: '#2a2c30',
+  cabinet: '#e6e0d4', worktop: '#56595e', plinth: '#3c3f44',
+  water: '#b5dcec', glass: '#bfe3f0', green: '#4f8a4c', greenLight: '#6aa35f',
+  pot: '#c0714d', rug: '#b5624d', rugLight: '#e0c9a6', blanket: '#5f7fa8',
+};
+
+function legs(w, d, h, t, c, inset = 0.05) {
+  const lx = w / 2 - inset - t / 2, ly = d / 2 - inset - t / 2;
+  return [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => box(sx * lx, sy * ly, 0, t, t, h, c));
+}
+
+function table(w, d, h, top = COL.wood, leg = COL.woodDark) {
+  return [...legs(w, d, h - 0.04, 0.06, leg), box(0, 0, h - 0.04, w, d, 0.04, top)];
+}
+
+function sofa(w, d, h) {
+  const arm = Math.min(0.18, w * 0.15), back = 0.22, seat = 0.26;
+  const inner = w - 2 * arm;
+  const n = Math.max(1, Math.round(inner / 0.7));
+  const cw = inner / n;
+  const parts = [
+    box(0, 0, 0.06, w, d, seat - 0.06, COL.fabricDark),
+    box(0, -d / 2 + back / 2, seat, inner, back, h - seat, COL.fabric),
+    box(-w / 2 + arm / 2, 0, seat, arm, d, 0.36, COL.fabric),
+    box(w / 2 - arm / 2, 0, seat, arm, d, 0.36, COL.fabric),
+  ];
+  for (let i = 0; i < n; i++) {
+    parts.push(box(-inner / 2 + cw * (i + 0.5), back / 2, seat, cw - 0.03, d - back - 0.03, 0.17, COL.fabricLight));
+  }
+  return parts;
+}
+
+function cabinetBase(w, d, h, top = COL.worktop) {
+  const parts = [
+    box(0, -0.03, 0, w, d - 0.08, 0.1, COL.plinth),
+    box(0, -0.01, 0.1, w, d - 0.02, h - 0.14, COL.cabinet),
+    box(0, 0, h - 0.04, w, d, 0.04, top),
+  ];
+  const n = Math.max(1, Math.round(w / 0.6));
+  const mw = w / n;
+  for (let i = 0; i < n; i++) {
+    parts.push(box(-w / 2 + mw * (i + 0.5), d / 2 - 0.005, h - 0.2, mw * 0.4, 0.02, 0.02, COL.steel));
+  }
+  return parts;
+}
+
+function bed(w, d, h) {
+  const parts = [
+    box(0, 0, 0.08, w, d, 0.22, COL.wood),
+    box(0, -d / 2 + 0.04, 0, w, 0.08, h, COL.woodDark),
+    box(0, 0.03, 0.3, w - 0.08, d - 0.14, 0.2, COL.linen),
+    box(0, d * 0.17, 0.5, w - 0.06, d * 0.58, 0.04, COL.blanket),
+  ];
+  const n = w > 1.2 ? 2 : 1;
+  const pw = (w - 0.2) / n;
+  for (let i = 0; i < n; i++) {
+    parts.push(box(-(w - 0.2) / 2 + pw * (i + 0.5), -d / 2 + 0.4, 0.5, pw - 0.1, 0.42, 0.1, COL.white));
+  }
+  return parts;
+}
+
+function stair(w, d, h) {
+  const n = Math.max(2, Math.round(h / 0.18));
+  const rise = h / n, tread = d / n;
+  const parts = [];
+  for (let i = 0; i < n; i++) {
+    parts.push(box(0, d / 2 - (i + 0.5) * tread, 0, w, tread, (i + 1) * rise, i % 2 ? COL.wood : COL.woodLight));
+  }
+  return parts;
+}
+
+export const CATEGORIES = ['Structure', 'Living', 'Kitchen', 'Dining', 'Bedroom', 'Bathroom', 'Decor'];
+
+export const CATALOG = {
+  stair: { name: 'Stairs', cat: 'Structure', w: 1.0, d: 4.05, h: 2.7, parts: stair },
+
+  sofa: { name: 'Sofa', cat: 'Living', w: 2.2, d: 0.95, h: 0.82, parts: sofa },
+  armchair: { name: 'Armchair', cat: 'Living', w: 0.95, d: 0.9, h: 0.82, parts: sofa },
+  coffeeTable: { name: 'Coffee table', cat: 'Living', w: 1.1, d: 0.6, h: 0.42, parts: (w, d, h) => table(w, d, h) },
+  tvUnit: {
+    name: 'TV unit', cat: 'Living', w: 1.6, d: 0.42, h: 0.45,
+    parts: (w, d, h) => [
+      box(0, 0, 0.04, w, d, h - 0.04, COL.woodDark),
+      box(0, 0, h, 0.3, 0.2, 0.03, COL.black),
+      box(0, -0.02, h + 0.03, Math.min(w * 0.85, 1.4), 0.05, 0.72, COL.black),
+    ],
+  },
+  bookshelf: {
+    name: 'Bookshelf', cat: 'Living', w: 0.9, d: 0.32, h: 1.9,
+    parts: (w, d, h) => {
+      const parts = [
+        box(-w / 2 + 0.015, 0, 0, 0.03, d, h, COL.wood),
+        box(w / 2 - 0.015, 0, 0, 0.03, d, h, COL.wood),
+        box(0, -d / 2 + 0.01, 0, w - 0.06, 0.02, h, COL.woodDark),
+      ];
+      const n = Math.max(2, Math.round(h / 0.38));
+      for (let i = 0; i <= n; i++) {
+        const z = (h - 0.03) * (i / n);
+        parts.push(box(0, 0.01, z, w - 0.06, d - 0.02, 0.03, COL.wood));
+        if (i < n) parts.push(box(-w * 0.12, 0.02, z + 0.03, w * 0.5, d * 0.6, (h / n) * 0.6, ['#a0524a', '#4d6e8f', '#c9a44f'][i % 3]));
+      }
+      return parts;
+    },
+  },
+
+  counter: { name: 'Counter', cat: 'Kitchen', w: 1.2, d: 0.62, h: 0.9, parts: (w, d, h) => cabinetBase(w, d, h) },
+  sinkCounter: {
+    name: 'Sink', cat: 'Kitchen', w: 1.2, d: 0.62, h: 0.9,
+    parts: (w, d, h) => [
+      ...cabinetBase(w, d, h),
+      box(0, 0.02, h, Math.min(0.6, w - 0.2), d - 0.24, 0.008, COL.steel),
+      box(0, 0.02, h + 0.008, Math.min(0.5, w - 0.3), d - 0.32, 0.002, '#858b92'),
+      cyl(0, -d / 2 + 0.07, h, 0.016, 0.26, COL.steel),
+      box(0, -d / 2 + 0.14, h + 0.24, 0.025, 0.16, 0.025, COL.steel),
+    ],
+  },
+  stove: {
+    name: 'Stove', cat: 'Kitchen', w: 0.6, d: 0.62, h: 0.9,
+    parts: (w, d, h) => [
+      box(0, -0.03, 0, w, d - 0.08, 0.1, COL.plinth),
+      box(0, -0.01, 0.1, w, d - 0.02, h - 0.14, COL.steel),
+      box(0, 0, h - 0.04, w, d, 0.04, COL.worktop),
+      box(0, d / 2 - 0.005, 0.2, w - 0.1, 0.014, 0.46, COL.black),
+      box(0, d / 2 + 0.01, 0.72, w - 0.14, 0.02, 0.02, COL.steel),
+      box(0, 0, h, w - 0.06, d - 0.1, 0.008, COL.black),
+      ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => cyl(sx * w * 0.22, sy * d * 0.19, h + 0.008, 0.075, 0.004, '#6b6f75')),
+    ],
+  },
+  fridge: {
+    name: 'Fridge', cat: 'Kitchen', w: 0.7, d: 0.7, h: 1.9,
+    parts: (w, d, h) => [
+      box(0, -0.02, 0, w, d - 0.04, h, '#c9cdd2'),
+      box(0, d / 2 - 0.02, 0.04, w - 0.01, 0.04, h * 0.36, COL.steel),
+      box(0, d / 2 - 0.02, 0.06 + h * 0.36, w - 0.01, 0.04, h * 0.62 - 0.08, COL.steel),
+      box(-w / 2 + 0.06, d / 2 + 0.015, h * 0.5, 0.025, 0.03, 0.45, '#8d9399'),
+      box(-w / 2 + 0.06, d / 2 + 0.015, h * 0.2, 0.025, 0.03, 0.18, '#8d9399'),
+    ],
+  },
+  island: {
+    name: 'Kitchen island', cat: 'Kitchen', w: 2.0, d: 0.95, h: 0.9,
+    parts: (w, d, h) => [
+      box(0, 0, 0, w - 0.12, d - 0.16, 0.1, COL.plinth),
+      box(0, 0, 0.1, w - 0.06, d - 0.08, h - 0.15, COL.cabinet),
+      box(0, 0, h - 0.05, w, d, 0.05, COL.woodLight),
+    ],
+  },
+
+  diningTable: { name: 'Dining table', cat: 'Dining', w: 1.8, d: 0.9, h: 0.75, parts: (w, d, h) => table(w, d, h, COL.woodLight, COL.wood) },
+  roundTable: {
+    name: 'Round table', cat: 'Dining', w: 1.1, d: 1.1, h: 0.75,
+    parts: (w, d, h) => [cyl(0, 0, 0, 0.22, 0.03, COL.woodDark), cyl(0, 0, 0.03, 0.05, h - 0.07, COL.woodDark), cyl(0, 0, h - 0.04, Math.min(w, d) / 2, 0.04, COL.woodLight)],
+  },
+  chair: {
+    name: 'Chair', cat: 'Dining', w: 0.45, d: 0.48, h: 0.9,
+    parts: (w, d, h) => [...legs(w, d, 0.43, 0.04, COL.woodDark, 0.02), box(0, 0, 0.43, w, d, 0.05, COL.fabric), box(0, -d / 2 + 0.025, 0.48, w, 0.05, h - 0.48, COL.woodDark)],
+  },
+  desk: {
+    name: 'Desk', cat: 'Dining', w: 1.3, d: 0.65, h: 0.75,
+    parts: (w, d, h) => [...table(w, d, h), box(w / 2 - 0.25, 0, h - 0.34, 0.4, d - 0.1, 0.3, COL.woodDark)],
+  },
+
+  bedDouble: { name: 'Double bed', cat: 'Bedroom', w: 1.6, d: 2.05, h: 1.0, parts: bed },
+  bedSingle: { name: 'Single bed', cat: 'Bedroom', w: 0.95, d: 2.05, h: 0.9, parts: bed },
+  nightstand: {
+    name: 'Nightstand', cat: 'Bedroom', w: 0.45, d: 0.4, h: 0.5,
+    parts: (w, d, h) => [box(0, 0, 0.05, w, d, h - 0.05, COL.wood), box(0, d / 2, h * 0.6, 0.1, 0.02, 0.02, COL.steel), cyl(0, 0, h, 0.07, 0.02, COL.black), cyl(0, 0, h + 0.02, 0.012, 0.2, COL.black), cyl(0, 0, h + 0.2, 0.11, 0.15, '#f2e2b8')],
+  },
+  wardrobe: {
+    name: 'Wardrobe', cat: 'Bedroom', w: 1.8, d: 0.6, h: 2.1,
+    parts: (w, d, h) => {
+      const parts = [box(0, -0.01, 0, w, d - 0.02, h, COL.woodLight)];
+      const n = Math.max(1, Math.round(w / 0.6));
+      const dw = w / n;
+      for (let i = 0; i < n; i++) {
+        const cx = -w / 2 + dw * (i + 0.5);
+        parts.push(box(cx, d / 2 - 0.01, 0.06, dw - 0.015, 0.02, h - 0.08, COL.white));
+        parts.push(box(cx + (i % 2 ? -1 : 1) * (dw / 2 - 0.06), d / 2 + 0.01, h * 0.45, 0.02, 0.025, 0.25, COL.steel));
+      }
+      return parts;
+    },
+  },
+
+  toilet: {
+    name: 'Toilet', cat: 'Bathroom', w: 0.4, d: 0.68, h: 0.8,
+    parts: (w, d, h) => [
+      box(0, -d / 2 + 0.09, 0.36, w, 0.18, h - 0.36, COL.white),
+      box(0, -0.02, 0, w * 0.55, d * 0.55, 0.36, COL.white),
+      cyl(0, d / 2 - w / 2, 0.3, w / 2, 0.1, COL.white),
+      box(0, -0.06, 0.3, w, d * 0.36, 0.1, COL.white),
+      cyl(0, d / 2 - w / 2, 0.4, w / 2 - 0.05, 0.012, '#d5dde2'),
+    ],
+  },
+  bathtub: {
+    name: 'Bathtub', cat: 'Bathroom', w: 1.7, d: 0.75, h: 0.58,
+    parts: (w, d, h) => [
+      box(0, 0, 0, w, d, h, COL.white),
+      box(0, 0, h, w - 0.16, d - 0.16, 0.004, COL.water),
+      cyl(-w / 2 + 0.06, 0, h, 0.018, 0.14, COL.steel),
+      box(-w / 2 + 0.11, 0, h + 0.12, 0.12, 0.025, 0.025, COL.steel),
+    ],
+  },
+  washbasin: {
+    name: 'Washbasin', cat: 'Bathroom', w: 0.7, d: 0.48, h: 0.85,
+    parts: (w, d, h) => [
+      box(0, -0.01, 0.2, w - 0.04, d - 0.04, h - 0.26, COL.woodLight),
+      box(0, 0, h - 0.06, w, d, 0.06, COL.white),
+      cyl(0, 0.03, h, Math.min(w, d) * 0.34, 0.004, '#cfd9df'),
+      cyl(0, -d / 2 + 0.06, h, 0.014, 0.16, COL.steel),
+      box(0, -d / 2 + 0.11, h + 0.14, 0.02, 0.1, 0.02, COL.steel),
+      box(0, -d / 2 + 0.012, 1.15, w, 0.02, 0.7, '#d3e9f3'),
+    ],
+  },
+  shower: {
+    name: 'Shower', cat: 'Bathroom', w: 0.9, d: 0.9, h: 2.0,
+    parts: (w, d, h) => [
+      box(0, 0, 0, w, d, 0.06, COL.white),
+      box(w / 2 - 0.01, 0, 0.06, 0.02, d, h - 0.06, COL.glass, { op: 0.3 }),
+      box(0, d / 2 - 0.01, 0.06, w, 0.02, h - 0.06, COL.glass, { op: 0.3 }),
+      cyl(-w / 2 + 0.06, -d / 2 + 0.06, 0.06, 0.014, h - 0.1, COL.steel),
+      cyl(-w / 2 + 0.17, -d / 2 + 0.17, h - 0.08, 0.1, 0.02, COL.steel),
+      cyl(0, 0, 0.06, 0.04, 0.003, '#8d9399'),
+    ],
+  },
+
+  plant: {
+    name: 'Plant', cat: 'Decor', w: 0.6, d: 0.6, h: 1.2,
+    parts: (w, d, h) => {
+      const r = Math.min(w, d) / 2;
+      return [
+        cyl(0, 0, 0, r * 0.55, h * 0.25, COL.pot),
+        cyl(0, 0, h * 0.25, r * 0.07, h * 0.25, COL.woodDark),
+        sph(0, 0, h * 0.42, r, COL.green),
+        sph(r * 0.3, r * 0.15, h * 0.66, r * 0.68, COL.greenLight),
+      ];
+    },
+  },
+  rug: {
+    name: 'Rug', cat: 'Decor', w: 2.4, d: 1.6, h: 0.015, flat: true,
+    parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.rug), box(0, 0, h, w - 0.3, d - 0.3, 0.002, COL.rugLight)],
+  },
+  floorLamp: {
+    name: 'Floor lamp', cat: 'Decor', w: 0.4, d: 0.4, h: 1.6,
+    parts: (w, d, h) => [cyl(0, 0, 0, 0.14, 0.03, COL.black), cyl(0, 0, 0.03, 0.012, h - 0.33, COL.black), cyl(0, 0, h - 0.3, Math.min(w, d) / 2, 0.3, '#f2e2b8')],
+  },
+};
+
+/** Solids for a placed item, using its own (possibly resized) dimensions. */
+export function itemParts(item) {
+  const def = CATALOG[item.type];
+  return def ? def.parts(item.w, item.d, item.h) : [];
+}
+
+/** Draw parts top-down, lowest first. The context must already be in item-local metres. */
+export function drawPartsTopDown(ctx, parts, lineWidth, alpha = 1) {
+  const top = (p) => p.z + (p.s === 'sph' ? p.r * 2 : p.h);
+  const sorted = [...parts].sort((a, b) => top(a) - top(b));
+  ctx.lineWidth = lineWidth;
+  ctx.strokeStyle = 'rgba(30,34,40,0.55)';
+  for (const p of sorted) {
+    ctx.globalAlpha = alpha * (p.op ? 0.45 : 1);
+    ctx.fillStyle = p.c;
+    ctx.beginPath();
+    if (p.s === 'box') ctx.rect(p.x - p.w / 2, p.y - p.d / 2, p.w, p.d);
+    else ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}

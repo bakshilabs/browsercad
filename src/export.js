@@ -1,0 +1,265 @@
+// Exports: 2D plan and 3D model as DXF, drawings as PDF, 3D model as GLB.
+// The plan is first reduced to simple primitives (in metres, y down) that both
+// the DXF and PDF writers consume, so the two always show the same drawing.
+import { wallFrame, wallExtensions, openingSpan, polygonCentroid } from './geometry.js';
+import { CATALOG, itemParts } from './catalog.js';
+
+const LAYERS = {
+  WALLS: 7, DOORS: 30, WINDOWS: 4, FURNITURE: 8, STAIRS: 3, DIMENSIONS: 1, ROOMS: 5, FLOORS: 42,
+};
+
+export function planPrimitives(data, rooms, { dims = true } = {}) {
+  const prims = [];
+
+  // Rugs go underneath everything.
+  const flatFirst = [...data.items].sort((a, b) => (CATALOG[b.type]?.flat ? 1 : 0) - (CATALOG[a.type]?.flat ? 1 : 0));
+  for (const it of flatFirst) {
+    const layer = it.type === 'stair' ? 'STAIRS' : 'FURNITURE';
+    const a = (it.rot * Math.PI) / 180, cs = Math.cos(a), sn = Math.sin(a);
+    const P = (x, y) => ({ x: it.x + x * cs - y * sn, y: it.y + x * sn + y * cs });
+    const top = (p) => p.z + (p.s === 'sph' ? p.r * 2 : p.h);
+    for (const p of itemParts(it).sort((m, n) => top(m) - top(n))) {
+      if (p.s === 'box') {
+        const hw = p.w / 2, hd = p.d / 2;
+        prims.push({ t: 'poly', layer, fill: '#ffffff', pts: [P(p.x - hw, p.y - hd), P(p.x + hw, p.y - hd), P(p.x + hw, p.y + hd), P(p.x - hw, p.y + hd)] });
+      } else {
+        prims.push({ t: 'circle', layer, fill: '#ffffff', c: P(p.x, p.y), r: p.r });
+      }
+    }
+    if (it.type === 'stair') {
+      const y0 = it.d / 2 - 0.12, y1 = -it.d / 2 + 0.2, k = Math.min(0.18, it.w / 4);
+      prims.push({ t: 'line', layer, a: P(0, y0), b: P(0, y1) });
+      prims.push({ t: 'line', layer, a: P(-k, y1 + k), b: P(0, y1) });
+      prims.push({ t: 'line', layer, a: P(k, y1 + k), b: P(0, y1) });
+    }
+  }
+
+  for (const w of data.walls) {
+    const f = wallFrame(w);
+    if (f.L < 0.01) continue;
+    const h = w.thickness / 2;
+    const P = (s, o) => ({ x: w.a.x + f.u.x * s + f.n.x * o, y: w.a.y + f.u.y * s + f.n.y * o });
+    const [ea, eb] = wallExtensions(w, data.walls);
+    const solid = (s0, s1) => {
+      if (s1 - s0 > 1e-4) prims.push({ t: 'poly', layer: 'WALLS', fill: '#3b4048', pts: [P(s0, h), P(s1, h), P(s1, -h), P(s0, -h)] });
+    };
+    const ops = data.openings.filter((o) => o.wall === w.id).map((o) => ({ o, sp: openingSpan(o, w) })).sort((m, n) => m.sp.x0 - n.sp.x0);
+    let cursor = -ea;
+    for (const { o, sp } of ops) {
+      const x0 = Math.max(sp.x0, cursor);
+      if (sp.x1 <= x0) continue;
+      solid(cursor, x0);
+      cursor = sp.x1;
+      if (o.type === 'door') {
+        const dir = o.flip ? -1 : 1, s = o.swing ? 1 : -1;
+        const hx = o.flip ? sp.x1 : x0, width = sp.x1 - x0;
+        prims.push({ t: 'line', layer: 'DOORS', a: P(x0, -h), b: P(x0, h) });
+        prims.push({ t: 'line', layer: 'DOORS', a: P(sp.x1, -h), b: P(sp.x1, h) });
+        prims.push({ t: 'line', layer: 'DOORS', a: P(hx, 0), b: P(hx, s * width), heavy: true });
+        const closed = Math.atan2(f.u.y * dir, f.u.x * dir);
+        const open = Math.atan2(f.n.y * s, f.n.x * s);
+        prims.push({ t: 'arc', layer: 'DOORS', c: P(hx, 0), r: width, a0: closed, a1: open });
+      } else {
+        prims.push({ t: 'poly', layer: 'WINDOWS', fill: '#ffffff', pts: [P(x0, h), P(sp.x1, h), P(sp.x1, -h), P(x0, -h)] });
+        prims.push({ t: 'line', layer: 'WINDOWS', a: P(x0, 0), b: P(sp.x1, 0) });
+      }
+    }
+    solid(cursor, f.L + eb);
+    if (dims && f.L > 0.8) {
+      const off = h + 0.22;
+      prims.push({ t: 'text', layer: 'DIMENSIONS', p: P(f.L / 2, -off), text: f.L.toFixed(2), h: 0.14 });
+    }
+  }
+
+  for (const r of rooms) {
+    prims.push({ t: 'text', layer: 'ROOMS', p: polygonCentroid(r.poly), text: r.area.toFixed(1) + ' m²', h: 0.22 });
+  }
+  return prims;
+}
+
+/** Points along the short sweep of an arc primitive (plan coordinates). */
+export function arcPoints(arc, n = 16) {
+  let d = arc.a1 - arc.a0;
+  while (d > Math.PI) d -= 2 * Math.PI;
+  while (d < -Math.PI) d += 2 * Math.PI;
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const a = arc.a0 + (d * i) / n;
+    pts.push({ x: arc.c.x + Math.cos(a) * arc.r, y: arc.c.y + Math.sin(a) * arc.r });
+  }
+  return pts;
+}
+
+// ---- DXF ------------------------------------------------------------------
+
+const n6 = (v) => (Math.abs(v) < 5e-7 ? '0' : (+v.toFixed(6)).toString());
+
+function dxfDocument(entities) {
+  const out = ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1009', '0', 'ENDSEC',
+    '0', 'SECTION', '2', 'TABLES',
+    '0', 'TABLE', '2', 'LTYPE', '70', '1',
+    '0', 'LTYPE', '2', 'CONTINUOUS', '70', '0', '3', 'Solid line', '72', '65', '73', '0', '40', '0.0',
+    '0', 'ENDTAB',
+    '0', 'TABLE', '2', 'LAYER', '70', String(Object.keys(LAYERS).length)];
+  for (const [name, color] of Object.entries(LAYERS)) out.push('0', 'LAYER', '2', name, '70', '0', '62', String(color), '6', 'CONTINUOUS');
+  out.push('0', 'ENDTAB', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES');
+  // Joined separately: a 3D model has far too many entries to spread into one call.
+  return [out.join('\r\n'), entities.join('\r\n'), ['0', 'ENDSEC', '0', 'EOF'].join('\r\n')].filter(Boolean).join('\r\n') + '\r\n';
+}
+
+/** 2D floor plan as an ASCII DXF (R12). Units are metres; plan y is flipped to CAD's y-up. */
+export function planDxf(data, rooms) {
+  const e = [];
+  const xy = (p, i = 0) => [String(10 + i), n6(p.x), String(20 + i), n6(-p.y)];
+  for (const p of planPrimitives(data, rooms)) {
+    if (p.t === 'line') {
+      e.push('0', 'LINE', '8', p.layer, ...xy(p.a), ...xy(p.b, 1));
+    } else if (p.t === 'poly') {
+      e.push('0', 'POLYLINE', '8', p.layer, '66', '1', '70', '1');
+      for (const q of p.pts) e.push('0', 'VERTEX', '8', p.layer, ...xy(q));
+      e.push('0', 'SEQEND', '8', p.layer);
+    } else if (p.t === 'circle') {
+      e.push('0', 'CIRCLE', '8', p.layer, ...xy(p.c), '40', n6(p.r));
+    } else if (p.t === 'arc') {
+      // DXF arcs run counter-clockwise in y-up space; pick the order giving the short sweep.
+      const deg = (a) => (((-a * 180) / Math.PI) % 360 + 360) % 360;
+      let b0 = deg(p.a0), b1 = deg(p.a1);
+      if ((b1 - b0 + 360) % 360 > 180) [b0, b1] = [b1, b0];
+      e.push('0', 'ARC', '8', p.layer, ...xy(p.c), '40', n6(p.r), '50', n6(b0), '51', n6(b1));
+    } else if (p.t === 'text') {
+      const text = p.text.replace('²', '2');
+      e.push('0', 'TEXT', '8', p.layer, ...xy(p.p), '40', n6(p.h), '1', text, '72', '1', '73', '2', ...xy(p.p, 1));
+    }
+  }
+  return dxfDocument(e);
+}
+
+/**
+ * 3D model as DXF 3DFACE entities, taken from the live three.js scene so it
+ * matches the 3D view exactly. Converted to CAD's z-up axes, units in metres.
+ */
+export function modelDxf(root, THREE) {
+  const e = [];
+  const v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  root.updateMatrixWorld(true);
+  root.traverse((mesh) => {
+    if (!mesh.isMesh) return;
+    const layer = mesh.userData.layer ?? 'FURNITURE';
+    const pos = mesh.geometry.attributes.position;
+    const idx = mesh.geometry.index;
+    const count = idx ? idx.count : pos.count;
+    for (let i = 0; i < count; i += 3) {
+      for (let k = 0; k < 3; k++) {
+        v[k].fromBufferAttribute(pos, idx ? idx.getX(i + k) : i + k).applyMatrix4(mesh.matrixWorld);
+      }
+      e.push('0', '3DFACE', '8', layer);
+      [0, 1, 2, 2].forEach((k, j) => e.push(String(10 + j), n6(v[k].x), String(20 + j), n6(-v[k].z), String(30 + j), n6(v[k].y)));
+    }
+  });
+  return dxfDocument(e);
+}
+
+// ---- PDF ------------------------------------------------------------------
+
+const SCALES = [20, 25, 50, 75, 100, 125, 150, 200, 250, 500, 1000];
+
+/**
+ * A3 landscape drawing set: the floor plan at a standard scale, then the 3D view.
+ * `jsPDF` is passed in so the library is only loaded when a PDF is requested.
+ */
+export function drawingsPdf(jsPDF, data, rooms, { name, image, imageAspect }) {
+  const PW = 420, PH = 297, M = 12, TB = 16; // page, margin, title block height (mm)
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a3' });
+  const prims = planPrimitives(data, rooms);
+
+  // Extents of the drawing
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const grow = (p, pad = 0) => { x0 = Math.min(x0, p.x - pad); y0 = Math.min(y0, p.y - pad); x1 = Math.max(x1, p.x + pad); y1 = Math.max(y1, p.y + pad); };
+  for (const p of prims) {
+    if (p.t === 'line') { grow(p.a); grow(p.b); }
+    else if (p.t === 'poly') p.pts.forEach((q) => grow(q));
+    else if (p.t === 'circle' || p.t === 'arc') grow(p.c, p.r);
+    else grow(p.p, 0.3);
+  }
+  if (!Number.isFinite(x0)) { x0 = 0; y0 = 0; x1 = 10; y1 = 8; }
+
+  const availW = PW - 2 * M - 16, availH = PH - 2 * M - TB - 16;
+  const den = SCALES.find((s) => ((x1 - x0) * 1000) / s <= availW && ((y1 - y0) * 1000) / s <= availH) ?? SCALES[SCALES.length - 1];
+  const k = 1000 / den; // mm on paper per metre
+  const cx = M + (PW - 2 * M) / 2, cy = M + (PH - 2 * M - TB) / 2;
+  const X = (p) => cx + (p.x - (x0 + x1) / 2) * k;
+  const Y = (p) => cy + (p.y - (y0 + y1) / 2) * k;
+
+  const frame = (title, right) => {
+    doc.setDrawColor(40); doc.setLineWidth(0.4);
+    doc.rect(M, M, PW - 2 * M, PH - 2 * M);
+    doc.line(M, PH - M - TB, PW - M, PH - M - TB);
+    doc.setTextColor(30); doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
+    doc.text(name, M + 5, PH - M - TB + 7);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(90);
+    doc.text(title, M + 5, PH - M - TB + 12.5);
+    doc.text(right, PW - M - 5, PH - M - TB + 7, { align: 'right' });
+    doc.text(new Date().toISOString().slice(0, 10), PW - M - 5, PH - M - TB + 12.5, { align: 'right' });
+  };
+
+  const path = (pts, close) => {
+    doc.moveTo(X(pts[0]), Y(pts[0]));
+    for (let i = 1; i < pts.length; i++) doc.lineTo(X(pts[i]), Y(pts[i]));
+    if (close) doc.close();
+  };
+  const style = { WALLS: [0.1, 40], DOORS: [0.18, 40], WINDOWS: [0.18, 40], FURNITURE: [0.1, 120], STAIRS: [0.12, 90] };
+
+  for (const p of prims) {
+    const [lw, grey] = style[p.layer] ?? [0.12, 60];
+    doc.setLineWidth(p.heavy ? 0.35 : lw);
+    doc.setDrawColor(grey);
+    if (p.t === 'line') doc.line(X(p.a), Y(p.a), X(p.b), Y(p.b));
+    else if (p.t === 'poly') { doc.setFillColor(p.fill); path(p.pts, true); doc.fillStroke(); }
+    else if (p.t === 'circle') { doc.setFillColor(p.fill); doc.circle(X(p.c), Y(p.c), p.r * k, 'FD'); }
+    else if (p.t === 'arc') { doc.setLineDashPattern([0.8, 0.6], 0); path(arcPoints(p), false); doc.stroke(); doc.setLineDashPattern([], 0); }
+    else if (p.t === 'text') {
+      const dim = p.layer === 'DIMENSIONS';
+      doc.setFont('helvetica', dim ? 'normal' : 'bold');
+      doc.setFontSize(Math.max(5, Math.min(dim ? 7 : 10, p.h * k * 2.83)));
+      doc.setTextColor(dim ? 110 : 50);
+      doc.text(p.text, X(p.p), Y(p.p), { align: 'center', baseline: 'middle' });
+    }
+  }
+
+  // Scale bar
+  const barM = [1, 2, 5, 10, 20, 50].find((m) => m * k >= 25) ?? 50;
+  const bx = PW - M - 8 - barM * k, by = PH - M - TB - 7;
+  doc.setDrawColor(30); doc.setLineWidth(0.3); doc.setFillColor(30);
+  doc.rect(bx, by, barM * k, 1.2);
+  doc.rect(bx, by, (barM * k) / 2, 1.2, 'F');
+  doc.setFontSize(7); doc.setTextColor(60); doc.setFont('helvetica', 'normal');
+  doc.text('0', bx, by - 1.2, { align: 'center' });
+  doc.text(barM + ' m', bx + barM * k, by - 1.2, { align: 'center' });
+
+  const total = rooms.reduce((s, r) => s + r.area, 0);
+  frame(`Floor plan  ·  ${rooms.length} rooms  ·  ${total.toFixed(1)} m² (to wall centrelines)  ·  dimensions in metres`, `Scale 1:${den}  ·  A3`);
+
+  if (image) {
+    doc.addPage('a3', 'landscape');
+    const aw = PW - 2 * M - 4, ah = PH - 2 * M - TB - 4;
+    let w = aw, h = aw / imageAspect;
+    if (h > ah) { h = ah; w = ah * imageAspect; }
+    doc.addImage(image, 'JPEG', M + 2 + (aw - w) / 2, M + 2 + (ah - h) / 2, w, h);
+    frame('3D view', 'Not to scale');
+  }
+  return doc;
+}
+
+// ---- downloads --------------------------------------------------------------
+
+export function download(filename, content, type = 'application/octet-stream') {
+  const blob = content instanceof Blob ? content : new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
