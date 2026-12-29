@@ -441,9 +441,31 @@ class App {
   // ---- library ----------------------------------------------------------
 
   buildLibrary() {
+    this.libCat = 'All';
+    const cats = $('#lib-cats');
+    for (const cat of ['All', ...CATEGORIES]) {
+      const b = document.createElement('button');
+      b.textContent = cat;
+      b.addEventListener('click', () => { this.libCat = cat; this.renderLibrary(); });
+      cats.appendChild(b);
+    }
+    $('#lib-search').addEventListener('input', () => this.renderLibrary());
+    this.renderLibrary();
+  }
+
+  /** Library cards, filtered by the search box and the chosen category. */
+  renderLibrary() {
     const lib = $('#library');
+    const q = $('#lib-search').value.trim().toLowerCase();
+    document.querySelectorAll('#lib-cats button').forEach((b) => b.classList.toggle('active', b.textContent === this.libCat));
+    lib.textContent = '';
+    let shown = 0;
     for (const cat of CATEGORIES) {
-      const entries = Object.entries(CATALOG).filter(([, def]) => def.cat === cat);
+      if (!q && this.libCat !== 'All' && cat !== this.libCat) continue;
+      // Textured models first, then the plain built-in shapes.
+      const entries = Object.entries(CATALOG)
+        .filter(([, def]) => def.cat === cat && (!q || (def.name + ' ' + def.cat).toLowerCase().includes(q)))
+        .sort(([, a], [, b]) => (a.model ? 0 : 1) - (b.model ? 0 : 1));
       if (!entries.length) continue;
       const h = document.createElement('h3');
       h.textContent = cat;
@@ -452,20 +474,45 @@ class App {
       for (const [type, def] of entries) {
         const b = document.createElement('button');
         b.dataset.type = type;
-        b.title = `${def.name} — ${def.w} × ${def.d} m`;
-        const c = document.createElement('canvas');
-        c.width = c.height = 92;
-        const ctx = c.getContext('2d');
-        const k = 76 / Math.max(def.w, def.d);
-        ctx.translate(46, 46);
-        ctx.scale(k, k);
-        drawPartsTopDown(ctx, def.parts(def.w, def.d, def.h), 1.5 / k);
-        b.append(c, def.name);
-        b.addEventListener('click', () => { this.placeRot = 0; this.setTool('place', type); });
+        b.title = `${def.name} — ${def.w} × ${def.d} m, ${def.h} m high`;
+        b.classList.toggle('active', this.tool === 'place' && this.placeType === type);
+        const pic = document.createElement('div');
+        pic.className = 'pic';
+        if (def.model) {
+          const img = document.createElement('img');
+          img.loading = 'lazy';
+          img.alt = '';
+          img.src = new URL(`lib/${def.model}.thumb.webp`, document.baseURI).href;
+          pic.appendChild(img);
+        } else {
+          const c = document.createElement('canvas');
+          c.width = c.height = 120;
+          const ctx = c.getContext('2d');
+          const k = 104 / Math.max(def.w, def.d);
+          ctx.translate(60, 60);
+          ctx.scale(k, k);
+          drawPartsTopDown(ctx, def.parts(def.w, def.d, def.h), 1.5 / k);
+          pic.appendChild(c);
+        }
+        const cap = document.createElement('div');
+        cap.className = 'cap';
+        cap.textContent = def.name;
+        const dims = document.createElement('small');
+        dims.textContent = `${def.w.toFixed(2)} × ${def.d.toFixed(2)} m`;
+        cap.appendChild(dims);
+        b.append(pic, cap);
+        b.addEventListener('click', () => {
+          this.placeRot = 0;
+          this.setTool('place', type);
+          if (innerWidth <= 900) document.body.classList.add('hide-side'); // the floating library would cover the plan
+        });
         grid.appendChild(b);
+        shown++;
       }
       lib.append(h, grid);
     }
+    if (!shown) { const e = document.createElement('div'); e.className = 'lib-empty'; e.textContent = 'Nothing matches that search.'; lib.appendChild(e); }
+    $('#lib-count').textContent = shown + ' items';
   }
 
   // ---- properties panel -------------------------------------------------
@@ -622,6 +669,7 @@ class App {
       num('Width (m)', o.w, (v) => (o.w = v), { min: 0.2, max: 12 });
       num(o.type === 'stair' ? 'Run length (m)' : 'Depth (m)', o.d, (v) => (o.d = v), { min: 0.2, max: 12 });
       num(o.type === 'stair' ? 'Rise (m)' : 'Height (m)', o.h, (v) => (o.h = v), { min: 0.01, max: 6 });
+      if (o.type !== 'stair') num('Above floor (m)', o.z || 0, (v) => { if (v > 0) o.z = v; else delete o.z; }, { min: 0, max: 20 });
       buttons(
         ['Rotate 90°', () => this.rotateSelection(90)],
         ['Reset size', () => { o.w = def.w; o.d = def.d; o.h = def.h; model.commit(); this.renderProps(true); }],
@@ -763,7 +811,7 @@ class App {
     $('#btn-done').addEventListener('click', () => this.finishTool());
     $('#btn-toggle-side').addEventListener('click', () => this.togglePanel('hide-side'));
     $('#btn-toggle-props').addEventListener('click', () => this.togglePanel('hide-props'));
-    if (innerWidth <= 900) document.body.classList.add('hide-props');
+    if (innerWidth <= 900) document.body.classList.add('hide-props', 'hide-side');
     if (innerWidth <= 1250) this.setMode('2d'); // not enough room for plan and 3D side by side
     $('#save-status').addEventListener('click', () => {
       if (this.saveState === 'error') this.downloadBackup();

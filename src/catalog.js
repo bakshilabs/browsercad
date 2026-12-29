@@ -2,6 +2,8 @@
 // coordinates (origin at the footprint centre, "back" towards -y, z = height off
 // the floor). The same parts are drawn top-down in the plan and built in 3D.
 
+import MODELS from './models.json' with { type: 'json' };
+
 const box = (x, y, z, w, d, h, c, o) => ({ s: 'box', x, y, z, w, d, h, c, ...o });
 const cyl = (x, y, z, r, h, c, o) => ({ s: 'cyl', x, y, z, r, h, c, ...o });
 const sph = (x, y, z, r, c) => ({ s: 'sph', x, y, z, r, c });
@@ -80,7 +82,7 @@ function stair(w, d, h) {
   return parts;
 }
 
-export const CATEGORIES = ['Structure', 'Living', 'Kitchen', 'Dining', 'Bedroom', 'Bathroom', 'Decor'];
+export const CATEGORIES = ['Structure', 'Sofas & armchairs', 'Chairs & stools', 'Tables & desks', 'Storage & shelving', 'Beds', 'Kitchen', 'Bathroom', 'Lighting', 'Appliances & media', 'Plants & decor'];
 
 export const CATALOG = {
   stair: { name: 'Stairs', cat: 'Structure', w: 1.0, d: 4.05, h: 2.7, parts: stair },
@@ -254,6 +256,24 @@ export const CATALOG = {
     parts: (w, d, h) => [cyl(0, 0, 0, 0.14, 0.03, COL.black), cyl(0, 0, 0.03, 0.012, h - 0.33, COL.black), cyl(0, 0, h - 0.3, Math.min(w, d) / 2, 0.3, '#f2e2b8')],
   },
 };
+
+// The built-in shapes above are grouped with the model library's categories.
+const RECAT = {
+  sofa: 'Sofas & armchairs', armchair: 'Sofas & armchairs', coffeeTable: 'Tables & desks', tvUnit: 'Storage & shelving', bookshelf: 'Storage & shelving',
+  diningTable: 'Tables & desks', roundTable: 'Tables & desks', chair: 'Chairs & stools', desk: 'Tables & desks',
+  bedDouble: 'Beds', bedSingle: 'Beds', nightstand: 'Tables & desks', wardrobe: 'Storage & shelving',
+  plant: 'Plants & decor', rug: 'Plants & decor', floorLamp: 'Lighting',
+};
+for (const [type, cat] of Object.entries(RECAT)) { CATALOG[type].cat = cat; CATALOG[type].basic = true; }
+
+// Textured 3D models (public domain, from Poly Haven). Until a model has loaded, and in
+// plan exports and elevations, an item is represented by its bounding box.
+for (const [id, m] of Object.entries(MODELS)) {
+  CATALOG['m_' + id] = {
+    name: m.name, cat: m.cat, w: m.w, d: m.d, h: m.h, model: id, z: m.z, ceiling: m.ceiling,
+    parts: (w, d, h) => [box(0, 0, 0, w, d, h, '#cfc8bb')],
+  };
+}
 
 /** Solids for a placed item, using its own (possibly resized) dimensions. */
 export function itemParts(item) {

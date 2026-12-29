@@ -36,6 +36,7 @@ export async function authenticate(request, env, keys = null) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/models/')) return model(url.pathname.slice(8), request, env);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     try {
       const user = await authenticate(request, env);
@@ -135,4 +136,15 @@ async function route(request, url, env, owner) {
   }
 
   return json({ error: 'not found' }, 404);
+}
+
+/** Library models are public-domain files kept in D1; the name changes never, the etag when the file does. */
+async function model(name, request, env) {
+  if (request.method !== 'GET' || !/^[\w.-]+\.glb$/.test(name)) return new Response('Not found', { status: 404 });
+  const head = await env.DB.prepare('SELECT etag FROM assets WHERE path = ?').bind(name).first();
+  if (!head) return new Response('Not found', { status: 404 });
+  const headers = { etag: `"${head.etag}"`, 'cache-control': 'private, max-age=86400', 'content-type': 'model/gltf-binary' };
+  if (request.headers.get('if-none-match') === headers.etag) return new Response(null, { status: 304, headers });
+  const row = await env.DB.prepare('SELECT body FROM assets WHERE path = ?').bind(name).first();
+  return new Response(new Uint8Array(row.body), { headers });
 }

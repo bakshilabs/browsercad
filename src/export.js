@@ -171,7 +171,7 @@ export function modelDxf(root, THREE) {
   const v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   root.updateMatrixWorld(true);
   root.traverse((mesh) => {
-    if (!mesh.isMesh) return;
+    if (!mesh.isMesh || !mesh.visible) return;
     const layer = mesh.userData.layer ?? 'FURNITURE';
     const pos = mesh.geometry.attributes.position;
     const idx = mesh.geometry.index;

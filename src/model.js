@@ -20,7 +20,9 @@ export const emptyProject = () => ({
 
 export function makeItem(type, x, y, rot = 0, over = {}) {
   const def = CATALOG[type];
-  return { id: uid(), type, x, y, rot, w: def.w, d: def.d, h: def.h, ...over };
+  // z is the height of the item's base above the floor (ceiling fittings hang from 2.7 m by default).
+  const z = def.ceiling ? Math.max(0, +(2.7 - def.h).toFixed(2)) : def.z ?? 0;
+  return { id: uid(), type, x, y, rot, w: def.w, d: def.d, h: def.h, ...(z ? { z } : {}), ...over };
 }
 
 export const OPENING_DEFAULTS = {
@@ -171,6 +173,7 @@ export function normalize(d) {
     base.items.push({
       id: String(i.id ?? uid()), type: i.type, x: num(i.x, 0), y: num(i.y, 0), rot: num(i.rot, 0),
       w: lim(num(i.w, def.w), 0.05, 20), d: lim(num(i.d, def.d), 0.05, 20), h: lim(num(i.h, def.h), 0.005, 10),
+      ...(num(i.z, 0) > 0 ? { z: lim(num(i.z, 0), 0, 20) } : {}),
     });
   }
   const pt = (p) => ({ x: num(p?.x, 0), y: num(p?.y, 0) });

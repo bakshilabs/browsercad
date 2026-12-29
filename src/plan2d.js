@@ -6,6 +6,7 @@ import {
 import { annotationPrims } from './export.js';
 import { drawPrims } from './drawing.js';
 import { CATALOG, itemParts, drawPartsTopDown } from './catalog.js';
+import { modelImage } from './models3d.js';
 import { uid, makeItem, OPENING_DEFAULTS } from './model.js';
 
 const PAPER = '#f7f5f0';
@@ -514,6 +515,7 @@ export class Plan2D {
     const g = e.altKey ? 0.001 : GRID / 2;
     const it = makeItem(this.app.placeType, snapTo(p.x, g), snapTo(p.y, g), this.app.placeRot);
     if (it.type === 'stair') it.h = this.model.data.settings.wallHeight;
+    if (CATALOG[it.type].ceiling) it.z = Math.max(0, +(this.model.data.settings.wallHeight - it.h).toFixed(2));
     this.model.data.items.push(it);
     this.model.commit();
   }
@@ -640,7 +642,13 @@ export class Plan2D {
     ctx.save();
     ctx.translate(it.x, it.y);
     ctx.rotate((it.rot * Math.PI) / 180);
-    drawPartsTopDown(ctx, itemParts(it), this.px(1), alpha);
+    const def = CATALOG[it.type];
+    const img = def.model && modelImage(def.model, 'plan', () => this.draw());
+    if (img && img.complete && img.naturalWidth) {
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(img, -it.w / 2, -it.d / 2, it.w, it.d);
+      ctx.globalAlpha = 1;
+    } else drawPartsTopDown(ctx, itemParts(it), this.px(1), alpha);
     if (it.type === 'stair') {
       // Arrow pointing up the flight.
       const y0 = it.d / 2 - 0.12, y1 = -it.d / 2 + 0.2, a = Math.min(0.18, it.w / 4);

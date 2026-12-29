@@ -66,6 +66,16 @@ npx wrangler d1 migrations apply browsercad --local
 npm run build && npx wrangler dev
 ```
 
+## Furniture library
+
+The library holds 72 textured 3D models (sofas, chairs, tables, storage, beds, lighting, appliances, plants) next to the built-in parametric shapes (kitchen, bathroom, stairs and basic furniture). The models are public domain (CC0) from Poly Haven; `models/CREDITS.md` lists each one and its authors.
+
+- `models/glb/` holds the web-ready files, `src/models.json` their names, sizes and categories, and `public/lib/` a plan-view picture and a thumbnail for each.
+- `scripts/build-models.mjs` is the pipeline that produced them (download, simplify to about 9,000 triangles, 512 px WebP textures, Meshopt compression).
+- When deployed, the Worker serves them at `/models/<name>.glb` from the D1 `assets` table; `npm run models:upload` fills that table. In `npm run dev` and `npm run preview` they are read straight from `models/glb/`.
+- In the plan a model is drawn from its top-down picture. In DXF and PDF plan exports and in elevations and sections it is drawn as its bounding box.
+- Each object has an "Above floor" height, used for ceiling lights, wall shelves and things standing on tables.
+
 ## Exports
 
 | Export | Format | Notes |

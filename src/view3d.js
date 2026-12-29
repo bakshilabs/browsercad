@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { wallFrame, wallExtensions, openingSpan } from './geometry.js';
-import { itemParts } from './catalog.js';
+import { CATALOG, itemParts } from './catalog.js';
+import { loadModel } from './models3d.js';
 
 const FRAME = 0.05; // door / window frame section
 
@@ -25,8 +26,16 @@ export class View3D {
     this.renderer = renderer;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#cfe2f3');
-    scene.fog = new THREE.Fog('#cfe2f3', 60, 160);
+    // Soft studio backdrop: pale sky fading to the horizon colour the ground dissolves into.
+    const sky = document.createElement('canvas');
+    sky.width = 4; sky.height = 256;
+    const sg = sky.getContext('2d');
+    const grad = sg.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, '#cfe0f4'); grad.addColorStop(0.55, '#eef2f7'); grad.addColorStop(1, '#eef0ee');
+    sg.fillStyle = grad; sg.fillRect(0, 0, 4, 256);
+    scene.background = new THREE.CanvasTexture(sky);
+    scene.background.colorSpace = THREE.SRGBColorSpace;
+    scene.fog = new THREE.Fog('#eef0ee', 45, 140);
     this.scene = scene;
 
     this.camera = new THREE.PerspectiveCamera(45, 1, 0.1, 400);
@@ -49,7 +58,7 @@ export class View3D {
 
     const ground = new THREE.Mesh(
       new THREE.CircleGeometry(200, 64).rotateX(-Math.PI / 2),
-      new THREE.MeshStandardMaterial({ color: '#a3b58c', roughness: 1 }),
+      new THREE.MeshStandardMaterial({ color: '#dfe3dc', roughness: 1 }),
     );
     ground.position.y = -0.03;
     ground.receiveShadow = true;
@@ -104,7 +113,7 @@ export class View3D {
 
   rebuild() {
     const root = this.root;
-    root.traverse((o) => o.geometry?.dispose());
+    root.traverse((o) => { if (!o.userData.shared) o.geometry?.dispose(); });
     root.clear();
     const d = this.model.data;
     const wallMat = this.mat('#f1eee8');
@@ -161,7 +170,9 @@ export class View3D {
 
     for (const it of d.items) {
       const g = new THREE.Group();
-      g.position.set(it.x, 0, it.y);
+      g.position.set(it.x, it.z || 0, it.y);
+      const def = CATALOG[it.type];
+      const proxies = [];
       g.rotation.y = (-it.rot * Math.PI) / 180;
       this.layer = it.type === 'stair' ? 'STAIRS' : 'FURNITURE';
       for (const p of itemParts(it)) {
@@ -178,9 +189,21 @@ export class View3D {
           mesh.position.set(p.x, p.z + p.r, p.y);
           g.add(mesh);
         }
-        if (mesh) { mesh.userData.layer = this.layer; mesh.castShadow = !p.op; mesh.receiveShadow = true; }
+        if (mesh) { mesh.userData.layer = this.layer; mesh.castShadow = !p.op; mesh.receiveShadow = true; proxies.push(mesh); }
       }
       root.add(g);
+      if (def?.model) {
+        // Swap the placeholder box for the real model when it arrives. The box stays (hidden) as the
+        // item's stand-in for elevation and section drawings.
+        for (const m of proxies) m.visible = false;
+        loadModel(def.model).then(({ object, size }) => {
+          if (g.parent !== this.root) return; // the scene was rebuilt meanwhile
+          const c = object.clone();
+          c.scale.set(it.w / size.x, it.h / size.y, it.d / size.z);
+          c.traverse((o) => { if (o.isMesh) o.userData.layer = 'FURNITURE'; });
+          g.add(c);
+        }).catch(() => { for (const m of proxies) m.visible = true; });
+      }
     }
 
     this.updateSun();
