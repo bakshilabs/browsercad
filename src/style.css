@@ -80,7 +80,7 @@ button svg { flex: none; }
 .check:hover { background: var(--hover); }
 .check input { accent-color: var(--accent-ink); margin: 0; }
 
-.save-status { min-width: 118px; justify-content: flex-end; border: 0; background: none; color: var(--muted); font-size: 12px; font-weight: 400; cursor: default; white-space: nowrap; padding: 6px 4px; }
+.save-status { min-width: 196px; justify-content: flex-end; border: 0; background: none; color: var(--muted); font-size: 12px; font-weight: 400; cursor: default; white-space: nowrap; padding: 6px 4px; }
 .save-status:hover { background: none; }
 .save-status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #2fae62; }
 .save-status.saving::before { background: #e0a322; }
@@ -172,7 +172,8 @@ h3:first-child { margin-top: 0; }
 .overlay button[hidden] { display: none; }
 .overlay .menu-items button { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .overlay .menu-items button:hover { background: var(--hover); }
-.overlay .menu.right .menu-items { width: 200px; }
+.overlay .menu.right .menu-items { width: 270px; }
+.overlay .menu-items small { white-space: normal; }
 .show-drawing [data-view], .show-drawing #render-menu { display: none; }
 .nav-hint { position: absolute; left: 12px; bottom: 10px; z-index: 2; font-size: 11px; color: var(--muted); background: rgba(255, 255, 255, 0.8); padding: 4px 9px; border-radius: 999px; pointer-events: none; }
 
@@ -284,7 +285,7 @@ dialog.confirm { width: min(400px, 92vw); padding: 20px; }
   }
   /* Properties rise from the bottom as a sheet, leaving the plan above it free to tap. */
   #props {
-    position: fixed; z-index: 15; left: calc(68px + env(safe-area-inset-left)); right: 0; bottom: 28px; top: auto; width: auto; max-height: 38dvh;
+    position: fixed; z-index: 15; left: calc(68px + env(safe-area-inset-left)); right: 0; bottom: 28px; top: auto; width: auto; max-height: 36dvh; padding-bottom: 18px;
     border-top: 1px solid var(--line); border-left: 0; border-radius: 14px 14px 0 0; box-shadow: 0 -12px 30px rgba(20, 28, 45, 0.18);
   }
   #pane-2d .overlay { justify-content: flex-start; }
@@ -292,7 +293,7 @@ dialog.confirm { width: min(400px, 92vw); padding: 20px; }
   .proj-name { width: 92px; }
   .save-status { min-width: 0; font-size: 0; gap: 0; padding: 6px; }
   #btn-help, #btn-dims { display: none; }
-  #pane-3d .overlay select { flex: 0 1 132px; }
+
   .scalebar { display: none; }
 }
 @media (pointer: coarse) {
@@ -322,7 +323,9 @@ dialog.photo { width: min(1100px, 94vw); max-height: 92vh; overflow: hidden; }
 .photo-progress span { min-width: 104px; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* Narrow 3D pane: the view list gives way so the controls stay on one row. */
-#pane-3d .overlay select { flex: 0 1 150px; min-width: 0; }
+#pane-3d { container-type: inline-size; }
+#pane-3d .overlay select { flex: 0 1 150px; min-width: 104px; }
+@container (max-width: 430px) { #view-presets { display: none; } }
 #pane-3d .overlay > * { flex-shrink: 0; }
 #pane-3d .overlay > select { flex-shrink: 1; }
 .show-drawing #view-presets { display: none; }
@@ -331,3 +334,20 @@ body:not(.tool-select) #hint { visibility: hidden; }
 .lib button { touch-action: pan-y; }
 .drag-ghost { position: fixed; z-index: 70; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 12px; background: var(--panel); border: 2px solid var(--accent); box-shadow: 0 10px 28px rgba(20, 28, 45, 0.28); pointer-events: none; display: grid; place-items: center; overflow: hidden; opacity: 0.92; }
 .drag-ghost img, .drag-ghost canvas { width: 100%; height: 100%; object-fit: contain; }
+
+/* Storey tabs, stacked like the building: roof on top, ground floor at the bottom. */
+.levels { position: absolute; left: 12px; top: 12px; z-index: 3; display: flex; flex-direction: column; gap: 2px; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 14px rgba(20, 28, 45, 0.1); max-width: 150px; }
+.levels button { border: 0; background: none; text-align: left; padding: 7px 10px; border-radius: 8px; font-size: 13px; min-height: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.levels button:hover { background: var(--bg); }
+.levels button.active { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.levels button.add { color: var(--muted); font-size: 12px; border-bottom: 1px solid var(--line); border-radius: 8px 8px 0 0; margin-bottom: 2px; }
+#btn-above[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); }
+@media (pointer: coarse) { .levels button { padding: 10px 12px; } }
+
+.lib-more { width: 100%; margin: 2px 0 10px; border: 1px dashed var(--line); background: none; color: var(--accent-ink); font-size: 12.5px; font-weight: 600; border-radius: 10px; padding: 8px; }
+.lib-more:hover { background: var(--accent-soft); border-color: var(--accent); }
+@media (max-width: 900px) {
+  #props::before { content: ''; display: block; width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 8px; }
+  .save-status { min-width: 0; }
+}
+@media (max-width: 1250px) { .save-status { min-width: 0; max-width: 150px; overflow: hidden; text-overflow: ellipsis; } }

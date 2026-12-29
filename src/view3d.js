@@ -1,8 +1,9 @@
 // 3D view: rebuilds a three.js scene from the plan whenever the model changes.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { wallFrame, wallExtensions, openingSpan } from './geometry.js';
-import { CATALOG, itemParts } from './catalog.js';
+import { wallFrame, wallExtensions, openingSpan, findRooms } from './geometry.js';
+import { CATALOG, itemParts, roofLines, EAVE } from './catalog.js';
+import { SLAB, levelElevation } from './model.js';
 import { loadModel } from './models3d.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -120,6 +121,7 @@ export class View3D {
       ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
       ao.blendIntensity = 1;
       composer.addPass(ao);
+      this.ao = ao;
       composer.addPass(new OutputPass());
       this.composer = composer;
     } catch (err) {
@@ -149,7 +151,8 @@ export class View3D {
     if (key === this.selKey) return;
     this.selKey = key;
     if (this.selBox) { this.scene.remove(this.selBox); this.selBox.geometry.dispose(); this.selBox = null; }
-    const g = sel && this.root.children.find((c) => c.userData.sel?.kind === sel.kind && c.userData.sel.id === sel.id);
+    let g = null;
+    if (sel) this.root.traverse((c) => { if (c.userData.sel?.kind === sel.kind && c.userData.sel.id === sel.id) g = c; });
     if (g) {
       const box = new THREE.Box3();
       g.updateWorldMatrix(true, true);
@@ -167,6 +170,10 @@ export class View3D {
   /** Draw one frame, through the effects when they are available. */
   draw() {
     this.needsRender = false;
+    // Haze starts beyond the model however far the camera has pulled back.
+    const dist = this.camera.position.distanceTo(this.controls.target);
+    this.scene.fog.near = Math.max(30, dist * 1.3);
+    this.scene.fog.far = Math.max(95, dist * 3.6);
     if (this.composer) this.composer.render();
     else this.renderer.render(this.scene, this.camera);
   }
@@ -214,109 +221,186 @@ export class View3D {
   }
 
   rebuild() {
-    const root = this.root;
-    root.traverse((o) => { if (!o.userData.shared) o.geometry?.dispose(); });
-    root.clear();
-    const d = this.model.data;
+    this.root.traverse((o) => { if (!o.userData.shared) o.geometry?.dispose(); });
+    this.root.clear();
+    const all = this.model.data;
     const wallMat = this.mat('#f1eee8');
+    const build = (this.buildId = (this.buildId ?? 0) + 1);
+    const inside = (p, poly) => {
+      let on = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const a = poly[i], b = poly[j];
+        if ((a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) on = !on;
+      }
+      return on;
+    };
 
-    // Floors, one per detected room
-    for (const r of this.app.rooms) {
-      const shape = new THREE.Shape(r.poly.map((p) => new THREE.Vector2(p.x, p.y)));
-      const floor = new THREE.Mesh(new THREE.ShapeGeometry(shape).rotateX(Math.PI / 2), this.floorMat);
-      floor.position.y = 0.012;
-      floor.userData.layer = 'FLOORS';
-      floor.receiveShadow = true;
-      root.add(floor);
-    }
+    // One group per storey, lifted to its floor height. Storeys above the one being edited can be hidden.
+    for (const [li, d] of all.levels.entries()) {
+      if (!this.app.showAbove && li > this.model.level) continue;
+      const root = new THREE.Group();
+      root.position.y = levelElevation(all, li);
+      this.root.add(root);
 
-    for (const w of d.walls) {
-      const f = wallFrame(w);
-      if (f.L < 0.01) continue;
-      const g = new THREE.Group();
-      g.userData.sel = { kind: 'wall', id: w.id };
-      g.position.set(w.a.x, 0, w.a.y);
-      g.rotation.y = -f.ang; // local +x runs along the wall, local +z is the plan normal
-      root.add(g);
-      const [ea, eb] = wallExtensions(w, d.walls);
-      this.layer = 'WALLS';
-      const H = w.height, T = w.thickness;
-      const piece = (x0, x1, y0, y1) => {
-        const m = this.box(g, x1 - x0, y1 - y0, T, (x0 + x1) / 2, (y0 + y1) / 2, 0, wallMat);
-        if (m) {
-          m.userData.wallPiece = true;
-          if (y1 >= H - 1e-6) m.material = [wallMat, wallMat, this.capMat, wallMat, wallMat, wallMat]; // +y face is the cut top
+
+      // Floors, one per detected room. Above the ground they are slabs, open over the stairs below.
+      const stairs = li ? all.levels[li - 1].items.filter((it) => it.type === 'stair') : [];
+      for (const r of findRooms(d.walls)) {
+        const shape = new THREE.Shape(r.poly.map((p) => new THREE.Vector2(p.x, p.y)));
+        for (const st of stairs) {
+          if (!inside(st, r.poly)) continue;
+          const c = Math.cos((st.rot * Math.PI) / 180), s = Math.sin((st.rot * Math.PI) / 180);
+          const hw = st.w / 2 + 0.05, hd = st.d / 2 + 0.05;
+          const corners = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([x, y]) => new THREE.Vector2(st.x + x * c - y * s, st.y + x * s + y * c));
+          if (corners.every((q) => inside(q, r.poly))) shape.holes.push(new THREE.Path(corners));
         }
-      };
-      const holes = [];
+        const geo = li
+          ? new THREE.ExtrudeGeometry(shape, { depth: SLAB, bevelEnabled: false }).rotateX(Math.PI / 2)
+          : new THREE.ShapeGeometry(shape).rotateX(Math.PI / 2);
+        const floor = new THREE.Mesh(geo, this.floorMat);
+        floor.castShadow = li > 0;
+        floor.position.y = 0.012;
+        floor.userData.layer = 'FLOORS';
+        floor.receiveShadow = true;
+        root.add(floor);
+      }
 
-      const ops = d.openings.filter((o) => o.wall === w.id)
-        .map((o) => ({ o, sp: openingSpan(o, w) }))
-        .sort((a, b) => a.sp.x0 - b.sp.x0);
-      let cursor = -ea;
-      for (const { o, sp } of ops) {
-        const x0 = Math.max(sp.x0, cursor);
-        if (sp.x1 <= x0) continue; // fully overlapped by the previous opening
-        const bottom = o.type === 'window' ? Math.min(o.sill, H - 0.1) : 0;
-        const top = Math.min(bottom + o.height, H);
-        piece(cursor, x0, 0, H);
-        piece(x0, sp.x1, 0, bottom);
-        piece(x0, sp.x1, top, H);
-        holes.push({ x0, x1: sp.x1, y0: bottom, y1: top });
-        this.layer = o.type === 'door' ? 'DOORS' : 'WINDOWS';
-        if (o.type === 'door') this.buildDoor(g, o, x0, sp.x1, top, T);
-        else this.buildWindow(g, x0, sp.x1, bottom, top, T);
+      for (const w of d.walls) {
+        const f = wallFrame(w);
+        if (f.L < 0.01) continue;
+        const g = new THREE.Group();
+        g.userData.sel = { kind: 'wall', id: w.id, level: li };
+        g.position.set(w.a.x, 0, w.a.y);
+        g.rotation.y = -f.ang; // local +x runs along the wall, local +z is the plan normal
+        root.add(g);
+        const [ea, eb] = wallExtensions(w, d.walls);
         this.layer = 'WALLS';
-        cursor = sp.x1;
-      }
-      piece(cursor, f.L + eb, 0, H);
-      // Used by the elevation/section generator to draw each wall side as one face.
-      g.userData.wallFaces = { x0: -ea, x1: f.L + eb, H, T, holes };
-    }
+        const H = w.height, T = w.thickness;
+        const piece = (x0, x1, y0, y1) => {
+          const m = this.box(g, x1 - x0, y1 - y0, T, (x0 + x1) / 2, (y0 + y1) / 2, 0, wallMat);
+          if (m) {
+            m.userData.wallPiece = true;
+            if (y1 >= H - 1e-6) m.material = [wallMat, wallMat, this.capMat, wallMat, wallMat, wallMat]; // +y face is the cut top
+          }
+        };
+        const holes = [];
 
-    for (const it of d.items) {
-      const g = new THREE.Group();
-      g.userData.sel = { kind: 'item', id: it.id };
-      g.position.set(it.x, it.z || 0, it.y);
-      const def = CATALOG[it.type];
-      const proxies = [];
-      g.rotation.y = (-it.rot * Math.PI) / 180;
-      this.layer = it.type === 'stair' ? 'STAIRS' : 'FURNITURE';
-      for (const p of itemParts(it)) {
-        const material = this.mat(p.c, p.op);
-        let mesh;
-        if (p.s === 'box') {
-          mesh = this.box(g, p.w, p.h, p.d, p.x, p.z + p.h / 2, p.y, material, !p.op);
-        } else if (p.s === 'cyl') {
-          mesh = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r, p.h, 28), material);
-          mesh.position.set(p.x, p.z + p.h / 2, p.y);
-          g.add(mesh);
-        } else {
-          mesh = new THREE.Mesh(new THREE.SphereGeometry(p.r, 20, 14), material);
-          mesh.position.set(p.x, p.z + p.r, p.y);
-          g.add(mesh);
+        const ops = d.openings.filter((o) => o.wall === w.id)
+          .map((o) => ({ o, sp: openingSpan(o, w) }))
+          .sort((a, b) => a.sp.x0 - b.sp.x0);
+        let cursor = -ea;
+        for (const { o, sp } of ops) {
+          const x0 = Math.max(sp.x0, cursor);
+          if (sp.x1 <= x0) continue; // fully overlapped by the previous opening
+          const bottom = o.type === 'window' ? Math.min(o.sill, H - 0.1) : 0;
+          const top = Math.min(bottom + o.height, H);
+          piece(cursor, x0, 0, H);
+          piece(x0, sp.x1, 0, bottom);
+          piece(x0, sp.x1, top, H);
+          holes.push({ x0, x1: sp.x1, y0: bottom, y1: top });
+          this.layer = o.type === 'door' ? 'DOORS' : 'WINDOWS';
+          if (o.type === 'door') this.buildDoor(g, o, x0, sp.x1, top, T);
+          else this.buildWindow(g, x0, sp.x1, bottom, top, T);
+          this.layer = 'WALLS';
+          cursor = sp.x1;
         }
-        if (mesh) { mesh.userData.layer = this.layer; mesh.castShadow = !p.op; mesh.receiveShadow = true; proxies.push(mesh); }
+        piece(cursor, f.L + eb, 0, H);
+        if (li) this.box(g, f.L + ea + eb, SLAB, T, (f.L + eb - ea) / 2, -SLAB / 2, 0, wallMat); // faces the edge of the floor slab
+        // Used by the elevation/section generator to draw each wall side as one face.
+        g.userData.wallFaces = { x0: -ea, x1: f.L + eb, H, T, holes };
       }
-      root.add(g);
-      if (def?.model) {
-        // Swap the placeholder box for the real model when it arrives. The box stays (hidden) as the
-        // item's stand-in for elevation and section drawings.
-        for (const m of proxies) m.visible = false;
-        loadModel(def.model).then(({ object, size }) => {
-          if (g.parent !== this.root) return; // the scene was rebuilt meanwhile
-          const c = object.clone();
-          c.scale.set(it.w / size.x, it.h / size.y, it.d / size.z);
-          c.traverse((o) => { if (o.isMesh) o.userData.layer = 'FURNITURE'; });
-          g.add(c);
-          this.selKey = null; // redraw the selection outline around the real model
-          this.needsRender = true;
-        }).catch(() => { for (const m of proxies) m.visible = true; });
+
+      for (const it of d.items) {
+        const g = new THREE.Group();
+        g.userData.sel = { kind: 'item', id: it.id, level: li };
+        g.position.set(it.x, it.z || 0, it.y);
+        const def = CATALOG[it.type];
+        const proxies = [];
+        g.rotation.y = (-it.rot * Math.PI) / 180;
+        this.layer = it.type === 'stair' ? 'STAIRS' : 'FURNITURE';
+        if (def?.roof) { this.buildRoof(g, def.roof, it); root.add(g); continue; }
+        for (const p of itemParts(it)) {
+          const material = this.mat(p.c, p.op);
+          let mesh;
+          if (p.s === 'box') {
+            mesh = this.box(g, p.w, p.h, p.d, p.x, p.z + p.h / 2, p.y, material, !p.op);
+          } else if (p.s === 'cyl') {
+            mesh = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r, p.h, 28), material);
+            mesh.position.set(p.x, p.z + p.h / 2, p.y);
+            g.add(mesh);
+          } else {
+            mesh = new THREE.Mesh(new THREE.SphereGeometry(p.r, 20, 14), material);
+            mesh.position.set(p.x, p.z + p.r, p.y);
+            g.add(mesh);
+          }
+          if (mesh) { mesh.userData.layer = this.layer; mesh.castShadow = !p.op; mesh.receiveShadow = true; proxies.push(mesh); }
+        }
+        root.add(g);
+        if (def?.model) {
+          // Swap the placeholder box for the real model when it arrives. The box stays (hidden) as the
+          // item's stand-in for elevation and section drawings.
+          for (const m of proxies) m.visible = false;
+          loadModel(def.model).then(({ object, size }) => {
+            if (build !== this.buildId) return; // the scene was rebuilt meanwhile
+            const c = object.clone();
+            c.scale.set(it.w / size.x, it.h / size.y, it.d / size.z);
+            c.traverse((o) => { if (o.isMesh) o.userData.layer = 'FURNITURE'; });
+            g.add(c);
+            this.selKey = null; // redraw the selection outline around the real model
+            this.needsRender = true;
+          }).catch(() => { for (const m of proxies) m.visible = true; });
+        }
       }
     }
 
+    // With nothing to shade the occlusion pass only produces artefacts.
+    if (this.ao) this.ao.enabled = all.levels.some((l) => l.walls.length || l.items.length);
     this.updateSun();
-    if (!this.framed && (d.walls.length || d.items.length)) { this.resize(); this.frameView('iso'); this.framed = true; }
+    if (!this.framed && all.levels.some((l) => l.walls.length || l.items.length)) { this.resize(); this.frameView('iso'); this.framed = true; }
+  }
+
+  /** A roof as surfaces: slopes, the triangles closing a gable, and a slab that sits on the walls. */
+  buildRoof(g, kind, it) {
+    const { eave, ridge } = roofLines(kind, it.w, it.d);
+    const h = it.h;
+    const V = ([x, y], up = 0) => [x, up, y];
+    const [e0, e1, e2, e3] = eave; // back-left, back-right, front-right, front-left
+    const [r0, r1] = ridge;
+    const tris = [], polys = []; // polys: the same surfaces as outlines, for elevation drawings
+    const quad = (a, b, c, d) => { tris.push(a, b, c, a, c, d); polys.push([a, b, c, d]); };
+    const tri = (a, b, c) => { tris.push(a, b, c); polys.push([a, b, c]); };
+    if (kind === 'gable') {
+      quad(V(e0), V(r0, h), V(r1, h), V(e3));
+      quad(V(e1), V(e2), V(r1, h), V(r0, h));
+    } else if (ridge[0][1] === ridge[1][1]) { // ridge runs across
+      quad(V(e0), V(e1), V(r1, h), V(r0, h));
+      quad(V(e3), V(r0, h), V(r1, h), V(e2));
+      tri(V(e0), V(r0, h), V(e3)); tri(V(e1), V(e2), V(r1, h));
+    } else {
+      quad(V(e0), V(r0, h), V(r1, h), V(e3));
+      quad(V(e1), V(e2), V(r1, h), V(r0, h));
+      tri(V(e0), V(e1), V(r0, h)); tri(V(e3), V(r1, h), V(e2));
+    }
+    const mesh = (list, outline, material) => {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(list.flat(), 3));
+      geo.computeVertexNormals();
+      const m = new THREE.Mesh(geo, material);
+      m.userData.layer = 'ROOF';
+      m.userData.polys = outline;
+      m.castShadow = true; m.receiveShadow = true;
+      g.add(m);
+    };
+    mesh(tris, polys, this.roofMat ??= new THREE.MeshStandardMaterial({ color: '#8a5140', roughness: 0.85, side: THREE.DoubleSide }));
+    if (kind === 'gable') {
+      // Gable ends stand on the walls, set back from the edge of the roof.
+      const y = it.d / 2, k = (it.w / 2) / (it.w / 2 + EAVE);
+      const end = (s) => [[-it.w / 2, 0, s * y], [it.w / 2, 0, s * y], [0, h * k, s * y]];
+      mesh([...end(1), ...end(-1)], [end(1), end(-1)], this.gableMat ??= new THREE.MeshStandardMaterial({ color: '#f1eee8', roughness: 0.8, side: THREE.DoubleSide }));
+    }
+    // Soffit and fascia: closes the gap above the walls and carries the eaves.
+    this.layer = 'ROOF';
+    this.box(g, it.w + 2 * EAVE, SLAB, it.d + 2 * EAVE, 0, -SLAB / 2, 0, this.mat('#e9e6df'));
   }
 
   buildDoor(g, o, x0, x1, top, T) {
@@ -360,11 +444,20 @@ export class View3D {
 
   bounds() {
     const b = new THREE.Box3();
-    for (const w of this.model.data.walls) {
-      b.expandByPoint(new THREE.Vector3(w.a.x, 0, w.a.y));
-      b.expandByPoint(new THREE.Vector3(w.b.x, w.height, w.b.y));
+    const all = this.model.data;
+    for (const [li, l] of all.levels.entries()) {
+      if (!this.app.showAbove && li > this.model.level) continue;
+      const z = levelElevation(all, li);
+      for (const w of l.walls) {
+        b.expandByPoint(new THREE.Vector3(w.a.x, z, w.a.y));
+        b.expandByPoint(new THREE.Vector3(w.b.x, z + w.height, w.b.y));
+      }
+      for (const it of l.items) {
+        const r = Math.hypot(it.w, it.d) / 2 * (CATALOG[it.type]?.roof ? 1 : 0);
+        b.expandByPoint(new THREE.Vector3(it.x - r, z, it.y - r));
+        b.expandByPoint(new THREE.Vector3(it.x + r, z + (it.z || 0) + it.h, it.y + r));
+      }
     }
-    for (const it of this.model.data.items) b.expandByPoint(new THREE.Vector3(it.x, it.h, it.y));
     if (b.isEmpty()) b.set(new THREE.Vector3(0, 0, 0), new THREE.Vector3(10, 2.7, 8));
     return b;
   }

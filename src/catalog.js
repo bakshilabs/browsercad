@@ -8,7 +8,11 @@ const box = (x, y, z, w, d, h, c, o) => ({ s: 'box', x, y, z, w, d, h, c, ...o }
 const cyl = (x, y, z, r, h, c, o) => ({ s: 'cyl', x, y, z, r, h, c, ...o });
 const sph = (x, y, z, r, c) => ({ s: 'sph', x, y, z, r, c });
 
+/** How far a roof's eaves reach beyond the walls (m). */
+export const EAVE = 0.45;
+
 const COL = {
+  roof: '#8a5140',
   fabric: '#7b8da6', fabricDark: '#5d6f88', fabricLight: '#94a5bc',
   wood: '#b98a5a', woodDark: '#7a573a', woodLight: '#d2ab7f',
   white: '#f3f2ee', linen: '#fbfaf7', steel: '#b4bac1', black: '#2a2c30',
@@ -86,6 +90,10 @@ export const CATEGORIES = ['Structure', 'Sofas & armchairs', 'Chairs & stools', 
 
 export const CATALOG = {
   stair: { name: 'Stairs', cat: 'Structure', w: 1.0, d: 4.05, h: 2.7, parts: stair },
+  // Roofs are placed like any object, on the storey above the walls they cover. Width and depth
+  // are the walls underneath (the eaves overhang them); height is the rise to the ridge.
+  roofHip: { name: 'Hip roof', cat: 'Structure', w: 8, d: 6, h: 2.2, roof: 'hip', parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.roof)] },
+  roofGable: { name: 'Gable roof', cat: 'Structure', w: 6, d: 8, h: 2.2, roof: 'gable', parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.roof)] },
 
   sofa: { name: 'Sofa', cat: 'Living', w: 2.2, d: 0.95, h: 0.82, parts: sofa },
   armchair: { name: 'Armchair', cat: 'Living', w: 0.95, d: 0.9, h: 0.82, parts: sofa },
@@ -297,4 +305,18 @@ export function drawPartsTopDown(ctx, parts, lineWidth, alpha = 1) {
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
+}
+
+/**
+ * Outline and ridge lines of a roof in its own coordinates (x across, y along the depth):
+ * { eave: [[x, y] x4], ridge: [[x, y], [x, y]], hips: [[[x, y], [x, y]], ...] }.
+ * A gable roof's ridge runs front to back; a hip roof's along its longer side.
+ */
+export function roofLines(kind, w, d) {
+  const a = w / 2 + EAVE, b = d / 2 + EAVE;
+  const eave = [[-a, -b], [a, -b], [a, b], [-a, b]];
+  if (kind === 'gable') return { eave, ridge: [[0, -b], [0, b]], hips: [] };
+  const ridge = a >= b ? [[-(a - b), 0], [a - b, 0]] : [[0, -(b - a)], [0, b - a]];
+  const near = (c) => (Math.hypot(c[0] - ridge[0][0], c[1] - ridge[0][1]) <= Math.hypot(c[0] - ridge[1][0], c[1] - ridge[1][1]) ? ridge[0] : ridge[1]);
+  return { eave, ridge, hips: eave.map((c) => [c, near(c)]) };
 }

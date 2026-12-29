@@ -18,7 +18,7 @@ export function loadModel(id) {
       const object = new THREE.Group();
       object.add(gltf.scene);
       // Converted OBJ models are not reliably wound outward, so they are drawn two-sided.
-      const twoSided = /^(cc0|fal)_/.test(id);
+      const twoSided = /^(cc0|fal|ccby|kator|luca|scopia|trees)_/.test(id);
       object.traverse((o) => {
         if (!o.isMesh) return;
         o.castShadow = true; o.receiveShadow = true; o.userData.shared = true;

@@ -5,9 +5,9 @@ import {
 } from './geometry.js';
 import { annotationPrims } from './export.js';
 import { drawPrims } from './drawing.js';
-import { CATALOG, itemParts, drawPartsTopDown } from './catalog.js';
+import { CATALOG, itemParts, drawPartsTopDown, roofLines } from './catalog.js';
 import { modelImage } from './models3d.js';
-import { uid, makeItem, OPENING_DEFAULTS } from './model.js';
+import { uid, makeItem, OPENING_DEFAULTS, SLAB } from './model.js';
 
 const PAPER = '#f7f5f0';
 const WALL = '#3b4048';
@@ -65,8 +65,11 @@ export class Plan2D {
     const { clientWidth: w, clientHeight: h } = this.canvas;
     if (!w || !h) return;
     const pts = [];
-    for (const wl of this.model.data.walls) pts.push(wl.a, wl.b);
-    for (const it of this.model.data.items) pts.push(it);
+    // Every storey counts, so the view does not jump when switching between them.
+    for (const l of this.model.data.levels) {
+      for (const wl of l.walls) pts.push(wl.a, wl.b);
+      for (const it of l.items) pts.push(it);
+    }
     for (const n of this.model.data.notes) pts.push(n);
     for (const s of this.model.data.sections) pts.push(s.a, s.b);
     for (const m of this.model.data.dims) { const g = dimGeometry(m); pts.push(g.A, g.B); }
@@ -524,7 +527,7 @@ export class Plan2D {
   placeItem(p, e) {
     const g = e.altKey ? 0.001 : GRID / 2;
     const it = makeItem(this.app.placeType, snapTo(p.x, g), snapTo(p.y, g), this.app.placeRot);
-    if (it.type === 'stair') it.h = this.model.data.settings.wallHeight;
+    if (it.type === 'stair') it.h = this.model.data.settings.wallHeight + SLAB; // reach the floor above
     if (CATALOG[it.type].ceiling) it.z = Math.max(0, +(this.model.data.settings.wallHeight - it.h).toFixed(2));
     this.model.data.items.push(it);
     this.model.commit();
@@ -548,6 +551,13 @@ export class Plan2D {
     ctx.translate(this.ox, this.oy);
     ctx.scale(this.scale, this.scale);
     ctx.lineJoin = 'round';
+
+    // The storey below, greyed, to build over.
+    const below = d.levels[this.model.level - 1];
+    if (below) {
+      ctx.fillStyle = '#d9d6cf';
+      for (const w of below.walls) this.pathPoly(wallPolygon(w, below.walls)), ctx.fill();
+    }
 
     // Rooms
     for (const r of this.app.rooms) {
@@ -655,6 +665,25 @@ export class Plan2D {
     ctx.translate(it.x, it.y);
     ctx.rotate((it.rot * Math.PI) / 180);
     const def = CATALOG[it.type];
+    if (def.roof) {
+      // Roof plan: eaves, ridge and hips over a light wash so what is underneath stays readable.
+      const r = roofLines(def.roof, it.w, it.d);
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      r.eave.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(138, 81, 64, 0.16)';
+      ctx.fill();
+      ctx.strokeStyle = '#7a4335';
+      ctx.lineWidth = this.px(1.6);
+      ctx.stroke();
+      ctx.beginPath();
+      for (const [p, q] of [r.ridge, ...r.hips]) { ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.restore();
+      return;
+    }
     const img = def.model && modelImage(def.model, 'plan', () => this.draw());
     if (img && img.complete && img.naturalWidth) {
       ctx.globalAlpha = alpha;

@@ -81,7 +81,14 @@ export function projectScene(root, { origin, v, cut = false }) {
     const cutFill = wallish ? '#3b4048' : '#a9aeb6';
     const style = { fill, lw: wallish ? 1.3 : 0.8, layer: mesh.userData.layer };
 
-    if (g.type === 'BoxGeometry') {
+    if (mesh.userData.polys) {
+      // Roof surfaces, each drawn whole.
+      for (const poly of mesh.userData.polys) {
+        const pts = poly.map(([x, y, z]) => P(tmp.set(x, y, z).applyMatrix4(mesh.matrixWorld)));
+        if (cut && pts.every((q) => q.d < 0)) continue;
+        addFace(pts, style);
+      }
+    } else if (g.type === 'BoxGeometry') {
       const c = [];
       for (let i = 0; i < 8; i++) {
         tmp.set(((i & 4 ? 1 : -1) * par.width) / 2, ((i & 2 ? 1 : -1) * par.height) / 2, ((i & 1 ? 1 : -1) * par.depth) / 2);

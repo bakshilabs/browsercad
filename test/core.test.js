@@ -2,7 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { findRooms } from '../src/geometry.js';
-import { sampleProject, normalize } from '../src/model.js';
+import { Model, sampleProject, normalize, levelElevation } from '../src/model.js';
+
+/** The sample house opened on a given storey, as the editor sees it. */
+const open = (level = 0) => { const m = new Model(); m.data = sampleProject(); m.level = level; return m.data; };
 import { planDxf, modelDxf, planPrimitives } from '../src/export.js';
 
 const wall = (ax, ay, bx, by) => ({ id: `${ax},${ay},${bx},${by}`, a: { x: ax, y: ay }, b: { x: bx, y: by }, thickness: 0.2, height: 2.7 });
@@ -29,21 +32,36 @@ test('crossing walls are split at the crossing', () => {
   assert.equal(rooms.length, 4);
 });
 
-test('sample house has four rooms totalling the footprint', () => {
-  const p = sampleProject();
-  const rooms = findRooms(p.walls);
-  assert.equal(rooms.length, 4);
-  assert.ok(Math.abs(rooms.reduce((s, r) => s + r.area, 0) - 96) < 1e-6);
-  assert.deepEqual(normalize(JSON.parse(JSON.stringify(p))), p);
+test('sample house: rooms on both storeys add up to their footprints', () => {
+  const area = (p) => findRooms(p.walls).reduce((s, r) => s + r.area, 0);
+  const ground = open(0), first = open(1);
+  assert.equal(findRooms(ground.walls).length, 5);
+  assert.ok(Math.abs(area(ground) - (96 + 9 + 27)) < 1e-6); // main block, entrance bay, garage
+  assert.equal(findRooms(first.walls).length, 5);
+  assert.ok(Math.abs(area(first) - (96 + 9)) < 1e-6);
+  assert.equal(levelElevation(first, 1), 3);
+  assert.equal(levelElevation(first, 2), 6);
+  const plain = JSON.parse(JSON.stringify(ground));
+  assert.deepEqual(normalize(plain), plain);
+});
+
+test('a project saved before storeys existed opens as one storey', () => {
+  const old = { settings: { name: 'Old' }, walls: [{ id: 'w', a: { x: 0, y: 0 }, b: { x: 4, y: 0 } }], openings: [{ type: 'door', wall: 'w', t: 0.5 }], items: [{ type: 'sofa', x: 1, y: 1 }] };
+  const p = normalize(old);
+  assert.equal(p.levels.length, 1);
+  assert.equal(p.levels[0].walls.length, 1);
+  assert.equal(p.levels[0].openings.length, 1);
+  assert.equal(p.levels[0].items.length, 1);
+  assert.equal('walls' in p, false);
 });
 
 test('plan DXF is well formed and door arcs sweep 90 degrees', () => {
-  const p = sampleProject();
+  const p = open(0);
   const dxf = planDxf(p, findRooms(p.walls)).split('\r\n');
   assert.equal(dxf.at(-2), 'EOF');
   assert.equal(dxf.length % 2, 1); // code/value pairs plus trailing newline
   const count = (name) => dxf.filter((l, i) => i % 2 === 1 && l === name && dxf[i - 1] === '0').length;
-  assert.equal(count('ARC'), 4);
+  assert.equal(count('ARC'), 6);
   assert.equal(count('POLYLINE'), count('SEQEND'));
   for (let i = 0; i < dxf.length; i++) {
     if (dxf[i] === 'ARC') {
@@ -52,8 +70,8 @@ test('plan DXF is well formed and door arcs sweep 90 degrees', () => {
       assert.ok(Math.abs(((a1 - a0 + 360) % 360) - 90) < 1e-3);
     }
   }
-  // Walls are broken at openings: 7 walls + 10 openings = 17 solid pieces.
-  assert.equal(planPrimitives(p, []).filter((q) => q.layer === 'WALLS').length, 17);
+  // Walls are broken at openings: 15 walls + 14 openings = 29 solid pieces.
+  assert.equal(planPrimitives(p, []).filter((q) => q.layer === 'WALLS').length, 29);
 });
 
 test('3D DXF writes one z-up 3DFACE per triangle', () => {

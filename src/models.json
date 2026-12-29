@@ -9126,5 +9126,9309 @@
   ],
   "lic": "FAL-1.3",
   "file": "fal_wheelchairSymbol"
+ },
+ "s_luca_comodinoSinistroCiliegio": {
+  "name": "Bedside table cherry",
+  "cat": "Tables & desks",
+  "w": 1.5,
+  "d": 0.45,
+  "h": 0.65,
+  "bytes": 5200,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_comodinoSinistroCiliegio"
+ },
+ "s_luca_comoCiliegio": {
+  "name": "Dresser cherry",
+  "cat": "Bedroom",
+  "w": 1.6,
+  "d": 0.6,
+  "h": 0.7,
+  "bytes": 12024,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_comoCiliegio"
+ },
+ "s_luca_lettoCiliegio": {
+  "name": "Bed cherry",
+  "cat": "Bedroom",
+  "w": 1.84,
+  "d": 1.97,
+  "h": 0.65,
+  "bytes": 13192,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_lettoCiliegio"
+ },
+ "s_luca_mensolaCiliegio": {
+  "name": "Shelf cherry",
+  "cat": "Bedroom",
+  "w": 1.02,
+  "d": 0.2,
+  "h": 0.34,
+  "bytes": 5088,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_mensolaCiliegio",
+  "z": 1.3
+ },
+ "s_luca_mobileangoloCiliegio": {
+  "name": "Angle wardrobe cherry",
+  "cat": "Bedroom",
+  "w": 0.87,
+  "d": 0.86,
+  "h": 2.4,
+  "bytes": 11188,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_mobileangoloCiliegio"
+ },
+ "s_luca_mobileCiliegio": {
+  "name": "Wardrobe cherry",
+  "cat": "Bedroom",
+  "w": 1,
+  "d": 0.5,
+  "h": 2.4,
+  "bytes": 14432,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_mobileCiliegio"
+ },
+ "s_luca_bidet": {
+  "name": "Bidet",
+  "cat": "Bathroom",
+  "w": 0.36,
+  "d": 0.56,
+  "h": 0.54,
+  "bytes": 63988,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_bidet"
+ },
+ "s_luca_doccia": {
+  "name": "Shower cabin",
+  "cat": "Bathroom",
+  "w": 0.7,
+  "d": 0.7,
+  "h": 2,
+  "bytes": 24072,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_doccia"
+ },
+ "s_luca_mobilettoLavaboWenge": {
+  "name": "Washbasin with cabinet",
+  "cat": "Bathroom",
+  "w": 0.81,
+  "d": 0.42,
+  "h": 1.01,
+  "bytes": 45592,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_mobilettoLavaboWenge"
+ },
+ "s_luca_mobilettoSpecchioBlu": {
+  "name": "Mirror",
+  "cat": "Bathroom",
+  "w": 0.7,
+  "d": 0.12,
+  "h": 0.6,
+  "bytes": 9480,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_mobilettoSpecchioBlu",
+  "z": 1.1
+ },
+ "s_luca_mobilettoSpecchioWenge": {
+  "name": "Mirror cabinet",
+  "cat": "Bathroom",
+  "w": 0.8,
+  "d": 0.22,
+  "h": 0.72,
+  "bytes": 18904,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_mobilettoSpecchioWenge",
+  "z": 1
+ },
+ "s_luca_mobilettowenge": {
+  "name": "Cabinet",
+  "cat": "Bathroom",
+  "w": 0.8,
+  "d": 0.42,
+  "h": 0.82,
+  "bytes": 12608,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_mobilettowenge"
+ },
+ "s_luca_water": {
+  "name": "Toilet unit",
+  "cat": "Bathroom",
+  "w": 0.36,
+  "d": 0.56,
+  "h": 0.45,
+  "bytes": 62248,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_water"
+ },
+ "s_luca_angolo160W": {
+  "name": "Angle shelf 160",
+  "cat": "Storage & shelving",
+  "w": 0.45,
+  "d": 0.45,
+  "h": 1.6,
+  "bytes": 12048,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_angolo160W"
+ },
+ "s_luca_angolo198W": {
+  "name": "Angle shelf 198",
+  "cat": "Storage & shelving",
+  "w": 0.45,
+  "d": 0.45,
+  "h": 1.98,
+  "bytes": 12600,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_angolo198W"
+ },
+ "s_luca_angolo80W": {
+  "name": "Angle shelf 80",
+  "cat": "Storage & shelving",
+  "w": 0.45,
+  "d": 0.45,
+  "h": 0.8,
+  "bytes": 10820,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_angolo80W"
+ },
+ "s_luca_raccordo80W": {
+  "name": "Desk extension",
+  "cat": "Tables & desks",
+  "w": 0.8,
+  "d": 0.8,
+  "h": 0.72,
+  "bytes": 3952,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_raccordo80W"
+ },
+ "s_luca_scrivania160W": {
+  "name": "Desk",
+  "cat": "Tables & desks",
+  "w": 1.6,
+  "d": 0.8,
+  "h": 0.72,
+  "bytes": 5508,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_scrivania160W"
+ },
+ "s_luca_cassettieraW": {
+  "name": "Drawer unit on casters",
+  "cat": "Storage & shelving",
+  "w": 0.42,
+  "d": 0.54,
+  "h": 0.54,
+  "bytes": 67108,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_cassettieraW"
+ },
+ "s_luca_mobile45160W": {
+  "name": "Bookcase 45x160",
+  "cat": "Storage & shelving",
+  "w": 0.45,
+  "d": 0.49,
+  "h": 1.6,
+  "bytes": 14408,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_mobile45160W"
+ },
+ "s_luca_mobile45198W": {
+  "name": "Bookcase 45x198",
+  "cat": "Storage & shelving",
+  "w": 0.45,
+  "d": 0.49,
+  "h": 1.98,
+  "bytes": 21832,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_mobile45198W"
+ },
+ "s_luca_mobile4580W": {
+  "name": "Bookcase 45x80",
+  "cat": "Storage & shelving",
+  "w": 0.45,
+  "d": 0.49,
+  "h": 0.8,
+  "bytes": 14532,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_mobile4580W"
+ },
+ "s_luca_mobile90160W": {
+  "name": "Bookcase 90x160",
+  "cat": "Storage & shelving",
+  "w": 0.9,
+  "d": 0.49,
+  "h": 1.6,
+  "bytes": 20716,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_mobile90160W"
+ },
+ "s_luca_mobile90198W": {
+  "name": "Bookcase 90x198",
+  "cat": "Storage & shelving",
+  "w": 0.9,
+  "d": 0.49,
+  "h": 1.98,
+  "bytes": 33180,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_mobile90198W"
+ },
+ "s_luca_mobile9080W": {
+  "name": "Bookcase 90x80",
+  "cat": "Storage & shelving",
+  "w": 0.9,
+  "d": 0.49,
+  "h": 0.8,
+  "bytes": 20880,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_mobile9080W"
+ },
+ "s_luca_comodinoAzzurro": {
+  "name": "Blue bedside table",
+  "cat": "Tables & desks",
+  "w": 0.5,
+  "d": 0.42,
+  "h": 0.48,
+  "bytes": 16728,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_comodinoAzzurro"
+ },
+ "s_luca_corner": {
+  "name": "Corner bookcase",
+  "cat": "Bedroom",
+  "w": 0.53,
+  "d": 0.53,
+  "h": 2.4,
+  "bytes": 6416,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_corner"
+ },
+ "s_luca_lettoAzzurro": {
+  "name": "Blue child bed",
+  "cat": "Bedroom",
+  "w": 0.8,
+  "d": 1.8,
+  "h": 0.56,
+  "bytes": 12496,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_lettoAzzurro"
+ },
+ "s_luca_lettoSoppalcoAzzurro": {
+  "name": "Blue loft bed",
+  "cat": "Bedroom",
+  "w": 0.83,
+  "d": 1.8,
+  "h": 1.46,
+  "bytes": 18720,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_lettoSoppalcoAzzurro"
+ },
+ "s_luca_mensolaAcero": {
+  "name": "Shelf maple",
+  "cat": "Bedroom",
+  "w": 0.6,
+  "d": 0.2,
+  "h": 0.05,
+  "bytes": 4576,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_mensolaAcero",
+  "z": 1.3
+ },
+ "s_luca_mensolaCurvaAcero": {
+  "name": "Corner shelf maple",
+  "cat": "Bedroom",
+  "w": 0.4,
+  "d": 0.4,
+  "h": 0.03,
+  "bytes": 4876,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_mensolaCurvaAcero",
+  "z": 1.3
+ },
+ "s_luca_mobileAzzurro": {
+  "name": "Blue wardrobe",
+  "cat": "Bedroom",
+  "w": 1,
+  "d": 0.57,
+  "h": 2.4,
+  "bytes": 25972,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_mobileAzzurro"
+ },
+ "s_luca_pensileAcero": {
+  "name": "Cube shelf maple",
+  "cat": "Bedroom",
+  "w": 0.4,
+  "d": 0.25,
+  "h": 0.4,
+  "bytes": 4664,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_pensileAcero",
+  "z": 1.5
+ },
+ "s_luca_scaletta": {
+  "name": "Ladder",
+  "cat": "Bedroom",
+  "w": 0.44,
+  "d": 0.46,
+  "h": 1.28,
+  "bytes": 6784,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_scaletta"
+ },
+ "s_luca_mobileAngoloInterno": {
+  "name": "Blue corner wardrobe",
+  "cat": "Bedroom",
+  "w": 1.05,
+  "d": 1.05,
+  "h": 2.4,
+  "bytes": 14328,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_mobileAngoloInterno"
+ },
+ "s_luca_angolo": {
+  "name": "Corner cabinet",
+  "cat": "Kitchen",
+  "w": 0.65,
+  "d": 0.65,
+  "h": 0.78,
+  "bytes": 8232,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_angolo"
+ },
+ "s_luca_credenza": {
+  "name": "Sideboard",
+  "cat": "Storage & shelving",
+  "w": 1.66,
+  "d": 0.5,
+  "h": 0.78,
+  "bytes": 38852,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_credenza"
+ },
+ "s_luca_cucina": {
+  "name": "Cooker",
+  "cat": "Kitchen",
+  "w": 0.8,
+  "d": 0.66,
+  "h": 0.81,
+  "bytes": 100432,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_cucina"
+ },
+ "s_luca_curva": {
+  "name": "Corner shelves",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.6,
+  "h": 0.78,
+  "bytes": 12340,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_curva"
+ },
+ "s_luca_curvaEsterna30": {
+  "name": "Corner shelves 30\u00b0",
+  "cat": "Kitchen",
+  "w": 0.3,
+  "d": 0.6,
+  "h": 0.78,
+  "bytes": 8092,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_curvaEsterna30"
+ },
+ "s_luca_curvaInterna30": {
+  "name": "Corner cabinet 30\u00b0",
+  "cat": "Kitchen",
+  "w": 0.3,
+  "d": 0.6,
+  "h": 0.78,
+  "bytes": 7356,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_curvaInterna30"
+ },
+ "s_luca_doppio": {
+  "name": "Lower cabinet",
+  "cat": "Kitchen",
+  "w": 0.8,
+  "d": 0.63,
+  "h": 0.78,
+  "bytes": 59640,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_doppio"
+ },
+ "s_luca_frigo": {
+  "name": "Fridge",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.63,
+  "h": 1.8,
+  "bytes": 40740,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_frigo"
+ },
+ "s_luca_lavastoviglie": {
+  "name": "Dishwasher",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.63,
+  "h": 0.78,
+  "bytes": 28640,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_lavastoviglie"
+ },
+ "s_luca_pensileAngolo": {
+  "name": "Upper corner cabinet",
+  "cat": "Kitchen",
+  "w": 0.65,
+  "d": 0.65,
+  "h": 0.6,
+  "bytes": 36964,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_pensileAngolo",
+  "z": 1.6
+ },
+ "s_luca_pensileCurva": {
+  "name": "Upper corner shelves",
+  "cat": "Kitchen",
+  "w": 0.28,
+  "d": 0.28,
+  "h": 0.6,
+  "bytes": 5812,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_pensileCurva",
+  "z": 1.6
+ },
+ "s_luca_pensileDoppio": {
+  "name": "Upper cabinet",
+  "cat": "Kitchen",
+  "w": 0.8,
+  "d": 0.33,
+  "h": 0.6,
+  "bytes": 59392,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_pensileDoppio",
+  "z": 1.6
+ },
+ "s_luca_pensileVetro": {
+  "name": "Glass door cabinet",
+  "cat": "Kitchen",
+  "w": 0.4,
+  "d": 0.3,
+  "h": 0.6,
+  "bytes": 5672,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_pensileVetro",
+  "z": 1.6
+ },
+ "s_luca_pianoIsola": {
+  "name": "Island extension",
+  "cat": "Kitchen",
+  "w": 0.4,
+  "d": 1.2,
+  "h": 0.78,
+  "bytes": 7588,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_pianoIsola"
+ },
+ "s_luca_sedia": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.45,
+  "d": 0.46,
+  "h": 0.79,
+  "bytes": 58568,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_sedia"
+ },
+ "s_luca_sgabello": {
+  "name": "Bar stool",
+  "cat": "Chairs & stools",
+  "w": 0.32,
+  "d": 0.36,
+  "h": 0.85,
+  "bytes": 18324,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_sgabello"
+ },
+ "s_luca_singolo": {
+  "name": "Lower cabinet",
+  "cat": "Kitchen",
+  "w": 0.4,
+  "d": 0.63,
+  "h": 0.78,
+  "bytes": 37088,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_singolo"
+ },
+ "s_luca_tavolino": {
+  "name": "Coffee table",
+  "cat": "Tables & desks",
+  "w": 0.6,
+  "d": 0.3,
+  "h": 0.27,
+  "bytes": 6480,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_tavolino"
+ },
+ "s_luca_tavolo": {
+  "name": "Table",
+  "cat": "Tables & desks",
+  "w": 1.6,
+  "d": 0.7,
+  "h": 0.78,
+  "bytes": 5888,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_tavolo"
+ },
+ "s_luca_lavello": {
+  "name": "Sink",
+  "cat": "Kitchen",
+  "w": 0.8,
+  "d": 0.63,
+  "h": 0.95,
+  "bytes": 68648,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_lavello"
+ },
+ "s_luca_cassettiera": {
+  "name": "Drawers",
+  "cat": "Kitchen",
+  "w": 0.4,
+  "d": 0.63,
+  "h": 0.78,
+  "bytes": 69324,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_cassettiera"
+ },
+ "s_luca_mobilettoGrande": {
+  "name": "Large pantry",
+  "cat": "Kitchen",
+  "w": 0.8,
+  "d": 0.63,
+  "h": 1.41,
+  "bytes": 66256,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_mobilettoGrande"
+ },
+ "s_luca_mobilettoPiccolo": {
+  "name": "Pantry",
+  "cat": "Kitchen",
+  "w": 0.4,
+  "d": 0.63,
+  "h": 1.41,
+  "bytes": 63448,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_mobilettoPiccolo"
+ },
+ "s_luca_blocks": {
+  "name": "Blocks",
+  "cat": "Bedroom",
+  "w": 0.6,
+  "d": 0.5,
+  "h": 0.35,
+  "bytes": 34268,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_blocks"
+ },
+ "s_luca_letters": {
+  "name": "Letter cubes",
+  "cat": "Bedroom",
+  "w": 0.4,
+  "d": 0.13,
+  "h": 0.18,
+  "bytes": 74360,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_letters"
+ },
+ "s_luca_smiley": {
+  "name": "Smiley tower",
+  "cat": "Bedroom",
+  "w": 0.13,
+  "d": 0.13,
+  "h": 0.21,
+  "bytes": 32064,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_smiley"
+ },
+ "s_luca_train": {
+  "name": "Train",
+  "cat": "Bedroom",
+  "w": 1.19,
+  "d": 0.97,
+  "h": 0.1,
+  "bytes": 149880,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_train"
+ },
+ "s_luca_gasHob": {
+  "name": "Gas hob",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.4,
+  "h": 0.03,
+  "bytes": 38752,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_gasHob"
+ },
+ "s_luca_ovenFront": {
+  "name": "Oven front",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.07,
+  "h": 0.55,
+  "bytes": 14652,
+  "by": [
+   "LucaPresidente"
+  ],
+  "lic": "Free Art",
+  "file": "luca_ovenFront"
+ },
+ "s_trees_blackTupelo": {
+  "name": "Black tupelo",
+  "cat": "Outdoor",
+  "w": 6.66,
+  "d": 6.5,
+  "h": 10,
+  "bytes": 57764,
+  "by": [
+   "Wolfram Diestel"
+  ],
+  "lic": "Free Art",
+  "file": "trees_blackTupelo"
+ },
+ "s_trees_quakingAspen": {
+  "name": "Quaking aspen",
+  "cat": "Outdoor",
+  "w": 3.55,
+  "d": 3.69,
+  "h": 7,
+  "bytes": 63244,
+  "by": [
+   "Wolfram Diestel"
+  ],
+  "lic": "Free Art",
+  "file": "trees_quakingAspen"
+ },
+ "s_trees_lombardyPoplar": {
+  "name": "Lombardy poplar",
+  "cat": "Outdoor",
+  "w": 2.03,
+  "d": 1.92,
+  "h": 7.5,
+  "bytes": 58804,
+  "by": [
+   "Wolfram Diestel"
+  ],
+  "lic": "Free Art",
+  "file": "trees_lombardyPoplar"
+ },
+ "s_trees_palm": {
+  "name": "Palm tree",
+  "cat": "Plants & decor",
+  "w": 5.3,
+  "d": 5.47,
+  "h": 9.5,
+  "bytes": 57588,
+  "by": [
+   "Wolfram Diestel"
+  ],
+  "lic": "Free Art",
+  "file": "trees_palm"
+ },
+ "s_trees_fanPalm": {
+  "name": "Fan palm tree",
+  "cat": "Plants & decor",
+  "w": 2.46,
+  "d": 2.57,
+  "h": 3,
+  "bytes": 55540,
+  "by": [
+   "Wolfram Diestel"
+  ],
+  "lic": "Free Art",
+  "file": "trees_fanPalm"
+ },
+ "s_trees_sassafras": {
+  "name": "Sassafras",
+  "cat": "Outdoor",
+  "w": 6.07,
+  "d": 5.92,
+  "h": 9.5,
+  "bytes": 61892,
+  "by": [
+   "Wolfram Diestel"
+  ],
+  "lic": "Free Art",
+  "file": "trees_sassafras"
+ },
+ "s_trees_weepingWillow": {
+  "name": "Weeping willow",
+  "cat": "Outdoor",
+  "w": 7,
+  "d": 6.83,
+  "h": 8,
+  "bytes": 64036,
+  "by": [
+   "Wolfram Diestel"
+  ],
+  "lic": "Free Art",
+  "file": "trees_weepingWillow"
+ },
+ "s_trees_tree": {
+  "name": "Tree",
+  "cat": "Plants & decor",
+  "w": 6,
+  "d": 6.4,
+  "h": 8,
+  "bytes": 40480,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "Free Art / CC-BY",
+  "file": "trees_tree"
+ },
+ "s_trees_birch": {
+  "name": "Birch",
+  "cat": "Outdoor",
+  "w": 3.94,
+  "d": 3.75,
+  "h": 7.5,
+  "bytes": 60084,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "Free Art / CC-BY",
+  "file": "trees_birch"
+ },
+ "s_trees_pine": {
+  "name": "Pine",
+  "cat": "Outdoor",
+  "w": 3.4,
+  "d": 3.2,
+  "h": 6,
+  "bytes": 52128,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "Free Art / CC-BY",
+  "file": "trees_pine"
+ },
+ "s_kator_bathroom_tissue": {
+  "name": "Toilet paper dispenser",
+  "cat": "Bathroom",
+  "w": 0.21,
+  "d": 0.17,
+  "h": 0.15,
+  "bytes": 25804,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_bathroom_tissue",
+  "z": 0.6
+ },
+ "s_kator_towel_rack": {
+  "name": "Towel rack",
+  "cat": "Bathroom",
+  "w": 0.5,
+  "d": 0.1,
+  "h": 0.11,
+  "bytes": 21080,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_towel_rack",
+  "z": 0.8
+ },
+ "s_kator_futon_couch": {
+  "name": "Futon couch",
+  "cat": "Sofas & armchairs",
+  "w": 1.96,
+  "d": 0.9,
+  "h": 0.88,
+  "bytes": 22544,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_futon_couch"
+ },
+ "s_kator_cafe_chair": {
+  "name": "Cafe chair",
+  "cat": "Outdoor",
+  "w": 0.49,
+  "d": 0.52,
+  "h": 0.85,
+  "bytes": 19592,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_cafe_chair"
+ },
+ "s_kator_cafe_table": {
+  "name": "Cafe table",
+  "cat": "Outdoor",
+  "w": 0.74,
+  "d": 0.74,
+  "h": 0.7,
+  "bytes": 21796,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_cafe_table"
+ },
+ "s_kator_concrete_bench": {
+  "name": "Concrete bench",
+  "cat": "Outdoor",
+  "w": 1.42,
+  "d": 0.6,
+  "h": 0.73,
+  "bytes": 22224,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_concrete_bench"
+ },
+ "s_kator_painted_bench": {
+  "name": "Painted bench",
+  "cat": "Outdoor",
+  "w": 1.43,
+  "d": 0.52,
+  "h": 0.8,
+  "bytes": 2864,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_painted_bench"
+ },
+ "s_kator_park_trashcan": {
+  "name": "Park trashcan",
+  "cat": "Outdoor",
+  "w": 0.79,
+  "d": 0.79,
+  "h": 0.86,
+  "bytes": 26116,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_park_trashcan"
+ },
+ "s_kator_porch_column_01": {
+  "name": "Porch column",
+  "cat": "Outdoor",
+  "w": 0.33,
+  "d": 0.33,
+  "h": 2.5,
+  "bytes": 4244,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_porch_column_01"
+ },
+ "s_kator_porch_column_02": {
+  "name": "Porch column",
+  "cat": "Outdoor",
+  "w": 0.43,
+  "d": 0.43,
+  "h": 2.5,
+  "bytes": 16812,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_porch_column_02"
+ },
+ "s_kator_porch_column_03": {
+  "name": "Porch column",
+  "cat": "Outdoor",
+  "w": 0.33,
+  "d": 0.33,
+  "h": 2.5,
+  "bytes": 7704,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_porch_column_03"
+ },
+ "s_kator_residential_trashcan": {
+  "name": "Residential trashcan",
+  "cat": "Outdoor",
+  "w": 0.59,
+  "d": 0.59,
+  "h": 0.8,
+  "bytes": 38460,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_residential_trashcan"
+ },
+ "s_kator_spray_bottle": {
+  "name": "Spray bottle",
+  "cat": "Outdoor",
+  "w": 0.1,
+  "d": 0.12,
+  "h": 0.3,
+  "bytes": 27772,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_spray_bottle"
+ },
+ "s_kator_ashtray": {
+  "name": "Ashtray",
+  "cat": "Kitchen",
+  "w": 0.08,
+  "d": 0.08,
+  "h": 0.03,
+  "bytes": 37100,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_ashtray"
+ },
+ "s_kator_bowl": {
+  "name": "Bowl",
+  "cat": "Kitchen",
+  "w": 0.45,
+  "d": 0.35,
+  "h": 0.17,
+  "bytes": 20460,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_bowl"
+ },
+ "s_kator_bullet_trash_can": {
+  "name": "Bullet trash can",
+  "cat": "Kitchen",
+  "w": 0.33,
+  "d": 0.33,
+  "h": 0.74,
+  "bytes": 12364,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_bullet_trash_can"
+ },
+ "s_kator_coffee_maker": {
+  "name": "Coffee maker",
+  "cat": "Kitchen",
+  "w": 0.19,
+  "d": 0.29,
+  "h": 0.3,
+  "bytes": 41888,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_coffee_maker"
+ },
+ "s_kator_coffee_mug": {
+  "name": "Coffee mug",
+  "cat": "Kitchen",
+  "w": 0.09,
+  "d": 0.12,
+  "h": 0.11,
+  "bytes": 17392,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_coffee_mug"
+ },
+ "s_kator_fridge": {
+  "name": "Fridge",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.59,
+  "h": 1.26,
+  "bytes": 6484,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_fridge"
+ },
+ "s_kator_12_oz_glass": {
+  "name": "Glass",
+  "cat": "Kitchen",
+  "w": 0.07,
+  "d": 0.07,
+  "h": 0.1,
+  "bytes": 8080,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_12_oz_glass"
+ },
+ "s_kator_highball_glass": {
+  "name": "Glass",
+  "cat": "Kitchen",
+  "w": 0.06,
+  "d": 0.06,
+  "h": 0.12,
+  "bytes": 8120,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_highball_glass"
+ },
+ "s_kator_oil_servers": {
+  "name": "Oil servers",
+  "cat": "Kitchen",
+  "w": 0.14,
+  "d": 0.07,
+  "h": 0.35,
+  "bytes": 12724,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_oil_servers"
+ },
+ "s_kator_dinner_plate": {
+  "name": "Oval plate",
+  "cat": "Kitchen",
+  "w": 0.25,
+  "d": 0.18,
+  "h": 0.02,
+  "bytes": 14872,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_dinner_plate"
+ },
+ "s_kator_bread_plate": {
+  "name": "Plate",
+  "cat": "Kitchen",
+  "w": 0.2,
+  "d": 0.2,
+  "h": 0.02,
+  "bytes": 12472,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_bread_plate"
+ },
+ "s_kator_plate_and_ustensils": {
+  "name": "Plate, glass and cutlery",
+  "cat": "Kitchen",
+  "w": 0.27,
+  "d": 0.34,
+  "h": 0.13,
+  "bytes": 34544,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_plate_and_ustensils"
+ },
+ "s_kator_classic_lamppost": {
+  "name": "Classic lamppost",
+  "cat": "Lighting",
+  "w": 0.3,
+  "d": 0.3,
+  "h": 2.5,
+  "bytes": 6864,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_classic_lamppost"
+ },
+ "s_kator_flashlight": {
+  "name": "Flashlight",
+  "cat": "Lighting",
+  "w": 0.04,
+  "d": 0.15,
+  "h": 0.04,
+  "bytes": 11572,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_flashlight"
+ },
+ "s_kator_fluorescent": {
+  "name": "Fluorescent light",
+  "cat": "Lighting",
+  "w": 1.05,
+  "d": 0.24,
+  "h": 0.11,
+  "bytes": 6664,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_fluorescent",
+  "z": 2.39
+ },
+ "s_kator_fluorescent_strip": {
+  "name": "Fluorescent strip",
+  "cat": "Lighting",
+  "w": 0.55,
+  "d": 0.09,
+  "h": 0.08,
+  "bytes": 6388,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_fluorescent_strip",
+  "z": 1.85
+ },
+ "s_kator_hanging_restaurant_light": {
+  "name": "Hanging light",
+  "cat": "Lighting",
+  "w": 0.39,
+  "d": 0.39,
+  "h": 0.66,
+  "bytes": 36136,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_hanging_restaurant_light",
+  "z": 1.84
+ },
+ "s_kator_park_light": {
+  "name": "Park light",
+  "cat": "Lighting",
+  "w": 0.61,
+  "d": 0.56,
+  "h": 3,
+  "bytes": 7492,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_park_light"
+ },
+ "s_kator_pedestal_vase_lamp": {
+  "name": "Pedestal vase lamp",
+  "cat": "Lighting",
+  "w": 0.28,
+  "d": 0.28,
+  "h": 0.8,
+  "bytes": 30216,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_pedestal_vase_lamp"
+ },
+ "s_kator_porch_light": {
+  "name": "Porch light",
+  "cat": "Lighting",
+  "w": 0.18,
+  "d": 0.17,
+  "h": 0.32,
+  "bytes": 21644,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_porch_light",
+  "z": 1.8
+ },
+ "s_kator_track_lights": {
+  "name": "Track lights",
+  "cat": "Lighting",
+  "w": 1,
+  "d": 0.17,
+  "h": 0.14,
+  "bytes": 30900,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_track_lights",
+  "z": 1.75
+ },
+ "s_kator_wall_lamp_artwork": {
+  "name": "Wall lamp artwork",
+  "cat": "Lighting",
+  "w": 0.3,
+  "d": 0.37,
+  "h": 0.27,
+  "bytes": 15592,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_wall_lamp_artwork",
+  "z": 1.8
+ },
+ "s_kator_wall_spotlight": {
+  "name": "Wall spotlight",
+  "cat": "Lighting",
+  "w": 0.06,
+  "d": 0.23,
+  "h": 0.1,
+  "bytes": 27256,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_wall_spotlight",
+  "z": 1.9
+ },
+ "s_kator_mid_century_chair": {
+  "name": "Armchair",
+  "cat": "Sofas & armchairs",
+  "w": 0.73,
+  "d": 0.84,
+  "h": 0.8,
+  "bytes": 33516,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_mid_century_chair"
+ },
+ "s_kator_chair_ottoman": {
+  "name": "Armchair ottoman",
+  "cat": "Sofas & armchairs",
+  "w": 0.77,
+  "d": 1.55,
+  "h": 1,
+  "bytes": 14524,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_chair_ottoman"
+ },
+ "s_kator_bar_stool": {
+  "name": "Bar stool",
+  "cat": "Chairs & stools",
+  "w": 0.53,
+  "d": 0.59,
+  "h": 1.1,
+  "bytes": 20004,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_bar_stool"
+ },
+ "s_kator_bench": {
+  "name": "Bench",
+  "cat": "Chairs & stools",
+  "w": 1.18,
+  "d": 0.45,
+  "h": 0.45,
+  "bytes": 4256,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_bench"
+ },
+ "s_kator_dining_chair": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.42,
+  "d": 0.57,
+  "h": 1,
+  "bytes": 7584,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_dining_chair"
+ },
+ "s_kator_folding_table": {
+  "name": "Folding table",
+  "cat": "Tables & desks",
+  "w": 1.86,
+  "d": 0.78,
+  "h": 0.75,
+  "bytes": 19524,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_folding_table"
+ },
+ "s_kator_glass_dining_table": {
+  "name": "Glass table",
+  "cat": "Tables & desks",
+  "w": 1.62,
+  "d": 0.98,
+  "h": 0.75,
+  "bytes": 3852,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_glass_dining_table"
+ },
+ "s_kator_MIDI_keyboard": {
+  "name": "Keyboard",
+  "cat": "Living room",
+  "w": 0.8,
+  "d": 0.25,
+  "h": 0.08,
+  "bytes": 26900,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_MIDI_keyboard"
+ },
+ "s_kator_utility_shelving": {
+  "name": "Shelves",
+  "cat": "Storage & shelving",
+  "w": 0.6,
+  "d": 0.3,
+  "h": 1.2,
+  "bytes": 28404,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_utility_shelving"
+ },
+ "s_kator_mid_century_bench_sofa": {
+  "name": "Sofa",
+  "cat": "Sofas & armchairs",
+  "w": 2.79,
+  "d": 1.07,
+  "h": 0.75,
+  "bytes": 35772,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_mid_century_bench_sofa"
+ },
+ "s_kator_mid_century_sofa": {
+  "name": "Sofa",
+  "cat": "Sofas & armchairs",
+  "w": 1.99,
+  "d": 0.84,
+  "h": 0.8,
+  "bytes": 21212,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_mid_century_sofa"
+ },
+ "s_kator_clothes_hanger": {
+  "name": "Clothes hanger",
+  "cat": "Miscellaneous",
+  "w": 0.43,
+  "d": 0.01,
+  "h": 0.21,
+  "bytes": 11676,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_clothes_hanger"
+ },
+ "s_kator_iron_railing_02": {
+  "name": "Iron railing",
+  "cat": "Miscellaneous",
+  "w": 1.12,
+  "d": 0.14,
+  "h": 0.7,
+  "bytes": 2652,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_iron_railing_02",
+  "z": 0.2
+ },
+ "s_kator_recycling_bin": {
+  "name": "Recycling bin",
+  "cat": "Miscellaneous",
+  "w": 0.36,
+  "d": 0.27,
+  "h": 0.25,
+  "bytes": 27804,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_recycling_bin"
+ },
+ "s_kator_tape_measure": {
+  "name": "Tape measure",
+  "cat": "Miscellaneous",
+  "w": 0.15,
+  "d": 0.02,
+  "h": 0.05,
+  "bytes": 39648,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_tape_measure"
+ },
+ "s_kator_trunk_large": {
+  "name": "Trunck",
+  "cat": "Miscellaneous",
+  "w": 1,
+  "d": 0.51,
+  "h": 0.34,
+  "bytes": 40924,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_trunk_large"
+ },
+ "s_kator_window_blinds": {
+  "name": "Window blind",
+  "cat": "Miscellaneous",
+  "w": 0.8,
+  "d": 0.08,
+  "h": 0.94,
+  "bytes": 7832,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_window_blinds",
+  "z": 1.33
+ },
+ "s_kator_apple_ibook_2001": {
+  "name": "Apple iBook",
+  "cat": "Office",
+  "w": 0.28,
+  "d": 0.27,
+  "h": 0.23,
+  "bytes": 42828,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_apple_ibook_2001"
+ },
+ "s_kator_office_chair": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.64,
+  "d": 0.64,
+  "h": 0.91,
+  "bytes": 41868,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_office_chair"
+ },
+ "s_kator_custom_desk": {
+  "name": "Desk",
+  "cat": "Tables & desks",
+  "w": 2.35,
+  "d": 0.84,
+  "h": 1.8,
+  "bytes": 6980,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_custom_desk"
+ },
+ "s_kator_filing_cabinet": {
+  "name": "Filing cabinet",
+  "cat": "Storage & shelving",
+  "w": 0.39,
+  "d": 0.53,
+  "h": 0.6,
+  "bytes": 4824,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_filing_cabinet"
+ },
+ "s_kator_apple_imac_1998": {
+  "name": "Apple iMac 1998",
+  "cat": "Office",
+  "w": 0.42,
+  "d": 0.5,
+  "h": 0.4,
+  "bytes": 16060,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_apple_imac_1998"
+ },
+ "s_kator_bathmat": {
+  "name": "Bathmat",
+  "cat": "Bathroom",
+  "w": 0.73,
+  "d": 0.47,
+  "h": 0.01,
+  "bytes": 12692,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_bathmat"
+ },
+ "s_kator_concrete_sidewalk": {
+  "name": "Concrete sidewalk",
+  "cat": "Outdoor",
+  "w": 5.49,
+  "d": 0.96,
+  "h": 0.16,
+  "bytes": 3620,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_concrete_sidewalk"
+ },
+ "s_kator_fire_hydrant": {
+  "name": "Fire hydrant",
+  "cat": "Outdoor",
+  "w": 0.41,
+  "d": 0.33,
+  "h": 0.76,
+  "bytes": 36392,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_fire_hydrant"
+ },
+ "s_kator_full_bookcase": {
+  "name": "Full bookcase",
+  "cat": "Storage & shelving",
+  "w": 0.9,
+  "d": 0.35,
+  "h": 2.21,
+  "bytes": 80712,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_full_bookcase"
+ },
+ "s_kator_hanging_clothes1": {
+  "name": "Hanging clothes",
+  "cat": "Bedroom",
+  "w": 0.33,
+  "d": 0.59,
+  "h": 1.43,
+  "bytes": 24976,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_hanging_clothes1",
+  "z": 0.13
+ },
+ "s_kator_hanging_clothes2": {
+  "name": "Hanging clothes",
+  "cat": "Bedroom",
+  "w": 0.62,
+  "d": 0.54,
+  "h": 1.16,
+  "bytes": 44504,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_hanging_clothes2",
+  "z": 0.39
+ },
+ "s_kator_hose_reel": {
+  "name": "Hose reel",
+  "cat": "Outdoor",
+  "w": 0.34,
+  "d": 0.27,
+  "h": 0.46,
+  "bytes": 37272,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_hose_reel"
+ },
+ "s_kator_newspaper": {
+  "name": "Newspaper",
+  "cat": "Miscellaneous",
+  "w": 0.27,
+  "d": 0.24,
+  "h": 0.02,
+  "bytes": 12236,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_newspaper"
+ },
+ "s_kator_oriental_rug": {
+  "name": "Oriental rug",
+  "cat": "Living room",
+  "w": 1.86,
+  "d": 2.58,
+  "h": 0.03,
+  "bytes": 1792,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_oriental_rug"
+ },
+ "s_kator_propane_stove": {
+  "name": "Propane stove",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.6,
+  "h": 0.58,
+  "bytes": 28048,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_propane_stove"
+ },
+ "s_kator_red_wine_bottle_01": {
+  "name": "Wine bottle",
+  "cat": "Kitchen",
+  "w": 0.09,
+  "d": 0.09,
+  "h": 0.3,
+  "bytes": 37960,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_red_wine_bottle_01"
+ },
+ "s_kator_showerCurtain": {
+  "name": "Shower curtain",
+  "cat": "Bathroom",
+  "w": 0.9,
+  "d": 0.29,
+  "h": 1.9,
+  "bytes": 5744,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_showerCurtain"
+ },
+ "s_kator_showerHeadAndFaucet": {
+  "name": "Shower head and faucet",
+  "cat": "Bathroom",
+  "w": 0.24,
+  "d": 0.23,
+  "h": 0.89,
+  "bytes": 35688,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_showerHeadAndFaucet",
+  "z": 1.21
+ },
+ "s_kator_stapler": {
+  "name": "Stapler",
+  "cat": "Office",
+  "w": 0.03,
+  "d": 0.12,
+  "h": 0.04,
+  "bytes": 12612,
+  "by": [
+   "Kator Legaz"
+  ],
+  "lic": "CC-BY",
+  "file": "kator_stapler"
+ },
+ "s_ccby_arbolito": {
+  "name": "Christmas tree",
+  "cat": "Living room",
+  "w": 0.25,
+  "d": 0.26,
+  "h": 0.38,
+  "bytes": 40780,
+  "by": [
+   "Hermescn"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_arbolito"
+ },
+ "s_ccby_backpack": {
+  "name": "Backpack",
+  "cat": "Miscellaneous",
+  "w": 0.29,
+  "d": 0.34,
+  "h": 0.4,
+  "bytes": 25816,
+  "by": [
+   "Jo.3D"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_backpack"
+ },
+ "s_ccby_bath_jay_hardy": {
+  "name": "Bath",
+  "cat": "Bathroom",
+  "w": 1.8,
+  "d": 0.7,
+  "h": 0.65,
+  "bytes": 42752,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_bath_jay_hardy"
+ },
+ "s_ccby_bathroomRadiator": {
+  "name": "Radiator",
+  "cat": "Bathroom",
+  "w": 0.48,
+  "d": 0.19,
+  "h": 1.11,
+  "bytes": 37072,
+  "by": [
+   "Nikitron"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_bathroomRadiator",
+  "z": 0.7
+ },
+ "s_ccby_bedsideTable": {
+  "name": "Bedside table",
+  "cat": "Tables & desks",
+  "w": 0.5,
+  "d": 0.41,
+  "h": 0.48,
+  "bytes": 17088,
+  "by": [
+   "SirOccor"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_bedsideTable"
+ },
+ "s_ccby_beer_bottle": {
+  "name": "Beer bottle",
+  "cat": "Kitchen",
+  "w": 0.05,
+  "d": 0.05,
+  "h": 0.2,
+  "bytes": 60528,
+  "by": [
+   "Poifox"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_beer_bottle"
+ },
+ "s_ccby_biurko3": {
+  "name": "Desk",
+  "cat": "Tables & desks",
+  "w": 1.2,
+  "d": 0.6,
+  "h": 0.72,
+  "bytes": 66016,
+  "by": [
+   "Hilux"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_biurko3"
+ },
+ "s_ccby_boiler": {
+  "name": "Boiler",
+  "cat": "Kitchen",
+  "w": 0.18,
+  "d": 0.16,
+  "h": 0.2,
+  "bytes": 33320,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_boiler"
+ },
+ "s_ccby_book": {
+  "name": "Book",
+  "cat": "Miscellaneous",
+  "w": 0.28,
+  "d": 0.18,
+  "h": 0.02,
+  "bytes": 58704,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_book"
+ },
+ "s_ccby_bunkBed": {
+  "name": "Bunk bed",
+  "cat": "Bedroom",
+  "w": 1.13,
+  "d": 2.05,
+  "h": 1.6,
+  "bytes": 42536,
+  "by": [
+   "NabHlEsCK & Emmanuel Puybaret"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_bunkBed"
+ },
+ "s_ccby_cafe_set_mota_chair": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.61,
+  "d": 0.56,
+  "h": 0.78,
+  "bytes": 23724,
+  "by": [
+   "Voodoc"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_cafe_set_mota_chair"
+ },
+ "s_ccby_cafe_set_mota_table": {
+  "name": "Round table",
+  "cat": "Tables & desks",
+  "w": 0.62,
+  "d": 0.62,
+  "h": 0.74,
+  "bytes": 18640,
+  "by": [
+   "Voodoc"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_cafe_set_mota_table"
+ },
+ "s_ccby_cafe_set_tonon_chair": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.48,
+  "d": 0.53,
+  "h": 0.82,
+  "bytes": 36692,
+  "by": [
+   "Voodoc"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_cafe_set_tonon_chair"
+ },
+ "s_ccby_cafe_set_tonon_table": {
+  "name": "Table",
+  "cat": "Tables & desks",
+  "w": 0.66,
+  "d": 0.53,
+  "h": 0.64,
+  "bytes": 14464,
+  "by": [
+   "Voodoc"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_cafe_set_tonon_table"
+ },
+ "s_ccby_carrito_de_madera": {
+  "name": "Car model",
+  "cat": "Bedroom",
+  "w": 0.13,
+  "d": 0.27,
+  "h": 0.13,
+  "bytes": 37900,
+  "by": [
+   "Oldtimer"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_carrito_de_madera"
+ },
+ "s_ccby_chair_deck": {
+  "name": "Deck chair",
+  "cat": "Outdoor",
+  "w": 0.67,
+  "d": 2.08,
+  "h": 0.55,
+  "bytes": 13640,
+  "by": [
+   "North.star"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_chair_deck"
+ },
+ "s_ccby_chairWithCushion": {
+  "name": "Chair with cushion",
+  "cat": "Chairs & stools",
+  "w": 0.42,
+  "d": 0.45,
+  "h": 0.91,
+  "bytes": 57176,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_chairWithCushion"
+ },
+ "s_ccby_childChair": {
+  "name": "Child chair",
+  "cat": "Chairs & stools",
+  "w": 0.38,
+  "d": 0.4,
+  "h": 0.67,
+  "bytes": 14500,
+  "by": [
+   "Radio hate"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_childChair"
+ },
+ "s_ccby_choppingBoard": {
+  "name": "Chopping board",
+  "cat": "Kitchen",
+  "w": 0.38,
+  "d": 0.26,
+  "h": 0.04,
+  "bytes": 15528,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_choppingBoard"
+ },
+ "s_ccby_clock": {
+  "name": "Clock",
+  "cat": "Bedroom",
+  "w": 0.07,
+  "d": 0.04,
+  "h": 0.07,
+  "bytes": 42536,
+  "by": [
+   "Krabz"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_clock"
+ },
+ "s_ccby_coffee_cup": {
+  "name": "Coffee cup",
+  "cat": "Kitchen",
+  "w": 0.09,
+  "d": 0.09,
+  "h": 0.13,
+  "bytes": 25060,
+  "by": [
+   "Dzerbs"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_coffee_cup"
+ },
+ "s_ccby_coffeeTable": {
+  "name": "Coffee table",
+  "cat": "Tables & desks",
+  "w": 1.2,
+  "d": 0.7,
+  "h": 0.45,
+  "bytes": 3796,
+  "by": [
+   "Nikitron"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_coffeeTable"
+ },
+ "s_ccby_cornerSofa": {
+  "name": "Corner sofa",
+  "cat": "Sofas & armchairs",
+  "w": 3.46,
+  "d": 1.55,
+  "h": 0.85,
+  "bytes": 165232,
+  "by": [
+   "Nikitron"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_cornerSofa"
+ },
+ "s_ccby_ella_chair_f": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.46,
+  "d": 0.57,
+  "h": 0.92,
+  "bytes": 35268,
+  "by": [
+   "Sizzler"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_ella_chair_f"
+ },
+ "s_ccby_fork": {
+  "name": "Fork",
+  "cat": "Kitchen",
+  "w": 0.02,
+  "d": 0.18,
+  "h": 0.01,
+  "bytes": 33772,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_fork"
+ },
+ "s_ccby_gift": {
+  "name": "Gift",
+  "cat": "Miscellaneous",
+  "w": 0.23,
+  "d": 0.18,
+  "h": 0.25,
+  "bytes": 38060,
+  "by": [
+   "Tadine"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_gift"
+ },
+ "s_ccby_glass": {
+  "name": "Glass",
+  "cat": "Kitchen",
+  "w": 0.07,
+  "d": 0.07,
+  "h": 0.2,
+  "bytes": 7468,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_glass"
+ },
+ "s_ccby_green_stool": {
+  "name": "Stool",
+  "cat": "Chairs & stools",
+  "w": 0.43,
+  "d": 0.43,
+  "h": 0.46,
+  "bytes": 33668,
+  "by": [
+   "Dalenryder"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_green_stool"
+ },
+ "s_ccby_hangingLight": {
+  "name": "Hanging light",
+  "cat": "Lighting",
+  "w": 0.44,
+  "d": 0.44,
+  "h": 0.86,
+  "bytes": 16796,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_hangingLight",
+  "z": 1.64
+ },
+ "s_ccby_hood": {
+  "name": "Hood",
+  "cat": "Kitchen",
+  "w": 1.02,
+  "d": 0.39,
+  "h": 0.49,
+  "bytes": 3532,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_hood",
+  "z": 1.89
+ },
+ "s_ccby_juniorBed": {
+  "name": "Child bed",
+  "cat": "Bedroom",
+  "w": 1.06,
+  "d": 1.98,
+  "h": 0.66,
+  "bytes": 52240,
+  "by": [
+   "SirOccor & Emmanuel Puybaret"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_juniorBed"
+ },
+ "s_ccby_kitchenblender": {
+  "name": "Blender",
+  "cat": "Kitchen",
+  "w": 0.16,
+  "d": 0.22,
+  "h": 0.43,
+  "bytes": 45080,
+  "by": [
+   "PrinterKiller"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_kitchenblender"
+ },
+ "s_ccby_kitchenDrawersCabinet": {
+  "name": "Drawers cabinet",
+  "cat": "Kitchen",
+  "w": 0.44,
+  "d": 0.61,
+  "h": 0.88,
+  "bytes": 42432,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_kitchenDrawersCabinet"
+ },
+ "s_ccby_kitchenIsland": {
+  "name": "Island",
+  "cat": "Kitchen",
+  "w": 0.94,
+  "d": 0.7,
+  "h": 0.83,
+  "bytes": 41196,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_kitchenIsland"
+ },
+ "s_ccby_kitchenKnife": {
+  "name": "Kitchen knife",
+  "cat": "Kitchen",
+  "w": 0.04,
+  "d": 0.26,
+  "h": 0.02,
+  "bytes": 10104,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_kitchenKnife"
+ },
+ "s_ccby_kitchenLowerCabinet": {
+  "name": "Lower cabinet",
+  "cat": "Kitchen",
+  "w": 0.98,
+  "d": 0.62,
+  "h": 0.88,
+  "bytes": 18420,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_kitchenLowerCabinet"
+ },
+ "s_ccby_kitchenSink": {
+  "name": "Sink",
+  "cat": "Kitchen",
+  "w": 0.98,
+  "d": 0.62,
+  "h": 0.98,
+  "bytes": 50592,
+  "by": [
+   "Jay-Artist, Kator Legaz & Emmanuel Puybaret"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_kitchenSink"
+ },
+ "s_ccby_kitchenSmallLowerCabinet": {
+  "name": "Small lower cabinet",
+  "cat": "Kitchen",
+  "w": 0.49,
+  "d": 0.62,
+  "h": 0.88,
+  "bytes": 15472,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_kitchenSmallLowerCabinet"
+ },
+ "s_ccby_kitchenSmallUpperCabinet": {
+  "name": "Small upper cabinet",
+  "cat": "Kitchen",
+  "w": 0.34,
+  "d": 0.32,
+  "h": 0.77,
+  "bytes": 7104,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_kitchenSmallUpperCabinet",
+  "z": 1.45
+ },
+ "s_ccby_kitchenTools": {
+  "name": "Kitchen tools",
+  "cat": "Kitchen",
+  "w": 0.44,
+  "d": 0.1,
+  "h": 0.32,
+  "bytes": 33488,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_kitchenTools"
+ },
+ "s_ccby_kitchenUpperCabinet": {
+  "name": "Upper cabinet",
+  "cat": "Kitchen",
+  "w": 1.09,
+  "d": 0.32,
+  "h": 0.77,
+  "bytes": 9772,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_kitchenUpperCabinet",
+  "z": 1.45
+ },
+ "s_ccby_knife": {
+  "name": "Knife",
+  "cat": "Kitchen",
+  "w": 0.02,
+  "d": 0.21,
+  "h": 0.01,
+  "bytes": 5808,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_knife"
+ },
+ "s_ccby_largePan": {
+  "name": "Large pan",
+  "cat": "Kitchen",
+  "w": 0.33,
+  "d": 0.27,
+  "h": 0.28,
+  "bytes": 37104,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_largePan"
+ },
+ "s_ccby_largeStove": {
+  "name": "Large stove",
+  "cat": "Kitchen",
+  "w": 1.04,
+  "d": 0.72,
+  "h": 0.85,
+  "bytes": 41264,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_largeStove"
+ },
+ "s_ccby_leaf_chair": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.67,
+  "d": 0.81,
+  "h": 0.83,
+  "bytes": 39348,
+  "by": [
+   "Voodoc"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_leaf_chair"
+ },
+ "s_ccby_lipStick": {
+  "name": "Lip stick",
+  "cat": "Bathroom",
+  "w": 0.02,
+  "d": 0.02,
+  "h": 0.1,
+  "bytes": 31340,
+  "by": [
+   "Bjo.bernis"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_lipStick"
+ },
+ "s_ccby_luckyBamboo": {
+  "name": "Bamboo",
+  "cat": "Living room",
+  "w": 0.15,
+  "d": 0.15,
+  "h": 0.34,
+  "bytes": 85508,
+  "by": [
+   "Renderbob"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_luckyBamboo"
+ },
+ "s_ccby_microwave": {
+  "name": "Microwave",
+  "cat": "Kitchen",
+  "w": 0.4,
+  "d": 0.36,
+  "h": 0.25,
+  "bytes": 34596,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_microwave"
+ },
+ "s_ccby_mobile": {
+  "name": "Mobile phone",
+  "cat": "Miscellaneous",
+  "w": 0.05,
+  "d": 0.11,
+  "h": 0.01,
+  "bytes": 60148,
+  "by": [
+   "Songkro"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_mobile"
+ },
+ "s_ccby_piano": {
+  "name": "Upright piano",
+  "cat": "Living room",
+  "w": 1.41,
+  "d": 0.54,
+  "h": 1.38,
+  "bytes": 39224,
+  "by": [
+   "LVlittering"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_piano"
+ },
+ "s_ccby_poolLounge": {
+  "name": "Pool lounge",
+  "cat": "Outdoor",
+  "w": 0.88,
+  "d": 2,
+  "h": 0.89,
+  "bytes": 29764,
+  "by": [
+   "LarryStephenRobb"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_poolLounge"
+ },
+ "s_ccby_radio": {
+  "name": "Radio",
+  "cat": "Miscellaneous",
+  "w": 0.31,
+  "d": 0.08,
+  "h": 0.26,
+  "bytes": 43456,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_radio"
+ },
+ "s_ccby_sef_kasa": {
+  "name": "Safe",
+  "cat": "Office",
+  "w": 0.5,
+  "d": 0.55,
+  "h": 0.5,
+  "bytes": 24744,
+  "by": [
+   "Bocko"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_sef_kasa"
+ },
+ "s_ccby_simpleDesk": {
+  "name": "Desk",
+  "cat": "Tables & desks",
+  "w": 1.4,
+  "d": 0.81,
+  "h": 0.72,
+  "bytes": 11236,
+  "by": [
+   "SirOccor"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_simpleDesk"
+ },
+ "s_ccby_spoon": {
+  "name": "Spoon",
+  "cat": "Kitchen",
+  "w": 0.03,
+  "d": 0.18,
+  "h": 0.01,
+  "bytes": 7508,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_spoon"
+ },
+ "s_ccby_suit": {
+  "name": "Suit",
+  "cat": "Bedroom",
+  "w": 0.44,
+  "d": 0.12,
+  "h": 0.6,
+  "bytes": 28272,
+  "by": [
+   "Rosenth"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_suit"
+ },
+ "s_ccby_table_tennis": {
+  "name": "Table tennis",
+  "cat": "Miscellaneous",
+  "w": 2.74,
+  "d": 1.73,
+  "h": 0.96,
+  "bytes": 48484,
+  "by": [
+   "Bheema"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_table_tennis"
+ },
+ "s_ccby_table": {
+  "name": "Table",
+  "cat": "Tables & desks",
+  "w": 1.44,
+  "d": 0.93,
+  "h": 0.72,
+  "bytes": 8360,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_table"
+ },
+ "s_ccby_thermometer": {
+  "name": "Thermometer",
+  "cat": "Miscellaneous",
+  "w": 0.08,
+  "d": 0.06,
+  "h": 0.17,
+  "bytes": 59264,
+  "by": [
+   "DennisH2010"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_thermometer"
+ },
+ "s_ccby_toilets_unit_jay_hardy": {
+  "name": "Toilet unit",
+  "cat": "Bathroom",
+  "w": 0.41,
+  "d": 0.54,
+  "h": 0.77,
+  "bytes": 38160,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_toilets_unit_jay_hardy"
+ },
+ "s_ccby_wallDoubleSocket": {
+  "name": "Wall double socket",
+  "cat": "Miscellaneous",
+  "w": 0.15,
+  "d": 0.01,
+  "h": 0.08,
+  "bytes": 7376,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_wallDoubleSocket",
+  "z": 0.3
+ },
+ "s_ccby_wallSocket": {
+  "name": "Wall socket",
+  "cat": "Miscellaneous",
+  "w": 0.08,
+  "d": 0.01,
+  "h": 0.08,
+  "bytes": 6400,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_wallSocket",
+  "z": 0.3
+ },
+ "s_ccby_wardrobe": {
+  "name": "Wardrobe",
+  "cat": "Bedroom",
+  "w": 0.92,
+  "d": 0.68,
+  "h": 2,
+  "bytes": 24244,
+  "by": [
+   "SirOccor"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_wardrobe"
+ },
+ "s_ccby_washbasin_jay_hardy": {
+  "name": "Washbasin",
+  "cat": "Bathroom",
+  "w": 0.6,
+  "d": 0.43,
+  "h": 0.87,
+  "bytes": 40648,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_washbasin_jay_hardy"
+ },
+ "s_ccby_washing_machine": {
+  "name": "Washing machine",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.62,
+  "h": 0.73,
+  "bytes": 26608,
+  "by": [
+   "Cattail"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_washing_machine"
+ },
+ "s_ccby_wheelchair": {
+  "name": "Wheelchair",
+  "cat": "Miscellaneous",
+  "w": 0.64,
+  "d": 0.77,
+  "h": 0.91,
+  "bytes": 373308,
+  "by": [
+   "Bgamage"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_wheelchair"
+ },
+ "s_ccby_wire_coathanger": {
+  "name": "Wire coathanger",
+  "cat": "Miscellaneous",
+  "w": 0.41,
+  "d": 0.01,
+  "h": 0.27,
+  "bytes": 17420,
+  "by": [
+   "Loopo"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_wire_coathanger"
+ },
+ "s_ccby_towel": {
+  "name": "Towel",
+  "cat": "Kitchen",
+  "w": 0.14,
+  "d": 0.13,
+  "h": 0.45,
+  "bytes": 20440,
+  "by": [
+   "Jay-Artist"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_towel"
+ },
+ "s_ccby_rubix2": {
+  "name": "Rubik's cube",
+  "cat": "Bedroom",
+  "w": 0.06,
+  "d": 0.06,
+  "h": 0.06,
+  "bytes": 25608,
+  "by": [
+   "Farcgs"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_rubix2"
+ },
+ "s_ccby_kitchenGlassDoorCabinet": {
+  "name": "Glass door cabinet",
+  "cat": "Kitchen",
+  "w": 0.34,
+  "d": 0.32,
+  "h": 0.77,
+  "bytes": 8544,
+  "by": [
+   "Jay-Artist & Emmanuel Puybaret"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_kitchenGlassDoorCabinet",
+  "z": 1.45
+ },
+ "s_ccby_ballonFoot": {
+  "name": "Soccer ball",
+  "cat": "Miscellaneous",
+  "w": 0.22,
+  "d": 0.22,
+  "h": 0.22,
+  "bytes": 36812,
+  "by": [
+   "DooL"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_ballonFoot"
+ },
+ "s_ccby_bonecoDeNeve": {
+  "name": "Snowman",
+  "cat": "Outdoor",
+  "w": 0.94,
+  "d": 0.71,
+  "h": 0.99,
+  "bytes": 42072,
+  "by": [
+   "Zema"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_bonecoDeNeve"
+ },
+ "s_ccby_breadBox": {
+  "name": "Bread box",
+  "cat": "Kitchen",
+  "w": 0.56,
+  "d": 0.28,
+  "h": 0.28,
+  "bytes": 126668,
+  "by": [
+   "Oldtimer"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_breadBox"
+ },
+ "s_ccby_chessboard": {
+  "name": "Chessboard",
+  "cat": "Bedroom",
+  "w": 0.3,
+  "d": 0.3,
+  "h": 0.08,
+  "bytes": 42816,
+  "by": [
+   "Swapnilrocks98"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_chessboard"
+ },
+ "s_ccby_chest": {
+  "name": "Chest",
+  "cat": "Bedroom",
+  "w": 1.44,
+  "d": 0.54,
+  "h": 0.82,
+  "bytes": 77552,
+  "by": [
+   "Elhzar"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_chest"
+ },
+ "s_ccby_kitchenScale": {
+  "name": "Kitchen scale",
+  "cat": "Kitchen",
+  "w": 0.23,
+  "d": 0.23,
+  "h": 0.28,
+  "bytes": 18400,
+  "by": [
+   "Oldtimer"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_kitchenScale"
+ },
+ "s_ccby_lettoCloud": {
+  "name": "Bed",
+  "cat": "Bedroom",
+  "w": 1.89,
+  "d": 2.17,
+  "h": 0.79,
+  "bytes": 37900,
+  "by": [
+   "Fabbyone & Emmanuel Puybaret"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_lettoCloud"
+ },
+ "s_ccby_mediumIndoorPlant": {
+  "name": "Indoor plant",
+  "cat": "Living room",
+  "w": 0.72,
+  "d": 0.77,
+  "h": 0.68,
+  "bytes": 73156,
+  "by": [
+   "Betomo16"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_mediumIndoorPlant"
+ },
+ "s_ccby_officeTable": {
+  "name": "Desk",
+  "cat": "Tables & desks",
+  "w": 1.89,
+  "d": 0.83,
+  "h": 0.75,
+  "bytes": 31488,
+  "by": [
+   "Nmn9"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_officeTable"
+ },
+ "s_ccby_sofa2": {
+  "name": "Sofa",
+  "cat": "Sofas & armchairs",
+  "w": 1.77,
+  "d": 0.86,
+  "h": 0.78,
+  "bytes": 37008,
+  "by": [
+   "Derte21"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_sofa2"
+ },
+ "s_ccby_spatifilum": {
+  "name": "Spathiphyllum",
+  "cat": "Living room",
+  "w": 0.8,
+  "d": 0.75,
+  "h": 0.88,
+  "bytes": 96484,
+  "by": [
+   "HeraSK"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_spatifilum"
+ },
+ "s_ccby_tvStand": {
+  "name": "TV stand",
+  "cat": "Living room",
+  "w": 1.35,
+  "d": 0.47,
+  "h": 0.53,
+  "bytes": 8780,
+  "by": [
+   "Leximumxii"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_tvStand"
+ },
+ "s_ccby_utensilsPot": {
+  "name": "Utensils pot",
+  "cat": "Kitchen",
+  "w": 0.12,
+  "d": 0.11,
+  "h": 0.4,
+  "bytes": 12764,
+  "by": [
+   "Oldtimer"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_utensilsPot"
+ },
+ "s_ccby_wirelessOfficePhone3": {
+  "name": "Wireless phone",
+  "cat": "Living room",
+  "w": 0.11,
+  "d": 0.16,
+  "h": 0.17,
+  "bytes": 16036,
+  "by": [
+   "DennisH2010"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_wirelessOfficePhone3"
+ },
+ "s_ccby_yuccaPlant": {
+  "name": "Yucca",
+  "cat": "Living room",
+  "w": 1.08,
+  "d": 1.02,
+  "h": 1.8,
+  "bytes": 88924,
+  "by": [
+   "Betomo16"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_yuccaPlant"
+ },
+ "s_ccby_abdominalBench": {
+  "name": "Abdominal bench",
+  "cat": "Miscellaneous",
+  "w": 0.67,
+  "d": 1.93,
+  "h": 0.87,
+  "bytes": 38360,
+  "by": [
+   "Muhtesemozcinar"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_abdominalBench"
+ },
+ "s_ccby_armchair1": {
+  "name": "Armchair",
+  "cat": "Sofas & armchairs",
+  "w": 1.0,
+  "d": 0.88,
+  "h": 0.8,
+  "bytes": 36268,
+  "by": [
+   "Aymanslman"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_armchair1"
+ },
+ "s_ccby_cocktailGlass": {
+  "name": "Cocktail glass",
+  "cat": "Kitchen",
+  "w": 0.08,
+  "d": 0.08,
+  "h": 0.13,
+  "bytes": 28080,
+  "by": [
+   "Xablend1122"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_cocktailGlass"
+ },
+ "s_ccby_coffeePress": {
+  "name": "Coffee press",
+  "cat": "Kitchen",
+  "w": 0.16,
+  "d": 0.11,
+  "h": 0.27,
+  "bytes": 37344,
+  "by": [
+   "Cephei"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_coffeePress"
+ },
+ "s_ccby_decorativePlant": {
+  "name": "Decorative plant",
+  "cat": "Living room",
+  "w": 0.32,
+  "d": 0.32,
+  "h": 0.61,
+  "bytes": 46252,
+  "by": [
+   "Nmn9"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_decorativePlant"
+ },
+ "s_ccby_espressokettle": {
+  "name": "Espresso kettle",
+  "cat": "Kitchen",
+  "w": 0.18,
+  "d": 0.09,
+  "h": 0.15,
+  "bytes": 38840,
+  "by": [
+   "Krabz"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_espressokettle"
+ },
+ "s_ccby_fotel": {
+  "name": "Armchair",
+  "cat": "Sofas & armchairs",
+  "w": 0.73,
+  "d": 0.61,
+  "h": 0.7,
+  "bytes": 20460,
+  "by": [
+   "TripleJ"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_fotel"
+ },
+ "s_ccby_hamburger": {
+  "name": "Hamburger",
+  "cat": "Kitchen",
+  "w": 0.11,
+  "d": 0.11,
+  "h": 0.09,
+  "bytes": 102788,
+  "by": [
+   "SaiZyca2"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_hamburger"
+ },
+ "s_ccby_lamp": {
+  "name": "Lamp",
+  "cat": "Lighting",
+  "w": 0.3,
+  "d": 0.3,
+  "h": 0.41,
+  "bytes": 66836,
+  "by": [
+   "Bulgakov"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_lamp"
+ },
+ "s_ccby_laptop": {
+  "name": "Laptop",
+  "cat": "Office",
+  "w": 0.34,
+  "d": 0.25,
+  "h": 0.27,
+  "bytes": 37256,
+  "by": [
+   "Mayollo"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_laptop"
+ },
+ "s_ccby_spider_plant": {
+  "name": "Spider plant",
+  "cat": "Living room",
+  "w": 0.67,
+  "d": 0.64,
+  "h": 0.34,
+  "bytes": 45968,
+  "by": [
+   "Nmn9"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_spider_plant"
+ },
+ "s_ccby_succulentPlant": {
+  "name": "Succulent plant",
+  "cat": "Living room",
+  "w": 0.14,
+  "d": 0.13,
+  "h": 0.11,
+  "bytes": 78048,
+  "by": [
+   "Nmn9"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_succulentPlant"
+ },
+ "s_ccby_suitcase": {
+  "name": "Suitcase",
+  "cat": "Miscellaneous",
+  "w": 1.0,
+  "d": 0.32,
+  "h": 0.72,
+  "bytes": 28324,
+  "by": [
+   "Pyrophorus"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_suitcase"
+ },
+ "s_ccby_sunglasses": {
+  "name": "Sunglasses",
+  "cat": "Miscellaneous",
+  "w": 0.15,
+  "d": 0.16,
+  "h": 0.04,
+  "bytes": 33180,
+  "by": [
+   "Krabz"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_sunglasses"
+ },
+ "s_ccby_tableTennisBat": {
+  "name": "Table tennis bat",
+  "cat": "Miscellaneous",
+  "w": 0.15,
+  "d": 0.25,
+  "h": 0.01,
+  "bytes": 13332,
+  "by": [
+   "BrunoMatheus"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_tableTennisBat"
+ },
+ "s_ccby_toyTrain": {
+  "name": "Toy train",
+  "cat": "Bedroom",
+  "w": 0.3,
+  "d": 0.12,
+  "h": 0.1,
+  "bytes": 39820,
+  "by": [
+   "RegusTtef"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_toyTrain"
+ },
+ "s_ccby_treadmill": {
+  "name": "Treadmill",
+  "cat": "Miscellaneous",
+  "w": 0.89,
+  "d": 1.96,
+  "h": 1.53,
+  "bytes": 41728,
+  "by": [
+   "Muhtesemozcinar"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_treadmill"
+ },
+ "s_ccby_tulip": {
+  "name": "Tulips",
+  "cat": "Living room",
+  "w": 0.38,
+  "d": 0.44,
+  "h": 0.4,
+  "bytes": 62896,
+  "by": [
+   "Nmn9"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_tulip"
+ },
+ "s_ccby_white_lily": {
+  "name": "White lily",
+  "cat": "Living room",
+  "w": 0.37,
+  "d": 0.31,
+  "h": 0.6,
+  "bytes": 122088,
+  "by": [
+   "Nmn9"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_white_lily"
+ },
+ "s_ccby_xylophone": {
+  "name": "Xylophone",
+  "cat": "Bedroom",
+  "w": 0.48,
+  "d": 0.29,
+  "h": 0.06,
+  "bytes": 61320,
+  "by": [
+   "SonnySee"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_xylophone"
+ },
+ "s_ccby_classSeat": {
+  "name": "Class seat",
+  "cat": "Office",
+  "w": 0.62,
+  "d": 0.68,
+  "h": 0.8,
+  "bytes": 37600,
+  "by": [
+   "Ericblender7"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_classSeat"
+ },
+ "s_ccby_foldingChair": {
+  "name": "Folding chair",
+  "cat": "Chairs & stools",
+  "w": 0.51,
+  "d": 0.6,
+  "h": 0.91,
+  "bytes": 37448,
+  "by": [
+   "Giovagiova"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_foldingChair"
+ },
+ "s_ccby_fountain": {
+  "name": "Fountain",
+  "cat": "Outdoor",
+  "w": 1.85,
+  "d": 1.85,
+  "h": 1.5,
+  "bytes": 126296,
+  "by": [
+   "Pndrdm & Emmanuel Puybaret"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_fountain"
+ },
+ "s_ccby_modernRadiator": {
+  "name": "Radiator",
+  "cat": "Miscellaneous",
+  "w": 0.5,
+  "d": 0.12,
+  "h": 0.6,
+  "bytes": 35616,
+  "by": [
+   "Atszgo"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_modernRadiator",
+  "z": 0.12
+ },
+ "s_ccby_mp3Station": {
+  "name": "MP3 station",
+  "cat": "Miscellaneous",
+  "w": 0.4,
+  "d": 0.1,
+  "h": 0.12,
+  "bytes": 53144,
+  "by": [
+   "TrueCryer"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_mp3Station"
+ },
+ "s_ccby_plaidChair": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.41,
+  "d": 0.43,
+  "h": 0.8,
+  "bytes": 42304,
+  "by": [
+   "Cezar"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_plaidChair"
+ },
+ "s_ccby_radiatorAndTowels": {
+  "name": "Radiator",
+  "cat": "Bathroom",
+  "w": 0.6,
+  "d": 0.1,
+  "h": 1.54,
+  "bytes": 41212,
+  "by": [
+   "Gianmariaveronese"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_radiatorAndTowels",
+  "z": 0.4
+ },
+ "s_ccby_workbench": {
+  "name": "Workbench",
+  "cat": "Miscellaneous",
+  "w": 1.23,
+  "d": 0.62,
+  "h": 1.74,
+  "bytes": 14560,
+  "by": [
+   "Victorbied"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_workbench"
+ },
+ "s_ccby_sofa3": {
+  "name": "Sofa",
+  "cat": "Sofas & armchairs",
+  "w": 2.04,
+  "d": 0.77,
+  "h": 0.8,
+  "bytes": 120900,
+  "by": [
+   "3dModeling"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_sofa3"
+ },
+ "s_ccby_armChair2": {
+  "name": "Armchair",
+  "cat": "Sofas & armchairs",
+  "w": 0.98,
+  "d": 0.82,
+  "h": 0.89,
+  "bytes": 27232,
+  "by": [
+   "TreyClaine"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_armChair2"
+ },
+ "s_ccby_bookcase": {
+  "name": "Bookcase",
+  "cat": "Storage & shelving",
+  "w": 1.66,
+  "d": 0.33,
+  "h": 1.86,
+  "bytes": 12384,
+  "by": [
+   "Gerardbelnder"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_bookcase"
+ },
+ "s_ccby_kitchenChair": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.43,
+  "d": 0.44,
+  "h": 0.91,
+  "bytes": 37852,
+  "by": [
+   "Cisco336"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_kitchenChair"
+ },
+ "s_ccby_surveillanceCamera": {
+  "name": "Surveillance camera",
+  "cat": "Miscellaneous",
+  "w": 0.23,
+  "d": 0.39,
+  "h": 0.18,
+  "bytes": 26276,
+  "by": [
+   "Starkerg"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_surveillanceCamera",
+  "z": 2.2
+ },
+ "s_ccby_tulips": {
+  "name": "Tulips",
+  "cat": "Living room",
+  "w": 0.32,
+  "d": 0.25,
+  "h": 0.43,
+  "bytes": 51020,
+  "by": [
+   "Nad451"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_tulips"
+ },
+ "s_ccby_campingLamp": {
+  "name": "Camping lamp",
+  "cat": "Lighting",
+  "w": 0.15,
+  "d": 0.15,
+  "h": 0.37,
+  "bytes": 28764,
+  "by": [
+   "Bloknayrb"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_campingLamp"
+ },
+ "s_ccby_chair3": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.43,
+  "d": 0.5,
+  "h": 0.91,
+  "bytes": 8536,
+  "by": [
+   "MatBot"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_chair3"
+ },
+ "s_ccby_chair4": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.56,
+  "d": 0.61,
+  "h": 0.91,
+  "bytes": 36980,
+  "by": [
+   "Gyrocam"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_chair4"
+ },
+ "s_ccby_couch3": {
+  "name": "Couch",
+  "cat": "Sofas & armchairs",
+  "w": 2.01,
+  "d": 0.91,
+  "h": 0.84,
+  "bytes": 37972,
+  "by": [
+   "MatBot"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_couch3"
+ },
+ "s_ccby_dresserWithDrawers": {
+  "name": "Dresser with drawers",
+  "cat": "Storage & shelving",
+  "w": 1.6,
+  "d": 0.52,
+  "h": 0.81,
+  "bytes": 24520,
+  "by": [
+   "Hsdevys"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_dresserWithDrawers"
+ },
+ "s_ccby_fitnessTower": {
+  "name": "Fitness tower",
+  "cat": "Miscellaneous",
+  "w": 2.23,
+  "d": 1.74,
+  "h": 2.08,
+  "bytes": 44304,
+  "by": [
+   "Blenderik"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_fitnessTower"
+ },
+ "s_ccby_modernToilet": {
+  "name": "Toilet unit",
+  "cat": "Bathroom",
+  "w": 0.45,
+  "d": 0.85,
+  "h": 0.77,
+  "bytes": 38116,
+  "by": [
+   "Starapple"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_modernToilet"
+ },
+ "s_ccby_rowboat": {
+  "name": "Rowboat",
+  "cat": "Outdoor",
+  "w": 1.26,
+  "d": 3.09,
+  "h": 0.58,
+  "bytes": 34460,
+  "by": [
+   "Asterlil"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_rowboat"
+ },
+ "s_ccby_saltShaker": {
+  "name": "Salt shaker",
+  "cat": "Kitchen",
+  "w": 0.04,
+  "d": 0.04,
+  "h": 0.08,
+  "bytes": 16988,
+  "by": [
+   "Jswing"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_saltShaker"
+ },
+ "s_ccby_wardrobe2": {
+  "name": "Wardrobe",
+  "cat": "Bedroom",
+  "w": 1.74,
+  "d": 0.6,
+  "h": 2.08,
+  "bytes": 7400,
+  "by": [
+   "Richu"
+  ],
+  "lic": "CC-BY",
+  "file": "ccby_wardrobe2"
+ },
+ "s_scopia_bathroom3": {
+  "name": "Washbasin",
+  "cat": "Bathroom",
+  "w": 0.72,
+  "d": 0.4,
+  "h": 0.48,
+  "bytes": 88640,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_bathroom3",
+  "z": 0.42
+ },
+ "s_scopia_bathroom4": {
+  "name": "Washbasin",
+  "cat": "Bathroom",
+  "w": 0.61,
+  "d": 0.61,
+  "h": 0.5,
+  "bytes": 34352,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_bathroom4",
+  "z": 0.46
+ },
+ "s_scopia_bed1": {
+  "name": "Bed",
+  "cat": "Bedroom",
+  "w": 1.71,
+  "d": 2.17,
+  "h": 1.11,
+  "bytes": 68312,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_bed1"
+ },
+ "s_scopia_iron_bed": {
+  "name": "Iron bed",
+  "cat": "Bedroom",
+  "w": 1.32,
+  "d": 2.15,
+  "h": 1.16,
+  "bytes": 84100,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_iron_bed"
+ },
+ "s_scopia_wardrobe1": {
+  "name": "Wardrobe",
+  "cat": "Bedroom",
+  "w": 2.17,
+  "d": 0.53,
+  "h": 2,
+  "bytes": 40328,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_wardrobe1"
+ },
+ "s_scopia_ext_chair": {
+  "name": "Chair",
+  "cat": "Outdoor",
+  "w": 1,
+  "d": 0.76,
+  "h": 0.73,
+  "bytes": 20928,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_ext_chair"
+ },
+ "s_scopia_parque": {
+  "name": "Children game",
+  "cat": "Outdoor",
+  "w": 4.07,
+  "d": 0.96,
+  "h": 2,
+  "bytes": 136652,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_parque"
+ },
+ "s_scopia_farola1": {
+  "name": "Street lamp",
+  "cat": "Lighting",
+  "w": 0.44,
+  "d": 0.43,
+  "h": 2.5,
+  "bytes": 40032,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_farola1"
+ },
+ "s_scopia_littlebank": {
+  "name": "Little bank",
+  "cat": "Outdoor",
+  "w": 2.6,
+  "d": 0.67,
+  "h": 0.47,
+  "bytes": 32868,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_littlebank"
+ },
+ "s_scopia_ext_table": {
+  "name": "Table",
+  "cat": "Outdoor",
+  "w": 2.02,
+  "d": 1.55,
+  "h": 0.4,
+  "bytes": 28660,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_ext_table"
+ },
+ "s_scopia_silla_teca": {
+  "name": "Teck chair",
+  "cat": "Outdoor",
+  "w": 0.58,
+  "d": 0.67,
+  "h": 0.98,
+  "bytes": 27828,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_silla_teca"
+ },
+ "s_scopia_wood_bank": {
+  "name": "Wood bank",
+  "cat": "Outdoor",
+  "w": 2,
+  "d": 1.0,
+  "h": 0.98,
+  "bytes": 31664,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_wood_bank"
+ },
+ "s_scopia_bowl": {
+  "name": "Bowl",
+  "cat": "Kitchen",
+  "w": 0.4,
+  "d": 0.4,
+  "h": 0.2,
+  "bytes": 10124,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_bowl"
+ },
+ "s_scopia_old_jar": {
+  "name": "Old jar",
+  "cat": "Kitchen",
+  "w": 0.24,
+  "d": 0.2,
+  "h": 0.25,
+  "bytes": 31632,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_old_jar"
+ },
+ "s_scopia_pottery": {
+  "name": "Pottery",
+  "cat": "Kitchen",
+  "w": 0.11,
+  "d": 0.11,
+  "h": 0.09,
+  "bytes": 34452,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_pottery"
+ },
+ "s_scopia_sushi_tray": {
+  "name": "Sushi tray",
+  "cat": "Kitchen",
+  "w": 0.32,
+  "d": 0.25,
+  "h": 0.04,
+  "bytes": 6308,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_sushi_tray"
+ },
+ "s_scopia_kitchen_tool1": {
+  "name": "Tool",
+  "cat": "Kitchen",
+  "w": 0.07,
+  "d": 0.47,
+  "h": 0.03,
+  "bytes": 26292,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_kitchen_tool1"
+ },
+ "s_scopia_kitchen_tool2": {
+  "name": "Tool",
+  "cat": "Kitchen",
+  "w": 0.1,
+  "d": 0.45,
+  "h": 0.05,
+  "bytes": 26368,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_kitchen_tool2"
+ },
+ "s_scopia_kitchen_tool3": {
+  "name": "Tool",
+  "cat": "Kitchen",
+  "w": 0.08,
+  "d": 0.46,
+  "h": 0.02,
+  "bytes": 33172,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_kitchen_tool3"
+ },
+ "s_scopia_kitchen_tool4": {
+  "name": "Tool",
+  "cat": "Kitchen",
+  "w": 0.06,
+  "d": 0.44,
+  "h": 0.03,
+  "bytes": 34824,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_kitchen_tool4"
+ },
+ "s_scopia_tray": {
+  "name": "Tray",
+  "cat": "Kitchen",
+  "w": 0.39,
+  "d": 0.29,
+  "h": 0.06,
+  "bytes": 3480,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_tray"
+ },
+ "s_scopia_wine_bottle": {
+  "name": "Wine bottle",
+  "cat": "Kitchen",
+  "w": 0.08,
+  "d": 0.08,
+  "h": 0.3,
+  "bytes": 32424,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_wine_bottle"
+ },
+ "s_scopia_armchair3": {
+  "name": "Armchair",
+  "cat": "Sofas & armchairs",
+  "w": 0.59,
+  "d": 0.69,
+  "h": 0.95,
+  "bytes": 15548,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_armchair3"
+ },
+ "s_scopia_armchair": {
+  "name": "Armchair",
+  "cat": "Sofas & armchairs",
+  "w": 0.79,
+  "d": 0.78,
+  "h": 1.0,
+  "bytes": 22840,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_armchair"
+ },
+ "s_scopia_armchair1": {
+  "name": "Armchair",
+  "cat": "Sofas & armchairs",
+  "w": 0.55,
+  "d": 0.86,
+  "h": 0.9,
+  "bytes": 17572,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_armchair1"
+ },
+ "s_scopia_black_table": {
+  "name": "Black table",
+  "cat": "Tables & desks",
+  "w": 1.7,
+  "d": 0.9,
+  "h": 0.75,
+  "bytes": 11524,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_black_table"
+ },
+ "s_scopia_dining_room": {
+  "name": "Bookcase",
+  "cat": "Storage & shelving",
+  "w": 2.56,
+  "d": 0.36,
+  "h": 1.75,
+  "bytes": 63764,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_dining_room"
+ },
+ "s_scopia_box_room": {
+  "name": "Box",
+  "cat": "Living room",
+  "w": 1.58,
+  "d": 0.48,
+  "h": 1.04,
+  "bytes": 29564,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_box_room"
+ },
+ "s_scopia_chair3": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.52,
+  "d": 0.58,
+  "h": 0.86,
+  "bytes": 13004,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_chair3"
+ },
+ "s_scopia_chair4": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.48,
+  "d": 0.44,
+  "h": 0.88,
+  "bytes": 15892,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_chair4"
+ },
+ "s_scopia_chair": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.42,
+  "d": 0.47,
+  "h": 0.88,
+  "bytes": 9404,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_chair"
+ },
+ "s_scopia_clear_sofa": {
+  "name": "Clear sofa",
+  "cat": "Sofas & armchairs",
+  "w": 1.94,
+  "d": 0.76,
+  "h": 0.8,
+  "bytes": 29796,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_clear_sofa"
+ },
+ "s_scopia_saloon_table": {
+  "name": "Coffee table",
+  "cat": "Tables & desks",
+  "w": 1.44,
+  "d": 0.64,
+  "h": 0.51,
+  "bytes": 22572,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_saloon_table"
+ },
+ "s_scopia_coffee_table": {
+  "name": "Coffee table",
+  "cat": "Tables & desks",
+  "w": 0.9,
+  "d": 0.46,
+  "h": 0.47,
+  "bytes": 5616,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_coffee_table"
+ },
+ "s_scopia_dvd": {
+  "name": "DVD player",
+  "cat": "Living room",
+  "w": 0.43,
+  "d": 0.28,
+  "h": 0.06,
+  "bytes": 38940,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_dvd"
+ },
+ "s_scopia_maceta": {
+  "name": "Plant",
+  "cat": "Living room",
+  "w": 0.59,
+  "d": 0.65,
+  "h": 0.58,
+  "bytes": 25900,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_maceta"
+ },
+ "s_scopia_simple_sofa": {
+  "name": "Sofa",
+  "cat": "Sofas & armchairs",
+  "w": 1.8,
+  "d": 0.67,
+  "h": 0.95,
+  "bytes": 37940,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_simple_sofa"
+ },
+ "s_scopia_table3": {
+  "name": "Table",
+  "cat": "Tables & desks",
+  "w": 1,
+  "d": 1,
+  "h": 0.91,
+  "bytes": 19348,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_table3"
+ },
+ "s_scopia_table4": {
+  "name": "Table",
+  "cat": "Tables & desks",
+  "w": 1.4,
+  "d": 0.9,
+  "h": 0.75,
+  "bytes": 7216,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_table4"
+ },
+ "s_scopia_tv": {
+  "name": "TV 16:9",
+  "cat": "Living room",
+  "w": 0.56,
+  "d": 0.32,
+  "h": 0.5,
+  "bytes": 12828,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_tv"
+ },
+ "s_scopia_vase1": {
+  "name": "Vase",
+  "cat": "Miscellaneous",
+  "w": 0.23,
+  "d": 0.23,
+  "h": 0.3,
+  "bytes": 19084,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_vase1"
+ },
+ "s_scopia_vase2": {
+  "name": "Vase",
+  "cat": "Miscellaneous",
+  "w": 0.27,
+  "d": 0.27,
+  "h": 0.3,
+  "bytes": 124996,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_vase2"
+ },
+ "s_scopia_vase3": {
+  "name": "Vase",
+  "cat": "Miscellaneous",
+  "w": 0.23,
+  "d": 0.23,
+  "h": 0.51,
+  "bytes": 21320,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_vase3"
+ },
+ "s_scopia_jar": {
+  "name": "Vase",
+  "cat": "Miscellaneous",
+  "w": 0.24,
+  "d": 0.24,
+  "h": 0.4,
+  "bytes": 22704,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_jar"
+ },
+ "s_scopia_office_furniture1": {
+  "name": "Bookcase",
+  "cat": "Storage & shelving",
+  "w": 3.0,
+  "d": 0.55,
+  "h": 1.5,
+  "bytes": 22272,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_office_furniture1"
+ },
+ "s_scopia_office_box": {
+  "name": "Box",
+  "cat": "Office",
+  "w": 2.12,
+  "d": 0.54,
+  "h": 1.75,
+  "bytes": 29820,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_office_box"
+ },
+ "s_scopia_office_chair": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.64,
+  "d": 0.64,
+  "h": 1,
+  "bytes": 38968,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_office_chair"
+ },
+ "s_scopia_desk_lamp1": {
+  "name": "Desk lamp",
+  "cat": "Lighting",
+  "w": 0.14,
+  "d": 0.34,
+  "h": 0.45,
+  "bytes": 28380,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_desk_lamp1"
+ },
+ "s_scopia_pencil1": {
+  "name": "Pencil",
+  "cat": "Office",
+  "w": 0.01,
+  "d": 0.14,
+  "h": 0.01,
+  "bytes": 13180,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_pencil1"
+ },
+ "s_scopia_apple_pc": {
+  "name": "Apple iMac 2004",
+  "cat": "Office",
+  "w": 0.44,
+  "d": 0.36,
+  "h": 0.38,
+  "bytes": 36500,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_apple_pc"
+ },
+ "s_scopia_com_bath3": {
+  "name": "Towel rack",
+  "cat": "Bathroom",
+  "w": 0.6,
+  "d": 0.17,
+  "h": 0.42,
+  "bytes": 89236,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_com_bath3",
+  "z": 0.44
+ },
+ "s_scopia_complements2": {
+  "name": "Candle",
+  "cat": "Lighting",
+  "w": 0.13,
+  "d": 0.13,
+  "h": 0.15,
+  "bytes": 34000,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_complements2"
+ },
+ "s_scopia_desk_lamp2": {
+  "name": "Desk lamp",
+  "cat": "Lighting",
+  "w": 0.23,
+  "d": 0.42,
+  "h": 0.4,
+  "bytes": 14820,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_desk_lamp2"
+ },
+ "s_scopia_little_lamp1": {
+  "name": "Little lamp",
+  "cat": "Lighting",
+  "w": 0.33,
+  "d": 0.33,
+  "h": 0.42,
+  "bytes": 51480,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_little_lamp1"
+ },
+ "s_scopia_little_lamp2": {
+  "name": "Little lamp",
+  "cat": "Lighting",
+  "w": 0.31,
+  "d": 0.31,
+  "h": 0.43,
+  "bytes": 31276,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_little_lamp2"
+ },
+ "s_scopia_little_lamp3": {
+  "name": "Little lamp",
+  "cat": "Lighting",
+  "w": 0.41,
+  "d": 0.41,
+  "h": 0.73,
+  "bytes": 49112,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_little_lamp3"
+ },
+ "s_scopia_saloon_lamp": {
+  "name": "Pendant lamp",
+  "cat": "Lighting",
+  "w": 0.13,
+  "d": 0.84,
+  "h": 0.6,
+  "bytes": 33788,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_saloon_lamp",
+  "z": 1.9
+ },
+ "s_scopia_vase5": {
+  "name": "Vase",
+  "cat": "Miscellaneous",
+  "w": 0.33,
+  "d": 0.31,
+  "h": 0.87,
+  "bytes": 49856,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_vase5"
+ },
+ "s_scopia_wooden_table_office": {
+  "name": "Table",
+  "cat": "Tables & desks",
+  "w": 1.51,
+  "d": 0.8,
+  "h": 0.78,
+  "bytes": 10808,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_wooden_table_office"
+ },
+ "s_scopia_tubular_chair": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.53,
+  "d": 0.5,
+  "h": 0.81,
+  "bytes": 20240,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_tubular_chair"
+ },
+ "s_scopia_table_lamp": {
+  "name": "Lamp",
+  "cat": "Lighting",
+  "w": 0.2,
+  "d": 0.2,
+  "h": 0.5,
+  "bytes": 134852,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_table_lamp"
+ },
+ "s_scopia_metal_glass_table": {
+  "name": "Glass table",
+  "cat": "Tables & desks",
+  "w": 1.61,
+  "d": 0.9,
+  "h": 0.77,
+  "bytes": 25664,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_metal_glass_table"
+ },
+ "s_scopia_livingroom_lamp1": {
+  "name": "Lamp",
+  "cat": "Lighting",
+  "w": 0.27,
+  "d": 0.27,
+  "h": 0.67,
+  "bytes": 75640,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_livingroom_lamp1"
+ },
+ "s_scopia_glass_table_office": {
+  "name": "Glass table",
+  "cat": "Tables & desks",
+  "w": 1.86,
+  "d": 0.8,
+  "h": 0.77,
+  "bytes": 6840,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_glass_table_office"
+ },
+ "s_scopia_desk_table": {
+  "name": "Glass table",
+  "cat": "Tables & desks",
+  "w": 1.92,
+  "d": 0.88,
+  "h": 0.77,
+  "bytes": 8096,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_desk_table"
+ },
+ "s_scopia_bathroom1": {
+  "name": "Washbasin",
+  "cat": "Bathroom",
+  "w": 0.73,
+  "d": 0.78,
+  "h": 1.73,
+  "bytes": 70420,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_bathroom1",
+  "z": 0.35
+ },
+ "s_scopia_armchair2": {
+  "name": "Armchair",
+  "cat": "Sofas & armchairs",
+  "w": 0.73,
+  "d": 0.81,
+  "h": 0.97,
+  "bytes": 118508,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_armchair2"
+ },
+ "s_scopia_apples": {
+  "name": "Apples",
+  "cat": "Kitchen",
+  "w": 0.26,
+  "d": 0.26,
+  "h": 0.16,
+  "bytes": 113860,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_apples"
+ },
+ "s_scopia_bar_chair": {
+  "name": "Bar chair",
+  "cat": "Chairs & stools",
+  "w": 0.45,
+  "d": 0.49,
+  "h": 1.08,
+  "bytes": 35028,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_bar_chair"
+ },
+ "s_scopia_bar_table": {
+  "name": "Bar table",
+  "cat": "Tables & desks",
+  "w": 0.8,
+  "d": 0.8,
+  "h": 1.02,
+  "bytes": 24544,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_bar_table"
+ },
+ "s_scopia_bathroom_vanity": {
+  "name": "Vanity",
+  "cat": "Bathroom",
+  "w": 1.07,
+  "d": 0.39,
+  "h": 2.08,
+  "bytes": 91344,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_bathroom_vanity"
+ },
+ "s_scopia_beige_sofa_2seats": {
+  "name": "Sofa 2 seats",
+  "cat": "Sofas & armchairs",
+  "w": 1.59,
+  "d": 0.73,
+  "h": 0.87,
+  "bytes": 101440,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_beige_sofa_2seats"
+ },
+ "s_scopia_beige_sofa": {
+  "name": "Sofa 3 seats",
+  "cat": "Sofas & armchairs",
+  "w": 2.23,
+  "d": 0.74,
+  "h": 0.88,
+  "bytes": 110612,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_beige_sofa"
+ },
+ "s_scopia_burlap_sofa": {
+  "name": "Burlap sofa",
+  "cat": "Sofas & armchairs",
+  "w": 1.7,
+  "d": 0.9,
+  "h": 0.8,
+  "bytes": 128208,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_burlap_sofa"
+ },
+ "s_scopia_children_bed": {
+  "name": "Child bed",
+  "cat": "Bedroom",
+  "w": 0.92,
+  "d": 2.05,
+  "h": 0.87,
+  "bytes": 86956,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_children_bed"
+ },
+ "s_scopia_contemp_living_room": {
+  "name": "Contemporary living room",
+  "cat": "Living room",
+  "w": 3.31,
+  "d": 0.4,
+  "h": 2.0,
+  "bytes": 67892,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_contemp_living_room"
+ },
+ "s_scopia_crib": {
+  "name": "Crib",
+  "cat": "Bedroom",
+  "w": 0.73,
+  "d": 1.24,
+  "h": 1.11,
+  "bytes": 190796,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_crib"
+ },
+ "s_scopia_double_vanity": {
+  "name": "Double vanity",
+  "cat": "Bathroom",
+  "w": 1.85,
+  "d": 0.68,
+  "h": 2.25,
+  "bytes": 119904,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_double_vanity"
+ },
+ "s_scopia_kids_desk_chair": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.53,
+  "d": 0.52,
+  "h": 0.88,
+  "bytes": 41276,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_kids_desk_chair"
+ },
+ "s_scopia_kids_desk_table": {
+  "name": "Desk table",
+  "cat": "Tables & desks",
+  "w": 1.12,
+  "d": 0.6,
+  "h": 0.75,
+  "bytes": 40296,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_kids_desk_table"
+ },
+ "s_scopia_kids_shelves": {
+  "name": "Shelves",
+  "cat": "Bedroom",
+  "w": 1.01,
+  "d": 0.42,
+  "h": 1.91,
+  "bytes": 13400,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_kids_shelves"
+ },
+ "s_scopia_kids_wooden_desk": {
+  "name": "Wooden desk",
+  "cat": "Tables & desks",
+  "w": 1.0,
+  "d": 0.62,
+  "h": 0.75,
+  "bytes": 76504,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_kids_wooden_desk"
+ },
+ "s_scopia_kitchen_stool": {
+  "name": "Stool",
+  "cat": "Chairs & stools",
+  "w": 0.46,
+  "d": 0.46,
+  "h": 0.98,
+  "bytes": 39108,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_kitchen_stool"
+ },
+ "s_scopia_leather_sofa": {
+  "name": "Sofa",
+  "cat": "Sofas & armchairs",
+  "w": 1.93,
+  "d": 0.9,
+  "h": 1.0,
+  "bytes": 45288,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_leather_sofa"
+ },
+ "s_scopia_living_lamp": {
+  "name": "Lamp",
+  "cat": "Lighting",
+  "w": 0.4,
+  "d": 0.58,
+  "h": 1.43,
+  "bytes": 102308,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_living_lamp"
+ },
+ "s_scopia_living_room_table": {
+  "name": "Table",
+  "cat": "Tables & desks",
+  "w": 1.07,
+  "d": 0.72,
+  "h": 0.54,
+  "bytes": 35332,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_living_room_table"
+ },
+ "s_scopia_modern_armchair": {
+  "name": "Modern armchair",
+  "cat": "Sofas & armchairs",
+  "w": 0.63,
+  "d": 0.53,
+  "h": 0.72,
+  "bytes": 72576,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_modern_armchair"
+ },
+ "s_scopia_plastic_chair": {
+  "name": "Plastic chair",
+  "cat": "Chairs & stools",
+  "w": 0.48,
+  "d": 0.56,
+  "h": 0.96,
+  "bytes": 66236,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_plastic_chair"
+ },
+ "s_scopia_table_wood_and_iron": {
+  "name": "Coffee table",
+  "cat": "Tables & desks",
+  "w": 1.21,
+  "d": 0.76,
+  "h": 0.5,
+  "bytes": 31496,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_table_wood_and_iron"
+ },
+ "s_scopia_white_kitchen_chair": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.43,
+  "d": 0.47,
+  "h": 0.86,
+  "bytes": 31152,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_white_kitchen_chair"
+ },
+ "s_scopia_wooden_office_alder_table": {
+  "name": "Wooden alder table",
+  "cat": "Tables & desks",
+  "w": 1.61,
+  "d": 0.94,
+  "h": 0.75,
+  "bytes": 34848,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_wooden_office_alder_table"
+ },
+ "s_scopia_wooden_office_pear_table_rect": {
+  "name": "Wooden table",
+  "cat": "Tables & desks",
+  "w": 1.6,
+  "d": 0.8,
+  "h": 0.75,
+  "bytes": 36040,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_wooden_office_pear_table_rect"
+ },
+ "s_scopia_wooden_office_pear_table": {
+  "name": "Wooden table",
+  "cat": "Tables & desks",
+  "w": 1.6,
+  "d": 1.2,
+  "h": 0.75,
+  "bytes": 36640,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_wooden_office_pear_table"
+ },
+ "s_scopia_wooden_office_teak_table": {
+  "name": "Wooden teak table",
+  "cat": "Tables & desks",
+  "w": 1.6,
+  "d": 1.2,
+  "h": 0.75,
+  "bytes": 35864,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_wooden_office_teak_table"
+ },
+ "s_scopia_white_kitchen_table": {
+  "name": "Table",
+  "cat": "Tables & desks",
+  "w": 1.1,
+  "d": 0.7,
+  "h": 0.75,
+  "bytes": 5592,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_white_kitchen_table"
+ },
+ "s_scopia_bandeja": {
+  "name": "Letter tray",
+  "cat": "Office",
+  "w": 0.27,
+  "d": 0.38,
+  "h": 0.07,
+  "bytes": 6756,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_bandeja"
+ },
+ "s_scopia_beach_chair": {
+  "name": "Beach chair",
+  "cat": "Outdoor",
+  "w": 0.7,
+  "d": 1.94,
+  "h": 1.08,
+  "bytes": 97200,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_beach_chair"
+ },
+ "s_scopia_calla_lily_with_roses": {
+  "name": "Flowers",
+  "cat": "Living room",
+  "w": 0.44,
+  "d": 0.39,
+  "h": 0.52,
+  "bytes": 66872,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_calla_lily_with_roses"
+ },
+ "s_scopia_chandelier_lamp": {
+  "name": "Chandelier lamp",
+  "cat": "Lighting",
+  "w": 1.31,
+  "d": 1.31,
+  "h": 1.74,
+  "bytes": 55128,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_chandelier_lamp",
+  "z": 1.26
+ },
+ "s_scopia_coffee_machine": {
+  "name": "Coffee machine",
+  "cat": "Kitchen",
+  "w": 0.58,
+  "d": 0.4,
+  "h": 0.36,
+  "bytes": 100408,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_coffee_machine"
+ },
+ "s_scopia_com_bath": {
+  "name": "Bottle",
+  "cat": "Bathroom",
+  "w": 0.05,
+  "d": 0.05,
+  "h": 0.12,
+  "bytes": 15204,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_com_bath"
+ },
+ "s_scopia_com_bath2_cepillo": {
+  "name": "Brush",
+  "cat": "Bathroom",
+  "w": 0.19,
+  "d": 0.06,
+  "h": 0.04,
+  "bytes": 46880,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_com_bath2_cepillo"
+ },
+ "s_scopia_com_bath2_esponja": {
+  "name": "Sponge",
+  "cat": "Bathroom",
+  "w": 0.1,
+  "d": 0.09,
+  "h": 0.1,
+  "bytes": 50260,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_com_bath2_esponja"
+ },
+ "s_scopia_com_bath2_jabon_pijo": {
+  "name": "Bottle",
+  "cat": "Bathroom",
+  "w": 0.06,
+  "d": 0.06,
+  "h": 0.14,
+  "bytes": 16364,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_com_bath2_jabon_pijo"
+ },
+ "s_scopia_com_bath2_peineta": {
+  "name": "Comb",
+  "cat": "Bathroom",
+  "w": 0.07,
+  "d": 0.06,
+  "h": 0.01,
+  "bytes": 41356,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_com_bath2_peineta"
+ },
+ "s_scopia_com_bath2_soap": {
+  "name": "Soap",
+  "cat": "Bathroom",
+  "w": 0.11,
+  "d": 0.05,
+  "h": 0.2,
+  "bytes": 61444,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_com_bath2_soap"
+ },
+ "s_scopia_com_bath3_toalla": {
+  "name": "Towel",
+  "cat": "Bathroom",
+  "w": 0.18,
+  "d": 0.12,
+  "h": 0.03,
+  "bytes": 33016,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_com_bath3_toalla"
+ },
+ "s_scopia_corner_bathtub": {
+  "name": "Corner bathtub",
+  "cat": "Bathroom",
+  "w": 1.6,
+  "d": 1.6,
+  "h": 0.8,
+  "bytes": 68960,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_corner_bathtub"
+ },
+ "s_scopia_creamer": {
+  "name": "Creamer",
+  "cat": "Kitchen",
+  "w": 0.12,
+  "d": 0.08,
+  "h": 0.09,
+  "bytes": 75528,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_creamer"
+ },
+ "s_scopia_cup": {
+  "name": "Cup",
+  "cat": "Kitchen",
+  "w": 0.12,
+  "d": 0.12,
+  "h": 0.07,
+  "bytes": 82032,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_cup"
+ },
+ "s_scopia_frame1": {
+  "name": "Frame Chambord",
+  "cat": "Miscellaneous",
+  "w": 0.14,
+  "d": 0.14,
+  "h": 0.2,
+  "bytes": 14444,
+  "by": [
+   "Scopia & Emmanuel Puybaret"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_frame1"
+ },
+ "s_scopia_frame2": {
+  "name": "Frame H\u00f4i An",
+  "cat": "Miscellaneous",
+  "w": 0.14,
+  "d": 0.14,
+  "h": 0.2,
+  "bytes": 18392,
+  "by": [
+   "Scopia & Emmanuel Puybaret"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_frame2"
+ },
+ "s_scopia_glasses": {
+  "name": "Glasses",
+  "cat": "Miscellaneous",
+  "w": 0.15,
+  "d": 0.14,
+  "h": 0.03,
+  "bytes": 38148,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_glasses"
+ },
+ "s_scopia_medicoscopia_bottle": {
+  "name": "Medicine bottle",
+  "cat": "Bathroom",
+  "w": 0.04,
+  "d": 0.04,
+  "h": 0.09,
+  "bytes": 36868,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_medicoscopia_bottle"
+ },
+ "s_scopia_medicoscopia_bottle2": {
+  "name": "Medicine bottle",
+  "cat": "Bathroom",
+  "w": 0.06,
+  "d": 0.06,
+  "h": 0.14,
+  "bytes": 26128,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_medicoscopia_bottle2"
+ },
+ "s_scopia_medicoscopia_box": {
+  "name": "Medicine box",
+  "cat": "Bathroom",
+  "w": 0.11,
+  "d": 0.04,
+  "h": 0.07,
+  "bytes": 15084,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_medicoscopia_box"
+ },
+ "s_scopia_penbox": {
+  "name": "Penbox",
+  "cat": "Office",
+  "w": 0.07,
+  "d": 0.08,
+  "h": 0.17,
+  "bytes": 56104,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_penbox"
+ },
+ "s_scopia_phone": {
+  "name": "Phone",
+  "cat": "Office",
+  "w": 0.2,
+  "d": 0.22,
+  "h": 0.07,
+  "bytes": 10340,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_phone"
+ },
+ "s_scopia_small_lavatory": {
+  "name": "Small lavatory",
+  "cat": "Bathroom",
+  "w": 0.5,
+  "d": 0.42,
+  "h": 0.34,
+  "bytes": 68248,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_small_lavatory",
+  "z": 0.5
+ },
+ "s_scopia_sugar": {
+  "name": "Sugar",
+  "cat": "Kitchen",
+  "w": 0.1,
+  "d": 0.1,
+  "h": 0.1,
+  "bytes": 102160,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_sugar"
+ },
+ "s_scopia_teapot": {
+  "name": "Teapot",
+  "cat": "Kitchen",
+  "w": 0.22,
+  "d": 0.15,
+  "h": 0.21,
+  "bytes": 82992,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_teapot"
+ },
+ "s_scopia_pencil2": {
+  "name": "Pencil",
+  "cat": "Office",
+  "w": 0.01,
+  "d": 0.14,
+  "h": 0.01,
+  "bytes": 33008,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_pencil2"
+ },
+ "s_scopia_sofa_white_beige": {
+  "name": "Sofa",
+  "cat": "Sofas & armchairs",
+  "w": 1.74,
+  "d": 0.82,
+  "h": 0.85,
+  "bytes": 124680,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_sofa_white_beige"
+ },
+ "s_scopia_baby_high_chair": {
+  "name": "Baby high chair",
+  "cat": "Chairs & stools",
+  "w": 0.6,
+  "d": 0.64,
+  "h": 1.04,
+  "bytes": 87660,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_baby_high_chair"
+ },
+ "s_scopia_basic_camera": {
+  "name": "Camera",
+  "cat": "Miscellaneous",
+  "w": 0.1,
+  "d": 0.02,
+  "h": 0.06,
+  "bytes": 41480,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_basic_camera"
+ },
+ "s_scopia_birthday_cake": {
+  "name": "Birthday cake",
+  "cat": "Kitchen",
+  "w": 0.24,
+  "d": 0.24,
+  "h": 0.11,
+  "bytes": 121576,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_birthday_cake"
+ },
+ "s_scopia_child_swing": {
+  "name": "Child swing",
+  "cat": "Outdoor",
+  "w": 1.63,
+  "d": 1.61,
+  "h": 1.76,
+  "bytes": 88548,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_child_swing"
+ },
+ "s_scopia_christmas_tree": {
+  "name": "Christmas tree",
+  "cat": "Living room",
+  "w": 1.28,
+  "d": 1.3,
+  "h": 2.03,
+  "bytes": 334980,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_christmas_tree"
+ },
+ "s_scopia_clothes_washing_machine": {
+  "name": "Clothes washing machine",
+  "cat": "Kitchen",
+  "w": 0.59,
+  "d": 0.6,
+  "h": 0.84,
+  "bytes": 30812,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_clothes_washing_machine"
+ },
+ "s_scopia_dryer_machine": {
+  "name": "Dryer machine",
+  "cat": "Kitchen",
+  "w": 0.59,
+  "d": 0.62,
+  "h": 0.84,
+  "bytes": 29988,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_dryer_machine"
+ },
+ "s_scopia_electric_water_heater_big": {
+  "name": "Electric water heater",
+  "cat": "Miscellaneous",
+  "w": 0.46,
+  "d": 0.46,
+  "h": 1.01,
+  "bytes": 50560,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_electric_water_heater_big"
+ },
+ "s_scopia_electric_water_heater": {
+  "name": "Electric water heater",
+  "cat": "Miscellaneous",
+  "w": 0.46,
+  "d": 0.46,
+  "h": 0.62,
+  "bytes": 23552,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_electric_water_heater",
+  "z": 1.5
+ },
+ "s_scopia_external_unity_air_conditioning": {
+  "name": "Air conditioning - External unit",
+  "cat": "Outdoor",
+  "w": 0.77,
+  "d": 0.28,
+  "h": 0.54,
+  "bytes": 34272,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_external_unity_air_conditioning",
+  "z": 1.67
+ },
+ "s_scopia_folded_clothes": {
+  "name": "Folded clothes",
+  "cat": "Bedroom",
+  "w": 0.26,
+  "d": 0.4,
+  "h": 0.12,
+  "bytes": 95488,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_folded_clothes"
+ },
+ "s_scopia_gaz_water_heater": {
+  "name": "Gaz water heater",
+  "cat": "Miscellaneous",
+  "w": 0.41,
+  "d": 0.34,
+  "h": 0.68,
+  "bytes": 27288,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_gaz_water_heater",
+  "z": 1.5
+ },
+ "s_scopia_inkjet_and_scanner_printer": {
+  "name": "Inkjet printer and scanner",
+  "cat": "Office",
+  "w": 0.45,
+  "d": 0.33,
+  "h": 0.19,
+  "bytes": 18048,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_inkjet_and_scanner_printer"
+ },
+ "s_scopia_intercom_with_screen": {
+  "name": "Intercom with screen",
+  "cat": "Miscellaneous",
+  "w": 0.19,
+  "d": 0.06,
+  "h": 0.36,
+  "bytes": 44640,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_intercom_with_screen",
+  "z": 1.25
+ },
+ "s_scopia_intercom": {
+  "name": "Intercom",
+  "cat": "Miscellaneous",
+  "w": 0.1,
+  "d": 0.05,
+  "h": 0.36,
+  "bytes": 33920,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_intercom",
+  "z": 1.25
+ },
+ "s_scopia_internal_unity_air_conditioning": {
+  "name": "Air conditioning - Internal unit",
+  "cat": "Miscellaneous",
+  "w": 0.89,
+  "d": 0.2,
+  "h": 0.28,
+  "bytes": 13344,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_internal_unity_air_conditioning",
+  "z": 2
+ },
+ "s_scopia_letters_box": {
+  "name": "Letters box",
+  "cat": "Outdoor",
+  "w": 0.31,
+  "d": 0.12,
+  "h": 0.41,
+  "bytes": 12116,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_letters_box",
+  "z": 1.3
+ },
+ "s_scopia_mini_stereo": {
+  "name": "Mini stereo",
+  "cat": "Miscellaneous",
+  "w": 0.49,
+  "d": 0.21,
+  "h": 0.21,
+  "bytes": 87364,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_mini_stereo"
+ },
+ "s_scopia_mp3_base_for_ipad": {
+  "name": "MP3 base",
+  "cat": "Miscellaneous",
+  "w": 0.26,
+  "d": 0.16,
+  "h": 0.14,
+  "bytes": 61648,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_mp3_base_for_ipad"
+ },
+ "s_scopia_puff": {
+  "name": "Puff",
+  "cat": "Living room",
+  "w": 0.91,
+  "d": 0.85,
+  "h": 0.6,
+  "bytes": 16988,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_puff"
+ },
+ "s_scopia_reflex_camera": {
+  "name": "Reflex camera",
+  "cat": "Miscellaneous",
+  "w": 0.12,
+  "d": 0.15,
+  "h": 0.1,
+  "bytes": 50860,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_reflex_camera"
+ },
+ "s_scopia_sneakersSeparated": {
+  "name": "Sneakers",
+  "cat": "Bedroom",
+  "w": 0.24,
+  "d": 0.3,
+  "h": 0.12,
+  "bytes": 68228,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_sneakersSeparated"
+ },
+ "s_scopia_stereo_amplifier": {
+  "name": "Stereo amplifier",
+  "cat": "Miscellaneous",
+  "w": 0.45,
+  "d": 0.39,
+  "h": 0.17,
+  "bytes": 28164,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_stereo_amplifier"
+ },
+ "s_scopia_water_cooler": {
+  "name": "Water cooler",
+  "cat": "Office",
+  "w": 0.27,
+  "d": 0.32,
+  "h": 1.32,
+  "bytes": 42220,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_water_cooler"
+ },
+ "s_scopia_womanShoesSeparated": {
+  "name": "Woman shoes",
+  "cat": "Bedroom",
+  "w": 0.19,
+  "d": 0.25,
+  "h": 0.17,
+  "bytes": 16232,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_womanShoesSeparated"
+ },
+ "s_scopia_japanese_style_screen": {
+  "name": "Screen",
+  "cat": "Miscellaneous",
+  "w": 1.78,
+  "d": 0.16,
+  "h": 1.89,
+  "bytes": 25576,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_japanese_style_screen"
+ },
+ "s_scopia_basketball_net_and_board": {
+  "name": "Basketball net",
+  "cat": "Outdoor",
+  "w": 1.09,
+  "d": 0.61,
+  "h": 1.06,
+  "bytes": 36204,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_basketball_net_and_board",
+  "z": 2.61
+ },
+ "s_scopia_broom": {
+  "name": "Broom",
+  "cat": "Kitchen",
+  "w": 0.37,
+  "d": 0.08,
+  "h": 1.56,
+  "bytes": 12736,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_broom"
+ },
+ "s_scopia_curtain": {
+  "name": "Curtain",
+  "cat": "Miscellaneous",
+  "w": 1.3,
+  "d": 0.05,
+  "h": 2.25,
+  "bytes": 118664,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_curtain",
+  "z": 0.08
+ },
+ "s_scopia_dart_game": {
+  "name": "Dart game",
+  "cat": "Miscellaneous",
+  "w": 0.45,
+  "d": 0.16,
+  "h": 0.45,
+  "bytes": 39912,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_dart_game",
+  "z": 1.5
+ },
+ "s_scopia_shovel": {
+  "name": "Shovel",
+  "cat": "Kitchen",
+  "w": 0.27,
+  "d": 0.54,
+  "h": 0.16,
+  "bytes": 7372,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_shovel"
+ },
+ "s_scopia_flipper": {
+  "name": "Flipper",
+  "cat": "Miscellaneous",
+  "w": 0.72,
+  "d": 1.33,
+  "h": 1.85,
+  "bytes": 56308,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_flipper"
+ },
+ "s_scopia_jacuzzi": {
+  "name": "Jacuzzi",
+  "cat": "Outdoor",
+  "w": 2.28,
+  "d": 2.28,
+  "h": 0.95,
+  "bytes": 81012,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_jacuzzi"
+ },
+ "s_scopia_wood_logs": {
+  "name": "Wood logs",
+  "cat": "Miscellaneous",
+  "w": 0.4,
+  "d": 0.7,
+  "h": 0.32,
+  "bytes": 109360,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_wood_logs"
+ },
+ "s_scopia_fireplace1": {
+  "name": "Fireplace",
+  "cat": "Living room",
+  "w": 1.15,
+  "d": 0.35,
+  "h": 1.05,
+  "bytes": 42164,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_fireplace1"
+ },
+ "s_scopia_fireplace2": {
+  "name": "Fireplace",
+  "cat": "Living room",
+  "w": 1.21,
+  "d": 0.45,
+  "h": 2.5,
+  "bytes": 120912,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_fireplace2"
+ },
+ "s_scopia_indoor_bike": {
+  "name": "Indoor bike",
+  "cat": "Miscellaneous",
+  "w": 0.72,
+  "d": 1.01,
+  "h": 1.31,
+  "bytes": 26736,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_indoor_bike"
+ },
+ "s_scopia_rectangle_swimming_pool": {
+  "name": "Rectangle swimming pool",
+  "cat": "Outdoor",
+  "w": 5,
+  "d": 2.75,
+  "h": 1.4,
+  "bytes": 39304,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_rectangle_swimming_pool"
+ },
+ "s_scopia_round_swimming_pool": {
+  "name": "Round swimming pool",
+  "cat": "Outdoor",
+  "w": 1.65,
+  "d": 1.65,
+  "h": 0.52,
+  "bytes": 14424,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_round_swimming_pool"
+ },
+ "s_scopia_sandpit": {
+  "name": "Sandpit",
+  "cat": "Outdoor",
+  "w": 1.3,
+  "d": 1.2,
+  "h": 0.26,
+  "bytes": 53324,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_sandpit"
+ },
+ "s_scopia_cardboard_box": {
+  "name": "Cardboard box",
+  "cat": "Miscellaneous",
+  "w": 0.55,
+  "d": 0.35,
+  "h": 0.3,
+  "bytes": 9352,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_cardboard_box"
+ },
+ "s_scopia_chest_freezer": {
+  "name": "Chest freezer",
+  "cat": "Kitchen",
+  "w": 1,
+  "d": 0.61,
+  "h": 0.62,
+  "bytes": 7808,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_chest_freezer"
+ },
+ "s_scopia_clothes_horse": {
+  "name": "Clothes horse",
+  "cat": "Miscellaneous",
+  "w": 0.65,
+  "d": 0.95,
+  "h": 0.87,
+  "bytes": 18520,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_clothes_horse"
+ },
+ "s_scopia_coffee_table2": {
+  "name": "Coffee table",
+  "cat": "Tables & desks",
+  "w": 1.24,
+  "d": 0.51,
+  "h": 0.48,
+  "bytes": 71780,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_coffee_table2"
+ },
+ "s_scopia_dog_house": {
+  "name": "Dog house",
+  "cat": "Outdoor",
+  "w": 0.72,
+  "d": 0.9,
+  "h": 0.72,
+  "bytes": 35220,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_dog_house"
+ },
+ "s_scopia_garden_faucet": {
+  "name": "Garden faucet",
+  "cat": "Outdoor",
+  "w": 0.05,
+  "d": 0.2,
+  "h": 0.15,
+  "bytes": 7396,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_garden_faucet",
+  "z": 1
+ },
+ "s_scopia_open_cardboard_box": {
+  "name": "Open cardboard box",
+  "cat": "Miscellaneous",
+  "w": 0.81,
+  "d": 0.62,
+  "h": 0.44,
+  "bytes": 9452,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_open_cardboard_box"
+ },
+ "s_scopia_punching_ball": {
+  "name": "Punching ball",
+  "cat": "Miscellaneous",
+  "w": 0.46,
+  "d": 0.46,
+  "h": 1.53,
+  "bytes": 21788,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_punching_ball"
+ },
+ "s_scopia_shopping_basket": {
+  "name": "Shopping basket",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.5,
+  "h": 0.61,
+  "bytes": 42364,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_shopping_basket"
+ },
+ "s_scopia_squeezer": {
+  "name": "Squeezer",
+  "cat": "Kitchen",
+  "w": 0.16,
+  "d": 0.12,
+  "h": 0.08,
+  "bytes": 38760,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_squeezer"
+ },
+ "s_scopia_step_ladder_metal": {
+  "name": "Step ladder",
+  "cat": "Miscellaneous",
+  "w": 0.58,
+  "d": 0.76,
+  "h": 1.8,
+  "bytes": 8328,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_step_ladder_metal"
+ },
+ "s_scopia_step_ladder_wood": {
+  "name": "Small step ladder",
+  "cat": "Miscellaneous",
+  "w": 0.46,
+  "d": 0.74,
+  "h": 0.83,
+  "bytes": 39632,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_step_ladder_wood"
+ },
+ "s_scopia_trampoline": {
+  "name": "Trampoline",
+  "cat": "Outdoor",
+  "w": 3,
+  "d": 3,
+  "h": 0.53,
+  "bytes": 17728,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_trampoline"
+ },
+ "s_scopia_wall_hanger": {
+  "name": "Wall hanger",
+  "cat": "Miscellaneous",
+  "w": 0.45,
+  "d": 0.06,
+  "h": 0.08,
+  "bytes": 5548,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_wall_hanger",
+  "z": 1
+ },
+ "s_scopia_aquarium": {
+  "name": "Aquarium",
+  "cat": "Living room",
+  "w": 0.7,
+  "d": 0.3,
+  "h": 0.52,
+  "bytes": 149228,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_aquarium"
+ },
+ "s_scopia_bonsai_tree": {
+  "name": "Bonsai tree",
+  "cat": "Living room",
+  "w": 0.45,
+  "d": 0.38,
+  "h": 0.43,
+  "bytes": 270844,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_bonsai_tree"
+ },
+ "s_scopia_changing_table": {
+  "name": "Changing table",
+  "cat": "Tables & desks",
+  "w": 1.23,
+  "d": 0.48,
+  "h": 0.97,
+  "bytes": 19148,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_changing_table"
+ },
+ "s_scopia_clothes_basket": {
+  "name": "Clothes basket",
+  "cat": "Bathroom",
+  "w": 0.54,
+  "d": 0.54,
+  "h": 0.67,
+  "bytes": 57744,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_clothes_basket"
+ },
+ "s_scopia_diving_board": {
+  "name": "Diving board",
+  "cat": "Outdoor",
+  "w": 0.42,
+  "d": 1.83,
+  "h": 0.28,
+  "bytes": 6288,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_diving_board"
+ },
+ "s_scopia_doll_house": {
+  "name": "Doll house",
+  "cat": "Bedroom",
+  "w": 0.69,
+  "d": 0.32,
+  "h": 0.87,
+  "bytes": 83896,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_doll_house"
+ },
+ "s_scopia_doll": {
+  "name": "Doll",
+  "cat": "Bedroom",
+  "w": 0.14,
+  "d": 0.12,
+  "h": 0.16,
+  "bytes": 93120,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_doll"
+ },
+ "s_scopia_furnace": {
+  "name": "Furnace",
+  "cat": "Miscellaneous",
+  "w": 0.67,
+  "d": 0.98,
+  "h": 1.26,
+  "bytes": 37020,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_furnace"
+ },
+ "s_scopia_adjustable_hospital_bed": {
+  "name": "Hospital bed",
+  "cat": "Bedroom",
+  "w": 1,
+  "d": 2.1,
+  "h": 0.9,
+  "bytes": 55284,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_adjustable_hospital_bed"
+ },
+ "s_scopia_induction_cooker_2_zones": {
+  "name": "Induction cooker 2 zones",
+  "cat": "Kitchen",
+  "w": 0.3,
+  "d": 0.52,
+  "h": 0.01,
+  "bytes": 8780,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_induction_cooker_2_zones"
+ },
+ "s_scopia_induction_cooker_4_zones": {
+  "name": "Induction cooker 4 zones",
+  "cat": "Kitchen",
+  "w": 0.56,
+  "d": 0.49,
+  "h": 0.01,
+  "bytes": 12884,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_induction_cooker_4_zones"
+ },
+ "s_scopia_mocassinSeparated": {
+  "name": "Mocassin",
+  "cat": "Bedroom",
+  "w": 0.22,
+  "d": 0.28,
+  "h": 0.1,
+  "bytes": 24912,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_mocassinSeparated"
+ },
+ "s_scopia_mower": {
+  "name": "Mower",
+  "cat": "Miscellaneous",
+  "w": 0.51,
+  "d": 0.96,
+  "h": 1.04,
+  "bytes": 34636,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_mower"
+ },
+ "s_scopia_roasted_chicken": {
+  "name": "Roasted chicken",
+  "cat": "Kitchen",
+  "w": 0.3,
+  "d": 0.2,
+  "h": 0.2,
+  "bytes": 39872,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_roasted_chicken"
+ },
+ "s_scopia_round_carpet": {
+  "name": "Round carpet",
+  "cat": "Living room",
+  "w": 0.8,
+  "d": 0.8,
+  "h": 0.01,
+  "bytes": 86472,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_round_carpet"
+ },
+ "s_scopia_swimming_pool": {
+  "name": "Swimming pool",
+  "cat": "Outdoor",
+  "w": 17.13,
+  "d": 9.98,
+  "h": 3.94,
+  "bytes": 111656,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_swimming_pool"
+ },
+ "s_scopia_video_projector": {
+  "name": "Video projector",
+  "cat": "Living room",
+  "w": 0.47,
+  "d": 0.38,
+  "h": 0.15,
+  "bytes": 20112,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_video_projector"
+ },
+ "s_scopia_wall_flat_tv": {
+  "name": "Wall flat TV",
+  "cat": "Living room",
+  "w": 1.03,
+  "d": 0.11,
+  "h": 0.66,
+  "bytes": 16176,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_wall_flat_tv",
+  "z": 1
+ },
+ "s_scopia_air_mattress": {
+  "name": "Air mattress",
+  "cat": "Bedroom",
+  "w": 0.69,
+  "d": 1.82,
+  "h": 0.16,
+  "bytes": 16136,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_air_mattress"
+ },
+ "s_scopia_ceiling_lamp": {
+  "name": "Ceiling lamp",
+  "cat": "Lighting",
+  "w": 0.3,
+  "d": 0.3,
+  "h": 0.05,
+  "bytes": 18648,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_ceiling_lamp",
+  "z": 2.45
+ },
+ "s_scopia_tablet": {
+  "name": "Tablet",
+  "cat": "Miscellaneous",
+  "w": 0.17,
+  "d": 0.24,
+  "h": 0.01,
+  "bytes": 11112,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_tablet"
+ },
+ "s_scopia_iron_railing_separated_hooks_1": {
+  "name": "Iron railing",
+  "cat": "Miscellaneous",
+  "w": 1.65,
+  "d": 0.11,
+  "h": 0.8,
+  "bytes": 86416,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_iron_railing_separated_hooks_1",
+  "z": 0.2
+ },
+ "s_scopia_iron_railing_separated_hooks_2": {
+  "name": "Iron railing",
+  "cat": "Miscellaneous",
+  "w": 1.35,
+  "d": 0.11,
+  "h": 0.7,
+  "bytes": 35136,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_iron_railing_separated_hooks_2",
+  "z": 0.2
+ },
+ "s_scopia_iron_railing_separated_hooks_3": {
+  "name": "Iron railing",
+  "cat": "Miscellaneous",
+  "w": 1.13,
+  "d": 0.13,
+  "h": 0.7,
+  "bytes": 20288,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_iron_railing_separated_hooks_3",
+  "z": 0.2
+ },
+ "s_scopia_robe": {
+  "name": "Dress",
+  "cat": "Bedroom",
+  "w": 0.76,
+  "d": 0.83,
+  "h": 0.03,
+  "bytes": 36332,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_robe"
+ },
+ "s_scopia_casquette": {
+  "name": "Cap",
+  "cat": "Bedroom",
+  "w": 0.24,
+  "d": 0.33,
+  "h": 0.15,
+  "bytes": 25152,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_casquette"
+ },
+ "s_scopia_chapeau": {
+  "name": "Hat",
+  "cat": "Bedroom",
+  "w": 0.36,
+  "d": 0.42,
+  "h": 0.15,
+  "bytes": 9716,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_chapeau"
+ },
+ "s_scopia_casque": {
+  "name": "Helmet",
+  "cat": "Bedroom",
+  "w": 0.26,
+  "d": 0.38,
+  "h": 0.3,
+  "bytes": 32624,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_casque"
+ },
+ "s_scopia_short_shadows": {
+  "name": "Short",
+  "cat": "Bedroom",
+  "w": 0.38,
+  "d": 0.52,
+  "h": 0.02,
+  "bytes": 26952,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_short_shadows"
+ },
+ "s_scopia_pantalon_shadows": {
+  "name": "Trousers",
+  "cat": "Bedroom",
+  "w": 0.41,
+  "d": 0.99,
+  "h": 0.02,
+  "bytes": 29108,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_pantalon_shadows"
+ },
+ "s_scopia_blouson": {
+  "name": "Jacket",
+  "cat": "Bedroom",
+  "w": 0.51,
+  "d": 0.73,
+  "h": 0.03,
+  "bytes": 20580,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_blouson"
+ },
+ "s_scopia_jupe": {
+  "name": "Skirt",
+  "cat": "Bedroom",
+  "w": 0.41,
+  "d": 0.41,
+  "h": 0.04,
+  "bytes": 14412,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_jupe"
+ },
+ "s_scopia_jupe_doeskin": {
+  "name": "Skirt",
+  "cat": "Bedroom",
+  "w": 0.4,
+  "d": 0.32,
+  "h": 0.02,
+  "bytes": 13004,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_jupe_doeskin"
+ },
+ "s_scopia_chaussette": {
+  "name": "Socket",
+  "cat": "Bedroom",
+  "w": 0.22,
+  "d": 0.31,
+  "h": 0.01,
+  "bytes": 11256,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_chaussette"
+ },
+ "s_scopia_montre_with_pose": {
+  "name": "Watch",
+  "cat": "Bedroom",
+  "w": 0.04,
+  "d": 0.09,
+  "h": 0.05,
+  "bytes": 27928,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_montre_with_pose"
+ },
+ "s_scopia_montre": {
+  "name": "Watch",
+  "cat": "Bedroom",
+  "w": 0.04,
+  "d": 0.24,
+  "h": 0.01,
+  "bytes": 23968,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_montre"
+ },
+ "s_scopia_bague": {
+  "name": "Ring",
+  "cat": "Bedroom",
+  "w": 0.02,
+  "d": 0.02,
+  "h": 0.01,
+  "bytes": 13996,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_bague"
+ },
+ "s_scopia_ensemble_assiette_couteau_fourchette_cuillere_verre": {
+  "name": "Plate, glasses and cutlery",
+  "cat": "Kitchen",
+  "w": 0.42,
+  "d": 0.39,
+  "h": 0.14,
+  "bytes": 23332,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_ensemble_assiette_couteau_fourchette_cuillere_verre"
+ },
+ "s_scopia_scie_egoine": {
+  "name": "Saw",
+  "cat": "Miscellaneous",
+  "w": 0.62,
+  "d": 0.17,
+  "h": 0.02,
+  "bytes": 19432,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_scie_egoine"
+ },
+ "s_scopia_rouleau_de_ruban_adhesif": {
+  "name": "Tape",
+  "cat": "Miscellaneous",
+  "w": 0.15,
+  "d": 0.03,
+  "h": 0.13,
+  "bytes": 5640,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_rouleau_de_ruban_adhesif"
+ },
+ "s_scopia_pelle": {
+  "name": "Shovel",
+  "cat": "Miscellaneous",
+  "w": 0.22,
+  "d": 0.99,
+  "h": 0.1,
+  "bytes": 6700,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_pelle"
+ },
+ "s_scopia_passage_a_niveau": {
+  "name": "Rail crossing",
+  "cat": "Outdoor",
+  "w": 5.96,
+  "d": 0.93,
+  "h": 2.62,
+  "bytes": 21812,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_passage_a_niveau"
+ },
+ "s_scopia_passage_pieton": {
+  "name": "Pedestrian crossing",
+  "cat": "Outdoor",
+  "w": 4,
+  "d": 7.5,
+  "h": 0.01,
+  "bytes": 3208,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_passage_pieton"
+ },
+ "s_scopia_cone": {
+  "name": "Cone",
+  "cat": "Miscellaneous",
+  "w": 0.38,
+  "d": 0.38,
+  "h": 0.7,
+  "bytes": 9800,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_cone"
+ },
+ "s_scopia_perceuse_electrique": {
+  "name": "Drill",
+  "cat": "Miscellaneous",
+  "w": 0.07,
+  "d": 0.27,
+  "h": 0.26,
+  "bytes": 41136,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_perceuse_electrique"
+ },
+ "s_scopia_marteau": {
+  "name": "Hammer",
+  "cat": "Miscellaneous",
+  "w": 0.35,
+  "d": 0.13,
+  "h": 0.03,
+  "bytes": 9160,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_marteau"
+ },
+ "s_scopia_tournevis": {
+  "name": "Screwdriver",
+  "cat": "Miscellaneous",
+  "w": 0.26,
+  "d": 0.03,
+  "h": 0.03,
+  "bytes": 5448,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_tournevis"
+ },
+ "s_scopia_meuleuse_electrique": {
+  "name": "Grinder",
+  "cat": "Miscellaneous",
+  "w": 0.31,
+  "d": 0.51,
+  "h": 0.13,
+  "bytes": 28152,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_meuleuse_electrique"
+ },
+ "s_scopia_gant_textured": {
+  "name": "Glove",
+  "cat": "Bedroom",
+  "w": 0.15,
+  "d": 0.27,
+  "h": 0.06,
+  "bytes": 21260,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_gant_textured"
+ },
+ "s_scopia_cendrier": {
+  "name": "Hashtray",
+  "cat": "Miscellaneous",
+  "w": 0.12,
+  "d": 0.12,
+  "h": 0.03,
+  "bytes": 3800,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_cendrier"
+ },
+ "s_scopia_billet_10_euros": {
+  "name": "Bill 10\u20ac",
+  "cat": "Miscellaneous",
+  "w": 0.13,
+  "d": 0.07,
+  "h": 0.01,
+  "bytes": 16760,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_billet_10_euros"
+ },
+ "s_scopia_billet_20_euros": {
+  "name": "Bill 20\u20ac",
+  "cat": "Miscellaneous",
+  "w": 0.13,
+  "d": 0.07,
+  "h": 0.01,
+  "bytes": 22144,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_billet_20_euros"
+ },
+ "s_scopia_billet_50_euros": {
+  "name": "Bill 50\u20ac",
+  "cat": "Miscellaneous",
+  "w": 0.14,
+  "d": 0.08,
+  "h": 0.01,
+  "bytes": 17264,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_billet_50_euros"
+ },
+ "s_scopia_candelabre": {
+  "name": "Street light",
+  "cat": "Lighting",
+  "w": 0.43,
+  "d": 1.45,
+  "h": 7.38,
+  "bytes": 11180,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_candelabre"
+ },
+ "s_scopia_rails": {
+  "name": "Rails",
+  "cat": "Outdoor",
+  "w": 10,
+  "d": 1.63,
+  "h": 0.13,
+  "bytes": 2920,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_rails"
+ },
+ "s_scopia_fleche_tout_droit": {
+  "name": "Arrow straight ahead",
+  "cat": "Outdoor",
+  "w": 0.7,
+  "d": 4,
+  "h": 0.01,
+  "bytes": 2296,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_fleche_tout_droit"
+ },
+ "s_scopia_fleche_tourner_a_droite_et_direct": {
+  "name": "Arrow turn right and ahead",
+  "cat": "Outdoor",
+  "w": 1.27,
+  "d": 4,
+  "h": 0.01,
+  "bytes": 2628,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_fleche_tourner_a_droite_et_direct"
+ },
+ "s_scopia_fleche_tourner_a_droite": {
+  "name": "Arrow turn right",
+  "cat": "Outdoor",
+  "w": 1,
+  "d": 4,
+  "h": 0.01,
+  "bytes": 2308,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_fleche_tourner_a_droite"
+ },
+ "s_scopia_stationnement_creneau": {
+  "name": "Parking slot",
+  "cat": "Outdoor",
+  "w": 5.1,
+  "d": 2.05,
+  "h": 0.01,
+  "bytes": 3500,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_stationnement_creneau"
+ },
+ "s_scopia_stationnement_en_bataille": {
+  "name": "Parking slot 90\u00b0",
+  "cat": "Outdoor",
+  "w": 2.38,
+  "d": 5.05,
+  "h": 0.01,
+  "bytes": 5168,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_stationnement_en_bataille"
+ },
+ "s_scopia_stationnement_epi_45": {
+  "name": "Parking slot 45\u00b0",
+  "cat": "Outdoor",
+  "w": 8.02,
+  "d": 4.85,
+  "h": 0.01,
+  "bytes": 7688,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_stationnement_epi_45"
+ },
+ "s_scopia_stationnement_epi_60": {
+  "name": "Parking slot 60\u00b0",
+  "cat": "Outdoor",
+  "w": 5.74,
+  "d": 5.2,
+  "h": 0.01,
+  "bytes": 6688,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_stationnement_epi_60"
+ },
+ "s_scopia_stationnement_epi_75": {
+  "name": "Parking slot 75\u00b0",
+  "cat": "Outdoor",
+  "w": 3.85,
+  "d": 5.14,
+  "h": 0.01,
+  "bytes": 5988,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_stationnement_epi_75"
+ },
+ "s_scopia_keys": {
+  "name": "Keys",
+  "cat": "Miscellaneous",
+  "w": 0.12,
+  "d": 0.11,
+  "h": 0.03,
+  "bytes": 19924,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_keys"
+ },
+ "s_scopia_barnum": {
+  "name": "Barnum",
+  "cat": "Outdoor",
+  "w": 3.0,
+  "d": 3.0,
+  "h": 3.4,
+  "bytes": 14696,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_barnum"
+ },
+ "s_scopia_big_football_goal": {
+  "name": "Football goal",
+  "cat": "Outdoor",
+  "w": 7.32,
+  "d": 1.81,
+  "h": 2.44,
+  "bytes": 47204,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_big_football_goal"
+ },
+ "s_scopia_bush": {
+  "name": "Bush",
+  "cat": "Plants & decor",
+  "w": 1.52,
+  "d": 1.44,
+  "h": 1.31,
+  "bytes": 215952,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_bush"
+ },
+ "s_scopia_CCTV": {
+  "name": "CCTV",
+  "cat": "Miscellaneous",
+  "w": 0.14,
+  "d": 0.14,
+  "h": 0.12,
+  "bytes": 15948,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_CCTV"
+ },
+ "s_scopia_convertible_sofa_BZ_closed": {
+  "name": "Convertible sofa BZ",
+  "cat": "Sofas & armchairs",
+  "w": 1.43,
+  "d": 1.02,
+  "h": 0.87,
+  "bytes": 29592,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_convertible_sofa_BZ_closed"
+ },
+ "s_scopia_convertible_sofa_BZ_opened": {
+  "name": "Opened convertible sofa BZ",
+  "cat": "Sofas & armchairs",
+  "w": 1.58,
+  "d": 1.9,
+  "h": 0.48,
+  "bytes": 38056,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_convertible_sofa_BZ_opened"
+ },
+ "s_scopia_dressing_table": {
+  "name": "Dressing table",
+  "cat": "Tables & desks",
+  "w": 0.86,
+  "d": 0.47,
+  "h": 1.36,
+  "bytes": 23424,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_dressing_table"
+ },
+ "s_scopia_entry_bell_ring": {
+  "name": "Entry bell ring",
+  "cat": "Outdoor",
+  "w": 0.04,
+  "d": 0.02,
+  "h": 0.1,
+  "bytes": 5048,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_entry_bell_ring",
+  "z": 1
+ },
+ "s_scopia_entry_bell_speech_unit": {
+  "name": "Entry speech unit",
+  "cat": "Outdoor",
+  "w": 0.1,
+  "d": 0.02,
+  "h": 0.2,
+  "bytes": 22356,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_entry_bell_speech_unit",
+  "z": 1
+ },
+ "s_scopia_football_goal": {
+  "name": "Football goal",
+  "cat": "Outdoor",
+  "w": 1.52,
+  "d": 0.89,
+  "h": 1.2,
+  "bytes": 58628,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_football_goal"
+ },
+ "s_scopia_garden_hut": {
+  "name": "Garden hut",
+  "cat": "Outdoor",
+  "w": 1.71,
+  "d": 1.82,
+  "h": 1.98,
+  "bytes": 43424,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_garden_hut"
+ },
+ "s_scopia_playstation4": {
+  "name": "PlayStation",
+  "cat": "Living room",
+  "w": 0.33,
+  "d": 0.29,
+  "h": 0.06,
+  "bytes": 13316,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_playstation4"
+ },
+ "s_scopia_small_urinal": {
+  "name": "Urinal",
+  "cat": "Bathroom",
+  "w": 0.34,
+  "d": 0.27,
+  "h": 0.62,
+  "bytes": 20892,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_small_urinal"
+ },
+ "s_scopia_smoke_detector": {
+  "name": "Smoke detector",
+  "cat": "Miscellaneous",
+  "w": 0.1,
+  "d": 0.02,
+  "h": 0.1,
+  "bytes": 20212,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_smoke_detector"
+ },
+ "s_scopia_table_on_trestles": {
+  "name": "Table on trestles",
+  "cat": "Tables & desks",
+  "w": 1.6,
+  "d": 0.66,
+  "h": 0.76,
+  "bytes": 43032,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_table_on_trestles"
+ },
+ "s_scopia_table_with_leaning_feet": {
+  "name": "Table",
+  "cat": "Tables & desks",
+  "w": 1.5,
+  "d": 0.65,
+  "h": 0.75,
+  "bytes": 45300,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_table_with_leaning_feet"
+ },
+ "s_scopia_tv_remote_control": {
+  "name": "TV remote control",
+  "cat": "Living room",
+  "w": 0.04,
+  "d": 0.18,
+  "h": 0.02,
+  "bytes": 26788,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_tv_remote_control"
+ },
+ "s_scopia_ps4_joystick": {
+  "name": "Joystick",
+  "cat": "Living room",
+  "w": 0.16,
+  "d": 0.11,
+  "h": 0.06,
+  "bytes": 38060,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_ps4_joystick"
+ },
+ "s_scopia_rounded_antenna": {
+  "name": "Rounded antenna plug",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 9920,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_rounded_antenna",
+  "z": 0.22
+ },
+ "s_scopia_rounded_dimmer": {
+  "name": "Rounded dimmer switch",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.02,
+  "h": 0.09,
+  "bytes": 6984,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_rounded_dimmer",
+  "z": 1.15
+ },
+ "s_scopia_rounded_double_switch": {
+  "name": "Rounded double switch",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 10308,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_rounded_double_switch",
+  "z": 1.15
+ },
+ "s_scopia_rounded_plug_TypeA": {
+  "name": "Rounded type A plug",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 9808,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_rounded_plug_TypeA",
+  "z": 0.22
+ },
+ "s_scopia_rounded_plug_TypeB": {
+  "name": "Rounded type B plug",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 10168,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_rounded_plug_TypeB",
+  "z": 0.22
+ },
+ "s_scopia_rounded_plug_TypeCFlat": {
+  "name": "Rounded type C plug",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 9588,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_rounded_plug_TypeCFlat",
+  "z": 0.22
+ },
+ "s_scopia_rounded_plug_TypeE": {
+  "name": "Rounded type E plug",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 12344,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_rounded_plug_TypeE",
+  "z": 0.22
+ },
+ "s_scopia_rounded_plug_TypeG": {
+  "name": "Rounded type G plug",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 7492,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_rounded_plug_TypeG",
+  "z": 0.22
+ },
+ "s_scopia_rounded_RJ_45": {
+  "name": "Rounded RJ45 plug",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 10408,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_rounded_RJ_45",
+  "z": 0.22
+ },
+ "s_scopia_rounded_switch": {
+  "name": "Rounded switch",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 9288,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_rounded_switch",
+  "z": 1.15
+ },
+ "s_scopia_square_antenna": {
+  "name": "Square antenna plug",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 10936,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_square_antenna",
+  "z": 0.22
+ },
+ "s_scopia_square_dimmer": {
+  "name": "Square dimmer switch",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.02,
+  "h": 0.09,
+  "bytes": 7900,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_square_dimmer",
+  "z": 1.15
+ },
+ "s_scopia_square_double_switch": {
+  "name": "Square double switch",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 8564,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_square_double_switch",
+  "z": 1.15
+ },
+ "s_scopia_square_plug_TypeA": {
+  "name": "Square type A plug",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 9288,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_square_plug_TypeA",
+  "z": 0.22
+ },
+ "s_scopia_square_plug_TypeB": {
+  "name": "Square type B plug",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 9528,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_square_plug_TypeB",
+  "z": 0.22
+ },
+ "s_scopia_square_plug_TypeCFlat": {
+  "name": "Square type C plug",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 9364,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_square_plug_TypeCFlat",
+  "z": 0.22
+ },
+ "s_scopia_square_plug_TypeE": {
+  "name": "Square type E plug",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 11744,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_square_plug_TypeE",
+  "z": 0.22
+ },
+ "s_scopia_square_plug_TypeG": {
+  "name": "Square type G plug",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 8392,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_square_plug_TypeG",
+  "z": 0.22
+ },
+ "s_scopia_square_RJ_45": {
+  "name": "Square RJ45 plug",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 11168,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_square_RJ_45",
+  "z": 0.22
+ },
+ "s_scopia_square_switch": {
+  "name": "Square switch",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 7856,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_square_switch",
+  "z": 1.15
+ },
+ "s_scopia_antenna_whites": {
+  "name": "Wall antenna plug",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 11976,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_antenna_whites",
+  "z": 0.22
+ },
+ "s_scopia_dimmer_whites": {
+  "name": "Wall dimmer switch",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.02,
+  "h": 0.09,
+  "bytes": 7536,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_dimmer_whites",
+  "z": 1.15
+ },
+ "s_scopia_double_switch_whites": {
+  "name": "Wall double switch",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 8628,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_double_switch_whites",
+  "z": 1.15
+ },
+ "s_scopia_plug_TypeA_whites": {
+  "name": "Wall type A plug",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 9896,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_plug_TypeA_whites",
+  "z": 0.22
+ },
+ "s_scopia_plug_TypeB_whites": {
+  "name": "Wall type B plug",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 10240,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_plug_TypeB_whites",
+  "z": 0.22
+ },
+ "s_scopia_plug_TypeCFlat_whites": {
+  "name": "Wall type C plug",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 9720,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_plug_TypeCFlat_whites",
+  "z": 0.22
+ },
+ "s_scopia_plug_TypeE_whites": {
+  "name": "Wall type E plug",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 12212,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_plug_TypeE_whites",
+  "z": 0.22
+ },
+ "s_scopia_plug_TypeG_whites": {
+  "name": "Wall type G plug",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 8716,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_plug_TypeG_whites",
+  "z": 0.22
+ },
+ "s_scopia_RJ_45_whites": {
+  "name": "Wall RJ45 plug",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 10900,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_RJ_45_whites",
+  "z": 0.22
+ },
+ "s_scopia_switch_whites": {
+  "name": "Wall switch",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.01,
+  "h": 0.09,
+  "bytes": 6392,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_switch_whites",
+  "z": 1.15
+ },
+ "s_scopia_high_hedge": {
+  "name": "High hedge",
+  "cat": "Plants & decor",
+  "w": 1.51,
+  "d": 1.04,
+  "h": 1.79,
+  "bytes": 765756,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_high_hedge"
+ },
+ "s_scopia_clothes_rack": {
+  "name": "Clothes rack",
+  "cat": "Bedroom",
+  "w": 1.12,
+  "d": 0.36,
+  "h": 1.25,
+  "bytes": 29700,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_clothes_rack"
+ },
+ "s_scopia_escalator": {
+  "name": "Escalator",
+  "cat": "Structure",
+  "w": 1.29,
+  "d": 8.82,
+  "h": 4.25,
+  "bytes": 45952,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_escalator"
+ },
+ "s_scopia_basin": {
+  "name": "Basin",
+  "cat": "Bathroom",
+  "w": 0.77,
+  "d": 0.66,
+  "h": 0.27,
+  "bytes": 10116,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_basin"
+ },
+ "s_scopia_round_table": {
+  "name": "Round table",
+  "cat": "Tables & desks",
+  "w": 1.1,
+  "d": 1.1,
+  "h": 0.76,
+  "bytes": 45908,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_round_table"
+ },
+ "s_scopia_hedge": {
+  "name": "Hedge",
+  "cat": "Plants & decor",
+  "w": 1.51,
+  "d": 1.05,
+  "h": 1.06,
+  "bytes": 427540,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_hedge"
+ },
+ "s_scopia_chimney": {
+  "name": "Chimney",
+  "cat": "Miscellaneous",
+  "w": 0.67,
+  "d": 0.67,
+  "h": 1.18,
+  "bytes": 10636,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_chimney"
+ },
+ "s_scopia_round_chimney": {
+  "name": "Round chimney",
+  "cat": "Miscellaneous",
+  "w": 0.37,
+  "d": 0.36,
+  "h": 1.0,
+  "bytes": 15228,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_round_chimney"
+ },
+ "s_scopia_small_oven": {
+  "name": "Small oven",
+  "cat": "Kitchen",
+  "w": 0.56,
+  "d": 0.47,
+  "h": 0.36,
+  "bytes": 53984,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_small_oven"
+ },
+ "s_scopia_doormat": {
+  "name": "Doormat",
+  "cat": "Miscellaneous",
+  "w": 0.6,
+  "d": 0.3,
+  "h": 0.01,
+  "bytes": 35660,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_doormat"
+ },
+ "s_scopia_captains_bed": {
+  "name": "Captain's bed",
+  "cat": "Bedroom",
+  "w": 0.98,
+  "d": 2.09,
+  "h": 0.87,
+  "bytes": 102240,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_captains_bed"
+ },
+ "s_scopia_mezzanine_bed": {
+  "name": "Mezzanine bed",
+  "cat": "Bedroom",
+  "w": 1.22,
+  "d": 2.59,
+  "h": 1.93,
+  "bytes": 25984,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_mezzanine_bed"
+ },
+ "s_scopia_tatami": {
+  "name": "Tatami",
+  "cat": "Miscellaneous",
+  "w": 1,
+  "d": 2,
+  "h": 0.06,
+  "bytes": 8216,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_tatami"
+ },
+ "s_scopia_hedgeTextured": {
+  "name": "Hedge",
+  "cat": "Plants & decor",
+  "w": 1.55,
+  "d": 0.59,
+  "h": 1,
+  "bytes": 242492,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_hedgeTextured"
+ },
+ "s_scopia_pince_coupante": {
+  "name": "Cutting pliers",
+  "cat": "Miscellaneous",
+  "w": 0.6,
+  "d": 0.17,
+  "h": 0.03,
+  "bytes": 15408,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_pince_coupante"
+ },
+ "s_scopia_acacia": {
+  "name": "Acacia",
+  "cat": "Outdoor",
+  "w": 7.71,
+  "d": 6.46,
+  "h": 6.49,
+  "bytes": 355808,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_acacia"
+ },
+ "s_scopia_bamboo": {
+  "name": "Bamboo",
+  "cat": "Outdoor",
+  "w": 3.0,
+  "d": 2.78,
+  "h": 5,
+  "bytes": 133904,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_bamboo"
+ },
+ "s_scopia_ficusTree": {
+  "name": "Ficus",
+  "cat": "Outdoor",
+  "w": 2.75,
+  "d": 2.84,
+  "h": 5,
+  "bytes": 278320,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_ficusTree"
+ },
+ "s_scopia_bluePineSnow": {
+  "name": "Blue pine under snow",
+  "cat": "Outdoor",
+  "w": 3.52,
+  "d": 3.7,
+  "h": 5.59,
+  "bytes": 175476,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_bluePineSnow"
+ },
+ "s_scopia_bowlWithFruits": {
+  "name": "Bowl with fruits",
+  "cat": "Kitchen",
+  "w": 0.32,
+  "d": 0.34,
+  "h": 0.14,
+  "bytes": 121428,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_bowlWithFruits"
+ },
+ "s_scopia_bowlWithSalad": {
+  "name": "Bowl with salad",
+  "cat": "Kitchen",
+  "w": 0.25,
+  "d": 0.25,
+  "h": 0.12,
+  "bytes": 79736,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_bowlWithSalad"
+ },
+ "s_scopia_campingTent": {
+  "name": "Camping tent",
+  "cat": "Outdoor",
+  "w": 2.48,
+  "d": 2.36,
+  "h": 1.41,
+  "bytes": 20080,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_campingTent"
+ },
+ "s_scopia_candle": {
+  "name": "Candle",
+  "cat": "Lighting",
+  "w": 0.11,
+  "d": 0.1,
+  "h": 0.44,
+  "bytes": 16444,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_candle"
+ },
+ "s_scopia_children_chair": {
+  "name": "Children chair",
+  "cat": "Chairs & stools",
+  "w": 0.28,
+  "d": 0.28,
+  "h": 0.51,
+  "bytes": 16404,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_children_chair"
+ },
+ "s_scopia_children_table": {
+  "name": "Children table",
+  "cat": "Tables & desks",
+  "w": 0.63,
+  "d": 0.48,
+  "h": 0.45,
+  "bytes": 16084,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_children_table"
+ },
+ "s_scopia_coconutTree": {
+  "name": "Coconut tree",
+  "cat": "Plants & decor",
+  "w": 7.77,
+  "d": 8,
+  "h": 11,
+  "bytes": 264892,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_coconutTree"
+ },
+ "s_scopia_coconutTreeBended": {
+  "name": "Bended coconut tree",
+  "cat": "Plants & decor",
+  "w": 7.29,
+  "d": 7.51,
+  "h": 10,
+  "bytes": 261752,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_coconutTreeBended"
+ },
+ "s_scopia_cooker": {
+  "name": "Cooker",
+  "cat": "Kitchen",
+  "w": 0.29,
+  "d": 0.4,
+  "h": 0.27,
+  "bytes": 24616,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_cooker"
+ },
+ "s_scopia_copperBeech": {
+  "name": "Copper beech",
+  "cat": "Outdoor",
+  "w": 7.51,
+  "d": 7.3,
+  "h": 8,
+  "bytes": 230056,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_copperBeech"
+ },
+ "s_scopia_cypress": {
+  "name": "Cypress",
+  "cat": "Outdoor",
+  "w": 1.32,
+  "d": 1.34,
+  "h": 5.6,
+  "bytes": 259448,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_cypress"
+ },
+ "s_scopia_day_bed_frame": {
+  "name": "Day bed",
+  "cat": "Bedroom",
+  "w": 2.08,
+  "d": 0.97,
+  "h": 0.7,
+  "bytes": 31732,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_day_bed_frame"
+ },
+ "s_scopia_deepFryerWithFrenchFries": {
+  "name": "Deep fryer",
+  "cat": "Kitchen",
+  "w": 0.28,
+  "d": 0.57,
+  "h": 0.28,
+  "bytes": 110852,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_deepFryerWithFrenchFries"
+ },
+ "s_scopia_electronicScale": {
+  "name": "Electronic scale",
+  "cat": "Kitchen",
+  "w": 0.15,
+  "d": 0.22,
+  "h": 0.02,
+  "bytes": 19076,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_electronicScale"
+ },
+ "s_scopia_frenchFries": {
+  "name": "French fries",
+  "cat": "Kitchen",
+  "w": 0.2,
+  "d": 0.19,
+  "h": 0.04,
+  "bytes": 94216,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_frenchFries"
+ },
+ "s_scopia_futon": {
+  "name": "Futon",
+  "cat": "Bedroom",
+  "w": 1.42,
+  "d": 2.11,
+  "h": 0.18,
+  "bytes": 160064,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_futon"
+ },
+ "s_scopia_hammock": {
+  "name": "Hammock",
+  "cat": "Outdoor",
+  "w": 3.5,
+  "d": 1.64,
+  "h": 1.58,
+  "bytes": 121560,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_hammock"
+ },
+ "s_scopia_islandBath": {
+  "name": "Island bath",
+  "cat": "Bathroom",
+  "w": 1.7,
+  "d": 0.94,
+  "h": 1.08,
+  "bytes": 156176,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_islandBath"
+ },
+ "s_scopia_japaneseMaple": {
+  "name": "Japanese maple",
+  "cat": "Outdoor",
+  "w": 7.9,
+  "d": 6.97,
+  "h": 7,
+  "bytes": 197436,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_japaneseMaple"
+ },
+ "s_scopia_kitchenHood": {
+  "name": "Hood",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.51,
+  "h": 0.14,
+  "bytes": 22904,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_kitchenHood"
+ },
+ "s_scopia_kitchenKnifeStandSet": {
+  "name": "Knife stand",
+  "cat": "Kitchen",
+  "w": 0.09,
+  "d": 0.27,
+  "h": 0.22,
+  "bytes": 49324,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_kitchenKnifeStandSet"
+ },
+ "s_scopia_poplar": {
+  "name": "Poplar",
+  "cat": "Outdoor",
+  "w": 4.04,
+  "d": 3.75,
+  "h": 7.3,
+  "bytes": 695868,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_poplar"
+ },
+ "s_scopia_palm": {
+  "name": "Palm tree",
+  "cat": "Plants & decor",
+  "w": 5.74,
+  "d": 6.04,
+  "h": 12,
+  "bytes": 260164,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_palm"
+ },
+ "s_scopia_paperTowelHolder": {
+  "name": "Paper towel holder",
+  "cat": "Kitchen",
+  "w": 0.16,
+  "d": 0.16,
+  "h": 0.29,
+  "bytes": 22928,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_paperTowelHolder"
+ },
+ "s_scopia_peachBlossom": {
+  "name": "Peach blossom",
+  "cat": "Outdoor",
+  "w": 5.04,
+  "d": 7.46,
+  "h": 5,
+  "bytes": 121952,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_peachBlossom"
+ },
+ "s_scopia_pine": {
+  "name": "Pine",
+  "cat": "Outdoor",
+  "w": 3.75,
+  "d": 3.79,
+  "h": 5.46,
+  "bytes": 768356,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_pine"
+ },
+ "s_scopia_pineSnow": {
+  "name": "Pine under snow",
+  "cat": "Outdoor",
+  "w": 3.75,
+  "d": 3.79,
+  "h": 5.46,
+  "bytes": 565912,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_pineSnow"
+ },
+ "s_scopia_rattanArmchair": {
+  "name": "Rattan armchair",
+  "cat": "Outdoor",
+  "w": 0.71,
+  "d": 0.72,
+  "h": 0.79,
+  "bytes": 67996,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_rattanArmchair"
+ },
+ "s_scopia_rattanSofa": {
+  "name": "Rattan sofa",
+  "cat": "Outdoor",
+  "w": 1.28,
+  "d": 0.72,
+  "h": 0.79,
+  "bytes": 71444,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_rattanSofa"
+ },
+ "s_scopia_rattanTable": {
+  "name": "Rattan table",
+  "cat": "Outdoor",
+  "w": 1.2,
+  "d": 0.6,
+  "h": 0.4,
+  "bytes": 58784,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_rattanTable"
+ },
+ "s_scopia_ryokanChair": {
+  "name": "Ryokan chair",
+  "cat": "Chairs & stools",
+  "w": 0.53,
+  "d": 0.59,
+  "h": 0.55,
+  "bytes": 20508,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_ryokanChair"
+ },
+ "s_scopia_sabalPalmeto": {
+  "name": "Palm tree",
+  "cat": "Plants & decor",
+  "w": 3.47,
+  "d": 3.1,
+  "h": 11.5,
+  "bytes": 108388,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_sabalPalmeto"
+ },
+ "s_scopia_sandwichMaker": {
+  "name": "Sandwich maker",
+  "cat": "Kitchen",
+  "w": 0.24,
+  "d": 0.25,
+  "h": 0.07,
+  "bytes": 27960,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_sandwichMaker"
+ },
+ "s_scopia_sleepingBag": {
+  "name": "Sleeping bag",
+  "cat": "Bedroom",
+  "w": 0.88,
+  "d": 2,
+  "h": 0.1,
+  "bytes": 15436,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_sleepingBag"
+ },
+ "s_scopia_spiceTower": {
+  "name": "Spice tower",
+  "cat": "Kitchen",
+  "w": 0.16,
+  "d": 0.16,
+  "h": 0.31,
+  "bytes": 120156,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_spiceTower"
+ },
+ "s_scopia_steak": {
+  "name": "Steak",
+  "cat": "Kitchen",
+  "w": 0.32,
+  "d": 0.19,
+  "h": 0.05,
+  "bytes": 60864,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_steak"
+ },
+ "s_scopia_stoneGrillDevice": {
+  "name": "Stone grill device",
+  "cat": "Kitchen",
+  "w": 0.32,
+  "d": 0.26,
+  "h": 0.12,
+  "bytes": 102924,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_stoneGrillDevice"
+ },
+ "s_scopia_sycamoreMaple": {
+  "name": "Sycamore maple",
+  "cat": "Outdoor",
+  "w": 9.09,
+  "d": 10.6,
+  "h": 12,
+  "bytes": 341944,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_sycamoreMaple"
+ },
+ "s_scopia_toaster": {
+  "name": "Toaster",
+  "cat": "Kitchen",
+  "w": 0.27,
+  "d": 0.15,
+  "h": 0.17,
+  "bytes": 35220,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_toaster"
+ },
+ "s_scopia_tasDeVetements": {
+  "name": "Clothes heap",
+  "cat": "Bedroom",
+  "w": 1.22,
+  "d": 1.04,
+  "h": 0.38,
+  "bytes": 99028,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_tasDeVetements"
+ },
+ "s_scopia_parpaing": {
+  "name": "Cinder block",
+  "cat": "Miscellaneous",
+  "w": 0.5,
+  "d": 0.2,
+  "h": 0.2,
+  "bytes": 104300,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_parpaing"
+ },
+ "s_scopia_litiere": {
+  "name": "Litter",
+  "cat": "Miscellaneous",
+  "w": 0.29,
+  "d": 0.5,
+  "h": 0.43,
+  "bytes": 34356,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_litiere"
+ },
+ "s_scopia_cageALapin": {
+  "name": "Rabbit cage",
+  "cat": "Miscellaneous",
+  "w": 1.02,
+  "d": 0.58,
+  "h": 0.46,
+  "bytes": 134924,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_cageALapin"
+ },
+ "s_scopia_arbreAChat": {
+  "name": "Cat tree",
+  "cat": "Miscellaneous",
+  "w": 0.65,
+  "d": 0.49,
+  "h": 0.9,
+  "bytes": 50856,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_arbreAChat"
+ },
+ "s_scopia_roueAvecJante": {
+  "name": "Wheel",
+  "cat": "Miscellaneous",
+  "w": 0.18,
+  "d": 0.59,
+  "h": 0.59,
+  "bytes": 110116,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_roueAvecJante"
+ },
+ "s_scopia_tasDeTerre": {
+  "name": "Ground heap",
+  "cat": "Outdoor",
+  "w": 0.92,
+  "d": 0.93,
+  "h": 0.2,
+  "bytes": 90164,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_tasDeTerre"
+ },
+ "s_scopia_tasDeSable": {
+  "name": "Sand heap",
+  "cat": "Outdoor",
+  "w": 0.95,
+  "d": 0.97,
+  "h": 0.16,
+  "bytes": 99768,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_tasDeSable"
+ },
+ "s_scopia_tasDeGravillons": {
+  "name": "Gravel heap",
+  "cat": "Outdoor",
+  "w": 0.98,
+  "d": 0.89,
+  "h": 0.15,
+  "bytes": 147004,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_tasDeGravillons"
+ },
+ "s_scopia_tasDeGravats": {
+  "name": "Rubble heap",
+  "cat": "Outdoor",
+  "w": 0.96,
+  "d": 0.92,
+  "h": 0.14,
+  "bytes": 110380,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_tasDeGravats"
+ },
+ "s_scopia_voiesFerreesAiguillage": {
+  "name": "Railroad switch",
+  "cat": "Outdoor",
+  "w": 20.07,
+  "d": 6.93,
+  "h": 0.4,
+  "bytes": 173300,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_voiesFerreesAiguillage"
+ },
+ "s_scopia_voiesFerreesCourbe10m": {
+  "name": "Railroad curve 10m",
+  "cat": "Outdoor",
+  "w": 10.45,
+  "d": 5.63,
+  "h": 0.4,
+  "bytes": 135312,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_voiesFerreesCourbe10m"
+ },
+ "s_scopia_voiesFerreesCourbe20m": {
+  "name": "Railroad curve 20m",
+  "cat": "Outdoor",
+  "w": 20.34,
+  "d": 6.93,
+  "h": 0.4,
+  "bytes": 141676,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_voiesFerreesCourbe20m"
+ },
+ "s_scopia_voiesFerreesCourbe40m": {
+  "name": "Railroad curve 40m",
+  "cat": "Outdoor",
+  "w": 39.33,
+  "d": 9.43,
+  "h": 0.4,
+  "bytes": 151704,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_voiesFerreesCourbe40m"
+ },
+ "s_scopia_voiesFerreesDroit1m": {
+  "name": "Railroad 1m",
+  "cat": "Outdoor",
+  "w": 1,
+  "d": 4.4,
+  "h": 0.4,
+  "bytes": 123760,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_voiesFerreesDroit1m"
+ },
+ "s_scopia_voiesFerreesDroit10m": {
+  "name": "Railroad 10m",
+  "cat": "Outdoor",
+  "w": 10,
+  "d": 4.4,
+  "h": 0.4,
+  "bytes": 126748,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_voiesFerreesDroit10m"
+ },
+ "s_scopia_routeCourbe2VoiesAvecTrottoirs26m": {
+  "name": "Curved road 2 lanes 26m",
+  "cat": "Outdoor",
+  "w": 27.06,
+  "d": 13.66,
+  "h": 0.18,
+  "bytes": 133792,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_routeCourbe2VoiesAvecTrottoirs26m"
+ },
+ "s_scopia_routeCourbe1VoieAvecTrottoirs26m": {
+  "name": "Curved road 1 lane 26m",
+  "cat": "Outdoor",
+  "w": 26.6,
+  "d": 10.22,
+  "h": 0.18,
+  "bytes": 138964,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_routeCourbe1VoieAvecTrottoirs26m"
+ },
+ "s_scopia_routeCourbe2VoiesAvecTrottoirs6_5m": {
+  "name": "Curved road 2 lanes 6.5m",
+  "cat": "Outdoor",
+  "w": 7.78,
+  "d": 11.12,
+  "h": 0.18,
+  "bytes": 118896,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_routeCourbe2VoiesAvecTrottoirs6_5m"
+ },
+ "s_scopia_routeCourbe1VoieAvecTrottoirs6_5m": {
+  "name": "Curved road 1 lane 6.5m",
+  "cat": "Outdoor",
+  "w": 7.33,
+  "d": 7.7,
+  "h": 0.18,
+  "bytes": 116704,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_routeCourbe1VoieAvecTrottoirs6_5m"
+ },
+ "s_scopia_routeCourbe1VoieAvecTrottoirs13m": {
+  "name": "Curved road 1 lane 13m",
+  "cat": "Outdoor",
+  "w": 13.76,
+  "d": 8.53,
+  "h": 0.18,
+  "bytes": 124096,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_routeCourbe1VoieAvecTrottoirs13m"
+ },
+ "s_scopia_routeCourbe2VoiesAvecTrottoirs13m": {
+  "name": "Curved road 2 lanes 13m",
+  "cat": "Outdoor",
+  "w": 14.21,
+  "d": 11.97,
+  "h": 0.18,
+  "bytes": 126060,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_routeCourbe2VoiesAvecTrottoirs13m"
+ },
+ "s_scopia_route2VoiesAvecTrottoirs": {
+  "name": "Road 2 lanes",
+  "cat": "Outdoor",
+  "w": 13,
+  "d": 10.45,
+  "h": 0.18,
+  "bytes": 115080,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_route2VoiesAvecTrottoirs"
+ },
+ "s_scopia_route1VoieAvecTrottoirs": {
+  "name": "Road 1 lane",
+  "cat": "Outdoor",
+  "w": 13,
+  "d": 6.95,
+  "h": 0.18,
+  "bytes": 113212,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_route1VoieAvecTrottoirs"
+ },
+ "s_scopia_croisement2et2": {
+  "name": "Crossroad 2x2 lanes",
+  "cat": "Outdoor",
+  "w": 10.45,
+  "d": 10.45,
+  "h": 0.18,
+  "bytes": 126508,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_croisement2et2"
+ },
+ "s_scopia_croisement1et1": {
+  "name": "Crossroad 1x1 lane",
+  "cat": "Outdoor",
+  "w": 6.95,
+  "d": 6.95,
+  "h": 0.18,
+  "bytes": 125860,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_croisement1et1"
+ },
+ "s_scopia_croisement1et2": {
+  "name": "Crossroad 1x2 lanes",
+  "cat": "Outdoor",
+  "w": 6.95,
+  "d": 10.45,
+  "h": 0.18,
+  "bytes": 125460,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_croisement1et2"
+ },
+ "s_scopia_pont2Voies": {
+  "name": "Bridge 2 lanes",
+  "cat": "Outdoor",
+  "w": 13,
+  "d": 10.45,
+  "h": 2.28,
+  "bytes": 157428,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_pont2Voies",
+  "z": 4.5
+ },
+ "s_scopia_pont1Voie": {
+  "name": "Bridge 1 lane",
+  "cat": "Outdoor",
+  "w": 13,
+  "d": 6.95,
+  "h": 2.28,
+  "bytes": 154488,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_pont1Voie",
+  "z": 4.5
+ },
+ "s_scopia_separateurDeVoie": {
+  "name": "Traffic lane separator",
+  "cat": "Outdoor",
+  "w": 2.4,
+  "d": 0.6,
+  "h": 0.75,
+  "bytes": 16272,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_separateurDeVoie"
+ },
+ "s_scopia_pilierPont1Voie": {
+  "name": "Bridge pillar",
+  "cat": "Outdoor",
+  "w": 0.7,
+  "d": 4.5,
+  "h": 4.5,
+  "bytes": 12396,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_pilierPont1Voie"
+ },
+ "s_scopia_autoroute2Voies": {
+  "name": "Highway 2 lanes",
+  "cat": "Outdoor",
+  "w": 52,
+  "d": 10.61,
+  "h": 0.75,
+  "bytes": 62940,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_autoroute2Voies"
+ },
+ "s_scopia_routeCourbe1VoieAvecTrottoirs90Deg": {
+  "name": "Curved road 1 lane 90\u00b0",
+  "cat": "Outdoor",
+  "w": 6.95,
+  "d": 6.95,
+  "h": 0.18,
+  "bytes": 127016,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_routeCourbe1VoieAvecTrottoirs90Deg"
+ },
+ "s_scopia_routeCourbe2VoiesAvecTrottoirs90Deg": {
+  "name": "Curved road 2 lanes 90\u00b0",
+  "cat": "Outdoor",
+  "w": 10.45,
+  "d": 10.45,
+  "h": 0.18,
+  "bytes": 126252,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_routeCourbe2VoiesAvecTrottoirs90Deg"
+ },
+ "s_scopia_filElectrique": {
+  "name": "Electric wire",
+  "cat": "Outdoor",
+  "w": 22.87,
+  "d": 0.03,
+  "h": 0.35,
+  "bytes": 2568,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_filElectrique",
+  "z": 10.32
+ },
+ "s_scopia_poteau_en_beton": {
+  "name": "Concrete pole",
+  "cat": "Outdoor",
+  "w": 3.4,
+  "d": 2.41,
+  "h": 12.02,
+  "bytes": 54300,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_poteau_en_beton"
+ },
+ "s_scopia_poteau_en_bois": {
+  "name": "Wood pole",
+  "cat": "Outdoor",
+  "w": 3.4,
+  "d": 1.07,
+  "h": 12.02,
+  "bytes": 60292,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_poteau_en_bois"
+ },
+ "s_scopia_revueOuverte": {
+  "name": "Opened magazine",
+  "cat": "Miscellaneous",
+  "w": 0.39,
+  "d": 0.28,
+  "h": 0.03,
+  "bytes": 40784,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_revueOuverte"
+ },
+ "s_scopia_foldedNewspaper": {
+  "name": "Folded newspaper",
+  "cat": "Miscellaneous",
+  "w": 0.29,
+  "d": 0.2,
+  "h": 0.02,
+  "bytes": 56700,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_foldedNewspaper"
+ },
+ "s_scopia_newspapersPile": {
+  "name": "Newspapers pile",
+  "cat": "Miscellaneous",
+  "w": 0.3,
+  "d": 0.24,
+  "h": 0.08,
+  "bytes": 54800,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_newspapersPile"
+ },
+ "s_scopia_openedNewspaper": {
+  "name": "Opened newspaper",
+  "cat": "Miscellaneous",
+  "w": 0.58,
+  "d": 0.4,
+  "h": 0.01,
+  "bytes": 50732,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_openedNewspaper"
+ },
+ "s_scopia_safeOnFeet": {
+  "name": "Safe on feet",
+  "cat": "Miscellaneous",
+  "w": 0.46,
+  "d": 0.46,
+  "h": 0.72,
+  "bytes": 26380,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_safeOnFeet"
+ },
+ "s_scopia_feu_de_signalisation_simple": {
+  "name": "Traffic light",
+  "cat": "Outdoor",
+  "w": 0.38,
+  "d": 0.53,
+  "h": 3.17,
+  "bytes": 25568,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_feu_de_signalisation_simple"
+ },
+ "s_scopia_feu_de_signalisation_avec_signalisation_au_dessus": {
+  "name": "Traffic light",
+  "cat": "Outdoor",
+  "w": 3.21,
+  "d": 0.56,
+  "h": 4.99,
+  "bytes": 32232,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_feu_de_signalisation_avec_signalisation_au_dessus"
+ },
+ "s_scopia_fil_electrique_1m": {
+  "name": "Electric wire 1m",
+  "cat": "Miscellaneous",
+  "w": 1.0,
+  "d": 0.01,
+  "h": 0.01,
+  "bytes": 11008,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_fil_electrique_1m"
+ },
+ "s_scopia_oreiller": {
+  "name": "Pillow",
+  "cat": "Bedroom",
+  "w": 0.41,
+  "d": 0.41,
+  "h": 0.14,
+  "bytes": 10008,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_oreiller"
+ },
+ "s_scopia_hotelSafe": {
+  "name": "Hotel safe",
+  "cat": "Bedroom",
+  "w": 0.44,
+  "d": 0.4,
+  "h": 0.2,
+  "bytes": 22860,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_hotelSafe"
+ },
+ "s_scopia_pileRevues": {
+  "name": "Magazines pile",
+  "cat": "Miscellaneous",
+  "w": 0.21,
+  "d": 0.29,
+  "h": 0.03,
+  "bytes": 34208,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_pileRevues"
+ },
+ "s_scopia_revue": {
+  "name": "Magazine",
+  "cat": "Miscellaneous",
+  "w": 0.2,
+  "d": 0.28,
+  "h": 0.01,
+  "bytes": 16744,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_revue"
+ },
+ "s_scopia_flipFlops": {
+  "name": "Flip flops",
+  "cat": "Bedroom",
+  "w": 0.2,
+  "d": 0.19,
+  "h": 0.05,
+  "bytes": 24276,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_flipFlops"
+ },
+ "s_scopia_boston_fern": {
+  "name": "Boston fern",
+  "cat": "Living room",
+  "w": 0.65,
+  "d": 0.61,
+  "h": 0.44,
+  "bytes": 67296,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_boston_fern"
+ },
+ "s_scopia_dishwasher": {
+  "name": "Small dishwasher",
+  "cat": "Kitchen",
+  "w": 0.45,
+  "d": 0.6,
+  "h": 0.84,
+  "bytes": 46216,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_dishwasher"
+ },
+ "s_scopia_electricWheelchair": {
+  "name": "Electric wheelchair",
+  "cat": "Miscellaneous",
+  "w": 0.55,
+  "d": 0.89,
+  "h": 0.91,
+  "bytes": 115420,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_electricWheelchair"
+ },
+ "s_scopia_ergonomic_washbasin": {
+  "name": "Ergonomic washbasin",
+  "cat": "Bathroom",
+  "w": 0.6,
+  "d": 0.46,
+  "h": 0.54,
+  "bytes": 23708,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_ergonomic_washbasin",
+  "z": 0.46
+ },
+ "s_scopia_folding_armchair": {
+  "name": "Folding armchair",
+  "cat": "Miscellaneous",
+  "w": 0.59,
+  "d": 0.61,
+  "h": 0.91,
+  "bytes": 31160,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_folding_armchair"
+ },
+ "s_scopia_folding_grab_bar": {
+  "name": "Folding grab bar",
+  "cat": "Bathroom",
+  "w": 0.07,
+  "d": 0.62,
+  "h": 0.18,
+  "bytes": 8392,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_folding_grab_bar",
+  "z": 0.58
+ },
+ "s_scopia_folding_wall_seat": {
+  "name": "Folding wall seat",
+  "cat": "Bathroom",
+  "w": 0.4,
+  "d": 0.45,
+  "h": 0.15,
+  "bytes": 15308,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_folding_wall_seat",
+  "z": 0.31
+ },
+ "s_scopia_food_box_corn_flakes": {
+  "name": "Corn flakes box",
+  "cat": "Kitchen",
+  "w": 0.19,
+  "d": 0.09,
+  "h": 0.27,
+  "bytes": 23604,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_food_box_corn_flakes"
+ },
+ "s_scopia_food_box_pasta": {
+  "name": "Pasta box",
+  "cat": "Kitchen",
+  "w": 0.14,
+  "d": 0.05,
+  "h": 0.2,
+  "bytes": 15552,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_food_box_pasta"
+ },
+ "s_scopia_food_spaghetti_box": {
+  "name": "Spaghetti box",
+  "cat": "Kitchen",
+  "w": 0.28,
+  "d": 0.05,
+  "h": 0.09,
+  "bytes": 10440,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_food_spaghetti_box"
+ },
+ "s_scopia_hand_washbasin": {
+  "name": "Hand washbasin",
+  "cat": "Bathroom",
+  "w": 0.49,
+  "d": 0.3,
+  "h": 0.27,
+  "bytes": 24100,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_hand_washbasin"
+ },
+ "s_scopia_home_lift": {
+  "name": "Home lift",
+  "cat": "Structure",
+  "w": 1.02,
+  "d": 0.74,
+  "h": 5.12,
+  "bytes": 19024,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_home_lift"
+ },
+ "s_scopia_hospital_table_on_wheels": {
+  "name": "Hospital table on wheels",
+  "cat": "Tables & desks",
+  "w": 0.77,
+  "d": 0.46,
+  "h": 0.74,
+  "bytes": 31276,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_hospital_table_on_wheels"
+ },
+ "s_scopia_hydrangea": {
+  "name": "Hydrangea",
+  "cat": "Outdoor",
+  "w": 0.8,
+  "d": 0.78,
+  "h": 0.65,
+  "bytes": 122936,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_hydrangea"
+ },
+ "s_scopia_japanese_toilet": {
+  "name": "Japanese toilet unit",
+  "cat": "Bathroom",
+  "w": 0.53,
+  "d": 0.84,
+  "h": 0.98,
+  "bytes": 42472,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_japanese_toilet"
+ },
+ "s_scopia_kitchen_glass_jar_high": {
+  "name": "Glass jar",
+  "cat": "Kitchen",
+  "w": 0.1,
+  "d": 0.1,
+  "h": 0.22,
+  "bytes": 38844,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_kitchen_glass_jar_high"
+ },
+ "s_scopia_kitchen_glass_jar_low": {
+  "name": "Glass jar",
+  "cat": "Kitchen",
+  "w": 0.1,
+  "d": 0.1,
+  "h": 0.13,
+  "bytes": 30136,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_kitchen_glass_jar_low"
+ },
+ "s_scopia_lavender_bush": {
+  "name": "Lavender bush",
+  "cat": "Plants & decor",
+  "w": 0.82,
+  "d": 0.82,
+  "h": 0.65,
+  "bytes": 109324,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_lavender_bush"
+ },
+ "s_scopia_lavender": {
+  "name": "Lavender",
+  "cat": "Living room",
+  "w": 0.13,
+  "d": 0.12,
+  "h": 0.54,
+  "bytes": 94192,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_lavender"
+ },
+ "s_scopia_microphone_with_foot": {
+  "name": "Microphone with foot",
+  "cat": "Living room",
+  "w": 0.67,
+  "d": 0.99,
+  "h": 1.43,
+  "bytes": 40408,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_microphone_with_foot"
+ },
+ "s_scopia_mixer_tap_for_bath_and_shower": {
+  "name": "Mixer tap for bath and shower",
+  "cat": "Bathroom",
+  "w": 0.29,
+  "d": 0.35,
+  "h": 1.06,
+  "bytes": 46684,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_mixer_tap_for_bath_and_shower",
+  "z": 0.62
+ },
+ "s_scopia_mixer_tap_for_bath": {
+  "name": "Mixer tap for bath",
+  "cat": "Bathroom",
+  "w": 0.29,
+  "d": 0.17,
+  "h": 0.07,
+  "bytes": 21940,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_mixer_tap_for_bath",
+  "z": 0.67
+ },
+ "s_scopia_mixer_tap_for_shower": {
+  "name": "Mixer tap for shower",
+  "cat": "Bathroom",
+  "w": 0.29,
+  "d": 0.35,
+  "h": 0.99,
+  "bytes": 40464,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_mixer_tap_for_shower",
+  "z": 0.61
+ },
+ "s_scopia_pansy": {
+  "name": "Pansy",
+  "cat": "Outdoor",
+  "w": 0.31,
+  "d": 0.3,
+  "h": 0.21,
+  "bytes": 96536,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_pansy"
+ },
+ "s_scopia_roses_bush": {
+  "name": "Roses bush",
+  "cat": "Plants & decor",
+  "w": 0.4,
+  "d": 0.45,
+  "h": 0.36,
+  "bytes": 85968,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_roses_bush"
+ },
+ "s_scopia_roses": {
+  "name": "Roses",
+  "cat": "Living room",
+  "w": 0.23,
+  "d": 0.27,
+  "h": 0.53,
+  "bytes": 76996,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_roses"
+ },
+ "s_scopia_shower_armchair": {
+  "name": "Shower armchair",
+  "cat": "Bathroom",
+  "w": 0.44,
+  "d": 0.43,
+  "h": 0.85,
+  "bytes": 26628,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_shower_armchair"
+ },
+ "s_scopia_shower_cabin_with_seat": {
+  "name": "Shower cabin",
+  "cat": "Bathroom",
+  "w": 1.0,
+  "d": 1.7,
+  "h": 2.13,
+  "bytes": 106332,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_shower_cabin_with_seat"
+ },
+ "s_scopia_shower_chair": {
+  "name": "Shower chair",
+  "cat": "Bathroom",
+  "w": 0.46,
+  "d": 0.45,
+  "h": 0.85,
+  "bytes": 25656,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_shower_chair"
+ },
+ "s_scopia_stair_lift_rail": {
+  "name": "Stair lift rail",
+  "cat": "Structure",
+  "w": 5.4,
+  "d": 0.11,
+  "h": 0.2,
+  "bytes": 3188,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_stair_lift_rail"
+ },
+ "s_scopia_stair_lift": {
+  "name": "Stair lift",
+  "cat": "Structure",
+  "w": 0.6,
+  "d": 0.54,
+  "h": 0.84,
+  "bytes": 34232,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_stair_lift"
+ },
+ "s_scopia_stone_washbasin": {
+  "name": "Stone washbasin",
+  "cat": "Bathroom",
+  "w": 0.54,
+  "d": 0.46,
+  "h": 0.37,
+  "bytes": 64680,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_stone_washbasin"
+ },
+ "s_scopia_turkish_toilet": {
+  "name": "Turkish toilet",
+  "cat": "Bathroom",
+  "w": 0.45,
+  "d": 0.7,
+  "h": 0.69,
+  "bytes": 17568,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_turkish_toilet"
+ },
+ "s_scopia_waitress_table_on_wheels": {
+  "name": "Waitress table on wheels",
+  "cat": "Kitchen",
+  "w": 0.83,
+  "d": 0.42,
+  "h": 0.9,
+  "bytes": 38468,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_waitress_table_on_wheels"
+ },
+ "s_scopia_walker_with_wheels": {
+  "name": "Walker with wheels",
+  "cat": "Miscellaneous",
+  "w": 0.6,
+  "d": 0.72,
+  "h": 0.93,
+  "bytes": 46436,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_walker_with_wheels"
+ },
+ "s_scopia_walker": {
+  "name": "Walker",
+  "cat": "Miscellaneous",
+  "w": 0.67,
+  "d": 0.44,
+  "h": 0.83,
+  "bytes": 18896,
+  "by": [
+   "Scopia"
+  ],
+  "lic": "CC-BY",
+  "file": "scopia_walker"
  }
 }

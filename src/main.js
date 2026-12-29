@@ -1,6 +1,6 @@
 // Application shell: toolbars, object library, properties panel, shortcuts, exports.
 import * as THREE from 'three';
-import { Model, sampleProject, emptyProject, uid } from './model.js';
+import { Model, sampleProject, emptyProject, uid, emptyLevel, SLAB } from './model.js';
 import { Plan2D } from './plan2d.js';
 import { View3D } from './view3d.js';
 import { CATALOG, CATEGORIES, drawPartsTopDown } from './catalog.js';
@@ -63,7 +63,9 @@ class App {
         if (this.selection && !this.model.find(this.selection.kind, this.selection.id)) this.selection = null;
         if (this.plan) { this.plan.wallStart = null; this.plan.pending = []; }
       }
+      this.renderLevels();
     });
+    this.showAbove = true; // 3D shows every storey, not just up to the one being edited
     this.plan = new Plan2D($('#plan'), this);
     this.view = new View3D($('#pane-3d'), this);
     this.drawing = new DrawingView($('#drawing'));
@@ -355,7 +357,11 @@ class App {
     const changed = JSON.stringify(sel) !== JSON.stringify(this.selection);
     this.selection = sel;
     // On a narrow screen the properties panel is a drawer: open it when something is picked.
-    if (sel && changed && innerWidth <= 900) { document.body.classList.remove('hide-props'); document.body.classList.add('hide-side'); }
+    if (changed && innerWidth <= 900) {
+      // The properties sheet opens with a selection and goes away with it.
+      document.body.classList.toggle('hide-props', !sel);
+      if (sel) { document.body.classList.add('hide-side'); requestAnimationFrame(() => this.keepSelectionVisible()); }
+    }
     if (changed) this.renderProps(true);
     this.plan.draw();
   }
@@ -385,7 +391,7 @@ class App {
     $('#scalebar i').style.width = nice * plan.scale + 'px';
     $('#scalebar span').textContent = nice < 1 ? nice * 100 + ' cm' : nice + ' m';
     const d = this.model.data;
-    const empty = !d.walls.length && !d.items.length && this.tool === 'select' && !this.plan.drag;
+    const empty = d.levels.every((l) => !l.walls.length && !l.items.length) && this.tool === 'select' && !this.plan.drag;
     $('#empty').hidden = !empty;
     $('#empty-3d').hidden = !!(d.walls.length || d.items.length) || this.drawingKey !== '3d';
     this.placeSelBar();
@@ -449,7 +455,75 @@ class App {
   /** A click on something in the 3D view selects it, exactly as a click in the plan would. */
   pick3d(sel) {
     if (this.tool !== 'select') { if (!sel) return; this.setTool('select'); }
-    this.select(sel);
+    if (sel && sel.level !== this.model.level) this.setLevel(sel.level);
+    this.select(sel && { kind: sel.kind, id: sel.id });
+  }
+
+  /** On a small screen, slide the plan up if the properties sheet would cover what was just picked. */
+  keepSelectionVisible() {
+    const s = this.selected();
+    if (!s) return;
+    const o = s.obj, p = o.a ? { x: (o.a.x + o.b.x) / 2, y: (o.a.y + o.b.y) / 2 } : o.x != null ? o : null;
+    if (!p) return;
+    const sheet = $('#props').getBoundingClientRect(), plan = $('#plan').getBoundingClientRect();
+    const y = plan.top + this.plan.toScreen(p).y;
+    const limit = sheet.top - 90;
+    if (sheet.height && y > limit) { this.plan.oy -= y - limit; this.plan.draw(); }
+  }
+
+  /** Switch the storey being edited. */
+  setLevel(i) {
+    const n = this.model.data.levels.length;
+    this.model.level = Math.max(0, Math.min(n - 1, i));
+    this.selection = null;
+    this.plan.cancel();
+    this.rooms = findRooms(this.model.data.walls);
+    this.renderLevels();
+    this.renderProps(true);
+    this.plan.draw();
+    this.view.dirty = true;
+  }
+
+  addLevel() {
+    const d = this.model.data;
+    d.levels.push(emptyLevel(`Floor ${d.levels.length}`));
+    this.model.commit();
+    this.setLevel(d.levels.length - 1);
+    toast(`Added "${d.levels.at(-1).name}" — the storey below shows in grey to build over`, { ms: 3600 });
+  }
+
+  async deleteLevel() {
+    const d = this.model.data;
+    if (d.levels.length < 2) return;
+    const l = d.levels[this.model.level];
+    if ((l.walls.length || l.items.length) && !(await confirmDialog(`Delete "${l.name}"?`, 'Everything on this storey is removed. You can undo this.', 'Delete storey'))) return;
+    d.levels.splice(this.model.level, 1);
+    this.model.level = Math.max(0, this.model.level - 1);
+    this.model.commit();
+    this.setLevel(this.model.level);
+  }
+
+  /** The storey tabs over the plan, top storey first as in a building. */
+  renderLevels() {
+    const host = $('#levels');
+    if (!host) return;
+    const levels = this.model.data.levels;
+    host.replaceChildren();
+    for (let i = levels.length - 1; i >= 0; i--) {
+      const b = document.createElement('button');
+      b.textContent = levels[i].name;
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', i === this.model.level);
+      b.classList.toggle('active', i === this.model.level);
+      b.addEventListener('click', () => this.setLevel(i));
+      host.append(b);
+    }
+    const add = document.createElement('button');
+    add.className = 'add';
+    add.textContent = '+ Storey';
+    add.title = 'Add a storey above the top one';
+    add.addEventListener('click', () => this.addLevel());
+    host.prepend(add);
   }
 
   /** Arrow keys move the selected object one grid step (a centimetre with Alt). */
@@ -594,7 +668,7 @@ class App {
   flash(msg, ms = 3200, opts = {}) { toast(msg, { ms, ...opts }); }
 
   setStatusCoords(p) {
-    $('#coords').textContent = p ? `x ${p.x.toFixed(2)} m   y ${p.y.toFixed(2)} m` : '';
+    $('#coords').textContent = p ? `x ${(p.x + 0).toFixed(2).replace(/^-0\.00$/, '0.00')} m   y ${(p.y + 0).toFixed(2).replace(/^-0\.00$/, '0.00')} m` : '';
   }
 
   selected() {
@@ -659,7 +733,7 @@ class App {
       b.addEventListener('click', () => { this.libCat = cat; this.renderLibrary(); });
       cats.appendChild(b);
     }
-    $('#lib-search').addEventListener('input', () => this.renderLibrary());
+    $('#lib-search').addEventListener('input', () => { if ($('#lib-search').value.trim()) this.libCat = 'All'; this.renderLibrary(); });
     this.renderLibrary();
   }
 
@@ -669,14 +743,19 @@ class App {
     const q = $('#lib-search').value.trim().toLowerCase();
     document.querySelectorAll('#lib-cats button').forEach((b) => b.classList.toggle('active', b.textContent === this.libCat));
     lib.textContent = '';
-    let shown = 0;
+    let shown = 0, count = 0;
     for (const cat of CATEGORIES) {
       if (!q && this.libCat !== 'All' && cat !== this.libCat) continue;
       // Textured models first, then the plain built-in shapes.
       const entries = Object.entries(CATALOG)
         .filter(([, def]) => def.cat === cat && (!q || (def.name + ' ' + def.cat).toLowerCase().includes(q)))
-        .sort(([, a], [, b]) => (a.model ? 0 : 1) - (b.model ? 0 : 1));
+        .sort(([, a], [, b]) => (cat === 'Structure' ? -1 : 1) * ((a.model ? 0 : 1) - (b.model ? 0 : 1)));
       if (!entries.length) continue;
+      // The overview shows a few of each kind; the chip (or "Show all") opens the whole category.
+      const total = entries.length;
+      count += total;
+      const brief = !q && this.libCat === 'All' && total > 6;
+      if (brief) entries.length = 6;
       const h = document.createElement('h3');
       h.textContent = cat;
       const grid = document.createElement('div');
@@ -724,9 +803,16 @@ class App {
         shown++;
       }
       lib.append(h, grid);
+      if (brief) {
+        const more = document.createElement('button');
+        more.className = 'lib-more';
+        more.textContent = `Show all ${total} in ${cat}`;
+        more.addEventListener('click', () => { this.libCat = cat; this.renderLibrary(); lib.scrollTop = 0; });
+        lib.append(more);
+      }
     }
     if (!shown) { const e = document.createElement('div'); e.className = 'lib-empty'; e.textContent = 'Nothing matches that search.'; lib.appendChild(e); }
-    $('#lib-count').textContent = shown + ' items';
+    $('#lib-count').textContent = count.toLocaleString() + ' items';
   }
 
   // ---- properties panel -------------------------------------------------
@@ -784,12 +870,22 @@ class App {
       name.value = st.name;
       name.addEventListener('change', () => { st.name = name.value.trim() || 'Untitled house'; model.commit(); });
       row.append(l, name);
+      {
+        const lv = model.data.levels[model.level];
+        add('h3', '', 'This storey');
+        const r = add('div', 'field');
+        const l = document.createElement('label'); l.textContent = 'Name';
+        const inp = document.createElement('input'); inp.type = 'text'; inp.setAttribute('type', 'text'); inp.value = lv.name; inp.maxLength = 40;
+        inp.addEventListener('change', () => { lv.name = inp.value.trim() || lv.name; model.commit(); });
+        r.append(l, inp);
+        if (model.data.levels.length > 1) buttons(['Delete this storey', () => this.deleteLevel(), 'danger']);
+      }
       add('h3', '', 'New walls');
       num('Height (m)', st.wallHeight, (v) => (st.wallHeight = v), { min: 1.8, max: 6, step: 0.1 });
       num('Thickness (m)', st.wallThickness, (v) => (st.wallThickness = v), { min: 0.05, max: 0.6, step: 0.01 });
       buttons(['Apply to all walls', () => {
         for (const w of model.data.walls) { w.height = st.wallHeight; w.thickness = st.wallThickness; }
-        for (const it of model.data.items) if (it.type === 'stair') it.h = st.wallHeight;
+        for (const it of model.data.items) if (it.type === 'stair') it.h = st.wallHeight + SLAB;
         model.commit();
       }]);
       add('h3', '', 'Summary');
@@ -1025,6 +1121,13 @@ class App {
     const markPreset = (kind) => presets.forEach((b) => b.classList.toggle('active', b.dataset.view === kind));
     presets.forEach((b) => b.addEventListener('click', () => { this.view.frameView(b.dataset.view); markPreset(b.dataset.view); }));
     this.view.onUserMove = () => markPreset(null); // orbiting leaves the preset
+    $('#btn-above').addEventListener('click', (e) => {
+      this.showAbove = !this.showAbove;
+      e.currentTarget.setAttribute('aria-pressed', this.showAbove);
+      this.view.dirty = true;
+      toast(this.showAbove ? 'Showing the whole building' : `Showing up to "${this.model.data.levels[this.model.level].name}"`, { ms: 1800 });
+    });
+    this.renderLevels();
 
     $('#btn-undo').addEventListener('click', () => this.undo());
     $('#btn-redo').addEventListener('click', () => this.redo());
