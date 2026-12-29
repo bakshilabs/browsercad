@@ -1,0 +1,14 @@
+{
+  "name": "BrowserCAD",
+  "short_name": "BrowserCAD",
+  "description": "Draw a house as a floor plan and see it in 3D",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1d2026",
+  "theme_color": "#262a32",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

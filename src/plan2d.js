@@ -29,12 +29,19 @@ export class Plan2D {
     this.pending = []; // points clicked so far by the dimension / section tools
     this.showDims = false;
     this.spaceDown = false;
+    this.tolK = 1;            // hit tolerance multiplier for the pointer in use
+    this.touches = new Map(); // active finger positions, for pinch and two-finger pan
+    this.pinch = null;
+    this.down = null;         // where and how the current press started
+    this.penDown = false;
+    this.penTime = -1e9;
     this.fitted = false;
 
     new ResizeObserver(() => this.resize()).observe(canvas);
     canvas.addEventListener('pointerdown', (e) => this.onDown(e));
     canvas.addEventListener('pointermove', (e) => this.onMove(e));
     canvas.addEventListener('pointerup', (e) => this.onUp(e));
+    canvas.addEventListener('pointercancel', (e) => this.onUp(e, true));
     canvas.addEventListener('pointerleave', () => { this.cursor = null; this.draw(); });
     canvas.addEventListener('dblclick', () => this.endChain());
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -74,6 +81,8 @@ export class Plan2D {
   toWorld(sx, sy) { return { x: (sx - this.ox) / this.scale, y: (sy - this.oy) / this.scale }; }
   toScreen(p) { return { x: p.x * this.scale + this.ox, y: p.y * this.scale + this.oy }; }
   px(n) { return n / this.scale; }
+  /** Like px(), but more generous for fingers and the Pencil than for a mouse. */
+  tol(n) { return (n * this.tolK) / this.scale; }
 
   eventPos(e) {
     const r = this.canvas.getBoundingClientRect();
@@ -94,7 +103,7 @@ export class Plan2D {
 
   /** Snap to wall ends, then wall centrelines, then the grid. */
   snap(p, { exclude = null, free = false } = {}) {
-    const tol = this.px(11);
+    const tol = this.tol(11);
     let best = null;
     for (const w of this.model.data.walls) {
       if (exclude?.has(w.id)) continue;
@@ -150,9 +159,9 @@ export class Plan2D {
     }
     for (const m of d.dims) {
       const g = dimGeometry(m);
-      if (distToSegment(p, g.A, g.B) < this.px(7) || Math.hypot(p.x - g.text.p.x, p.y - g.text.p.y) < this.px(14)) return { kind: 'dim', id: m.id };
+      if (distToSegment(p, g.A, g.B) < this.tol(7) || Math.hypot(p.x - g.text.p.x, p.y - g.text.p.y) < this.tol(14)) return { kind: 'dim', id: m.id };
     }
-    for (const s of d.sections) if (distToSegment(p, s.a, s.b) < this.px(7)) return { kind: 'section', id: s.id };
+    for (const s of d.sections) if (distToSegment(p, s.a, s.b) < this.tol(7)) return { kind: 'section', id: s.id };
     const inItem = (it) => {
       const l = this.itemLocal(it, p);
       return Math.abs(l.x) <= it.w / 2 && Math.abs(l.y) <= it.d / 2;
@@ -165,7 +174,7 @@ export class Plan2D {
       if (!w) continue;
       const pr = projectOnWall(p, w);
       const sp = openingSpan(op, w);
-      if (pr.s >= sp.x0 && pr.s <= sp.x1 && Math.abs(pr.off) <= w.thickness / 2 + this.px(6)) return { kind: 'opening', id: op.id };
+      if (pr.s >= sp.x0 && pr.s <= sp.x1 && Math.abs(pr.off) <= w.thickness / 2 + this.tol(6)) return { kind: 'opening', id: op.id };
     }
     for (const it of items) if (CATALOG[it.type]?.flat && inItem(it)) {
       // Let walls win over a rug lying beneath them.
@@ -175,7 +184,7 @@ export class Plan2D {
     let best = null;
     for (const w of d.walls) {
       const pr = projectOnWall(p, w);
-      if (pr.dist <= w.thickness / 2 + this.px(5) && (!best || pr.dist < best.dist)) best = { dist: pr.dist, id: w.id };
+      if (pr.dist <= w.thickness / 2 + this.tol(5) && (!best || pr.dist < best.dist)) best = { dist: pr.dist, id: w.id };
     }
     return best ? { kind: 'wall', id: best.id } : null;
   }
@@ -192,36 +201,70 @@ export class Plan2D {
 
   // ---- pointer handling -------------------------------------------------
 
+  /** Run the active drawing/placing tool at a point (one "click"). */
+  toolClick(p, e) {
+    const t = this.app.tool;
+    if (t === 'wall') this.wallClick(p, e);
+    else if (t === 'door' || t === 'window') this.placeOpening(p);
+    else if (t === 'place') this.placeItem(p, e);
+    else if (t === 'dim') this.dimClick(p, e);
+    else if (t === 'section') this.sectionClick(p, e);
+    else if (t === 'note') this.noteClick(p);
+  }
+
+  startPinch() {
+    const [a, b] = [...this.touches.values()];
+    this.drag = null;
+    if (this.down) this.down.cancelled = true;
+    this.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, scale: this.scale, ox: this.ox, oy: this.oy };
+  }
+
+  // Input model: mouse and Apple Pencil draw and select; a finger pans (and taps to
+  // place points while a drawing tool is active); two fingers pinch-zoom and pan.
   onDown(e) {
-    this.canvas.setPointerCapture(e.pointerId);
     const m = this.eventPos(e);
-    const p = this.toWorld(m.x, m.y);
     const app = this.app;
+    if (e.pointerType === 'pen') { this.penDown = true; this.penTime = performance.now(); }
+    if (e.pointerType === 'touch') {
+      // Palm rejection: ignore skin contact while the Pencil is on or has just left the screen.
+      if (this.penDown || performance.now() - this.penTime < 400) return;
+      this.touches.set(e.pointerId, m);
+      if (this.touches.size === 2) { this.startPinch(); return; }
+      if (this.touches.size > 2) return;
+    }
+    try { this.canvas.setPointerCapture(e.pointerId); } catch { /* synthetic or already released */ }
+    this.tolK = e.pointerType === 'touch' ? 2.2 : e.pointerType === 'pen' ? 1.4 : 1;
+    this.down = { x: m.x, y: m.y, tool: app.tool };
+    const p = this.toWorld(m.x, m.y);
 
     if (e.button === 2 && app.tool === 'wall' && this.wallStart) { this.endChain(); return; }
     if (e.button === 2 && app.tool !== 'select') { app.setTool('select'); return; }
     if (e.button === 1 || e.button === 2 || this.spaceDown) { this.startPan(m); return; }
     if (e.button !== 0) return;
 
-    if (app.tool === 'wall') return this.wallClick(p, e);
-    if (app.tool === 'door' || app.tool === 'window') return this.placeOpening(p);
-    if (app.tool === 'place') return this.placeItem(p, e);
-    if (app.tool === 'dim') return this.dimClick(p, e);
-    if (app.tool === 'section') return this.sectionClick(p, e);
-    if (app.tool === 'note') return this.noteClick(p);
+    if (app.tool !== 'select') {
+      // A finger pans; lifting it without moving counts as a tap and places a point (see onUp).
+      if (e.pointerType === 'touch') { this.down.tap = true; this.startPan(m); return; }
+      // The third dimension click is committed on release, so the line can be dragged into place.
+      if (app.tool === 'dim' && this.pending.length === 2) { this.down.finishDim = true; this.cursor = p; this.draw(); return; }
+      this.cursor = app.tool === 'wall' ? this.wallCursor(p, e) : p;
+      this.toolClick(p, e);
+      return;
+    }
 
     // Select tool: handles of the current selection take priority.
     const sel = app.selection;
     if (sel?.kind === 'item') {
       const it = this.model.item(sel.id);
       const h = it && this.rotateHandle(it);
-      if (h && Math.hypot(p.x - h.x, p.y - h.y) < this.px(9)) { this.drag = { type: 'rotate', it }; return; }
+      if (h && Math.hypot(p.x - h.x, p.y - h.y) < this.tol(9)) { this.drag = { type: 'rotate', it }; return; }
     }
     if (sel?.kind === 'wall') {
       const w = this.model.wall(sel.id);
       for (const end of w ? [w.a, w.b] : []) {
-        if (Math.hypot(p.x - end.x, p.y - end.y) < this.px(9)) {
-          this.drag = { type: 'endpoint', pts: this.coincidentEnds(end), exclude: new Set([w.id]) };
+        if (Math.hypot(p.x - end.x, p.y - end.y) < this.tol(9)) {
+          const joined = this.model.data.walls.filter((o) => same(o.a, end) || same(o.b, end)).map((o) => o.id);
+          this.drag = { type: 'endpoint', pts: this.coincidentEnds(end), exclude: new Set(joined) };
           return;
         }
       }
@@ -230,7 +273,7 @@ export class Plan2D {
     if (sel?.kind === 'section') {
       const sec = this.model.find('section', sel.id);
       for (const end of sec ? [sec.a, sec.b] : []) {
-        if (Math.hypot(p.x - end.x, p.y - end.y) < this.px(9)) { this.drag = { type: 'endpoint', pts: [end], gridOnly: true }; return; }
+        if (Math.hypot(p.x - end.x, p.y - end.y) < this.tol(9)) { this.drag = { type: 'endpoint', pts: [end], gridOnly: true }; return; }
       }
     }
 
@@ -264,6 +307,22 @@ export class Plan2D {
 
   onMove(e) {
     const m = this.eventPos(e);
+    if (e.pointerType === 'touch') {
+      if (!this.touches.has(e.pointerId)) return; // a rejected palm
+      this.touches.set(e.pointerId, m);
+      if (this.pinch) {
+        const [a, b] = [...this.touches.values()];
+        if (!b) return;
+        const g = this.pinch;
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        const ns = clamp((g.scale * Math.hypot(a.x - b.x, a.y - b.y)) / g.d, 12, 400);
+        this.ox = mx - ((g.mx - g.ox) / g.scale) * ns;
+        this.oy = my - ((g.my - g.oy) / g.scale) * ns;
+        this.scale = ns;
+        this.draw();
+        return;
+      }
+    }
     this.mouse = m;
     const p = this.toWorld(m.x, m.y);
     const g = e.altKey ? 0.001 : GRID / 2;
@@ -307,11 +366,35 @@ export class Plan2D {
     this.app.setStatusCoords(this.cursor);
   }
 
-  onUp() {
+  onUp(e, cancelled = false) {
+    if (e.pointerType === 'pen') { this.penDown = false; this.penTime = performance.now(); }
+    if (e.pointerType === 'touch') {
+      if (!this.touches.delete(e.pointerId)) return;
+      if (this.pinch) {
+        // End the gesture only when every finger is up, so a leftover finger does not start a pan.
+        if (this.touches.size === 0) this.pinch = null;
+        this.down = null;
+        return;
+      }
+    }
     const dr = this.drag;
+    const d = this.down;
     this.drag = null;
+    this.down = null;
     if (dr?.moved) this.model.commit();
+    if (d && !cancelled && !d.cancelled && d.tool === this.app.tool) {
+      const m = this.eventPos(e);
+      const p = this.toWorld(m.x, m.y);
+      const moved = Math.hypot(m.x - d.x, m.y - d.y);
+      const inProgress = this.wallStart || this.pending.length;
+      if (d.tap) { if (moved < 10) this.toolClick(p, e); }
+      else if (d.finishDim) this.dimClick(p, e);
+      // Press-drag-release draws a segment in one stroke (natural with the Pencil).
+      else if (moved > 14 && inProgress && ['wall', 'dim', 'section'].includes(d.tool)) this.toolClick(p, e);
+    }
+    if (e.pointerType !== 'mouse') this.cursor = null; // no hover, so drop the ghost
     this.draw();
+    this.app.toolStateChanged?.();
   }
 
   // ---- tools ------------------------------------------------------------
@@ -334,9 +417,10 @@ export class Plan2D {
     const a = this.wallStart;
     if (Math.hypot(s.x - a.x, s.y - a.y) < 0.05) return;
     const st = this.model.data.settings;
-    this.model.data.walls.push({ id: uid(), a: { x: a.x, y: a.y }, b: { x: s.x, y: s.y }, thickness: st.wallThickness, height: st.wallHeight });
     // Landing on an existing wall closes the run; otherwise keep chaining.
-    this.wallStart = s.kind === 'end' || s.kind === 'wall' ? null : { x: s.x, y: s.y };
+    const lands = this.model.data.walls.some((w) => projectOnWall(s, w).dist < 1e-3);
+    this.model.data.walls.push({ id: uid(), a: { x: a.x, y: a.y }, b: { x: s.x, y: s.y }, thickness: st.wallThickness, height: st.wallHeight });
+    this.wallStart = lands ? null : { x: s.x, y: s.y };
     this.model.commit();
   }
 
@@ -648,7 +732,15 @@ export class Plan2D {
     const ctx = this.ctx;
     const app = this.app;
     const c = this.cursor;
-    if (!c || this.drag) return;
+    if (!c) {
+      // With touch or Pencil there is no hover, so keep the points placed so far visible.
+      const pts = app.tool === 'wall' && this.wallStart ? [this.wallStart] : this.pending;
+      ctx.fillStyle = ACCENT;
+      for (const q of pts) { ctx.beginPath(); ctx.arc(q.x, q.y, this.px(6), 0, Math.PI * 2); ctx.fill(); }
+      if (app.tool === 'dim' && pts.length === 2) drawPrims(ctx, [{ t: 'line', a: pts[0], b: pts[1], ink: ACCENT, lw: 1.5, dash: [5, 4] }], this.px(1));
+      return;
+    }
+    if (this.drag) return;
     if (app.tool === 'wall') {
       const st = this.model.data.settings;
       if (this.wallStart && Math.hypot(c.x - this.wallStart.x, c.y - this.wallStart.y) > 0.01) {

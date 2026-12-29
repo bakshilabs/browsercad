@@ -140,17 +140,19 @@ export function normalize(d) {
   const base = emptyProject();
   if (!d || typeof d !== 'object') return base;
   const num = (v, f) => (Number.isFinite(+v) ? +v : f);
+  const lim = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   if (typeof d.settings?.name === 'string') base.settings.name = d.settings.name.slice(0, 80);
   base.settings.wallHeight = num(d.settings?.wallHeight, 2.7);
   base.settings.wallThickness = num(d.settings?.wallThickness, 0.2);
   for (const w of d.walls ?? []) {
     if (!w?.a || !w?.b) continue;
+    if (Math.hypot(num(w.b.x, 0) - num(w.a.x, 0), num(w.b.y, 0) - num(w.a.y, 0)) < 0.01) continue;
     base.walls.push({
       id: String(w.id ?? uid()),
       a: { x: num(w.a.x, 0), y: num(w.a.y, 0) },
       b: { x: num(w.b.x, 0), y: num(w.b.y, 0) },
-      thickness: num(w.thickness, base.settings.wallThickness),
-      height: num(w.height, base.settings.wallHeight),
+      thickness: lim(num(w.thickness, base.settings.wallThickness), 0.03, 1),
+      height: lim(num(w.height, base.settings.wallHeight), 0.3, 10),
     });
   }
   const wallIds = new Set(base.walls.map((w) => w.id));
@@ -159,7 +161,7 @@ export function normalize(d) {
     const def = OPENING_DEFAULTS[o.type];
     base.openings.push({
       ...def, id: String(o.id ?? uid()), type: o.type, wall: String(o.wall), t: num(o.t, 0.5),
-      width: num(o.width, def.width), height: num(o.height, def.height), sill: num(o.sill, def.sill),
+      width: lim(num(o.width, def.width), 0.2, 10), height: lim(num(o.height, def.height), 0.2, 6), sill: lim(num(o.sill, def.sill), 0, 5),
       ...(o.type === 'door' ? { flip: !!o.flip, swing: !!o.swing, open: num(o.open, def.open) } : {}),
     });
   }
@@ -168,7 +170,7 @@ export function normalize(d) {
     if (!def) continue;
     base.items.push({
       id: String(i.id ?? uid()), type: i.type, x: num(i.x, 0), y: num(i.y, 0), rot: num(i.rot, 0),
-      w: num(i.w, def.w), d: num(i.d, def.d), h: num(i.h, def.h),
+      w: lim(num(i.w, def.w), 0.05, 20), d: lim(num(i.d, def.d), 0.05, 20), h: lim(num(i.h, def.h), 0.005, 10),
     });
   }
   const pt = (p) => ({ x: num(p?.x, 0), y: num(p?.y, 0) });

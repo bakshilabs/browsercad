@@ -205,10 +205,35 @@ export class DrawingView {
     this.scale = 40; this.ox = 0; this.oy = 0;
     this.needsFit = true;
     new ResizeObserver(() => this.resize()).observe(canvas);
-    let drag = null;
-    canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, ox: this.ox, oy: this.oy }; });
-    canvas.addEventListener('pointermove', (e) => { if (!drag) return; this.ox = drag.ox + e.clientX - drag.x; this.oy = drag.oy + e.clientY - drag.y; this.draw(); });
-    canvas.addEventListener('pointerup', () => { drag = null; });
+    // One pointer pans; two fingers pinch-zoom about their midpoint.
+    const pts = new Map();
+    let g = null;
+    const begin = () => {
+      const r = canvas.getBoundingClientRect();
+      const v = [...pts.values()];
+      const mx = v.reduce((s, q) => s + q.x, 0) / v.length - r.left, my = v.reduce((s, q) => s + q.y, 0) / v.length - r.top;
+      g = { mx, my, d: v.length > 1 ? Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1 : 0, scale: this.scale, ox: this.ox, oy: this.oy };
+    };
+    canvas.addEventListener('pointerdown', (e) => {
+      try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      begin();
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!pts.has(e.pointerId) || !g) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const r = canvas.getBoundingClientRect();
+      const v = [...pts.values()];
+      const mx = v.reduce((s, q) => s + q.x, 0) / v.length - r.left, my = v.reduce((s, q) => s + q.y, 0) / v.length - r.top;
+      const ns = g.d && v.length > 1 ? Math.max(5, Math.min(800, (g.scale * Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y)) / g.d)) : g.scale;
+      this.ox = mx - ((g.mx - g.ox) / g.scale) * ns;
+      this.oy = my - ((g.my - g.oy) / g.scale) * ns;
+      this.scale = ns;
+      this.draw();
+    });
+    const end = (e) => { pts.delete(e.pointerId); if (pts.size) begin(); else g = null; };
+    canvas.addEventListener('pointerup', end);
+    canvas.addEventListener('pointercancel', end);
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();

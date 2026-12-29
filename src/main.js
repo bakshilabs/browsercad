@@ -25,6 +25,18 @@ const HINTS = {
   section: 'Click two points to draw a section line across the plan · Shift locks 45°',
 };
 
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+const TOUCH_HINTS = {
+  select: 'Tap to select · drag to move · one finger on empty space pans · pinch to zoom',
+  wall: 'Pencil: press, drag and lift to draw each wall (or tap corner to corner) · finger pans · tap Finish wall when done',
+  door: 'Tap a wall to place a door',
+  window: 'Tap a wall to place a window',
+  place: 'Tap to place · use Rotate in the panel · tap Done when finished',
+  dim: 'Drag between the two points to measure, then drag out to position the line',
+  note: 'Tap where the text should go, then type it in the panel',
+  section: 'Drag a line across the plan to cut a section',
+};
+
 class App {
   constructor() {
     this.model = new Model();
@@ -41,7 +53,12 @@ class App {
     // Rooms must be up to date before the views redraw, so this listener goes first.
     this.model.on((kind) => {
       this.rooms = findRooms(this.model.data.walls);
-      if (kind === 'replace') this.selection = null;
+      if (kind === 'replace') {
+        // Undo/redo or a different project: keep the selection only if it still exists,
+        // and drop any half-drawn wall or dimension that referred to the old state.
+        if (this.selection && !this.model.find(this.selection.kind, this.selection.id)) this.selection = null;
+        if (this.plan) { this.plan.wallStart = null; this.plan.pending = []; }
+      }
     });
     this.plan = new Plan2D($('#plan'), this);
     this.view = new View3D($('#pane-3d'), this);
@@ -261,8 +278,9 @@ class App {
     document.body.className = document.body.className.replace(/\btool-\S+/g, '').trim() + ' tool-' + tool;
     document.querySelectorAll('.tools button').forEach((b) => b.classList.toggle('active', b.dataset.tool === tool));
     document.querySelectorAll('#library button').forEach((b) => b.classList.toggle('active', tool === 'place' && b.dataset.type === placeType));
-    $('#hint').textContent = HINTS[tool];
+    $('#hint').textContent = this.hint();
     $('#hint').classList.remove('flash');
+    this.toolStateChanged();
     this.renderProps(true);
     this.plan.draw();
   }
@@ -270,8 +288,29 @@ class App {
   select(sel) {
     const changed = JSON.stringify(sel) !== JSON.stringify(this.selection);
     this.selection = sel;
+    // On a narrow screen the properties panel is a drawer: open it when something is picked.
+    if (sel && changed && innerWidth <= 900) document.body.classList.remove('hide-props');
     if (changed) this.renderProps(true);
     this.plan.draw();
+  }
+
+  hint() { return (TOUCH ? TOUCH_HINTS : HINTS)[this.tool]; }
+
+  /** Keep the on-screen Done / Finish button in step with the tool (there may be no keyboard). */
+  toolStateChanged() {
+    const b = $('#btn-done');
+    b.hidden = this.tool === 'select';
+    b.textContent = this.tool === 'wall' && this.plan.wallStart ? 'Finish wall' : 'Done';
+  }
+
+  finishTool() {
+    if (this.tool === 'wall' && this.plan.wallStart) this.plan.endChain();
+    else this.setTool('select');
+    this.toolStateChanged();
+  }
+
+  togglePanel(cls) {
+    document.body.classList.toggle(cls);
   }
 
   flash(msg) {
@@ -279,7 +318,7 @@ class App {
     el.textContent = msg;
     el.classList.add('flash');
     clearTimeout(this.flashTimer);
-    this.flashTimer = setTimeout(() => { el.textContent = HINTS[this.tool]; el.classList.remove('flash'); }, 2500);
+    this.flashTimer = setTimeout(() => { el.textContent = this.hint(); el.classList.remove('flash'); }, 2500);
   }
 
   setStatusCoords(p) {
@@ -597,6 +636,8 @@ class App {
   setMode(mode) {
     document.body.className = document.body.className.replace(/\bmode-\S+/g, '').trim() + ' mode-' + mode;
     document.querySelectorAll('#view-modes button').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+    // The panes change size, so re-fit the plan once layout has settled.
+    requestAnimationFrame(() => { this.plan?.fit(); this.plan?.draw(); });
   }
 
   fileBase() {
@@ -627,8 +668,9 @@ class App {
         download(base + '-plan.png', blob);
       } else if (kind === 'pdf') {
         const { jsPDF } = await import('jspdf');
-        const shot = this.view.snapshot('image/jpeg');
-        const usable = shot.url.length > 2000 && Number.isFinite(shot.aspect);
+        // Rendered at a fixed 16:9 size so the sheet does not depend on the on-screen pane shape.
+        const shot = { url: this.view.renderImage(2400, 'image/jpeg'), aspect: 16 / 9 };
+        const usable = shot.url.length > 2000;
         const area = this.rooms.reduce((a, r) => a + r.area, 0);
         const sheets = [
           { title: 'Floor plan', info: `${this.rooms.length} rooms, ${area.toFixed(1)} m² to wall centrelines`, prims: planPrimitives(data, this.rooms, { dims: this.plan.showDims }) },
@@ -645,7 +687,8 @@ class App {
 
   bindUI() {
     document.querySelectorAll('.tools button').forEach((b) => b.addEventListener('click', () => this.setTool(b.dataset.tool)));
-    $('#drawing-select').addEventListener('change', (e) => this.openDrawing(e.target.value));
+    // Blur afterwards so letter shortcuts go to the tools, not the dropdown.
+    $('#drawing-select').addEventListener('change', (e) => { this.openDrawing(e.target.value); e.target.blur(); });
     $('#btn-fit-plan').addEventListener('click', () => { this.plan.fit(); this.plan.draw(); });
     $('#btn-fit-right').addEventListener('click', () => (this.drawingKey === '3d' ? this.view.zoomExtents() : this.drawing.fit()));
     document.querySelectorAll('#view-modes button').forEach((b) => b.addEventListener('click', () => this.setMode(b.dataset.mode)));
@@ -653,6 +696,11 @@ class App {
 
     $('#btn-undo').addEventListener('click', () => this.model.undo());
     $('#btn-redo').addEventListener('click', () => this.model.redo());
+    $('#btn-done').addEventListener('click', () => this.finishTool());
+    $('#btn-toggle-side').addEventListener('click', () => this.togglePanel('hide-side'));
+    $('#btn-toggle-props').addEventListener('click', () => this.togglePanel('hide-props'));
+    if (innerWidth <= 900) document.body.classList.add('hide-props');
+    if (innerWidth <= 1250) this.setMode('2d'); // not enough room for plan and 3D side by side
     $('#save-status').addEventListener('click', () => { if (this.saveState === 'error') this.downloadBackup(); });
     $('#dlg-close').addEventListener('click', () => $('#dlg').close());
     // Flush pending saves when the tab is hidden or closed; warn if the work is not safely stored.
@@ -673,7 +721,12 @@ class App {
         await this.createProject(data, data.settings?.name || file.name.replace(/\.json$/i, ''));
       } catch { this.flash('That file is not a BrowserCAD project'); }
     });
-    $('#chk-dims').addEventListener('change', (e) => { this.plan.showDims = e.target.checked; this.plan.draw(); });
+    $('#chk-dims').checked = this.plan.showDims = localStorage.getItem('browsercad.wallLengths') === '1';
+    $('#chk-dims').addEventListener('change', (e) => {
+      this.plan.showDims = e.target.checked;
+      try { localStorage.setItem('browsercad.wallLengths', e.target.checked ? '1' : '0'); } catch { /* optional */ }
+      this.plan.draw();
+    });
 
     const menus = [...document.querySelectorAll('.menu')];
     const closeMenus = (except) => menus.forEach((m) => { if (m !== except) m.querySelector('.menu-items').hidden = true; });

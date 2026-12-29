@@ -2,12 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BrowserCAD" />
+  <meta name="theme-color" content="#262a32" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icon-180.png" />
   <title>BrowserCAD — floor plan to 3D</title>
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body class="mode-split">
   <header id="topbar">
+    <button id="btn-toggle-side" class="icon" title="Show or hide the tools panel">☰</button>
     <div class="brand">Browser<span>CAD</span></div>
     <div class="group">
       <div class="menu" id="project-menu">
@@ -46,6 +54,7 @@
       <button data-mode="split" class="active">Split</button>
       <button data-mode="3d">3D</button>
     </div>
+    <button id="btn-toggle-props" class="icon" title="Show or hide the properties panel">⚙</button>
     <input type="file" id="file-input" accept=".json,application/json" hidden />
   </header>
 
@@ -69,7 +78,7 @@
   <main id="views">
     <section id="pane-2d">
       <canvas id="plan"></canvas>
-      <div class="overlay"><button id="btn-fit-plan" title="Zoom to extents (F)">Zoom extents</button></div>
+      <div class="overlay"><button id="btn-done" class="primary" hidden>Done</button><button id="btn-fit-plan" title="Zoom to extents (F)">Zoom extents</button></div>
     </section>
     <section id="pane-3d">
       <canvas id="drawing" hidden></canvas>

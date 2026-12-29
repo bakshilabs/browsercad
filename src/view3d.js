@@ -257,7 +257,7 @@ export class View3D {
     const radius = Math.max(b.getSize(new THREE.Vector3()).length() / 2, 3);
     const vfov = (this.camera.fov * Math.PI) / 360;
     const hfov = Math.atan(Math.tan(vfov) * this.camera.aspect);
-    const dist = (radius / Math.sin(Math.min(vfov, hfov))) * 0.92;
+    const dist = (radius / Math.sin(Math.min(vfov, hfov))) * 1.02;
     const dir = kind === 'top' ? new THREE.Vector3(0, 1, 0.001)
       : kind === 'front' ? new THREE.Vector3(0, 0.25, 1)
       : new THREE.Vector3(0.5, 0.85, 0.85);
@@ -313,7 +313,7 @@ export class View3D {
     const hfov = Math.atan(Math.tan(vfov) * this.camera.aspect);
     const dir = this.camera.position.clone().sub(this.controls.target).normalize();
     this.controls.target.set(c.x, 0.6, c.z);
-    this.camera.position.copy(this.controls.target).addScaledVector(dir, (radius / Math.sin(Math.min(vfov, hfov))) * 0.92);
+    this.camera.position.copy(this.controls.target).addScaledVector(dir, (radius / Math.sin(Math.min(vfov, hfov))) * 1.02);
     this.controls.update();
   }
 

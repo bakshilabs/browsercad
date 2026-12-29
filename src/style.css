@@ -188,3 +188,61 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .dlg-row .grow b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dlg-row .grow small { color: var(--muted); }
 .dlg-row.current b::after { content: '  · open now'; color: var(--accent); font-weight: 400; }
+
+/* ---- tablets, touch and Apple Pencil ---- */
+html, body { height: 100dvh; overscroll-behavior: none; }
+body {
+  position: fixed; inset: 0; -webkit-user-select: none; -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+#pane-3d canvas { touch-action: none; }
+#topbar { overflow-x: auto; scrollbar-width: none; }
+#topbar::-webkit-scrollbar { display: none; }
+#topbar > * { flex-shrink: 0; }
+button.icon { padding: 5px 9px; font-size: 14px; line-height: 1; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.overlay button[hidden] { display: none; }
+.hide-side { grid-template-columns: 0 1fr 250px; }
+.hide-props { grid-template-columns: 208px 1fr 0; }
+.hide-side.hide-props { grid-template-columns: 0 1fr 0; }
+.hide-side #sidebar, .hide-props #props { display: none; }
+/* Menus must escape the horizontally scrollable top bar. */
+#topbar .menu-items { position: fixed; top: calc(46px + env(safe-area-inset-top)); left: auto; }
+
+@media (max-width: 1250px) {
+  body { grid-template-columns: 176px 1fr 226px; }
+  .hide-side { grid-template-columns: 0 1fr 226px; }
+  .hide-props { grid-template-columns: 176px 1fr 0; }
+  .lib canvas { width: 40px; height: 40px; }
+  .tools { grid-template-columns: 1fr; }
+  .brand { display: none; }
+}
+@media (max-width: 900px) {
+  /* Portrait tablet: the properties panel floats over the drawing instead of squeezing it. */
+  body, .hide-props { grid-template-columns: 150px 1fr 0; }
+  .hide-side, .hide-side.hide-props { grid-template-columns: 0 1fr 0; }
+  #props {
+    position: fixed; z-index: 15; right: 0; top: calc(46px + env(safe-area-inset-top)); bottom: 26px; width: 250px;
+    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.4);
+  }
+  .lib { grid-template-columns: 1fr; }
+  #hint { overflow: hidden; text-overflow: ellipsis; }
+}
+@media (pointer: coarse) {
+  button { min-height: 38px; padding: 7px 12px; }
+  .tools button, .lib button { min-height: 44px; }
+  .field input[type="number"], .field input[type="text"] { font-size: 16px; padding: 7px 8px; } /* 16px stops iOS zooming on focus */
+  .field { grid-template-columns: 1fr 104px; }
+  .overlay button, .overlay select { font-size: 13px; min-height: 38px; padding: 7px 11px; }
+  .menu-items button { padding: 10px 11px; }
+  body { grid-template-rows: 50px 1fr 26px; }
+  #topbar .menu-items { top: calc(50px + env(safe-area-inset-top)); }
+  .nav-hint { display: none; }
+}
+
+@media (max-width: 900px) {
+  /* Keep the drawer compact and the plan's own buttons clear of it. */
+  #props { bottom: auto; max-height: 62dvh; border-bottom: 1px solid var(--line); border-radius: 0 0 0 10px; }
+  #pane-2d .overlay { justify-content: flex-start; }
+}
