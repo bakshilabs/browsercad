@@ -1,4 +1,5 @@
-// Uploads models/glb/*.glb into the D1 "assets" table (skipping unchanged files).
+// Uploads models/glb/*.glb and models/lib/*.webp into the D1 "assets" table,
+// skipping files that are already there unchanged.
 // Needs CLOUDFLARE_API_TOKEN (D1 edit) and the database id from wrangler.jsonc.
 // Run it from a machine where Node can reach api.cloudflare.com directly.
 import { readdirSync, readFileSync } from 'node:fs';
@@ -16,13 +17,23 @@ const query = async (sql, params = []) => {
 };
 
 const have = new Map((await query('SELECT path, etag FROM assets')).map((r) => [r.path, r.etag]));
-let sent = 0;
-for (const f of readdirSync('models/glb').filter((n) => n.endsWith('.glb'))) {
-  const buf = readFileSync('models/glb/' + f);
+const files = [
+  ...readdirSync('models/glb').filter((n) => n.endsWith('.glb')).map((n) => ['models/glb/' + n, n, 'model/gltf-binary']),
+  ...readdirSync('models/lib').filter((n) => n.endsWith('.webp')).map((n) => ['models/lib/' + n, 'lib/' + n, 'image/webp']),
+];
+// Several rows per request, kept under D1's limits (100 bound values, about 1 MB of hex).
+let batch = [], size = 0, sent = 0;
+const flush = async () => {
+  if (!batch.length) return;
+  await query('INSERT OR REPLACE INTO assets (path, type, etag, body) VALUES ' + batch.map(() => '(?, ?, ?, unhex(?))').join(', '), batch.flat());
+  sent += batch.length; batch = []; size = 0;
+};
+for (const [file, path, type] of files) {
+  const buf = readFileSync(file);
   const etag = createHash('sha256').update(buf).digest('hex').slice(0, 20);
-  if (have.get(f) === etag) continue;
-  await query('INSERT OR REPLACE INTO assets (path, type, etag, body) VALUES (?, ?, ?, unhex(?))', [f, 'model/gltf-binary', etag, buf.toString('hex')]);
-  sent++;
-  console.log('uploaded', f, (buf.length / 1024 | 0) + ' KB');
+  if (have.get(path) === etag) continue;
+  if (batch.length >= 24 || size + buf.length > 450000) await flush();
+  batch.push([path, type, etag, buf.toString('hex')]); size += buf.length;
 }
-console.log(`${sent} uploaded, ${have.size} already there`);
+await flush();
+console.log(`${sent} uploaded, ${files.length - sent} already up to date`);

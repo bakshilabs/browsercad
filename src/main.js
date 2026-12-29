@@ -9,6 +9,7 @@ import { planDxf, modelDxf, drawingsPdf, planPrimitives, download } from './expo
 import { DrawingView, ELEVATIONS, projectScene } from './drawing.js';
 import { ProjectStore } from './storage.js';
 import { Sync, signature } from './cloud.js';
+import { toast, initTooltips, contextMenu, closeContextMenu, confirmDialog } from './ui.js';
 
 const SAVE_DELAY = 400;            // ms after the last change before writing to IndexedDB
 const SNAPSHOT_EVERY = 5 * 60000;  // at most one automatic history snapshot per 5 minutes
@@ -220,6 +221,7 @@ class App {
     this.view.ensureBuilt(); this.view.frameView('iso');
     await this.saveNow();
     if (this.store) await this.store.addSnapshot(record.id, this.model.saved, 'Opened').catch(() => {});
+    toast(`Opened "${this.model.data.settings.name}"`, { ms: 2200 });
   }
 
   async createProject(data, name) {
@@ -269,7 +271,7 @@ class App {
       row(p.name, 'Last changed ' + when(p.updatedAt), current ? 'current' : '',
         ...(current ? [] : [['Open', async () => { await this.openProject(await this.store.get(p.id)); $('#dlg').close(); }]]),
         ['Delete', async () => {
-          if (!confirm(`Delete "${p.name}" and its version history? This cannot be undone.`)) return;
+          if (!(await confirmDialog(`Delete "${p.name}"?`, 'The project and its version history will be removed from this device and your account.'))) return this.showProjects();
           await this.store.remove(p.id);
           this.sync?.remove(p.id);
           if (current) {
@@ -319,7 +321,7 @@ class App {
 
   async action(kind) {
     try {
-      if (kind === 'new') { await this.createProject(emptyProject(), 'Untitled house'); this.setTool('wall'); }
+      if (kind === 'new') await this.createProject(emptyProject(), 'Untitled house');
       else if (kind === 'sample') await this.createProject(sampleProject(), 'Sample house');
       else if (kind === 'duplicate') await this.createProject(this.model.data, this.model.data.settings.name + ' copy');
       else if (kind === 'projects') await this.showProjects();
@@ -343,7 +345,6 @@ class App {
     document.querySelectorAll('.tools button').forEach((b) => b.classList.toggle('active', b.dataset.tool === tool));
     document.querySelectorAll('#library button').forEach((b) => b.classList.toggle('active', tool === 'place' && b.dataset.type === placeType));
     $('#hint').textContent = this.hint();
-    $('#hint').classList.remove('flash');
     this.toolStateChanged();
     this.renderProps(true);
     this.plan.draw();
@@ -365,6 +366,97 @@ class App {
     const b = $('#btn-done');
     b.hidden = this.tool === 'select';
     b.textContent = this.tool === 'wall' && this.plan.wallStart ? 'Finish wall' : 'Done';
+    // The active tool's instructions sit on the canvas, where the eyes already are.
+    const pill = $('#hint-pill');
+    pill.hidden = this.tool === 'select';
+    if (!pill.hidden) {
+      const name = this.tool === 'place' ? CATALOG[this.placeType]?.name : { wall: 'Wall', door: 'Door', window: 'Window', dim: 'Measure', note: 'Text', section: 'Section' }[this.tool];
+      pill.textContent = '';
+      pill.append(Object.assign(document.createElement('b'), { textContent: name }), this.hint());
+    }
+  }
+
+  /** Called after every plan redraw: keeps the on-canvas controls in step with the view. */
+  planDrawn() {
+    const plan = this.plan;
+    $('#zoom-level').textContent = Math.round((plan.scale / 55) * 100) + '%';
+    const nice = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50].find((m) => m * plan.scale >= 56) ?? 50;
+    $('#scalebar i').style.width = nice * plan.scale + 'px';
+    $('#scalebar span').textContent = nice < 1 ? nice * 100 + ' cm' : nice + ' m';
+    const d = this.model.data;
+    const empty = !d.walls.length && !d.items.length && this.tool === 'select' && !this.plan.drag;
+    $('#empty').hidden = !empty;
+    $('#empty-3d').hidden = !!(d.walls.length || d.items.length) || this.drawingKey !== '3d';
+    this.placeSelBar();
+  }
+
+  /** Floating actions above the selected object. */
+  placeSelBar() {
+    const bar = $('#sel-bar');
+    const s = this.tool === 'select' && !this.plan.drag ? this.selected() : null;
+    if (!s) { bar.hidden = true; return; }
+    const o = s.obj, plan = this.plan;
+    let p, up = 0.5;
+    if (s.kind === 'item') { p = o; up = Math.hypot(o.w, o.d) / 2; }
+    else if (s.kind === 'wall') p = { x: (o.a.x + o.b.x) / 2, y: (o.a.y + o.b.y) / 2 };
+    else if (s.kind === 'opening') { const w = this.model.wall(o.wall); p = w ? { x: w.a.x + (w.b.x - w.a.x) * o.t, y: w.a.y + (w.b.y - w.a.y) * o.t } : null; up = o.width / 2 + 0.2; }
+    else if (s.kind === 'note') p = o;
+    else p = { x: (o.a.x + o.b.x) / 2, y: (o.a.y + o.b.y) / 2 };
+    if (!p) { bar.hidden = true; return; }
+    const sc = plan.toScreen(p), w = plan.canvas.clientWidth;
+    bar.hidden = false;
+    bar.querySelector('[data-act="rotate"]').hidden = s.kind !== 'item';
+    bar.querySelector('[data-act="flip"]').hidden = !(s.kind === 'opening' && o.type === 'door');
+    bar.querySelector('[data-act="duplicate"]').hidden = s.kind !== 'item' && s.kind !== 'opening';
+    bar.style.left = clamp(sc.x, 90, Math.max(90, w - 90)) + 'px';
+    bar.style.top = Math.max(64, sc.y - up * plan.scale - 14) + 'px';
+  }
+
+  selAction(act) {
+    const s = this.selected();
+    if (!s) return;
+    if (act === 'rotate') this.rotateSelection(90);
+    else if (act === 'duplicate') this.duplicateSelection();
+    else if (act === 'flip') { s.obj.flip = !s.obj.flip; this.model.commit(); }
+    else if (act === 'delete') this.deleteSelection();
+  }
+
+  /** Right-click (or long-press) menu on the plan. */
+  planMenu(e) {
+    const plan = this.plan, r = plan.canvas.getBoundingClientRect();
+    if (this.tool !== 'select') return;
+    const hit = plan.hitTest(plan.toWorld(e.clientX - r.left, e.clientY - r.top));
+    this.select(hit ?? null);
+    const s = this.selected();
+    const items = [];
+    if (s) {
+      if (s.kind === 'item') items.push(['Rotate 90°', () => this.selAction('rotate'), '', 'R']);
+      if (s.kind === 'opening' && s.obj.type === 'door') items.push(['Flip swing', () => this.selAction('flip')]);
+      if (s.kind === 'item' || s.kind === 'opening') items.push(['Duplicate', () => this.selAction('duplicate'), '', 'Ctrl D']);
+      if (s.kind === 'section') items.push(['Show section drawing', () => this.openDrawing('sec:' + s.obj.id)]);
+      items.push(['Properties', () => document.body.classList.remove('hide-props')], null, ['Delete', () => this.selAction('delete'), 'danger', 'Del']);
+    } else {
+      items.push(['Draw walls', () => this.setTool('wall'), '', 'W'], ['Fit plan to window', () => { plan.fit(); plan.draw(); }, '', 'F'], null,
+        ['Undo', () => this.undo(), '', 'Ctrl Z'], ['Redo', () => this.redo(), '', 'Ctrl Y']);
+    }
+    contextMenu(e.clientX, e.clientY, items);
+  }
+
+  undo() { if (this.model.undoStack.length) { this.model.undo(); toast('Undone', { ms: 1400 }); } }
+  redo() { if (this.model.redoStack.length) { this.model.redo(); toast('Redone', { ms: 1400 }); } }
+
+  showShortcuts() {
+    this.showDialog('Keyboard shortcuts', 'On a tablet, every action here also has a button on screen.');
+    const grid = Object.assign(document.createElement('div'), { className: 'keys' });
+    const rows = [['Select and move', 'V'], ['Draw walls', 'W'], ['Door', 'D'], ['Window', 'N'], ['Measure', 'M'], ['Text note', 'T'], ['Section line', 'S'],
+      ['Rotate selected object', 'R'], ['Rotate by 15°', 'Shift R'], ['Duplicate', 'Ctrl D'], ['Delete', 'Del'], ['Undo', 'Ctrl Z'], ['Redo', 'Ctrl Y'],
+      ['Fit plan to window', 'F'], ['Pan', 'Space drag'], ['Lock walls to 45°', 'Shift'], ['Place without snapping', 'Alt'], ['Finish / cancel', 'Esc']];
+    for (const [label, keys] of rows) {
+      const k = document.createElement('span');
+      for (const part of keys.split(' ')) k.append(Object.assign(document.createElement('kbd'), { textContent: part }));
+      grid.append(Object.assign(document.createElement('span'), { textContent: label }), k);
+    }
+    $('#dlg-list').append(grid);
   }
 
   finishTool() {
@@ -375,15 +467,11 @@ class App {
 
   togglePanel(cls) {
     document.body.classList.toggle(cls);
+    // The drawing area changed size: keep the plan centred in it.
+    requestAnimationFrame(() => { this.plan.fit(); this.plan.draw(); });
   }
 
-  flash(msg, ms = 2500) {
-    const el = $('#hint');
-    el.textContent = msg;
-    el.classList.add('flash');
-    clearTimeout(this.flashTimer);
-    this.flashTimer = setTimeout(() => { el.textContent = this.hint(); el.classList.remove('flash'); }, ms);
-  }
+  flash(msg, ms = 3200, opts = {}) { toast(msg, { ms, ...opts }); }
 
   setStatusCoords(p) {
     $('#coords').textContent = p ? `x ${p.x.toFixed(2)} m   y ${p.y.toFixed(2)} m` : '';
@@ -410,6 +498,8 @@ class App {
     this.selection = null;
     this.model.commit();
     this.renderProps(true);
+    const what = s.kind === 'item' ? CATALOG[s.obj.type].name : s.kind === 'opening' ? s.obj.type : { dim: 'dimension', note: 'text note' }[s.kind] ?? s.kind;
+    toast(`Deleted ${what}`, { action: ['Undo', () => this.model.undo()] });
   }
 
   duplicateSelection() {
@@ -478,6 +568,7 @@ class App {
         b.classList.toggle('active', this.tool === 'place' && this.placeType === type);
         const pic = document.createElement('div');
         pic.className = 'pic';
+        if (def.basic || (!def.model && cat !== 'Structure' && cat !== 'Kitchen' && cat !== 'Bathroom')) pic.append(Object.assign(document.createElement('span'), { className: 'badge', textContent: 'Basic' }));
         if (def.model) {
           const img = document.createElement('img');
           img.loading = 'lazy';
@@ -791,6 +882,7 @@ class App {
         const doc = drawingsPdf(jsPDF, sheets, { name: data.settings.name, image: usable ? shot.url : null, imageAspect: shot.aspect });
         doc.save(base + '-drawings.pdf');
       }
+      toast('Downloaded — check your downloads folder', { ms: 2600 });
     } catch (err) {
       console.error(err);
       this.flash('Export failed: ' + err.message);
@@ -804,10 +896,27 @@ class App {
     $('#btn-fit-plan').addEventListener('click', () => { this.plan.fit(); this.plan.draw(); });
     $('#btn-fit-right').addEventListener('click', () => (this.drawingKey === '3d' ? this.view.zoomExtents() : this.drawing.fit()));
     document.querySelectorAll('#view-modes button').forEach((b) => b.addEventListener('click', () => this.setMode(b.dataset.mode)));
-    document.querySelectorAll('#pane-3d .overlay button[data-view]').forEach((b) => b.addEventListener('click', () => this.view.frameView(b.dataset.view)));
+    const presets = [...document.querySelectorAll('#view-presets button')];
+    const markPreset = (kind) => presets.forEach((b) => b.classList.toggle('active', b.dataset.view === kind));
+    presets.forEach((b) => b.addEventListener('click', () => { this.view.frameView(b.dataset.view); markPreset(b.dataset.view); }));
+    this.view.controls.addEventListener('start', () => markPreset(null)); // orbiting leaves the preset
 
-    $('#btn-undo').addEventListener('click', () => this.model.undo());
-    $('#btn-redo').addEventListener('click', () => this.model.redo());
+    $('#btn-undo').addEventListener('click', () => this.undo());
+    $('#btn-redo').addEventListener('click', () => this.redo());
+    $('#btn-help').addEventListener('click', () => this.showShortcuts());
+    $('#empty-draw').addEventListener('click', () => this.setTool('wall'));
+    $('#empty-sample').addEventListener('click', () => this.action('sample'));
+    $('#sel-bar').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) this.selAction(b.dataset.act); });
+    $('#plan').addEventListener('contextmenu', (e) => this.planMenu(e));
+    const zoom = (k) => { const c = this.plan.canvas; this.plan.zoomBy(k, c.clientWidth / 2, c.clientHeight / 2); };
+    $('#zoom-in').addEventListener('click', () => zoom(1.25));
+    $('#zoom-out').addEventListener('click', () => zoom(0.8));
+    $('#zoom-level').addEventListener('click', () => zoom(55 / this.plan.scale));
+    const name = $('#proj-name');
+    const showName = () => { if (document.activeElement !== name) name.value = this.model.data.settings.name; };
+    this.model.on(showName); showName();
+    name.addEventListener('change', () => { this.model.data.settings.name = name.value.trim() || 'Untitled'; this.model.commit(); name.blur(); });
+    initTooltips();
     $('#btn-done').addEventListener('click', () => this.finishTool());
     $('#btn-toggle-side').addEventListener('click', () => this.togglePanel('hide-side'));
     $('#btn-toggle-props').addEventListener('click', () => this.togglePanel('hide-props'));
@@ -836,11 +945,15 @@ class App {
         await this.createProject(data, data.settings?.name || file.name.replace(/\.json$/i, ''));
       } catch { this.flash('That file is not a BrowserCAD project'); }
     });
-    $('#chk-dims').checked = this.plan.showDims = localStorage.getItem('browsercad.wallLengths') === '1';
-    $('#chk-dims').addEventListener('change', (e) => {
-      this.plan.showDims = e.target.checked;
-      try { localStorage.setItem('browsercad.wallLengths', e.target.checked ? '1' : '0'); } catch { /* optional */ }
+    const dims = $('#btn-dims');
+    this.plan.showDims = localStorage.getItem('browsercad.wallLengths') === '1';
+    dims.setAttribute('aria-pressed', this.plan.showDims);
+    dims.addEventListener('click', () => {
+      this.plan.showDims = !this.plan.showDims;
+      dims.setAttribute('aria-pressed', this.plan.showDims);
+      try { localStorage.setItem('browsercad.wallLengths', this.plan.showDims ? '1' : '0'); } catch { /* optional */ }
       this.plan.draw();
+      toast(this.plan.showDims ? 'Wall lengths shown' : 'Wall lengths hidden', { ms: 1400 });
     });
 
     const menus = [...document.querySelectorAll('.menu')];
@@ -850,16 +963,19 @@ class App {
       m.querySelector('.menu-toggle').addEventListener('click', (e) => { e.stopPropagation(); closeMenus(m); items.hidden = !items.hidden; });
       items.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => (b.dataset.action ? this.action(b.dataset.action) : this.export(b.dataset.export))));
     }
-    document.addEventListener('click', () => closeMenus());
+    document.addEventListener('click', () => { closeMenus(); closeContextMenu(); });
+    this.closeMenus = () => { closeMenus(); closeContextMenu(); };
+    addEventListener('blur', () => closeContextMenu());
 
     window.addEventListener('keydown', (e) => {
-      if ($('#dlg').open) return;
+      if (e.key === 'Escape') this.closeMenus();
+      if ($('#dlg').open || $('#confirm').open) return;
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') { if (e.key === 'Escape' || e.key === 'Enter') e.target.blur(); return; }
       const mod = e.ctrlKey || e.metaKey;
       const k = e.key.toLowerCase();
       if (e.key === ' ') { this.plan.spaceDown = true; e.preventDefault(); }
-      else if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? this.model.redo() : this.model.undo(); }
-      else if (mod && k === 'y') { e.preventDefault(); this.model.redo(); }
+      else if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? this.redo() : this.undo(); }
+      else if (mod && k === 'y') { e.preventDefault(); this.redo(); }
       else if (mod && k === 'd') { e.preventDefault(); this.duplicateSelection(); }
       else if (mod) return;
       else if (e.key === 'Escape') {
@@ -877,6 +993,7 @@ class App {
       else if (k === 't') this.setTool('note');
       else if (k === 's') this.setTool('section');
       else if (k === 'f') { this.plan.fit(); this.plan.draw(); }
+      else if (e.key === '?') this.showShortcuts();
     });
     window.addEventListener('keyup', (e) => { if (e.key === ' ') this.plan.spaceDown = false; });
   }

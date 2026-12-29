@@ -650,7 +650,7 @@
  },
  "GothicBed_01": {
   "name": "Four-poster bed",
-  "cat": "Beds",
+  "cat": "Bedroom",
   "w": 1.49,
   "d": 2.04,
   "h": 1.53,
@@ -662,7 +662,7 @@
  },
  "old_bed_frame": {
   "name": "Metal bed frame",
-  "cat": "Beds",
+  "cat": "Bedroom",
   "w": 0.91,
   "d": 2.0,
   "h": 1.2,
@@ -876,5 +876,8255 @@
   ],
   "src": "https://polyhaven.com/a/ornate_mirror_01",
   "z": 1.2
+ },
+ "s_cc0_armchair": {
+  "name": "Armchair",
+  "cat": "Sofas & armchairs",
+  "w": 0.59,
+  "d": 0.63,
+  "h": 1.05,
+  "bytes": 39488,
+  "by": [
+   "Absfrm"
+  ],
+  "lic": "CC0",
+  "file": "cc0_armchair"
+ },
+ "s_cc0_bed1": {
+  "name": "Bed",
+  "cat": "Bedroom",
+  "w": 1.41,
+  "d": 2.08,
+  "h": 0.95,
+  "bytes": 40900,
+  "by": [
+   "Blend Swap"
+  ],
+  "lic": "CC0",
+  "file": "cc0_bed1"
+ },
+ "s_cc0_bed2": {
+  "name": "Bed",
+  "cat": "Bedroom",
+  "w": 1.45,
+  "d": 2.14,
+  "h": 1.08,
+  "bytes": 40968,
+  "by": [
+   "Blend Swap"
+  ],
+  "lic": "CC0",
+  "file": "cc0_bed2"
+ },
+ "s_cc0_bedsideTable2": {
+  "name": "Bedside table",
+  "cat": "Tables & desks",
+  "w": 0.49,
+  "d": 0.48,
+  "h": 0.45,
+  "bytes": 7592,
+  "by": [
+   "Nhumrod"
+  ],
+  "lic": "CC0",
+  "file": "cc0_bedsideTable2"
+ },
+ "s_cc0_bedWithTexture": {
+  "name": "Bed",
+  "cat": "Bedroom",
+  "w": 1.98,
+  "d": 2.26,
+  "h": 0.77,
+  "bytes": 57180,
+  "by": [
+   "Nhumrod"
+  ],
+  "lic": "CC0",
+  "file": "cc0_bedWithTexture"
+ },
+ "s_cc0_bookcase": {
+  "name": "Bookcase",
+  "cat": "Storage & shelving",
+  "w": 0.92,
+  "d": 0.36,
+  "h": 1.47,
+  "bytes": 17896,
+  "by": [
+   "Michtek"
+  ],
+  "lic": "CC0",
+  "file": "cc0_bookcase"
+ },
+ "s_cc0_butter": {
+  "name": "Butter",
+  "cat": "Kitchen",
+  "w": 0.16,
+  "d": 0.07,
+  "h": 0.03,
+  "bytes": 27216,
+  "by": [
+   "BMF"
+  ],
+  "lic": "CC0",
+  "file": "cc0_butter"
+ },
+ "s_cc0_caballito": {
+  "name": "Rocking horse",
+  "cat": "Bedroom",
+  "w": 0.68,
+  "d": 0.29,
+  "h": 0.5,
+  "bytes": 38332,
+  "by": [
+   "Sangio"
+  ],
+  "lic": "CC0",
+  "file": "cc0_caballito"
+ },
+ "s_cc0_caffe_final": {
+  "name": "Coffee cup",
+  "cat": "Kitchen",
+  "w": 0.1,
+  "d": 0.1,
+  "h": 0.04,
+  "bytes": 27484,
+  "by": [
+   "Reduno"
+  ],
+  "lic": "CC0",
+  "file": "cc0_caffe_final"
+ },
+ "s_cc0_cartoon_biplane": {
+  "name": "Biplane",
+  "cat": "Bedroom",
+  "w": 0.14,
+  "d": 0.12,
+  "h": 0.06,
+  "bytes": 42812,
+  "by": [
+   "Robo3dguy"
+  ],
+  "lic": "CC0",
+  "file": "cc0_cartoon_biplane"
+ },
+ "s_cc0_cissors_swap": {
+  "name": "Scissors",
+  "cat": "Office",
+  "w": 0.14,
+  "d": 0.07,
+  "h": 0.01,
+  "bytes": 14012,
+  "by": [
+   "Celticluis"
+  ],
+  "lic": "CC0",
+  "file": "cc0_cissors_swap"
+ },
+ "s_cc0_comb": {
+  "name": "Comb",
+  "cat": "Bathroom",
+  "w": 0.12,
+  "d": 0.04,
+  "h": 0.01,
+  "bytes": 20156,
+  "by": [
+   "JonFreer"
+  ],
+  "lic": "CC0",
+  "file": "cc0_comb"
+ },
+ "s_cc0_cosmeticsPot": {
+  "name": "Cosmetics pot",
+  "cat": "Bathroom",
+  "w": 0.08,
+  "d": 0.08,
+  "h": 0.07,
+  "bytes": 21792,
+  "by": [
+   "Bocko"
+  ],
+  "lic": "CC0",
+  "file": "cc0_cosmeticsPot"
+ },
+ "s_cc0_deer": {
+  "name": "Deer",
+  "cat": "Living room",
+  "w": 0.05,
+  "d": 0.1,
+  "h": 0.2,
+  "bytes": 23308,
+  "by": [
+   "Sizzler"
+  ],
+  "lic": "CC0",
+  "file": "cc0_deer"
+ },
+ "s_cc0_desklamp": {
+  "name": "Desk lamp",
+  "cat": "Lighting",
+  "w": 0.24,
+  "d": 0.24,
+  "h": 0.4,
+  "bytes": 14356,
+  "by": [
+   "ColdShiverGames"
+  ],
+  "lic": "CC0",
+  "file": "cc0_desklamp"
+ },
+ "s_cc0_doubleOven": {
+  "name": "Double oven",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.52,
+  "h": 1.09,
+  "bytes": 42648,
+  "by": [
+   "Martanda"
+  ],
+  "lic": "CC0",
+  "file": "cc0_doubleOven"
+ },
+ "s_cc0_flowerBox": {
+  "name": "Flower box",
+  "cat": "Outdoor",
+  "w": 0.55,
+  "d": 0.17,
+  "h": 0.19,
+  "bytes": 48996,
+  "by": [
+   "MattMump"
+  ],
+  "lic": "CC0",
+  "file": "cc0_flowerBox"
+ },
+ "s_cc0_housePuzzle": {
+  "name": "Puzzle",
+  "cat": "Bedroom",
+  "w": 0.15,
+  "d": 0.16,
+  "h": 0.01,
+  "bytes": 34172,
+  "by": [
+   "Snu"
+  ],
+  "lic": "CC0",
+  "file": "cc0_housePuzzle"
+ },
+ "s_cc0_kitchenaid": {
+  "name": "Mixer",
+  "cat": "Kitchen",
+  "w": 0.21,
+  "d": 0.36,
+  "h": 0.35,
+  "bytes": 47732,
+  "by": [
+   "Swno"
+  ],
+  "lic": "CC0",
+  "file": "cc0_kitchenaid"
+ },
+ "s_cc0_knifeStandSwap": {
+  "name": "Knife stand",
+  "cat": "Kitchen",
+  "w": 0.39,
+  "d": 0.04,
+  "h": 0.36,
+  "bytes": 36808,
+  "by": [
+   "PrinterKiller"
+  ],
+  "lic": "CC0",
+  "file": "cc0_knifeStandSwap"
+ },
+ "s_cc0_L_shaped_sofa": {
+  "name": "Corner sofa",
+  "cat": "Sofas & armchairs",
+  "w": 2.34,
+  "d": 1.44,
+  "h": 0.8,
+  "bytes": 37092,
+  "by": [
+   "Nhumrod"
+  ],
+  "lic": "CC0",
+  "file": "cc0_L_shaped_sofa"
+ },
+ "s_cc0_led_tv": {
+  "name": "TV",
+  "cat": "Living room",
+  "w": 0.78,
+  "d": 0.14,
+  "h": 0.51,
+  "bytes": 37096,
+  "by": [
+   "Nhumrod"
+  ],
+  "lic": "CC0",
+  "file": "cc0_led_tv"
+ },
+ "s_cc0_mamadeira": {
+  "name": "Baby bottle",
+  "cat": "Kitchen",
+  "w": 0.05,
+  "d": 0.05,
+  "h": 0.15,
+  "bytes": 12348,
+  "by": [
+   "Valdps"
+  ],
+  "lic": "CC0",
+  "file": "cc0_mamadeira"
+ },
+ "s_cc0_mano_cooktop": {
+  "name": "Cooktop",
+  "cat": "Kitchen",
+  "w": 0.58,
+  "d": 0.5,
+  "h": 0.04,
+  "bytes": 100836,
+  "by": [
+   "Mano"
+  ],
+  "lic": "CC0",
+  "file": "cc0_mano_cooktop"
+ },
+ "s_cc0_mofx_mailbox": {
+  "name": "Mailbox",
+  "cat": "Outdoor",
+  "w": 0.16,
+  "d": 0.47,
+  "h": 0.82,
+  "bytes": 21696,
+  "by": [
+   "Mofx"
+  ],
+  "lic": "CC0",
+  "file": "cc0_mofx_mailbox"
+ },
+ "s_cc0_oakChair": {
+  "name": "Oak chair",
+  "cat": "Chairs & stools",
+  "w": 0.49,
+  "d": 0.61,
+  "h": 1.18,
+  "bytes": 103676,
+  "by": [
+   "Doug C"
+  ],
+  "lic": "CC0",
+  "file": "cc0_oakChair"
+ },
+ "s_cc0_oakTable": {
+  "name": "Oak table",
+  "cat": "Tables & desks",
+  "w": 1.24,
+  "d": 1.24,
+  "h": 0.74,
+  "bytes": 51724,
+  "by": [
+   "Doug C"
+  ],
+  "lic": "CC0",
+  "file": "cc0_oakTable"
+ },
+ "s_cc0_oven": {
+  "name": "Oven",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.52,
+  "h": 0.58,
+  "bytes": 42416,
+  "by": [
+   "Martanda"
+  ],
+  "lic": "CC0",
+  "file": "cc0_oven"
+ },
+ "s_cc0_pallet": {
+  "name": "Pallet",
+  "cat": "Miscellaneous",
+  "w": 1.2,
+  "d": 1.2,
+  "h": 0.12,
+  "bytes": 5128,
+  "by": [
+   "Shivraj"
+  ],
+  "lic": "CC0",
+  "file": "cc0_pallet"
+ },
+ "s_cc0_pianoAQueue": {
+  "name": "Grand piano",
+  "cat": "Living room",
+  "w": 1.32,
+  "d": 1.7,
+  "h": 1.78,
+  "bytes": 18572,
+  "by": [
+   "Dante"
+  ],
+  "lic": "CC0",
+  "file": "cc0_pianoAQueue"
+ },
+ "s_cc0_plasticChair": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.44,
+  "d": 0.58,
+  "h": 0.82,
+  "bytes": 36836,
+  "by": [
+   "exL"
+  ],
+  "lic": "CC0",
+  "file": "cc0_plasticChair"
+ },
+ "s_cc0_plasticCup": {
+  "name": "Plastic cup",
+  "cat": "Kitchen",
+  "w": 0.08,
+  "d": 0.08,
+  "h": 0.1,
+  "bytes": 35988,
+  "by": [
+   "Chemsciguy"
+  ],
+  "lic": "CC0",
+  "file": "cc0_plasticCup"
+ },
+ "s_cc0_poolTable": {
+  "name": "Pool table",
+  "cat": "Miscellaneous",
+  "w": 2.56,
+  "d": 1.39,
+  "h": 0.82,
+  "bytes": 112756,
+  "by": [
+   "Jeffie"
+  ],
+  "lic": "CC0",
+  "file": "cc0_poolTable"
+ },
+ "s_cc0_radiator1": {
+  "name": "Radiator",
+  "cat": "Miscellaneous",
+  "w": 2.16,
+  "d": 0.14,
+  "h": 0.83,
+  "bytes": 15684,
+  "by": [
+   "Knyghtfall13x"
+  ],
+  "lic": "CC0",
+  "file": "cc0_radiator1",
+  "z": 0.1
+ },
+ "s_cc0_radiator2": {
+  "name": "Radiator",
+  "cat": "Miscellaneous",
+  "w": 1.33,
+  "d": 0.41,
+  "h": 0.46,
+  "bytes": 23104,
+  "by": [
+   "Redsymbzone"
+  ],
+  "lic": "CC0",
+  "file": "cc0_radiator2"
+ },
+ "s_cc0_radiator": {
+  "name": "Radiator",
+  "cat": "Miscellaneous",
+  "w": 1.4,
+  "d": 0.25,
+  "h": 0.73,
+  "bytes": 35732,
+  "by": [
+   "Redsymbzone"
+  ],
+  "lic": "CC0",
+  "file": "cc0_radiator"
+ },
+ "s_cc0_relaxChair": {
+  "name": "Relax chair",
+  "cat": "Outdoor",
+  "w": 0.66,
+  "d": 1.9,
+  "h": 0.85,
+  "bytes": 39120,
+  "by": [
+   "Semhustej"
+  ],
+  "lic": "CC0",
+  "file": "cc0_relaxChair"
+ },
+ "s_cc0_ruler": {
+  "name": "Ruler",
+  "cat": "Office",
+  "w": 0.31,
+  "d": 0.03,
+  "h": 0.01,
+  "bytes": 41176,
+  "by": [
+   "Doujon"
+  ],
+  "lic": "CC0",
+  "file": "cc0_ruler"
+ },
+ "s_cc0_shelves": {
+  "name": "Shelves",
+  "cat": "Storage & shelving",
+  "w": 0.79,
+  "d": 0.39,
+  "h": 0.79,
+  "bytes": 10844,
+  "by": [
+   "jclevet.net"
+  ],
+  "lic": "CC0",
+  "file": "cc0_shelves"
+ },
+ "s_cc0_shower": {
+  "name": "Shower head and faucet",
+  "cat": "Bathroom",
+  "w": 0.21,
+  "d": 0.54,
+  "h": 1.14,
+  "bytes": 12656,
+  "by": [
+   "Wfg5001"
+  ],
+  "lic": "CC0",
+  "file": "cc0_shower",
+  "z": 1.15
+ },
+ "s_cc0_showerDoor": {
+  "name": "Shower door",
+  "cat": "Bathroom",
+  "w": 0.91,
+  "d": 0.23,
+  "h": 2.3,
+  "bytes": 9380,
+  "by": [
+   "Wfg5001"
+  ],
+  "lic": "CC0",
+  "file": "cc0_showerDoor"
+ },
+ "s_cc0_silla2": {
+  "name": "Stool",
+  "cat": "Chairs & stools",
+  "w": 0.33,
+  "d": 0.31,
+  "h": 0.79,
+  "bytes": 21832,
+  "by": [
+   "Starkblend"
+  ],
+  "lic": "CC0",
+  "file": "cc0_silla2"
+ },
+ "s_cc0_speaker2": {
+  "name": "Speaker",
+  "cat": "Miscellaneous",
+  "w": 0.22,
+  "d": 0.25,
+  "h": 0.35,
+  "bytes": 59588,
+  "by": [
+   "Nhumrod"
+  ],
+  "lic": "CC0",
+  "file": "cc0_speaker2"
+ },
+ "s_cc0_speaker3": {
+  "name": "Speaker",
+  "cat": "Miscellaneous",
+  "w": 0.22,
+  "d": 0.25,
+  "h": 0.55,
+  "bytes": 58592,
+  "by": [
+   "Nhumrod"
+  ],
+  "lic": "CC0",
+  "file": "cc0_speaker3"
+ },
+ "s_cc0_stool": {
+  "name": "Stool",
+  "cat": "Chairs & stools",
+  "w": 0.53,
+  "d": 0.52,
+  "h": 0.98,
+  "bytes": 23268,
+  "by": [
+   "Redsymbzone"
+  ],
+  "lic": "CC0",
+  "file": "cc0_stool"
+ },
+ "s_cc0_table_football": {
+  "name": "Football table",
+  "cat": "Miscellaneous",
+  "w": 1.5,
+  "d": 1.25,
+  "h": 1.01,
+  "bytes": 48692,
+  "by": [
+   "Jeff2207"
+  ],
+  "lic": "CC0",
+  "file": "cc0_table_football"
+ },
+ "s_cc0_tableFan": {
+  "name": "Table fan",
+  "cat": "Miscellaneous",
+  "w": 0.27,
+  "d": 0.22,
+  "h": 0.4,
+  "bytes": 44092,
+  "by": [
+   "Shivraj"
+  ],
+  "lic": "CC0",
+  "file": "cc0_tableFan"
+ },
+ "s_cc0_tableWithTablecloth": {
+  "name": "Table with tablecloth",
+  "cat": "Tables & desks",
+  "w": 0.8,
+  "d": 0.81,
+  "h": 0.75,
+  "bytes": 51876,
+  "by": [
+   "Sizzler"
+  ],
+  "lic": "CC0",
+  "file": "cc0_tableWithTablecloth"
+ },
+ "s_cc0_technicalTable1": {
+  "name": "Technical table",
+  "cat": "Tables & desks",
+  "w": 2.15,
+  "d": 1.19,
+  "h": 0.95,
+  "bytes": 11108,
+  "by": [
+   "Redsymbzone"
+  ],
+  "lic": "CC0",
+  "file": "cc0_technicalTable1"
+ },
+ "s_cc0_technicalTable2": {
+  "name": "Technical table",
+  "cat": "Tables & desks",
+  "w": 1.37,
+  "d": 1.71,
+  "h": 1.01,
+  "bytes": 14892,
+  "by": [
+   "Redsymbzone"
+  ],
+  "lic": "CC0",
+  "file": "cc0_technicalTable2"
+ },
+ "s_cc0_teddyBear": {
+  "name": "Teddy bear",
+  "cat": "Bedroom",
+  "w": 0.33,
+  "d": 0.22,
+  "h": 0.32,
+  "bytes": 75328,
+  "by": [
+   "Manitislate"
+  ],
+  "lic": "CC0",
+  "file": "cc0_teddyBear"
+ },
+ "s_cc0_televisionCabinet": {
+  "name": "Television cabinet",
+  "cat": "Storage & shelving",
+  "w": 1.35,
+  "d": 0.69,
+  "h": 1.6,
+  "bytes": 46112,
+  "by": [
+   "Niebieski"
+  ],
+  "lic": "CC0",
+  "file": "cc0_televisionCabinet"
+ },
+ "s_cc0_tetrapak": {
+  "name": "Milk",
+  "cat": "Kitchen",
+  "w": 0.1,
+  "d": 0.1,
+  "h": 0.27,
+  "bytes": 25892,
+  "by": [
+   "Tastykle3d & Emmanuel Puybaret"
+  ],
+  "lic": "CC0",
+  "file": "cc0_tetrapak"
+ },
+ "s_cc0_textMarker": {
+  "name": "Text marker",
+  "cat": "Office",
+  "w": 0.03,
+  "d": 0.1,
+  "h": 0.02,
+  "bytes": 7808,
+  "by": [
+   "Mothome"
+  ],
+  "lic": "CC0",
+  "file": "cc0_textMarker"
+ },
+ "s_cc0_toiletBrush": {
+  "name": "Toilet brush",
+  "cat": "Bathroom",
+  "w": 0.1,
+  "d": 0.13,
+  "h": 0.39,
+  "bytes": 33184,
+  "by": [
+   "Nhumrod"
+  ],
+  "lic": "CC0",
+  "file": "cc0_toiletBrush",
+  "z": 0.2
+ },
+ "s_cc0_toiletPaperDispenser": {
+  "name": "Toilet paper dispenser",
+  "cat": "Bathroom",
+  "w": 0.16,
+  "d": 0.1,
+  "h": 0.18,
+  "bytes": 37364,
+  "by": [
+   "Nhumrod"
+  ],
+  "lic": "CC0",
+  "file": "cc0_toiletPaperDispenser",
+  "z": 0.6
+ },
+ "s_cc0_toiletsUnit": {
+  "name": "Toilet unit",
+  "cat": "Bathroom",
+  "w": 0.35,
+  "d": 0.69,
+  "h": 0.77,
+  "bytes": 39368,
+  "by": [
+   "Nhumrod"
+  ],
+  "lic": "CC0",
+  "file": "cc0_toiletsUnit"
+ },
+ "s_cc0_towel2": {
+  "name": "Towel",
+  "cat": "Bathroom",
+  "w": 0.22,
+  "d": 0.14,
+  "h": 0.67,
+  "bytes": 21036,
+  "by": [
+   "Wfg5001"
+  ],
+  "lic": "CC0",
+  "file": "cc0_towel2",
+  "z": 0.22
+ },
+ "s_cc0_towel3": {
+  "name": "Towel rack",
+  "cat": "Bathroom",
+  "w": 0.6,
+  "d": 0.08,
+  "h": 0.48,
+  "bytes": 13852,
+  "by": [
+   "Wfg5001"
+  ],
+  "lic": "CC0",
+  "file": "cc0_towel3",
+  "z": 0.4
+ },
+ "s_cc0_umbrella": {
+  "name": "Umbrella",
+  "cat": "Outdoor",
+  "w": 2.23,
+  "d": 2.23,
+  "h": 2.0,
+  "bytes": 40348,
+  "by": [
+   "BigMouse"
+  ],
+  "lic": "CC0",
+  "file": "cc0_umbrella"
+ },
+ "s_cc0_verticalShelves": {
+  "name": "Vertical shelves",
+  "cat": "Storage & shelving",
+  "w": 0.44,
+  "d": 0.39,
+  "h": 1.85,
+  "bytes": 9628,
+  "by": [
+   "jclevet.net"
+  ],
+  "lic": "CC0",
+  "file": "cc0_verticalShelves"
+ },
+ "s_cc0_washbasin": {
+  "name": "Washbasin",
+  "cat": "Bathroom",
+  "w": 0.56,
+  "d": 0.46,
+  "h": 0.93,
+  "bytes": 38104,
+  "by": [
+   "Nhumrod"
+  ],
+  "lic": "CC0",
+  "file": "cc0_washbasin"
+ },
+ "s_cc0_whiteBoard": {
+  "name": "White board",
+  "cat": "Office",
+  "w": 1.25,
+  "d": 0.55,
+  "h": 1.29,
+  "bytes": 10628,
+  "by": [
+   "Redsymbzone"
+  ],
+  "lic": "CC0",
+  "file": "cc0_whiteBoard"
+ },
+ "s_cc0_yogurtBottle": {
+  "name": "Yogurt bottle",
+  "cat": "Kitchen",
+  "w": 0.07,
+  "d": 0.07,
+  "h": 0.21,
+  "bytes": 37592,
+  "by": [
+   "Tastykle3d"
+  ],
+  "lic": "CC0",
+  "file": "cc0_yogurtBottle"
+ },
+ "s_cc0_deckChair": {
+  "name": "Deck chair",
+  "cat": "Outdoor",
+  "w": 0.71,
+  "d": 1.25,
+  "h": 0.82,
+  "bytes": 15436,
+  "by": [
+   "BigMouse"
+  ],
+  "lic": "CC0",
+  "file": "cc0_deckChair"
+ },
+ "s_cc0_flacon": {
+  "name": "Flacon",
+  "cat": "Bathroom",
+  "w": 0.04,
+  "d": 0.02,
+  "h": 0.13,
+  "bytes": 36036,
+  "by": [
+   "Tappi"
+  ],
+  "lic": "CC0",
+  "file": "cc0_flacon"
+ },
+ "s_cc0_sofa": {
+  "name": "Corner sofa",
+  "cat": "Sofas & armchairs",
+  "w": 2.49,
+  "d": 1.9,
+  "h": 0.78,
+  "bytes": 37872,
+  "by": [
+   "Mitch37"
+  ],
+  "lic": "CC0",
+  "file": "cc0_sofa"
+ },
+ "s_cc0_wardrobeWithSlidingDoors": {
+  "name": "Wardrobe",
+  "cat": "Bedroom",
+  "w": 2,
+  "d": 0.66,
+  "h": 2.36,
+  "bytes": 10708,
+  "by": [
+   "Ashaihullin"
+  ],
+  "lic": "CC0",
+  "file": "cc0_wardrobeWithSlidingDoors"
+ },
+ "s_cc0_headphones": {
+  "name": "Headphones",
+  "cat": "Miscellaneous",
+  "w": 0.19,
+  "d": 0.2,
+  "h": 0.08,
+  "bytes": 31396,
+  "by": [
+   "Alaskaman"
+  ],
+  "lic": "CC0",
+  "file": "cc0_headphones"
+ },
+ "s_cc0_iphone": {
+  "name": "Apple iPhone",
+  "cat": "Miscellaneous",
+  "w": 0.06,
+  "d": 0.12,
+  "h": 0.01,
+  "bytes": 17532,
+  "by": [
+   "Bheema"
+  ],
+  "lic": "CC0",
+  "file": "cc0_iphone"
+ },
+ "s_cc0_ammoBox": {
+  "name": "Box",
+  "cat": "Miscellaneous",
+  "w": 1,
+  "d": 0.52,
+  "h": 0.31,
+  "bytes": 26400,
+  "by": [
+   "Mahesh"
+  ],
+  "lic": "CC0",
+  "file": "cc0_ammoBox"
+ },
+ "s_cc0_barrel": {
+  "name": "Barrel",
+  "cat": "Miscellaneous",
+  "w": 0.81,
+  "d": 0.81,
+  "h": 0.9,
+  "bytes": 43804,
+  "by": [
+   "GyngaNynja"
+  ],
+  "lic": "CC0",
+  "file": "cc0_barrel"
+ },
+ "s_cc0_crate": {
+  "name": "Crate",
+  "cat": "Miscellaneous",
+  "w": 0.6,
+  "d": 0.59,
+  "h": 0.59,
+  "bytes": 22480,
+  "by": [
+   "GyngaNynja"
+  ],
+  "lic": "CC0",
+  "file": "cc0_crate"
+ },
+ "s_cc0_cupboard": {
+  "name": "Cupboard",
+  "cat": "Bedroom",
+  "w": 1.0,
+  "d": 0.39,
+  "h": 1.5,
+  "bytes": 62144,
+  "by": [
+   "Mahmood"
+  ],
+  "lic": "CC0",
+  "file": "cc0_cupboard"
+ },
+ "s_cc0_desk": {
+  "name": "Desk",
+  "cat": "Tables & desks",
+  "w": 1.39,
+  "d": 0.54,
+  "h": 1.05,
+  "bytes": 14660,
+  "by": [
+   "Razi"
+  ],
+  "lic": "CC0",
+  "file": "cc0_desk"
+ },
+ "s_cc0_electricGuitar": {
+  "name": "Electric guitar",
+  "cat": "Living room",
+  "w": 0.34,
+  "d": 0.32,
+  "h": 1.1,
+  "bytes": 44224,
+  "by": [
+   "Seavenois"
+  ],
+  "lic": "CC0",
+  "file": "cc0_electricGuitar"
+ },
+ "s_cc0_littlePlant": {
+  "name": "Little plant",
+  "cat": "Living room",
+  "w": 0.27,
+  "d": 0.27,
+  "h": 0.23,
+  "bytes": 91828,
+  "by": [
+   "Rameshrj"
+  ],
+  "lic": "CC0",
+  "file": "cc0_littlePlant"
+ },
+ "s_cc0_basketball": {
+  "name": "Basketball",
+  "cat": "Miscellaneous",
+  "w": 0.24,
+  "d": 0.24,
+  "h": 0.24,
+  "bytes": 18392,
+  "by": [
+   "SEspider"
+  ],
+  "lic": "CC0",
+  "file": "cc0_basketball"
+ },
+ "s_cc0_sillaBlanca": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.51,
+  "d": 0.58,
+  "h": 0.85,
+  "bytes": 23000,
+  "by": [
+   "Jviersalas"
+  ],
+  "lic": "CC0",
+  "file": "cc0_sillaBlanca"
+ },
+ "s_cc0_umbrellaFolded": {
+  "name": "Umbrella",
+  "cat": "Miscellaneous",
+  "w": 0.36,
+  "d": 0.36,
+  "h": 0.8,
+  "bytes": 34628,
+  "by": [
+   "Ralmon"
+  ],
+  "lic": "CC0",
+  "file": "cc0_umbrellaFolded"
+ },
+ "s_cc0_kalender": {
+  "name": "Calendar",
+  "cat": "Office",
+  "w": 0.12,
+  "d": 0.08,
+  "h": 0.11,
+  "bytes": 29984,
+  "by": [
+   "Teguh9384"
+  ],
+  "lic": "CC0",
+  "file": "cc0_kalender"
+ },
+ "s_cc0_fireExtinguisher": {
+  "name": "Extinguisher",
+  "cat": "Miscellaneous",
+  "w": 0.31,
+  "d": 0.18,
+  "h": 0.62,
+  "bytes": 57996,
+  "by": [
+   "Bastable"
+  ],
+  "lic": "CC0",
+  "file": "cc0_fireExtinguisher"
+ },
+ "s_cc0_numberLock": {
+  "name": "Number lock",
+  "cat": "Miscellaneous",
+  "w": 0.1,
+  "d": 0.01,
+  "h": 0.1,
+  "bytes": 35796,
+  "by": [
+   "Avi9526"
+  ],
+  "lic": "CC0",
+  "file": "cc0_numberLock",
+  "z": 1.4
+ },
+ "s_cc0_potty": {
+  "name": "Potty",
+  "cat": "Bathroom",
+  "w": 0.3,
+  "d": 0.3,
+  "h": 0.18,
+  "bytes": 28336,
+  "by": [
+   "Icarus"
+  ],
+  "lic": "CC0",
+  "file": "cc0_potty"
+ },
+ "s_cc0_slippersSeparated": {
+  "name": "Slippers",
+  "cat": "Bedroom",
+  "w": 0.24,
+  "d": 0.28,
+  "h": 0.06,
+  "bytes": 26692,
+  "by": [
+   "Mik1190"
+  ],
+  "lic": "CC0",
+  "file": "cc0_slippersSeparated"
+ },
+ "s_cc0_armchair2": {
+  "name": "Armchair",
+  "cat": "Sofas & armchairs",
+  "w": 0.95,
+  "d": 0.83,
+  "h": 0.78,
+  "bytes": 26508,
+  "by": [
+   "Cris1983"
+  ],
+  "lic": "CC0",
+  "file": "cc0_armchair2"
+ },
+ "s_cc0_babyRockingBed": {
+  "name": "Baby bed",
+  "cat": "Bedroom",
+  "w": 0.6,
+  "d": 0.82,
+  "h": 0.76,
+  "bytes": 37480,
+  "by": [
+   "SVAFnemesis"
+  ],
+  "lic": "CC0",
+  "file": "cc0_babyRockingBed"
+ },
+ "s_cc0_bed3": {
+  "name": "Bed",
+  "cat": "Bedroom",
+  "w": 2.02,
+  "d": 2.28,
+  "h": 1.14,
+  "bytes": 42612,
+  "by": [
+   "SVAFnemesis"
+  ],
+  "lic": "CC0",
+  "file": "cc0_bed3"
+ },
+ "s_cc0_beerGlass": {
+  "name": "Beer glass",
+  "cat": "Kitchen",
+  "w": 0.15,
+  "d": 0.1,
+  "h": 0.17,
+  "bytes": 34344,
+  "by": [
+   "Hedgehogpro"
+  ],
+  "lic": "CC0",
+  "file": "cc0_beerGlass"
+ },
+ "s_cc0_bread": {
+  "name": "Bread",
+  "cat": "Kitchen",
+  "w": 0.22,
+  "d": 0.15,
+  "h": 0.08,
+  "bytes": 90472,
+  "by": [
+   "Yd"
+  ],
+  "lic": "CC0",
+  "file": "cc0_bread"
+ },
+ "s_cc0_cardGame": {
+  "name": "Card game",
+  "cat": "Bedroom",
+  "w": 0.21,
+  "d": 0.11,
+  "h": 0.01,
+  "bytes": 80204,
+  "by": [
+   "Bagiryu"
+  ],
+  "lic": "CC0",
+  "file": "cc0_cardGame"
+ },
+ "s_cc0_ceilingFan": {
+  "name": "Ceiling fan",
+  "cat": "Miscellaneous",
+  "w": 0.91,
+  "d": 0.8,
+  "h": 0.39,
+  "bytes": 32772,
+  "by": [
+   "PrinterKiller"
+  ],
+  "lic": "CC0",
+  "file": "cc0_ceilingFan",
+  "z": 2.11
+ },
+ "s_cc0_chair": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.51,
+  "d": 0.53,
+  "h": 0.8,
+  "bytes": 83396,
+  "by": [
+   "JeffJeffer"
+  ],
+  "lic": "CC0",
+  "file": "cc0_chair"
+ },
+ "s_cc0_couch": {
+  "name": "Couch",
+  "cat": "Sofas & armchairs",
+  "w": 2.07,
+  "d": 0.88,
+  "h": 0.86,
+  "bytes": 108344,
+  "by": [
+   "TowerCG"
+  ],
+  "lic": "CC0",
+  "file": "cc0_couch"
+ },
+ "s_cc0_cuckooClock": {
+  "name": "Cuckoo clock",
+  "cat": "Miscellaneous",
+  "w": 0.27,
+  "d": 0.18,
+  "h": 0.74,
+  "bytes": 47880,
+  "by": [
+   "Guclu"
+  ],
+  "lic": "CC0",
+  "file": "cc0_cuckooClock",
+  "z": 1
+ },
+ "s_cc0_lockedLocker": {
+  "name": "Locked locker",
+  "cat": "Miscellaneous",
+  "w": 0.2,
+  "d": 0.22,
+  "h": 0.4,
+  "bytes": 24620,
+  "by": [
+   "Twin97"
+  ],
+  "lic": "CC0",
+  "file": "cc0_lockedLocker"
+ },
+ "s_cc0_modernArmchair": {
+  "name": "Armchair",
+  "cat": "Sofas & armchairs",
+  "w": 0.77,
+  "d": 0.85,
+  "h": 0.86,
+  "bytes": 38912,
+  "by": [
+   "Dreadbwai"
+  ],
+  "lic": "CC0",
+  "file": "cc0_modernArmchair"
+ },
+ "s_cc0_riggedFan": {
+  "name": "Rigged fan",
+  "cat": "Miscellaneous",
+  "w": 0.33,
+  "d": 0.21,
+  "h": 0.32,
+  "bytes": 40620,
+  "by": [
+   "Kagi"
+  ],
+  "lic": "CC0",
+  "file": "cc0_riggedFan"
+ },
+ "s_cc0_antiqueChair": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.5,
+  "d": 0.63,
+  "h": 0.98,
+  "bytes": 90200,
+  "by": [
+   "Niuskir"
+  ],
+  "lic": "CC0",
+  "file": "cc0_antiqueChair"
+ },
+ "s_cc0_augalas": {
+  "name": "Plant",
+  "cat": "Living room",
+  "w": 0.61,
+  "d": 0.35,
+  "h": 0.32,
+  "bytes": 65164,
+  "by": [
+   "MZiemys"
+  ],
+  "lic": "CC0",
+  "file": "cc0_augalas"
+ },
+ "s_cc0_bench": {
+  "name": "Bench",
+  "cat": "Outdoor",
+  "w": 1.7,
+  "d": 0.46,
+  "h": 0.51,
+  "bytes": 24728,
+  "by": [
+   "Ulanbek"
+  ],
+  "lic": "CC0",
+  "file": "cc0_bench"
+ },
+ "s_cc0_bidet": {
+  "name": "Bidet",
+  "cat": "Bathroom",
+  "w": 0.4,
+  "d": 0.54,
+  "h": 0.51,
+  "bytes": 37224,
+  "by": [
+   "Arusano"
+  ],
+  "lic": "CC0",
+  "file": "cc0_bidet"
+ },
+ "s_cc0_box": {
+  "name": "Box",
+  "cat": "Miscellaneous",
+  "w": 0.9,
+  "d": 0.66,
+  "h": 0.31,
+  "bytes": 7520,
+  "by": [
+   "Ruwo"
+  ],
+  "lic": "CC0",
+  "file": "cc0_box"
+ },
+ "s_cc0_briefcase": {
+  "name": "Briefcase",
+  "cat": "Bedroom",
+  "w": 0.4,
+  "d": 0.1,
+  "h": 0.33,
+  "bytes": 32528,
+  "by": [
+   "Ulanbek"
+  ],
+  "lic": "CC0",
+  "file": "cc0_briefcase"
+ },
+ "s_cc0_cactus": {
+  "name": "Cactus",
+  "cat": "Living room",
+  "w": 0.15,
+  "d": 0.13,
+  "h": 0.23,
+  "bytes": 57292,
+  "by": [
+   "Evivivi"
+  ],
+  "lic": "CC0",
+  "file": "cc0_cactus"
+ },
+ "s_cc0_chairWithCushion": {
+  "name": "Chair with cushion",
+  "cat": "Chairs & stools",
+  "w": 0.44,
+  "d": 0.44,
+  "h": 0.95,
+  "bytes": 116216,
+  "by": [
+   "MZiemys"
+  ],
+  "lic": "CC0",
+  "file": "cc0_chairWithCushion"
+ },
+ "s_cc0_childHut": {
+  "name": "Child hut",
+  "cat": "Outdoor",
+  "w": 3.28,
+  "d": 5.21,
+  "h": 3.02,
+  "bytes": 62888,
+  "by": [
+   "Ulanbek"
+  ],
+  "lic": "CC0",
+  "file": "cc0_childHut"
+ },
+ "s_cc0_childSwing": {
+  "name": "Child swing",
+  "cat": "Outdoor",
+  "w": 2.13,
+  "d": 1.25,
+  "h": 2.07,
+  "bytes": 39884,
+  "by": [
+   "Ulanbek"
+  ],
+  "lic": "CC0",
+  "file": "cc0_childSwing"
+ },
+ "s_cc0_coffeeBrewer": {
+  "name": "Coffee brewer",
+  "cat": "Kitchen",
+  "w": 0.13,
+  "d": 0.39,
+  "h": 0.27,
+  "bytes": 39540,
+  "by": [
+   "TreyClaine"
+  ],
+  "lic": "CC0",
+  "file": "cc0_coffeeBrewer"
+ },
+ "s_cc0_couch2": {
+  "name": "Couch",
+  "cat": "Sofas & armchairs",
+  "w": 2.3,
+  "d": 1.6,
+  "h": 0.87,
+  "bytes": 102176,
+  "by": [
+   "Karagez"
+  ],
+  "lic": "CC0",
+  "file": "cc0_couch2"
+ },
+ "s_cc0_decorativePlant": {
+  "name": "Decorative plant",
+  "cat": "Living room",
+  "w": 0.56,
+  "d": 0.6,
+  "h": 1.03,
+  "bytes": 59716,
+  "by": [
+   "MZiemys"
+  ],
+  "lic": "CC0",
+  "file": "cc0_decorativePlant"
+ },
+ "s_cc0_chair2": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.4,
+  "d": 0.49,
+  "h": 0.87,
+  "bytes": 35364,
+  "by": [
+   "Ingoenius"
+  ],
+  "lic": "CC0",
+  "file": "cc0_chair2"
+ },
+ "s_cc0_dustbin": {
+  "name": "Dustbin",
+  "cat": "Office",
+  "w": 0.23,
+  "d": 0.23,
+  "h": 0.35,
+  "bytes": 14900,
+  "by": [
+   "Ndakasha"
+  ],
+  "lic": "CC0",
+  "file": "cc0_dustbin"
+ },
+ "s_cc0_emergencySign": {
+  "name": "Emergency sign",
+  "cat": "Miscellaneous",
+  "w": 0.3,
+  "d": 0.04,
+  "h": 0.09,
+  "bytes": 8376,
+  "by": [
+   "Marcinc53"
+  ],
+  "lic": "CC0",
+  "file": "cc0_emergencySign",
+  "z": 2.25
+ },
+ "s_cc0_fence": {
+  "name": "Fence",
+  "cat": "Miscellaneous",
+  "w": 1.8,
+  "d": 0.06,
+  "h": 1.05,
+  "bytes": 33988,
+  "by": [
+   "Dobbs"
+  ],
+  "lic": "CC0",
+  "file": "cc0_fence"
+ },
+ "s_cc0_foldingChair": {
+  "name": "Folding chair",
+  "cat": "Outdoor",
+  "w": 0.37,
+  "d": 0.39,
+  "h": 0.47,
+  "bytes": 14488,
+  "by": [
+   "Cocoblendy"
+  ],
+  "lic": "CC0",
+  "file": "cc0_foldingChair"
+ },
+ "s_cc0_handbag": {
+  "name": "Handbag",
+  "cat": "Bedroom",
+  "w": 0.26,
+  "d": 0.12,
+  "h": 0.19,
+  "bytes": 37780,
+  "by": [
+   "Ulanbek"
+  ],
+  "lic": "CC0",
+  "file": "cc0_handbag"
+ },
+ "s_cc0_lamp2": {
+  "name": "Lamp",
+  "cat": "Lighting",
+  "w": 0.53,
+  "d": 0.51,
+  "h": 0.63,
+  "bytes": 36732,
+  "by": [
+   "Megeon"
+  ],
+  "lic": "CC0",
+  "file": "cc0_lamp2",
+  "z": 1.87
+ },
+ "s_cc0_modernVanity": {
+  "name": "Vanity",
+  "cat": "Bathroom",
+  "w": 0.9,
+  "d": 0.71,
+  "h": 0.93,
+  "bytes": 35344,
+  "by": [
+   "Dobbs"
+  ],
+  "lic": "CC0",
+  "file": "cc0_modernVanity"
+ },
+ "s_cc0_motorbike": {
+  "name": "Motorbike",
+  "cat": "Outdoor",
+  "w": 0.91,
+  "d": 0.33,
+  "h": 0.75,
+  "bytes": 44220,
+  "by": [
+   "Ulanbek"
+  ],
+  "lic": "CC0",
+  "file": "cc0_motorbike"
+ },
+ "s_cc0_orchids": {
+  "name": "Orchids",
+  "cat": "Living room",
+  "w": 0.31,
+  "d": 0.35,
+  "h": 0.57,
+  "bytes": 45152,
+  "by": [
+   "Elysia"
+  ],
+  "lic": "CC0",
+  "file": "cc0_orchids"
+ },
+ "s_cc0_osakaChair": {
+  "name": "Osaka chair",
+  "cat": "Chairs & stools",
+  "w": 0.47,
+  "d": 0.53,
+  "h": 0.77,
+  "bytes": 26572,
+  "by": [
+   "Daniliescudsg"
+  ],
+  "lic": "CC0",
+  "file": "cc0_osakaChair"
+ },
+ "s_cc0_plant": {
+  "name": "Plant",
+  "cat": "Living room",
+  "w": 0.82,
+  "d": 0.69,
+  "h": 1.17,
+  "bytes": 50908,
+  "by": [
+   "Ndakasha"
+  ],
+  "lic": "CC0",
+  "file": "cc0_plant"
+ },
+ "s_cc0_radiator3": {
+  "name": "Radiator",
+  "cat": "Miscellaneous",
+  "w": 0.55,
+  "d": 0.21,
+  "h": 0.64,
+  "bytes": 37084,
+  "by": [
+   "Testinar"
+  ],
+  "lic": "CC0",
+  "file": "cc0_radiator3"
+ },
+ "s_cc0_refrigerator": {
+  "name": "Refrigerator",
+  "cat": "Kitchen",
+  "w": 0.9,
+  "d": 0.96,
+  "h": 1.72,
+  "bytes": 35896,
+  "by": [
+   "Hilander"
+  ],
+  "lic": "CC0",
+  "file": "cc0_refrigerator"
+ },
+ "s_cc0_seesaw": {
+  "name": "Seesaw",
+  "cat": "Outdoor",
+  "w": 2.4,
+  "d": 0.42,
+  "h": 0.91,
+  "bytes": 29484,
+  "by": [
+   "Ulanbek"
+  ],
+  "lic": "CC0",
+  "file": "cc0_seesaw"
+ },
+ "s_cc0_shippingContainer": {
+  "name": "Shipping container",
+  "cat": "Miscellaneous",
+  "w": 2.43,
+  "d": 6.06,
+  "h": 2.59,
+  "bytes": 39336,
+  "by": [
+   "Bhoult"
+  ],
+  "lic": "CC0",
+  "file": "cc0_shippingContainer"
+ },
+ "s_cc0_showerStall": {
+  "name": "Shower stall",
+  "cat": "Bathroom",
+  "w": 0.93,
+  "d": 1.12,
+  "h": 2.0,
+  "bytes": 44928,
+  "by": [
+   "Asterlil"
+  ],
+  "lic": "CC0",
+  "file": "cc0_showerStall"
+ },
+ "s_cc0_sofa2": {
+  "name": "Sofa",
+  "cat": "Sofas & armchairs",
+  "w": 1.67,
+  "d": 0.75,
+  "h": 0.85,
+  "bytes": 41632,
+  "by": [
+   "Blend Swap"
+  ],
+  "lic": "CC0",
+  "file": "cc0_sofa2"
+ },
+ "s_cc0_spiralStaircase": {
+  "name": "Spiral staircase",
+  "cat": "Structure",
+  "w": 1.54,
+  "d": 1.52,
+  "h": 3.56,
+  "bytes": 38308,
+  "by": [
+   "Manakaji"
+  ],
+  "lic": "CC0",
+  "file": "cc0_spiralStaircase"
+ },
+ "s_cc0_table": {
+  "name": "Table",
+  "cat": "Tables & desks",
+  "w": 2.35,
+  "d": 1,
+  "h": 0.74,
+  "bytes": 32252,
+  "by": [
+   "MZiemys"
+  ],
+  "lic": "CC0",
+  "file": "cc0_table"
+ },
+ "s_cc0_tennisRacket": {
+  "name": "Tennis racket",
+  "cat": "Miscellaneous",
+  "w": 0.26,
+  "d": 0.69,
+  "h": 0.03,
+  "bytes": 37404,
+  "by": [
+   "Ndakasha"
+  ],
+  "lic": "CC0",
+  "file": "cc0_tennisRacket"
+ },
+ "s_cc0_urinal": {
+  "name": "Urinal",
+  "cat": "Bathroom",
+  "w": 0.36,
+  "d": 0.3,
+  "h": 0.88,
+  "bytes": 38348,
+  "by": [
+   "Ndakasha"
+  ],
+  "lic": "CC0",
+  "file": "cc0_urinal",
+  "z": 0.35
+ },
+ "s_cc0_wallLight": {
+  "name": "Wall light",
+  "cat": "Lighting",
+  "w": 0.23,
+  "d": 0.25,
+  "h": 0.54,
+  "bytes": 34152,
+  "by": [
+   "Ndakasha"
+  ],
+  "lic": "CC0",
+  "file": "cc0_wallLight",
+  "z": 1.4
+ },
+ "s_cc0_wheelbarrow": {
+  "name": "Wheelbarrow",
+  "cat": "Outdoor",
+  "w": 1.66,
+  "d": 0.6,
+  "h": 0.57,
+  "bytes": 37828,
+  "by": [
+   "Grs"
+  ],
+  "lic": "CC0",
+  "file": "cc0_wheelbarrow"
+ },
+ "s_cc0_winchesterArmchair": {
+  "name": "Winchester armchair",
+  "cat": "Sofas & armchairs",
+  "w": 1.12,
+  "d": 0.93,
+  "h": 0.8,
+  "bytes": 42128,
+  "by": [
+   "Gnanasaireddy"
+  ],
+  "lic": "CC0",
+  "file": "cc0_winchesterArmchair"
+ },
+ "s_cc0_winchesterSofa": {
+  "name": "Winchester sofa",
+  "cat": "Sofas & armchairs",
+  "w": 2.32,
+  "d": 0.94,
+  "h": 0.8,
+  "bytes": 40916,
+  "by": [
+   "Gnanasaireddy"
+  ],
+  "lic": "CC0",
+  "file": "cc0_winchesterSofa"
+ },
+ "s_cc0_bootieSeparated": {
+  "name": "Bootie",
+  "cat": "Bedroom",
+  "w": 0.21,
+  "d": 0.27,
+  "h": 0.17,
+  "bytes": 17348,
+  "by": [
+   "Cgrifter"
+  ],
+  "lic": "CC0",
+  "file": "cc0_bootieSeparated"
+ },
+ "s_cc0_cupcake": {
+  "name": "Cup cake",
+  "cat": "Kitchen",
+  "w": 0.06,
+  "d": 0.06,
+  "h": 0.08,
+  "bytes": 66876,
+  "by": [
+   "Dvachib"
+  ],
+  "lic": "CC0",
+  "file": "cc0_cupcake"
+ },
+ "s_cc0_designChair": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.78,
+  "d": 0.63,
+  "h": 0.99,
+  "bytes": 29444,
+  "by": [
+   "Semhustej"
+  ],
+  "lic": "CC0",
+  "file": "cc0_designChair"
+ },
+ "s_cc0_drawersCabinet": {
+  "name": "Drawers cabinet",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.61,
+  "h": 0.89,
+  "bytes": 96228,
+  "by": [
+   "Vladoffsky"
+  ],
+  "lic": "CC0",
+  "file": "cc0_drawersCabinet"
+ },
+ "s_cc0_glassDoorCabinet": {
+  "name": "Glass door cabinet",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.41,
+  "h": 0.72,
+  "bytes": 23608,
+  "by": [
+   "Vladoffsky"
+  ],
+  "lic": "CC0",
+  "file": "cc0_glassDoorCabinet",
+  "z": 1.45
+ },
+ "s_cc0_highCabinet": {
+  "name": "High cabinet",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.61,
+  "h": 2.17,
+  "bytes": 62552,
+  "by": [
+   "Vladoffsky"
+  ],
+  "lic": "CC0",
+  "file": "cc0_highCabinet"
+ },
+ "s_cc0_hotDog": {
+  "name": "Hot dog",
+  "cat": "Kitchen",
+  "w": 0.21,
+  "d": 0.07,
+  "h": 0.07,
+  "bytes": 47816,
+  "by": [
+   "Erickfree"
+  ],
+  "lic": "CC0",
+  "file": "cc0_hotDog"
+ },
+ "s_cc0_islandExtension": {
+  "name": "Island extension",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 1.24,
+  "h": 0.89,
+  "bytes": 101096,
+  "by": [
+   "Vladoffsky"
+  ],
+  "lic": "CC0",
+  "file": "cc0_islandExtension"
+ },
+ "s_cc0_JapaneseLantern": {
+  "name": "Japanese lantern",
+  "cat": "Lighting",
+  "w": 0.16,
+  "d": 0.16,
+  "h": 0.35,
+  "bytes": 17568,
+  "by": [
+   "Mindfront"
+  ],
+  "lic": "CC0",
+  "file": "cc0_JapaneseLantern"
+ },
+ "s_cc0_lantern": {
+  "name": "Stone lantern",
+  "cat": "Outdoor",
+  "w": 0.38,
+  "d": 0.33,
+  "h": 0.8,
+  "bytes": 53616,
+  "by": [
+   "CerFriBar"
+  ],
+  "lic": "CC0",
+  "file": "cc0_lantern"
+ },
+ "s_cc0_largeFridge": {
+  "name": "Large fridge",
+  "cat": "Kitchen",
+  "w": 0.93,
+  "d": 0.81,
+  "h": 1.84,
+  "bytes": 27104,
+  "by": [
+   "Vladoffsky"
+  ],
+  "lic": "CC0",
+  "file": "cc0_largeFridge"
+ },
+ "s_cc0_lbDesk": {
+  "name": "Desk",
+  "cat": "Tables & desks",
+  "w": 1.6,
+  "d": 0.8,
+  "h": 0.72,
+  "bytes": 39892,
+  "by": [
+   "Wiresoulstudio"
+  ],
+  "lic": "CC0",
+  "file": "cc0_lbDesk"
+ },
+ "s_cc0_lowerCabinet": {
+  "name": "Lower cabinet",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.61,
+  "h": 0.89,
+  "bytes": 94540,
+  "by": [
+   "Vladoffsky"
+  ],
+  "lic": "CC0",
+  "file": "cc0_lowerCabinet"
+ },
+ "s_cc0_lowerCornerCabinet": {
+  "name": "Lower corner cabinet",
+  "cat": "Kitchen",
+  "w": 0.81,
+  "d": 0.82,
+  "h": 0.89,
+  "bytes": 95604,
+  "by": [
+   "Vladoffsky"
+  ],
+  "lic": "CC0",
+  "file": "cc0_lowerCornerCabinet"
+ },
+ "s_cc0_outdoorLamp": {
+  "name": "Outdoor lamp",
+  "cat": "Lighting",
+  "w": 0.21,
+  "d": 0.21,
+  "h": 0.59,
+  "bytes": 8284,
+  "by": [
+   "Mindfront"
+  ],
+  "lic": "CC0",
+  "file": "cc0_outdoorLamp",
+  "z": 1.91
+ },
+ "s_cc0_pedestrianRailing1": {
+  "name": "Pedestrian railing",
+  "cat": "Outdoor",
+  "w": 2.08,
+  "d": 0.05,
+  "h": 1.04,
+  "bytes": 21820,
+  "by": [
+   "Colkaih"
+  ],
+  "lic": "CC0",
+  "file": "cc0_pedestrianRailing1"
+ },
+ "s_cc0_pedestrianRailing2": {
+  "name": "Pedestrian railing",
+  "cat": "Outdoor",
+  "w": 2,
+  "d": 0.05,
+  "h": 1.09,
+  "bytes": 26844,
+  "by": [
+   "Colkaih"
+  ],
+  "lic": "CC0",
+  "file": "cc0_pedestrianRailing2"
+ },
+ "s_cc0_pianoBench": {
+  "name": "Piano bench",
+  "cat": "Chairs & stools",
+  "w": 0.62,
+  "d": 0.35,
+  "h": 0.52,
+  "bytes": 37132,
+  "by": [
+   "Simonrepp"
+  ],
+  "lic": "CC0",
+  "file": "cc0_pianoBench"
+ },
+ "s_cc0_plantie": {
+  "name": "Plant box",
+  "cat": "Outdoor",
+  "w": 0.69,
+  "d": 0.28,
+  "h": 0.37,
+  "bytes": 70732,
+  "by": [
+   "Rendars"
+  ],
+  "lic": "CC0",
+  "file": "cc0_plantie"
+ },
+ "s_cc0_rangeHood": {
+  "name": "Range hood",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.32,
+  "h": 0.43,
+  "bytes": 36096,
+  "by": [
+   "Doniypolo"
+  ],
+  "lic": "CC0",
+  "file": "cc0_rangeHood"
+ },
+ "s_cc0_rock1": {
+  "name": "Rock",
+  "cat": "Outdoor",
+  "w": 0.51,
+  "d": 0.34,
+  "h": 0.5,
+  "bytes": 60164,
+  "by": [
+   "10000bones"
+  ],
+  "lic": "CC0",
+  "file": "cc0_rock1"
+ },
+ "s_cc0_rock2": {
+  "name": "Rock",
+  "cat": "Outdoor",
+  "w": 0.69,
+  "d": 0.53,
+  "h": 0.31,
+  "bytes": 30936,
+  "by": [
+   "10000bones"
+  ],
+  "lic": "CC0",
+  "file": "cc0_rock2"
+ },
+ "s_cc0_rock3": {
+  "name": "Rock",
+  "cat": "Outdoor",
+  "w": 0.69,
+  "d": 0.42,
+  "h": 0.44,
+  "bytes": 41556,
+  "by": [
+   "10000bones"
+  ],
+  "lic": "CC0",
+  "file": "cc0_rock3"
+ },
+ "s_cc0_sinkCabinet2": {
+  "name": "Sink cabinet",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.61,
+  "h": 1.21,
+  "bytes": 128980,
+  "by": [
+   "Vladoffsky"
+  ],
+  "lic": "CC0",
+  "file": "cc0_sinkCabinet2"
+ },
+ "s_cc0_smallUpperCabinet": {
+  "name": "Small upper cabinet",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.41,
+  "h": 0.57,
+  "bytes": 33840,
+  "by": [
+   "Vladoffsky"
+  ],
+  "lic": "CC0",
+  "file": "cc0_smallUpperCabinet",
+  "z": 1.6
+ },
+ "s_cc0_stoneLantern": {
+  "name": "Stone lantern",
+  "cat": "Outdoor",
+  "w": 0.35,
+  "d": 0.35,
+  "h": 0.49,
+  "bytes": 29116,
+  "by": [
+   "Argonius"
+  ],
+  "lic": "CC0",
+  "file": "cc0_stoneLantern"
+ },
+ "s_cc0_stool2": {
+  "name": "Stool",
+  "cat": "Chairs & stools",
+  "w": 0.36,
+  "d": 0.36,
+  "h": 0.78,
+  "bytes": 40644,
+  "by": [
+   "Vladoffsky"
+  ],
+  "lic": "CC0",
+  "file": "cc0_stool2"
+ },
+ "s_cc0_stove": {
+  "name": "Stove",
+  "cat": "Kitchen",
+  "w": 0.33,
+  "d": 0.6,
+  "h": 0.06,
+  "bytes": 39464,
+  "by": [
+   "Doniypolo"
+  ],
+  "lic": "CC0",
+  "file": "cc0_stove"
+ },
+ "s_cc0_tatami": {
+  "name": "Tatami",
+  "cat": "Miscellaneous",
+  "w": 1,
+  "d": 2,
+  "h": 0.06,
+  "bytes": 13064,
+  "by": [
+   "Argonius"
+  ],
+  "lic": "CC0",
+  "file": "cc0_tatami"
+ },
+ "s_cc0_thonet": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.55,
+  "d": 0.58,
+  "h": 0.75,
+  "bytes": 33800,
+  "by": [
+   "JoelEapen"
+  ],
+  "lic": "CC0",
+  "file": "cc0_thonet"
+ },
+ "s_cc0_upperCabinet": {
+  "name": "Upper cabinet",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.41,
+  "h": 0.72,
+  "bytes": 22228,
+  "by": [
+   "Vladoffsky"
+  ],
+  "lic": "CC0",
+  "file": "cc0_upperCabinet",
+  "z": 1.45
+ },
+ "s_cc0_upperCornerCabinet": {
+  "name": "Upper corner cabinet",
+  "cat": "Kitchen",
+  "w": 0.81,
+  "d": 0.81,
+  "h": 0.72,
+  "bytes": 28960,
+  "by": [
+   "Vladoffsky"
+  ],
+  "lic": "CC0",
+  "file": "cc0_upperCornerCabinet",
+  "z": 1.45
+ },
+ "s_cc0_upperShelves": {
+  "name": "Upper shelves cabinet",
+  "cat": "Kitchen",
+  "w": 0.35,
+  "d": 0.35,
+  "h": 0.72,
+  "bytes": 19592,
+  "by": [
+   "Vladoffsky"
+  ],
+  "lic": "CC0",
+  "file": "cc0_upperShelves",
+  "z": 1.45
+ },
+ "s_cc0_woodToy": {
+  "name": "Wood toy",
+  "cat": "Bedroom",
+  "w": 0.08,
+  "d": 0.06,
+  "h": 0.12,
+  "bytes": 38424,
+  "by": [
+   "Miroljub"
+  ],
+  "lic": "CC0",
+  "file": "cc0_woodToy"
+ },
+ "s_fal_meubleSalleDeBain": {
+  "name": "Washbasin with cabinet",
+  "cat": "Bathroom",
+  "w": 0.6,
+  "d": 0.59,
+  "h": 0.92,
+  "bytes": 63124,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_meubleSalleDeBain"
+ },
+ "s_fal_bidon": {
+  "name": "Bottle",
+  "cat": "Bathroom",
+  "w": 0.07,
+  "d": 0.07,
+  "h": 0.17,
+  "bytes": 6620,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bidon"
+ },
+ "s_fal_robinet": {
+  "name": "Faucet",
+  "cat": "Bathroom",
+  "w": 0.05,
+  "d": 0.14,
+  "h": 0.12,
+  "bytes": 7128,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_robinet"
+ },
+ "s_fal_boiteMetal": {
+  "name": "Metal box",
+  "cat": "Kitchen",
+  "w": 0.07,
+  "d": 0.07,
+  "h": 0.11,
+  "bytes": 16652,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_boiteMetal"
+ },
+ "s_fal_parfumAmbiance": {
+  "name": "Perfume",
+  "cat": "Bathroom",
+  "w": 0.09,
+  "d": 0.05,
+  "h": 0.08,
+  "bytes": 35440,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_parfumAmbiance"
+ },
+ "s_fal_radiateur": {
+  "name": "Radiator",
+  "cat": "Bathroom",
+  "w": 0.5,
+  "d": 0.06,
+  "h": 1.64,
+  "bytes": 14348,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_radiateur",
+  "z": 0.45
+ },
+ "s_fal_rasoir": {
+  "name": "Razor",
+  "cat": "Bathroom",
+  "w": 0.12,
+  "d": 0.05,
+  "h": 0.02,
+  "bytes": 5712,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_rasoir"
+ },
+ "s_fal_shampoo": {
+  "name": "Shampoo",
+  "cat": "Bathroom",
+  "w": 0.07,
+  "d": 0.03,
+  "h": 0.17,
+  "bytes": 9936,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_shampoo"
+ },
+ "s_fal_gelDouche": {
+  "name": "Soap bottle",
+  "cat": "Bathroom",
+  "w": 0.08,
+  "d": 0.04,
+  "h": 0.15,
+  "bytes": 10032,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_gelDouche"
+ },
+ "s_fal_boiteDeMouchoirs": {
+  "name": "Tissue box",
+  "cat": "Bathroom",
+  "w": 0.23,
+  "d": 0.12,
+  "h": 0.14,
+  "bytes": 5804,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_boiteDeMouchoirs"
+ },
+ "s_fal_derouleurWC": {
+  "name": "Toilet paper dispenser",
+  "cat": "Bathroom",
+  "w": 0.16,
+  "d": 0.14,
+  "h": 0.2,
+  "bytes": 23232,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_derouleurWC",
+  "z": 0.6
+ },
+ "s_fal_tube": {
+  "name": "Tube",
+  "cat": "Bathroom",
+  "w": 0.02,
+  "d": 0.02,
+  "h": 0.07,
+  "bytes": 3348,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_tube"
+ },
+ "s_fal_petitReveil": {
+  "name": "Alarm clock",
+  "cat": "Bedroom",
+  "w": 0.09,
+  "d": 0.05,
+  "h": 0.05,
+  "bytes": 9984,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_petitReveil"
+ },
+ "s_fal_litBebe": {
+  "name": "Crib",
+  "cat": "Bedroom",
+  "w": 0.66,
+  "d": 1.24,
+  "h": 0.8,
+  "bytes": 21484,
+  "by": [
+   "Sheep"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_litBebe"
+ },
+ "s_fal_litMezzanine": {
+  "name": "Loft bed",
+  "cat": "Bedroom",
+  "w": 2.0,
+  "d": 2.17,
+  "h": 2.0,
+  "bytes": 19280,
+  "by": [
+   "Infernal-quack"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_litMezzanine"
+ },
+ "s_fal_p40": {
+  "name": "P40",
+  "cat": "Bedroom",
+  "w": 0.18,
+  "d": 0.15,
+  "h": 0.05,
+  "bytes": 34084,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_p40"
+ },
+ "s_fal_petiteCommode": {
+  "name": "Small chest",
+  "cat": "Bedroom",
+  "w": 0.82,
+  "d": 0.46,
+  "h": 0.83,
+  "bytes": 70820,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_petiteCommode"
+ },
+ "s_fal_transat": {
+  "name": "Deck chair",
+  "cat": "Outdoor",
+  "w": 0.6,
+  "d": 1.05,
+  "h": 0.98,
+  "bytes": 5472,
+  "by": [
+   "GdB"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_transat"
+ },
+ "s_fal_chaiseCuisine": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.37,
+  "d": 0.54,
+  "h": 0.81,
+  "bytes": 75712,
+  "by": [
+   "Infernal-quack"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_chaiseCuisine"
+ },
+ "s_fal_verreFlute": {
+  "name": "Flute",
+  "cat": "Kitchen",
+  "w": 0.04,
+  "d": 0.04,
+  "h": 0.17,
+  "bytes": 5088,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_verreFlute"
+ },
+ "s_fal_glassDoorKitchenCabinet": {
+  "name": "Glass door cabinet",
+  "cat": "Kitchen",
+  "w": 1.33,
+  "d": 0.36,
+  "h": 1.21,
+  "bytes": 3492,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_glassDoorKitchenCabinet",
+  "z": 1.45
+ },
+ "s_fal_verreLongDrink": {
+  "name": "Long drink glass",
+  "cat": "Kitchen",
+  "w": 0.06,
+  "d": 0.06,
+  "h": 0.18,
+  "bytes": 3464,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_verreLongDrink"
+ },
+ "s_fal_microOnde": {
+  "name": "Microwave",
+  "cat": "Kitchen",
+  "w": 0.49,
+  "d": 0.35,
+  "h": 0.27,
+  "bytes": 20024,
+  "by": [
+   "Infernal-quack"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_microOnde"
+ },
+ "s_fal_meubleMicroOnde": {
+  "name": "Microwave cabinet",
+  "cat": "Kitchen",
+  "w": 0.63,
+  "d": 0.44,
+  "h": 1.18,
+  "bytes": 8588,
+  "by": [
+   "Infernal-quack"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_meubleMicroOnde"
+ },
+ "s_fal_mug": {
+  "name": "Mug",
+  "cat": "Kitchen",
+  "w": 0.08,
+  "d": 0.11,
+  "h": 0.1,
+  "bytes": 15644,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_mug"
+ },
+ "s_fal_assietteVerresCouverts": {
+  "name": "Plate, glasses and cutlery",
+  "cat": "Kitchen",
+  "w": 0.37,
+  "d": 0.36,
+  "h": 0.11,
+  "bytes": 70796,
+  "by": [
+   "Sleipnir1"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_assietteVerresCouverts"
+ },
+ "s_fal_smallGlass": {
+  "name": "Small glass",
+  "cat": "Kitchen",
+  "w": 0.1,
+  "d": 0.1,
+  "h": 0.08,
+  "bytes": 14816,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_smallGlass"
+ },
+ "s_fal_tableCuisine": {
+  "name": "Table",
+  "cat": "Kitchen",
+  "w": 1.2,
+  "d": 0.4,
+  "h": 0.88,
+  "bytes": 45868,
+  "by": [
+   "Infernal-quack"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_tableCuisine"
+ },
+ "s_fal_carafeEau": {
+  "name": "Water carafe",
+  "cat": "Kitchen",
+  "w": 0.31,
+  "d": 0.31,
+  "h": 0.3,
+  "bytes": 23344,
+  "by": [
+   "Sleipnir1"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_carafeEau"
+ },
+ "s_fal_verreEau": {
+  "name": "Water glass",
+  "cat": "Kitchen",
+  "w": 0.07,
+  "d": 0.07,
+  "h": 0.07,
+  "bytes": 3564,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_verreEau"
+ },
+ "s_fal_carafeVin": {
+  "name": "Wine carafe",
+  "cat": "Kitchen",
+  "w": 0.31,
+  "d": 0.31,
+  "h": 0.3,
+  "bytes": 23344,
+  "by": [
+   "Sleipnir1"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_carafeVin"
+ },
+ "s_fal_verreVin": {
+  "name": "Wine glass",
+  "cat": "Kitchen",
+  "w": 0.07,
+  "d": 0.07,
+  "h": 0.1,
+  "bytes": 5856,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_verreVin"
+ },
+ "s_fal_bougeoir": {
+  "name": "Candlestick",
+  "cat": "Lighting",
+  "w": 0.13,
+  "d": 0.12,
+  "h": 0.26,
+  "bytes": 58840,
+  "by": [
+   "Sleipnir1"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bougeoir"
+ },
+ "s_fal_lampeHalogene": {
+  "name": "Floor lamp",
+  "cat": "Lighting",
+  "w": 0.31,
+  "d": 0.69,
+  "h": 1.8,
+  "bytes": 5904,
+  "by": [
+   "GdB"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_lampeHalogene"
+ },
+ "s_fal_lamp": {
+  "name": "Lamp",
+  "cat": "Lighting",
+  "w": 0.3,
+  "d": 0.3,
+  "h": 0.39,
+  "bytes": 32876,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_lamp"
+ },
+ "s_fal_lustreBoule": {
+  "name": "Pendant light",
+  "cat": "Lighting",
+  "w": 0.3,
+  "d": 0.3,
+  "h": 0.68,
+  "bytes": 47384,
+  "by": [
+   "Sheep"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_lustreBoule",
+  "z": 1.82
+ },
+ "s_fal_aquarium": {
+  "name": "Aquarium",
+  "cat": "Living room",
+  "w": 1.25,
+  "d": 0.34,
+  "h": 1.29,
+  "bytes": 4896,
+  "by": [
+   "Sheep"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_aquarium"
+ },
+ "s_fal_fauteuil": {
+  "name": "Armchair",
+  "cat": "Sofas & armchairs",
+  "w": 0.68,
+  "d": 0.83,
+  "h": 1,
+  "bytes": 8172,
+  "by": [
+   "GdB"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_fauteuil"
+ },
+ "s_fal_tabouret": {
+  "name": "Bar stool",
+  "cat": "Chairs & stools",
+  "w": 0.33,
+  "d": 0.33,
+  "h": 0.74,
+  "bytes": 31404,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_tabouret"
+ },
+ "s_fal_bibliotheque": {
+  "name": "Bookcase",
+  "cat": "Storage & shelving",
+  "w": 0.82,
+  "d": 0.44,
+  "h": 1.5,
+  "bytes": 6752,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bibliotheque"
+ },
+ "s_fal_chaise": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.38,
+  "d": 0.52,
+  "h": 0.98,
+  "bytes": 5724,
+  "by": [
+   "Sleipnir1"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_chaise"
+ },
+ "s_fal_bureau2": {
+  "name": "Computer desk",
+  "cat": "Tables & desks",
+  "w": 1.24,
+  "d": 1.39,
+  "h": 1.82,
+  "bytes": 5208,
+  "by": [
+   "GdB"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bureau2"
+ },
+ "s_fal_meublePC": {
+  "name": "Computer desk",
+  "cat": "Tables & desks",
+  "w": 1.09,
+  "d": 1.08,
+  "h": 1.71,
+  "bytes": 16692,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_meublePC"
+ },
+ "s_fal_bureau": {
+  "name": "Desk",
+  "cat": "Tables & desks",
+  "w": 1.41,
+  "d": 0.7,
+  "h": 0.74,
+  "bytes": 14708,
+  "by": [
+   "Sheep"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bureau"
+ },
+ "s_fal_dressoir": {
+  "name": "Dresser",
+  "cat": "Storage & shelving",
+  "w": 1.39,
+  "d": 0.46,
+  "h": 0.62,
+  "bytes": 10072,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_dressoir"
+ },
+ "s_fal_cheminee": {
+  "name": "Fireplace",
+  "cat": "Living room",
+  "w": 1.54,
+  "d": 0.76,
+  "h": 2.5,
+  "bytes": 9552,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_cheminee"
+ },
+ "s_fal_bocalPoisson": {
+  "name": "Fish bowl",
+  "cat": "Living room",
+  "w": 0.34,
+  "d": 0.34,
+  "h": 0.28,
+  "bytes": 28680,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bocalPoisson"
+ },
+ "s_fal_vitrine": {
+  "name": "Glass-door cabinet",
+  "cat": "Storage & shelving",
+  "w": 0.74,
+  "d": 0.46,
+  "h": 1.5,
+  "bytes": 7776,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_vitrine"
+ },
+ "s_fal_tableGnome": {
+  "name": "Gnome table",
+  "cat": "Tables & desks",
+  "w": 1.03,
+  "d": 0.66,
+  "h": 0.44,
+  "bytes": 11840,
+  "by": [
+   "Sleipnir1"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_tableGnome"
+ },
+ "s_fal_tabouretPiano": {
+  "name": "Piano stool",
+  "cat": "Chairs & stools",
+  "w": 0.36,
+  "d": 0.38,
+  "h": 0.48,
+  "bytes": 4356,
+  "by": [
+   "GdB"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_tabouretPiano"
+ },
+ "s_fal_table2": {
+  "name": "Rectangular table",
+  "cat": "Tables & desks",
+  "w": 1.75,
+  "d": 1.0,
+  "h": 0.74,
+  "bytes": 4652,
+  "by": [
+   "Sleipnir1"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_table2"
+ },
+ "s_fal_roundTable": {
+  "name": "Round table",
+  "cat": "Tables & desks",
+  "w": 0.94,
+  "d": 0.94,
+  "h": 0.74,
+  "bytes": 25748,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_roundTable"
+ },
+ "s_fal_shelves": {
+  "name": "Shelves",
+  "cat": "Storage & shelving",
+  "w": 2.18,
+  "d": 0.79,
+  "h": 1.5,
+  "bytes": 5768,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_shelves"
+ },
+ "s_fal_tableBasseVerre": {
+  "name": "Square coffee table",
+  "cat": "Tables & desks",
+  "w": 0.67,
+  "d": 0.67,
+  "h": 0.44,
+  "bytes": 3988,
+  "by": [
+   "GdB"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_tableBasseVerre"
+ },
+ "s_fal_table": {
+  "name": "Table",
+  "cat": "Tables & desks",
+  "w": 1.71,
+  "d": 0.7,
+  "h": 0.74,
+  "bytes": 5680,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_table"
+ },
+ "s_fal_tableBasse": {
+  "name": "Coffee table",
+  "cat": "Tables & desks",
+  "w": 1.17,
+  "d": 0.49,
+  "h": 0.44,
+  "bytes": 4516,
+  "by": [
+   "Sheep"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_tableBasse"
+ },
+ "s_fal_ecran16_9": {
+  "name": "TV 16:9",
+  "cat": "Living room",
+  "w": 0.87,
+  "d": 0.28,
+  "h": 0.58,
+  "bytes": 3792,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_ecran16_9"
+ },
+ "s_fal_pianoDroit": {
+  "name": "Upright piano",
+  "cat": "Living room",
+  "w": 1.28,
+  "d": 0.55,
+  "h": 1.21,
+  "bytes": 4184,
+  "by": [
+   "GdB"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_pianoDroit"
+ },
+ "s_fal_tableBasseBois": {
+  "name": "Wooden coffee table",
+  "cat": "Tables & desks",
+  "w": 0.95,
+  "d": 0.5,
+  "h": 0.38,
+  "bytes": 5052,
+  "by": [
+   "Infernal-quack"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_tableBasseBois"
+ },
+ "s_fal_woodTable": {
+  "name": "Wood table",
+  "cat": "Tables & desks",
+  "w": 1.71,
+  "d": 1.06,
+  "h": 0.74,
+  "bytes": 15768,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_woodTable"
+ },
+ "s_fal_fut": {
+  "name": "Beer barrel",
+  "cat": "Miscellaneous",
+  "w": 0.45,
+  "d": 0.45,
+  "h": 0.64,
+  "bytes": 29680,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_fut"
+ },
+ "s_fal_pompeBiere": {
+  "name": "Beer pump",
+  "cat": "Miscellaneous",
+  "w": 0.59,
+  "d": 0.25,
+  "h": 0.3,
+  "bytes": 44440,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_pompeBiere"
+ },
+ "s_fal_container": {
+  "name": "Container",
+  "cat": "Miscellaneous",
+  "w": 0.13,
+  "d": 0.09,
+  "h": 0.31,
+  "bytes": 9948,
+  "by": [
+   "Rlocatelli"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_container"
+ },
+ "s_fal_rideau": {
+  "name": "Curtain",
+  "cat": "Miscellaneous",
+  "w": 0.67,
+  "d": 0.23,
+  "h": 2.25,
+  "bytes": 8028,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_rideau",
+  "z": 0.08
+ },
+ "s_fal_tringleRideau": {
+  "name": "Curtain rod",
+  "cat": "Miscellaneous",
+  "w": 1.5,
+  "d": 0.17,
+  "h": 0.08,
+  "bytes": 7600,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_tringleRideau",
+  "z": 2.25
+ },
+ "s_fal_priseTelephonique": {
+  "name": "French telephone plug",
+  "cat": "Miscellaneous",
+  "w": 0.08,
+  "d": 0.01,
+  "h": 0.08,
+  "bytes": 2432,
+  "by": [
+   "Sheep"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_priseTelephonique",
+  "z": 0.22
+ },
+ "s_fal_grandStaircaseDark": {
+  "name": "Grand staircase",
+  "cat": "Structure",
+  "w": 5.08,
+  "d": 2.88,
+  "h": 4,
+  "bytes": 48040,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_grandStaircaseDark"
+ },
+ "s_fal_marteau": {
+  "name": "Hammer",
+  "cat": "Miscellaneous",
+  "w": 0.09,
+  "d": 0.25,
+  "h": 0.03,
+  "bytes": 4664,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_marteau"
+ },
+ "s_fal_rampe": {
+  "name": "Handrail",
+  "cat": "Miscellaneous",
+  "w": 2,
+  "d": 0.12,
+  "h": 0.85,
+  "bytes": 59240,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_rampe",
+  "z": 0.1
+ },
+ "s_fal_tableauMulet": {
+  "name": "Picture mule",
+  "cat": "Miscellaneous",
+  "w": 0.32,
+  "d": 0.01,
+  "h": 0.21,
+  "bytes": 4348,
+  "by": [
+   "Sleipnir1"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_tableauMulet",
+  "z": 1.5
+ },
+ "s_fal_tableauVisage": {
+  "name": "Picture portrait",
+  "cat": "Miscellaneous",
+  "w": 0.21,
+  "d": 0.01,
+  "h": 0.3,
+  "bytes": 2872,
+  "by": [
+   "Sleipnir1"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_tableauVisage",
+  "z": 1.5
+ },
+ "s_fal_tableauVisage2": {
+  "name": "Picture portrait",
+  "cat": "Miscellaneous",
+  "w": 0.33,
+  "d": 0.01,
+  "h": 0.33,
+  "bytes": 7352,
+  "by": [
+   "Sleipnir1"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_tableauVisage2",
+  "z": 1.5
+ },
+ "s_fal_tableauVisage3": {
+  "name": "Picture portrait",
+  "cat": "Miscellaneous",
+  "w": 0.27,
+  "d": 0.01,
+  "h": 0.35,
+  "bytes": 5304,
+  "by": [
+   "Sleipnir1"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_tableauVisage3",
+  "z": 1.5
+ },
+ "s_fal_tableauYing": {
+  "name": "Picture Ying",
+  "cat": "Miscellaneous",
+  "w": 0.37,
+  "d": 0.01,
+  "h": 0.43,
+  "bytes": 3388,
+  "by": [
+   "Sleipnir1"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_tableauYing",
+  "z": 1.5
+ },
+ "s_fal_prise": {
+  "name": "Plug",
+  "cat": "Miscellaneous",
+  "w": 0.08,
+  "d": 0.02,
+  "h": 0.08,
+  "bytes": 5424,
+  "by": [
+   "Sheep"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_prise",
+  "z": 0.22
+ },
+ "s_fal_railing": {
+  "name": "Railing",
+  "cat": "Miscellaneous",
+  "w": 1.63,
+  "d": 0.11,
+  "h": 0.62,
+  "bytes": 6176,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_railing",
+  "z": 0.2
+ },
+ "s_fal_roundedEdgesRailing2": {
+  "name": "Rounded edges railing",
+  "cat": "Miscellaneous",
+  "w": 0.8,
+  "d": 0.09,
+  "h": 0.62,
+  "bytes": 3580,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_roundedEdgesRailing2",
+  "z": 0.2
+ },
+ "s_fal_roundedEdgesRailing": {
+  "name": "Rounded edges railing",
+  "cat": "Miscellaneous",
+  "w": 0.84,
+  "d": 0.1,
+  "h": 0.62,
+  "bytes": 4836,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_roundedEdgesRailing",
+  "z": 0.2
+ },
+ "s_fal_scie": {
+  "name": "Saw",
+  "cat": "Miscellaneous",
+  "w": 0.12,
+  "d": 0.45,
+  "h": 0.02,
+  "bytes": 44240,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_scie"
+ },
+ "s_fal_tournevis": {
+  "name": "Screwdriver",
+  "cat": "Miscellaneous",
+  "w": 0.03,
+  "d": 0.2,
+  "h": 0.03,
+  "bytes": 7856,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_tournevis"
+ },
+ "s_fal_rampeArcCercle": {
+  "name": "Semicircle handrail",
+  "cat": "Miscellaneous",
+  "w": 1.76,
+  "d": 1.01,
+  "h": 0.85,
+  "bytes": 61808,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_rampeArcCercle",
+  "z": 0.1
+ },
+ "s_fal_smallerRailing": {
+  "name": "Smaller railing",
+  "cat": "Miscellaneous",
+  "w": 1.26,
+  "d": 0.11,
+  "h": 0.62,
+  "bytes": 5376,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_smallerRailing",
+  "z": 0.2
+ },
+ "s_fal_escalierColimacon": {
+  "name": "Spiral staircase",
+  "cat": "Structure",
+  "w": 1.48,
+  "d": 1.33,
+  "h": 2.71,
+  "bytes": 6432,
+  "by": [
+   "Sheep"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_escalierColimacon"
+ },
+ "s_fal_escalierColimacon2": {
+  "name": "Spiral staircase",
+  "cat": "Structure",
+  "w": 2.01,
+  "d": 2.16,
+  "h": 3.56,
+  "bytes": 17456,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_escalierColimacon2"
+ },
+ "s_fal_interrupteur": {
+  "name": "Switch",
+  "cat": "Miscellaneous",
+  "w": 0.08,
+  "d": 0.01,
+  "h": 0.08,
+  "bytes": 2304,
+  "by": [
+   "Sheep"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_interrupteur",
+  "z": 1.15
+ },
+ "s_fal_tableauElectrique": {
+  "name": "Switchboard",
+  "cat": "Miscellaneous",
+  "w": 0.25,
+  "d": 0.11,
+  "h": 0.25,
+  "bytes": 8316,
+  "by": [
+   "Sheep"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_tableauElectrique"
+ },
+ "s_fal_priseTV": {
+  "name": "TV plug",
+  "cat": "Living room",
+  "w": 0.08,
+  "d": 0.01,
+  "h": 0.08,
+  "bytes": 2724,
+  "by": [
+   "Sheep"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_priseTV",
+  "z": 0.22
+ },
+ "s_fal_horlogeUbuntu": {
+  "name": "Ubuntu clock",
+  "cat": "Miscellaneous",
+  "w": 0.38,
+  "d": 0.08,
+  "h": 0.39,
+  "bytes": 18016,
+  "by": [
+   "Sleipnir1"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_horlogeUbuntu"
+ },
+ "s_fal_storeVenitien": {
+  "name": "Venetian blind",
+  "cat": "Miscellaneous",
+  "w": 0.9,
+  "d": 0.09,
+  "h": 0.6,
+  "bytes": 6604,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_storeVenitien",
+  "z": 1.7
+ },
+ "s_fal_radiateurVertical": {
+  "name": "Vertical radiator",
+  "cat": "Miscellaneous",
+  "w": 0.61,
+  "d": 0.04,
+  "h": 1.87,
+  "bytes": 8612,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_radiateurVertical",
+  "z": 0.23
+ },
+ "s_fal_etau": {
+  "name": "Vise",
+  "cat": "Miscellaneous",
+  "w": 0.13,
+  "d": 0.2,
+  "h": 0.13,
+  "bytes": 63316,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_etau"
+ },
+ "s_fal_etabli": {
+  "name": "Workbench",
+  "cat": "Miscellaneous",
+  "w": 1.86,
+  "d": 0.85,
+  "h": 0.8,
+  "bytes": 6764,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_etabli"
+ },
+ "s_fal_bureauInformatique": {
+  "name": "Computer desk",
+  "cat": "Tables & desks",
+  "w": 1.17,
+  "d": 0.6,
+  "h": 0.87,
+  "bytes": 28316,
+  "by": [
+   "Infernal-quack"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bureauInformatique"
+ },
+ "s_fal_clavier": {
+  "name": "Keyboard",
+  "cat": "Office",
+  "w": 0.42,
+  "d": 0.14,
+  "h": 0.02,
+  "bytes": 14076,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_clavier"
+ },
+ "s_fal_portable": {
+  "name": "Laptop",
+  "cat": "Office",
+  "w": 0.3,
+  "d": 0.25,
+  "h": 0.19,
+  "bytes": 67460,
+  "by": [
+   "Sleipnir1"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_portable"
+ },
+ "s_fal_souris": {
+  "name": "Mouse",
+  "cat": "Office",
+  "w": 0.06,
+  "d": 0.1,
+  "h": 0.02,
+  "bytes": 6912,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_souris"
+ },
+ "s_fal_tourPC": {
+  "name": "PC Tower",
+  "cat": "Office",
+  "w": 0.12,
+  "d": 0.23,
+  "h": 0.25,
+  "bytes": 8400,
+  "by": [
+   "Geantick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_tourPC"
+ },
+ "s_fal_portemanteaux": {
+  "name": "Hat and coat stand",
+  "cat": "Miscellaneous",
+  "w": 0.79,
+  "d": 0.79,
+  "h": 1.85,
+  "bytes": 65820,
+  "by": [
+   "Sheep"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_portemanteaux"
+ },
+ "s_fal_bigCornerDesk": {
+  "name": "Corner desk",
+  "cat": "Tables & desks",
+  "w": 2.0,
+  "d": 1.67,
+  "h": 1.4,
+  "bytes": 32260,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bigCornerDesk"
+ },
+ "s_fal_drawers": {
+  "name": "Gray drawers",
+  "cat": "Kitchen",
+  "w": 0.4,
+  "d": 0.62,
+  "h": 0.86,
+  "bytes": 2424,
+  "by": [
+   "Robert Pastierovic"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_drawers"
+ },
+ "s_fal_cabinet": {
+  "name": "Gray cabinet",
+  "cat": "Kitchen",
+  "w": 0.8,
+  "d": 0.62,
+  "h": 0.86,
+  "bytes": 2260,
+  "by": [
+   "Robert Pastierovic"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_cabinet"
+ },
+ "s_fal_cabinetWithBasin": {
+  "name": "Gray cabinet with basin",
+  "cat": "Kitchen",
+  "w": 0.8,
+  "d": 0.62,
+  "h": 0.99,
+  "bytes": 4108,
+  "by": [
+   "Robert Pastierovic"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_cabinetWithBasin"
+ },
+ "s_fal_glassdoorCabinet": {
+  "name": "Gray glass door cabinet",
+  "cat": "Kitchen",
+  "w": 0.4,
+  "d": 0.44,
+  "h": 0.8,
+  "bytes": 2420,
+  "by": [
+   "Robert Pastierovic"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_glassdoorCabinet",
+  "z": 1.45
+ },
+ "s_fal_upperCabinet2": {
+  "name": "Gray smaller upper cabinet",
+  "cat": "Kitchen",
+  "w": 0.8,
+  "d": 0.44,
+  "h": 0.4,
+  "bytes": 1888,
+  "by": [
+   "Robert Pastierovic"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_upperCabinet2",
+  "z": 1.85
+ },
+ "s_fal_upperCabinet": {
+  "name": "Gray upper cabinet",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.44,
+  "h": 0.6,
+  "bytes": 1948,
+  "by": [
+   "Robert Pastierovic"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_upperCabinet",
+  "z": 1.65
+ },
+ "s_fal_guitar": {
+  "name": "Guitar",
+  "cat": "Living room",
+  "w": 0.39,
+  "d": 0.05,
+  "h": 0.98,
+  "bytes": 8948,
+  "by": [
+   "Robert Pastierovic"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_guitar"
+ },
+ "s_fal_arch": {
+  "name": "Arch",
+  "cat": "Miscellaneous",
+  "w": 1,
+  "d": 0.16,
+  "h": 0.65,
+  "bytes": 2028,
+  "by": [
+   "Robert Pastierovic"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_arch"
+ },
+ "s_fal_clock": {
+  "name": "Clock",
+  "cat": "Miscellaneous",
+  "w": 0.33,
+  "d": 0.02,
+  "h": 0.33,
+  "bytes": 16228,
+  "by": [
+   "Robert Pastierovic"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_clock",
+  "z": 2
+ },
+ "s_fal_electricOutlet": {
+  "name": "Electric outlet",
+  "cat": "Miscellaneous",
+  "w": 0.07,
+  "d": 0.01,
+  "h": 0.11,
+  "bytes": 2212,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_electricOutlet",
+  "z": 0.2
+ },
+ "s_fal_electricOutlet2": {
+  "name": "Electric outlet 2",
+  "cat": "Miscellaneous",
+  "w": 0.07,
+  "d": 0.01,
+  "h": 0.11,
+  "bytes": 2368,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_electricOutlet2",
+  "z": 0.2
+ },
+ "s_fal_estintore": {
+  "name": "Extinguisher",
+  "cat": "Miscellaneous",
+  "w": 0.35,
+  "d": 0.21,
+  "h": 0.6,
+  "bytes": 20136,
+  "by": [
+   "Sergio Capretta"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_estintore"
+ },
+ "s_fal_AntelopeCanyonFrame": {
+  "name": "Frame Antelope Canyon",
+  "cat": "Miscellaneous",
+  "w": 0.5,
+  "d": 0.02,
+  "h": 0.88,
+  "bytes": 10756,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_AntelopeCanyonFrame",
+  "z": 1.3
+ },
+ "s_fal_EiffelTowerFrame": {
+  "name": "Frame Eiffel Tower",
+  "cat": "Miscellaneous",
+  "w": 0.67,
+  "d": 0.02,
+  "h": 0.48,
+  "bytes": 9600,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_EiffelTowerFrame",
+  "z": 1.5
+ },
+ "s_fal_HaiVanPassFrame": {
+  "name": "Frame Hai Van Pass",
+  "cat": "Miscellaneous",
+  "w": 0.77,
+  "d": 0.01,
+  "h": 0.48,
+  "bytes": 11964,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_HaiVanPassFrame",
+  "z": 1.5
+ },
+ "s_fal_InariFrame": {
+  "name": "Frame Inari",
+  "cat": "Miscellaneous",
+  "w": 0.48,
+  "d": 0.02,
+  "h": 0.68,
+  "bytes": 15344,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_InariFrame",
+  "z": 1.5
+ },
+ "s_fal_MontBlancFrame": {
+  "name": "Frame Mont Blanc",
+  "cat": "Miscellaneous",
+  "w": 0.94,
+  "d": 0.02,
+  "h": 0.48,
+  "bytes": 12740,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_MontBlancFrame",
+  "z": 1.5
+ },
+ "s_fal_lightSwitch": {
+  "name": "Light switch",
+  "cat": "Miscellaneous",
+  "w": 0.07,
+  "d": 0.02,
+  "h": 0.11,
+  "bytes": 3316,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_lightSwitch",
+  "z": 1.1
+ },
+ "s_fal_smallWroughtIronRails": {
+  "name": "Small wrought iron rails",
+  "cat": "Miscellaneous",
+  "w": 1.18,
+  "d": 0.11,
+  "h": 1.1,
+  "bytes": 32108,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_smallWroughtIronRails"
+ },
+ "s_fal_staircase": {
+  "name": "Staircase",
+  "cat": "Structure",
+  "w": 2.24,
+  "d": 3.43,
+  "h": 3.62,
+  "bytes": 34640,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_staircase"
+ },
+ "s_fal_wroughtIronRails": {
+  "name": "Wrought iron rails",
+  "cat": "Miscellaneous",
+  "w": 1.87,
+  "d": 0.11,
+  "h": 1.1,
+  "bytes": 34016,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_wroughtIronRails"
+ },
+ "s_fal_mirror": {
+  "name": "Mirror",
+  "cat": "Miscellaneous",
+  "w": 0.4,
+  "d": 0.01,
+  "h": 0.4,
+  "bytes": 3404,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_mirror",
+  "z": 1
+ },
+ "s_fal_ovalMirror": {
+  "name": "Oval mirror",
+  "cat": "Miscellaneous",
+  "w": 0.55,
+  "d": 0.01,
+  "h": 1.05,
+  "bytes": 7912,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_ovalMirror",
+  "z": 0.8
+ },
+ "s_fal_rectangularMirror": {
+  "name": "Rectangular mirror",
+  "cat": "Miscellaneous",
+  "w": 0.5,
+  "d": 0.01,
+  "h": 0.7,
+  "bytes": 5240,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_rectangularMirror",
+  "z": 1
+ },
+ "s_fal_mobile_cucina_Scene": {
+  "name": "Red cabinet",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.66,
+  "h": 1.01,
+  "bytes": 3956,
+  "by": [
+   "Ben Omari"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_mobile_cucina_Scene"
+ },
+ "s_fal_lavello_doppio_Scene": {
+  "name": "Red cabinet with basin",
+  "cat": "Kitchen",
+  "w": 1.2,
+  "d": 0.66,
+  "h": 1.24,
+  "bytes": 5444,
+  "by": [
+   "Ben Omari"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_lavello_doppio_Scene"
+ },
+ "s_fal_cassetti_cucina_45x60_Scene": {
+  "name": "Red drawers",
+  "cat": "Kitchen",
+  "w": 0.45,
+  "d": 0.66,
+  "h": 1.01,
+  "bytes": 4464,
+  "by": [
+   "Ben Omari"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_cassetti_cucina_45x60_Scene"
+ },
+ "s_fal_isola_cucina_150x90_Scene": {
+  "name": "Red island",
+  "cat": "Kitchen",
+  "w": 1.5,
+  "d": 1.05,
+  "h": 1,
+  "bytes": 5168,
+  "by": [
+   "Ben Omari"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_isola_cucina_150x90_Scene"
+ },
+ "s_fal_pensile_cucina_45x90_Scene": {
+  "name": "Upper cabinet",
+  "cat": "Kitchen",
+  "w": 0.9,
+  "d": 0.68,
+  "h": 0.43,
+  "bytes": 8352,
+  "by": [
+   "Ben Omari"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_pensile_cucina_45x90_Scene",
+  "z": 1.65
+ },
+ "s_fal_pensile_cucina_Scene": {
+  "name": "Glass door cabinet",
+  "cat": "Kitchen",
+  "w": 0.7,
+  "d": 0.49,
+  "h": 0.59,
+  "bytes": 4964,
+  "by": [
+   "Ben Omari"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_pensile_cucina_Scene",
+  "z": 1.48
+ },
+ "s_fal_capa_Scene": {
+  "name": "Hood",
+  "cat": "Kitchen",
+  "w": 0.67,
+  "d": 0.5,
+  "h": 0.61,
+  "bytes": 2820,
+  "by": [
+   "Ben Omari"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_capa_Scene",
+  "z": 1.89
+ },
+ "s_fal_piano_cottura_Scene": {
+  "name": "Cooker",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.62,
+  "h": 0.96,
+  "bytes": 6092,
+  "by": [
+   "Ben Omari"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_piano_cottura_Scene"
+ },
+ "s_fal_oven_Scene": {
+  "name": "Oven",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.62,
+  "h": 0.57,
+  "bytes": 3672,
+  "by": [
+   "Ben Omari"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_oven_Scene"
+ },
+ "s_fal_frigorifero_Scene": {
+  "name": "Fridge",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.72,
+  "h": 2.18,
+  "bytes": 3060,
+  "by": [
+   "Ben Omari"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_frigorifero_Scene"
+ },
+ "s_fal_neon": {
+  "name": "Fluorescent strip",
+  "cat": "Lighting",
+  "w": 0.42,
+  "d": 0.06,
+  "h": 0.05,
+  "bytes": 6092,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_neon",
+  "z": 2
+ },
+ "s_fal_bacADouchePlat": {
+  "name": "Shower cubicle",
+  "cat": "Bathroom",
+  "w": 0.9,
+  "d": 0.9,
+  "h": 0.07,
+  "bytes": 5848,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bacADouchePlat"
+ },
+ "s_fal_pareDouche": {
+  "name": "Shower door",
+  "cat": "Bathroom",
+  "w": 0.9,
+  "d": 0.08,
+  "h": 1.8,
+  "bytes": 5428,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_pareDouche",
+  "z": 0.07
+ },
+ "s_fal_pavesDeVerre": {
+  "name": "Glass blocks",
+  "cat": "Miscellaneous",
+  "w": 0.21,
+  "d": 0.05,
+  "h": 1.88,
+  "bytes": 5776,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_pavesDeVerre"
+ },
+ "s_fal_boucheVMC": {
+  "name": "Vent",
+  "cat": "Miscellaneous",
+  "w": 0.21,
+  "d": 0.02,
+  "h": 0.21,
+  "bytes": 18676,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_boucheVMC",
+  "z": 2
+ },
+ "s_fal_bouteille": {
+  "name": "Plastic bottle",
+  "cat": "Kitchen",
+  "w": 0.08,
+  "d": 0.08,
+  "h": 0.29,
+  "bytes": 10204,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bouteille"
+ },
+ "s_fal_chair": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.43,
+  "d": 0.35,
+  "h": 0.94,
+  "bytes": 91116,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_chair"
+ },
+ "s_fal_plantersDesk": {
+  "name": "Planters desk",
+  "cat": "Tables & desks",
+  "w": 0.76,
+  "d": 0.66,
+  "h": 1.6,
+  "bytes": 6872,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_plantersDesk"
+ },
+ "s_fal_stylo": {
+  "name": "Pen",
+  "cat": "Office",
+  "w": 0.01,
+  "d": 0.15,
+  "h": 0.01,
+  "bytes": 3484,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_stylo"
+ },
+ "s_fal_appleIpod": {
+  "name": "Apple iPod",
+  "cat": "Miscellaneous",
+  "w": 0.06,
+  "d": 0.1,
+  "h": 0.02,
+  "bytes": 8896,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_appleIpod"
+ },
+ "s_fal_pile": {
+  "name": "Battery",
+  "cat": "Miscellaneous",
+  "w": 0.01,
+  "d": 0.05,
+  "h": 0.01,
+  "bytes": 3652,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_pile"
+ },
+ "s_fal_petiteTableSalon": {
+  "name": "Small table",
+  "cat": "Tables & desks",
+  "w": 0.32,
+  "d": 0.32,
+  "h": 0.57,
+  "bytes": 17984,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_petiteTableSalon"
+ },
+ "s_fal_bibliothequeDroite": {
+  "name": "Bookcase",
+  "cat": "Storage & shelving",
+  "w": 0.5,
+  "d": 0.4,
+  "h": 2.29,
+  "bytes": 4228,
+  "by": [
+   "Snduc"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bibliothequeDroite"
+ },
+ "s_fal_polygonalRoof": {
+  "name": "Polygonal roof",
+  "cat": "Miscellaneous",
+  "w": 5.01,
+  "d": 1.5,
+  "h": 1.5,
+  "bytes": 1556,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_polygonalRoof",
+  "z": 2.5
+ },
+ "s_fal_toitureArdoiseRouge": {
+  "name": "Red slate roof",
+  "cat": "Miscellaneous",
+  "w": 2,
+  "d": 1.43,
+  "h": 1.53,
+  "bytes": 59668,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_toitureArdoiseRouge",
+  "z": 2.5
+ },
+ "s_fal_sphere": {
+  "name": "Sphere",
+  "cat": "Miscellaneous",
+  "w": 1,
+  "d": 1,
+  "h": 1,
+  "bytes": 7884,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_sphere"
+ },
+ "s_fal_carpet": {
+  "name": "Carpet",
+  "cat": "Living room",
+  "w": 1.6,
+  "d": 2.25,
+  "h": 0.01,
+  "bytes": 31308,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_carpet"
+ },
+ "s_fal_table_": {
+  "name": "Table",
+  "cat": "Outdoor",
+  "w": 1.5,
+  "d": 0.34,
+  "h": 0.33,
+  "bytes": 2672,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_table_"
+ },
+ "s_fal_bench": {
+  "name": "Bench",
+  "cat": "Outdoor",
+  "w": 1.42,
+  "d": 0.55,
+  "h": 0.68,
+  "bytes": 6516,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bench"
+ },
+ "s_fal_fencepost1": {
+  "name": "Fence post",
+  "cat": "Outdoor",
+  "w": 0.12,
+  "d": 0.12,
+  "h": 1,
+  "bytes": 2068,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_fencepost1"
+ },
+ "s_fal_fencepost2": {
+  "name": "Fence post",
+  "cat": "Outdoor",
+  "w": 0.12,
+  "d": 0.12,
+  "h": 0.95,
+  "bytes": 1788,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_fencepost2"
+ },
+ "s_fal_borderfence_main": {
+  "name": "Border fence",
+  "cat": "Outdoor",
+  "w": 0.96,
+  "d": 0.12,
+  "h": 0.65,
+  "bytes": 4332,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_borderfence_main",
+  "z": 0.15
+ },
+ "s_fal_borderfence_small": {
+  "name": "Small border fence",
+  "cat": "Outdoor",
+  "w": 0.57,
+  "d": 0.12,
+  "h": 0.65,
+  "bytes": 3876,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_borderfence_small",
+  "z": 0.15
+ },
+ "s_fal_daybed": {
+  "name": "Trundle bed",
+  "cat": "Bedroom",
+  "w": 2.65,
+  "d": 2.1,
+  "h": 1.06,
+  "bytes": 30656,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_daybed"
+ },
+ "s_fal_pcstul": {
+  "name": "Computer desk",
+  "cat": "Tables & desks",
+  "w": 1.36,
+  "d": 0.93,
+  "h": 1.44,
+  "bytes": 11212,
+  "by": [
+   "Jarda Benkovsky"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_pcstul"
+ },
+ "s_fal_allenorgan": {
+  "name": "Allen organ",
+  "cat": "Living room",
+  "w": 1.86,
+  "d": 1.56,
+  "h": 1.86,
+  "bytes": 18052,
+  "by": [
+   "Don Ravey"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_allenorgan"
+ },
+ "s_fal_fireplace2": {
+  "name": "Fireplace",
+  "cat": "Living room",
+  "w": 1.71,
+  "d": 0.58,
+  "h": 1.28,
+  "bytes": 6544,
+  "by": [
+   "Don Ravey"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_fireplace2"
+ },
+ "s_fal_ButterflyFrame": {
+  "name": "Frame Butterfly",
+  "cat": "Miscellaneous",
+  "w": 0.49,
+  "d": 0.02,
+  "h": 0.48,
+  "bytes": 21000,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_ButterflyFrame",
+  "z": 1.5
+ },
+ "s_fal_TorontoOntarioPlaceFrame": {
+  "name": "Frame Toronto Ontario Place",
+  "cat": "Miscellaneous",
+  "w": 0.61,
+  "d": 0.02,
+  "h": 0.48,
+  "bytes": 14100,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_TorontoOntarioPlaceFrame",
+  "z": 1.5
+ },
+ "s_fal_TigerFrame": {
+  "name": "Frame Tiger",
+  "cat": "Miscellaneous",
+  "w": 0.63,
+  "d": 0.02,
+  "h": 0.48,
+  "bytes": 19204,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_TigerFrame",
+  "z": 1.5
+ },
+ "s_fal_NiagaraFallsFrame": {
+  "name": "Frame Niagara Falls",
+  "cat": "Miscellaneous",
+  "w": 0.81,
+  "d": 0.02,
+  "h": 0.48,
+  "bytes": 11304,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_NiagaraFallsFrame",
+  "z": 1.5
+ },
+ "s_fal_VeniceFrame": {
+  "name": "Frame Venice",
+  "cat": "Miscellaneous",
+  "w": 0.73,
+  "d": 0.02,
+  "h": 0.48,
+  "bytes": 16176,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_VeniceFrame",
+  "z": 1.5
+ },
+ "s_fal_ceramicHob": {
+  "name": "Ceramic hob",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.52,
+  "h": 0.01,
+  "bytes": 8968,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_ceramicHob"
+ },
+ "s_fal_captainsBed": {
+  "name": "Captain's bed",
+  "cat": "Bedroom",
+  "w": 1.32,
+  "d": 2.08,
+  "h": 1.19,
+  "bytes": 41412,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_captainsBed"
+ },
+ "s_fal_highBoyDresser": {
+  "name": "High boy dresser",
+  "cat": "Storage & shelving",
+  "w": 0.97,
+  "d": 0.57,
+  "h": 1.68,
+  "bytes": 3760,
+  "by": [
+   "Don Ravey"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_highBoyDresser"
+ },
+ "s_fal_smallbookshelves": {
+  "name": "Small bookshelves",
+  "cat": "Storage & shelving",
+  "w": 0.87,
+  "d": 0.34,
+  "h": 1.06,
+  "bytes": 6780,
+  "by": [
+   "Don Ravey"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_smallbookshelves"
+ },
+ "s_fal_desk": {
+  "name": "Desk",
+  "cat": "Tables & desks",
+  "w": 1.63,
+  "d": 0.7,
+  "h": 1.25,
+  "bytes": 8224,
+  "by": [
+   "Don Ravey"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_desk"
+ },
+ "s_fal_microwave": {
+  "name": "Microwave",
+  "cat": "Kitchen",
+  "w": 0.55,
+  "d": 0.32,
+  "h": 0.29,
+  "bytes": 5052,
+  "by": [
+   "Don Ravey"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_microwave"
+ },
+ "s_fal_secretarysDesk": {
+  "name": "Secretary's desk",
+  "cat": "Tables & desks",
+  "w": 1.07,
+  "d": 0.8,
+  "h": 1.5,
+  "bytes": 44892,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_secretarysDesk"
+ },
+ "s_fal_salontafel": {
+  "name": "Coffee table",
+  "cat": "Tables & desks",
+  "w": 1,
+  "d": 1,
+  "h": 0.3,
+  "bytes": 16316,
+  "by": [
+   "Theo Blonk"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_salontafel"
+ },
+ "s_fal_couchTwoSeats": {
+  "name": "Couch two seats",
+  "cat": "Sofas & armchairs",
+  "w": 1.98,
+  "d": 0.91,
+  "h": 0.72,
+  "bytes": 16256,
+  "by": [
+   "Theo Blonk"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_couchTwoSeats"
+ },
+ "s_fal_dogHouse": {
+  "name": "Dog house",
+  "cat": "Outdoor",
+  "w": 1.04,
+  "d": 1.34,
+  "h": 0.73,
+  "bytes": 13524,
+  "by": [
+   "Theo Blonk"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_dogHouse"
+ },
+ "s_fal_kleed_grieks": {
+  "name": "Greek carpet",
+  "cat": "Living room",
+  "w": 1.7,
+  "d": 1.2,
+  "h": 0.01,
+  "bytes": 171848,
+  "by": [
+   "Theo Blonk"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_kleed_grieks"
+ },
+ "s_fal_pinewoodRackFullHeightHalfWidth": {
+  "name": "Pinewood rack full height half width",
+  "cat": "Storage & shelving",
+  "w": 0.49,
+  "d": 0.3,
+  "h": 2.27,
+  "bytes": 18216,
+  "by": [
+   "Dingenskirchen"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_pinewoodRackFullHeightHalfWidth"
+ },
+ "s_fal_pinewoodRackFullHeight": {
+  "name": "Pinewood rack full height",
+  "cat": "Storage & shelving",
+  "w": 0.9,
+  "d": 0.3,
+  "h": 2.27,
+  "bytes": 18124,
+  "by": [
+   "Dingenskirchen"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_pinewoodRackFullHeight"
+ },
+ "s_fal_pinewoodRackLowHeight": {
+  "name": "Pinewood rack low height",
+  "cat": "Storage & shelving",
+  "w": 0.9,
+  "d": 0.3,
+  "h": 0.56,
+  "bytes": 17296,
+  "by": [
+   "Dingenskirchen"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_pinewoodRackLowHeight"
+ },
+ "s_fal_pinewoodRackMediumHeight": {
+  "name": "Pinewood rack medium height",
+  "cat": "Storage & shelving",
+  "w": 0.9,
+  "d": 0.3,
+  "h": 1.43,
+  "bytes": 17588,
+  "by": [
+   "Dingenskirchen"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_pinewoodRackMediumHeight"
+ },
+ "s_fal_monitorLCD": {
+  "name": "Monitor LCD",
+  "cat": "Office",
+  "w": 0.66,
+  "d": 0.31,
+  "h": 0.57,
+  "bytes": 3416,
+  "by": [
+   "Carvalho"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_monitorLCD"
+ },
+ "s_fal_rainGutterPart1": {
+  "name": "Rain gutter Part 1",
+  "cat": "Outdoor",
+  "w": 2,
+  "d": 0.12,
+  "h": 0.07,
+  "bytes": 3720,
+  "by": [
+   "Dingenskirchen"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_rainGutterPart1"
+ },
+ "s_fal_rainGutterPart2": {
+  "name": "Rain gutter Part 2",
+  "cat": "Outdoor",
+  "w": 0.1,
+  "d": 0.92,
+  "h": 2.6,
+  "bytes": 17224,
+  "by": [
+   "Dingenskirchen"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_rainGutterPart2"
+ },
+ "s_fal_latticeChair": {
+  "name": "Lattice chair",
+  "cat": "Chairs & stools",
+  "w": 0.43,
+  "d": 0.42,
+  "h": 0.87,
+  "bytes": 53308,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_latticeChair"
+ },
+ "s_fal_trundleBed": {
+  "name": "Daybed",
+  "cat": "Bedroom",
+  "w": 2.16,
+  "d": 0.95,
+  "h": 1.17,
+  "bytes": 43116,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_trundleBed"
+ },
+ "s_fal_portemanteaux2": {
+  "name": "Hat and coat stand",
+  "cat": "Miscellaneous",
+  "w": 0.46,
+  "d": 0.46,
+  "h": 1.62,
+  "bytes": 31924,
+  "by": [
+   "Baffab"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_portemanteaux2"
+ },
+ "s_fal_armoire": {
+  "name": "Wardrobe",
+  "cat": "Bedroom",
+  "w": 1.09,
+  "d": 0.53,
+  "h": 2.0,
+  "bytes": 5828,
+  "by": [
+   "Icybones"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_armoire"
+ },
+ "s_fal_litParents": {
+  "name": "Bed",
+  "cat": "Bedroom",
+  "w": 1.89,
+  "d": 2.26,
+  "h": 0.89,
+  "bytes": 26920,
+  "by": [
+   "Icybones"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_litParents"
+ },
+ "s_fal_etageres": {
+  "name": "Shelves",
+  "cat": "Storage & shelving",
+  "w": 1.5,
+  "d": 0.39,
+  "h": 1.5,
+  "bytes": 17084,
+  "by": [
+   "Icybones"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_etageres"
+ },
+ "s_fal_bathroomFurniture": {
+  "name": "Cabinet",
+  "cat": "Bathroom",
+  "w": 1.19,
+  "d": 0.51,
+  "h": 1.31,
+  "bytes": 54920,
+  "by": [
+   "Maui"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bathroomFurniture",
+  "z": 0.33
+ },
+ "s_fal_meubleMural": {
+  "name": "Bookcase",
+  "cat": "Storage & shelving",
+  "w": 2.62,
+  "d": 0.55,
+  "h": 2.15,
+  "bytes": 12944,
+  "by": [
+   "Icybones"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_meubleMural"
+ },
+ "s_fal_blackDeckTable": {
+  "name": "Black deck table",
+  "cat": "Outdoor",
+  "w": 1.55,
+  "d": 1.57,
+  "h": 0.72,
+  "bytes": 48952,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_blackDeckTable"
+ },
+ "s_fal_gardenUmbrella": {
+  "name": "Garden umbrella",
+  "cat": "Outdoor",
+  "w": 2.57,
+  "d": 2.22,
+  "h": 2.5,
+  "bytes": 16960,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_gardenUmbrella"
+ },
+ "s_fal_blackDeckChair": {
+  "name": "Black deck chair",
+  "cat": "Outdoor",
+  "w": 0.52,
+  "d": 0.66,
+  "h": 1.1,
+  "bytes": 44012,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_blackDeckChair"
+ },
+ "s_fal_chaiseOrange": {
+  "name": "Orange chair",
+  "cat": "Chairs & stools",
+  "w": 0.41,
+  "d": 0.47,
+  "h": 0.95,
+  "bytes": 8284,
+  "by": [
+   "Icybones"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_chaiseOrange"
+ },
+ "s_fal_etagereEnfant": {
+  "name": "Shelves",
+  "cat": "Bedroom",
+  "w": 0.7,
+  "d": 0.3,
+  "h": 1.89,
+  "bytes": 9796,
+  "by": [
+   "Icybones"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_etagereEnfant"
+ },
+ "s_fal_stove1": {
+  "name": "Stove",
+  "cat": "Kitchen",
+  "w": 0.83,
+  "d": 0.94,
+  "h": 1.04,
+  "bytes": 35760,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_stove1"
+ },
+ "s_fal_tableCuisine2": {
+  "name": "Table",
+  "cat": "Tables & desks",
+  "w": 1.74,
+  "d": 0.91,
+  "h": 0.75,
+  "bytes": 21304,
+  "by": [
+   "Icybones"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_tableCuisine2"
+ },
+ "s_fal_cornerCabinet": {
+  "name": "Wood corner cabinet",
+  "cat": "Kitchen",
+  "w": 0.79,
+  "d": 0.78,
+  "h": 0.86,
+  "bytes": 11248,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_cornerCabinet"
+ },
+ "s_fal_3DrawerCabinet": {
+  "name": "Wood drawer cabinet",
+  "cat": "Kitchen",
+  "w": 0.53,
+  "d": 0.64,
+  "h": 0.86,
+  "bytes": 45664,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_3DrawerCabinet"
+ },
+ "s_fal_2GlassDoorCabinet": {
+  "name": "Wood glass door cabinet",
+  "cat": "Kitchen",
+  "w": 0.96,
+  "d": 0.39,
+  "h": 0.7,
+  "bytes": 34300,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_2GlassDoorCabinet",
+  "z": 1.6
+ },
+ "s_fal_2DoorUpperCabinet": {
+  "name": "Wood upper cabinet",
+  "cat": "Kitchen",
+  "w": 0.96,
+  "d": 0.39,
+  "h": 0.71,
+  "bytes": 32492,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_2DoorUpperCabinet",
+  "z": 1.6
+ },
+ "s_fal_2DoorLowerCabinet": {
+  "name": "Wood lower cabinet",
+  "cat": "Kitchen",
+  "w": 0.96,
+  "d": 0.64,
+  "h": 0.86,
+  "bytes": 54804,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_2DoorLowerCabinet"
+ },
+ "s_fal_1GlassDoorCabinet": {
+  "name": "Wood glass door cabinet",
+  "cat": "Kitchen",
+  "w": 0.45,
+  "d": 0.39,
+  "h": 0.7,
+  "bytes": 24028,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_1GlassDoorCabinet",
+  "z": 1.6
+ },
+ "s_fal_1DoorUpperCabinet": {
+  "name": "Wood upper cabinet",
+  "cat": "Kitchen",
+  "w": 0.45,
+  "d": 0.39,
+  "h": 0.71,
+  "bytes": 22720,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_1DoorUpperCabinet",
+  "z": 1.6
+ },
+ "s_fal_1DoorLowerCabinet": {
+  "name": "Wood lower cabinet",
+  "cat": "Kitchen",
+  "w": 0.52,
+  "d": 0.64,
+  "h": 0.86,
+  "bytes": 36792,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_1DoorLowerCabinet"
+ },
+ "s_fal_refridgerator": {
+  "name": "Refrigerator",
+  "cat": "Kitchen",
+  "w": 0.76,
+  "d": 0.65,
+  "h": 1.67,
+  "bytes": 5580,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_refridgerator"
+ },
+ "s_fal_pantry": {
+  "name": "Wood pantry",
+  "cat": "Kitchen",
+  "w": 0.98,
+  "d": 0.64,
+  "h": 1.85,
+  "bytes": 51392,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_pantry"
+ },
+ "s_fal_kitchenSinkWithMarble": {
+  "name": "Wood cabinet with sink",
+  "cat": "Kitchen",
+  "w": 0.91,
+  "d": 0.64,
+  "h": 1.11,
+  "bytes": 82132,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_kitchenSinkWithMarble"
+ },
+ "s_fal_dishwasher": {
+  "name": "Dishwasher",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.62,
+  "h": 0.83,
+  "bytes": 2632,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_dishwasher"
+ },
+ "s_fal_kitchenIsland": {
+  "name": "Wood island",
+  "cat": "Kitchen",
+  "w": 2.25,
+  "d": 0.96,
+  "h": 0.86,
+  "bytes": 58400,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_kitchenIsland"
+ },
+ "s_fal_cornerChina": {
+  "name": "Wood corner China",
+  "cat": "Kitchen",
+  "w": 0.77,
+  "d": 0.77,
+  "h": 1.72,
+  "bytes": 21060,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_cornerChina"
+ },
+ "s_fal_grillNgauge": {
+  "name": "Grill",
+  "cat": "Outdoor",
+  "w": 0.92,
+  "d": 0.49,
+  "h": 0.89,
+  "bytes": 59568,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_grillNgauge"
+ },
+ "s_fal_bookcase": {
+  "name": "Bookcase",
+  "cat": "Storage & shelving",
+  "w": 1.82,
+  "d": 0.31,
+  "h": 1.5,
+  "bytes": 64160,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bookcase"
+ },
+ "s_fal_cabinet2": {
+  "name": "Bookcase",
+  "cat": "Storage & shelving",
+  "w": 2.23,
+  "d": 0.65,
+  "h": 2.11,
+  "bytes": 30868,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_cabinet2"
+ },
+ "s_fal_candleOrnament": {
+  "name": "Candle ornament",
+  "cat": "Lighting",
+  "w": 0.08,
+  "d": 0.12,
+  "h": 0.32,
+  "bytes": 80224,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_candleOrnament"
+ },
+ "s_fal_CDrack": {
+  "name": "CD rack",
+  "cat": "Storage & shelving",
+  "w": 0.66,
+  "d": 0.2,
+  "h": 1.22,
+  "bytes": 118612,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_CDrack"
+ },
+ "s_fal_ceilingFan": {
+  "name": "Ceiling fan",
+  "cat": "Miscellaneous",
+  "w": 1.08,
+  "d": 1.03,
+  "h": 0.39,
+  "bytes": 63356,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_ceilingFan",
+  "z": 2.11
+ },
+ "s_fal_chair2": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.58,
+  "d": 0.61,
+  "h": 0.9,
+  "bytes": 60448,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_chair2"
+ },
+ "s_fal_desk2": {
+  "name": "Desk",
+  "cat": "Tables & desks",
+  "w": 1.8,
+  "d": 1.63,
+  "h": 0.72,
+  "bytes": 13268,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_desk2"
+ },
+ "s_fal_deskLamp1": {
+  "name": "Desk lamp",
+  "cat": "Lighting",
+  "w": 0.41,
+  "d": 0.41,
+  "h": 0.61,
+  "bytes": 38320,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_deskLamp1"
+ },
+ "s_fal_deskLight": {
+  "name": "Desk lamp",
+  "cat": "Lighting",
+  "w": 0.23,
+  "d": 0.74,
+  "h": 0.56,
+  "bytes": 23740,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_deskLight"
+ },
+ "s_fal_displayCabinet": {
+  "name": "Display cabinet",
+  "cat": "Storage & shelving",
+  "w": 0.84,
+  "d": 0.84,
+  "h": 1.8,
+  "bytes": 99552,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_displayCabinet"
+ },
+ "s_fal_flowers": {
+  "name": "Flowers",
+  "cat": "Living room",
+  "w": 0.21,
+  "d": 0.16,
+  "h": 0.5,
+  "bytes": 71292,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_flowers"
+ },
+ "s_fal_futon": {
+  "name": "Futon",
+  "cat": "Bedroom",
+  "w": 1.62,
+  "d": 2.07,
+  "h": 0.32,
+  "bytes": 72072,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_futon"
+ },
+ "s_fal_hallTable": {
+  "name": "Dresser",
+  "cat": "Storage & shelving",
+  "w": 1.17,
+  "d": 0.63,
+  "h": 0.88,
+  "bytes": 80452,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_hallTable"
+ },
+ "s_fal_hangingLight": {
+  "name": "Hanging light",
+  "cat": "Lighting",
+  "w": 0.32,
+  "d": 0.32,
+  "h": 0.37,
+  "bytes": 27464,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_hangingLight",
+  "z": 2.13
+ },
+ "s_fal_lamp2": {
+  "name": "Lamp",
+  "cat": "Lighting",
+  "w": 0.42,
+  "d": 0.42,
+  "h": 0.69,
+  "bytes": 119016,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_lamp2"
+ },
+ "s_fal_officeChair": {
+  "name": "Office chair",
+  "cat": "Chairs & stools",
+  "w": 0.63,
+  "d": 0.6,
+  "h": 0.87,
+  "bytes": 43492,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_officeChair"
+ },
+ "s_fal_officeChair2": {
+  "name": "Office chair",
+  "cat": "Chairs & stools",
+  "w": 0.63,
+  "d": 0.69,
+  "h": 1.01,
+  "bytes": 60744,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_officeChair2"
+ },
+ "s_fal_officeChair3": {
+  "name": "Office chair",
+  "cat": "Chairs & stools",
+  "w": 0.56,
+  "d": 0.56,
+  "h": 1.07,
+  "bytes": 78884,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_officeChair3"
+ },
+ "s_fal_picture": {
+  "name": "Picture",
+  "cat": "Miscellaneous",
+  "w": 1.34,
+  "d": 0.09,
+  "h": 0.81,
+  "bytes": 37004,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_picture",
+  "z": 1.5
+ },
+ "s_fal_potplant2": {
+  "name": "Plant",
+  "cat": "Living room",
+  "w": 0.97,
+  "d": 0.96,
+  "h": 0.85,
+  "bytes": 42760,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_potplant2"
+ },
+ "s_fal_roundTable2": {
+  "name": "Round table",
+  "cat": "Tables & desks",
+  "w": 0.54,
+  "d": 0.54,
+  "h": 0.69,
+  "bytes": 75724,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_roundTable2"
+ },
+ "s_fal_shelving": {
+  "name": "Shelving",
+  "cat": "Storage & shelving",
+  "w": 1.19,
+  "d": 0.31,
+  "h": 0.46,
+  "bytes": 6424,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_shelving"
+ },
+ "s_fal_sofa1": {
+  "name": "Sofa",
+  "cat": "Sofas & armchairs",
+  "w": 2.34,
+  "d": 0.79,
+  "h": 0.79,
+  "bytes": 137120,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_sofa1"
+ },
+ "s_fal_sofa3": {
+  "name": "Sofa",
+  "cat": "Sofas & armchairs",
+  "w": 2.86,
+  "d": 1.0,
+  "h": 0.89,
+  "bytes": 11488,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_sofa3"
+ },
+ "s_fal_sofa3Single": {
+  "name": "Armchair",
+  "cat": "Sofas & armchairs",
+  "w": 1.38,
+  "d": 1.03,
+  "h": 0.92,
+  "bytes": 7124,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_sofa3Single"
+ },
+ "s_fal_sofa4": {
+  "name": "Sofa",
+  "cat": "Sofas & armchairs",
+  "w": 1.85,
+  "d": 0.74,
+  "h": 0.84,
+  "bytes": 112532,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_sofa4"
+ },
+ "s_fal_stool": {
+  "name": "Stool",
+  "cat": "Chairs & stools",
+  "w": 0.39,
+  "d": 0.38,
+  "h": 0.49,
+  "bytes": 17172,
+  "by": [
+   "Peter Smolik"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_stool"
+ },
+ "s_fal_couchPoofyPillows": {
+  "name": "Couch",
+  "cat": "Sofas & armchairs",
+  "w": 1.56,
+  "d": 0.71,
+  "h": 0.75,
+  "bytes": 55592,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_couchPoofyPillows"
+ },
+ "s_fal_largeCouch": {
+  "name": "Large couch",
+  "cat": "Sofas & armchairs",
+  "w": 2.37,
+  "d": 0.77,
+  "h": 0.75,
+  "bytes": 59772,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_largeCouch"
+ },
+ "s_fal_singleChair": {
+  "name": "Armchair",
+  "cat": "Sofas & armchairs",
+  "w": 1.01,
+  "d": 0.77,
+  "h": 0.75,
+  "bytes": 55496,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_singleChair"
+ },
+ "s_fal_throwPillow": {
+  "name": "Pillow",
+  "cat": "Living room",
+  "w": 0.35,
+  "d": 0.17,
+  "h": 0.32,
+  "bytes": 34380,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_throwPillow"
+ },
+ "s_fal_towelMedicineCabinet": {
+  "name": "Towel and medicine cabinet",
+  "cat": "Bathroom",
+  "w": 0.62,
+  "d": 0.61,
+  "h": 1.45,
+  "bytes": 6464,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_towelMedicineCabinet"
+ },
+ "s_fal_privacyFence": {
+  "name": "Fence",
+  "cat": "Outdoor",
+  "w": 0.73,
+  "d": 0.08,
+  "h": 1.04,
+  "bytes": 38632,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_privacyFence"
+ },
+ "s_fal_privacyFence2": {
+  "name": "Fence",
+  "cat": "Outdoor",
+  "w": 0.74,
+  "d": 0.07,
+  "h": 1.01,
+  "bytes": 7224,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_privacyFence2"
+ },
+ "s_fal_stainlessSteelShelf": {
+  "name": "Stainless steel shelf",
+  "cat": "Storage & shelving",
+  "w": 0.48,
+  "d": 0.18,
+  "h": 0.1,
+  "bytes": 30680,
+  "by": [
+   "N Mi"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_stainlessSteelShelf",
+  "z": 1.5
+ },
+ "s_fal_guacal": {
+  "name": "Crate",
+  "cat": "Miscellaneous",
+  "w": 0.59,
+  "d": 0.4,
+  "h": 0.2,
+  "bytes": 2728,
+  "by": [
+   "Arturo Matheus"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_guacal"
+ },
+ "s_fal_counter": {
+  "name": "Counter",
+  "cat": "Living room",
+  "w": 1.91,
+  "d": 2.88,
+  "h": 0.93,
+  "bytes": 67552,
+  "by": [
+   "Wrosun"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_counter"
+ },
+ "s_fal_LakeMoraineFrame": {
+  "name": "Frame Lake Moraine",
+  "cat": "Miscellaneous",
+  "w": 0.73,
+  "d": 0.02,
+  "h": 0.48,
+  "bytes": 18092,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_LakeMoraineFrame",
+  "z": 1.5
+ },
+ "s_fal_SquirrelFrame": {
+  "name": "Frame Squirrel",
+  "cat": "Miscellaneous",
+  "w": 0.49,
+  "d": 0.02,
+  "h": 0.48,
+  "bytes": 15016,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_SquirrelFrame",
+  "z": 1.5
+ },
+ "s_fal_StatueOfLibertyFrame": {
+  "name": "Frame Statue Of Liberty",
+  "cat": "Miscellaneous",
+  "w": 0.5,
+  "d": 0.02,
+  "h": 0.88,
+  "bytes": 8688,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_StatueOfLibertyFrame",
+  "z": 1.3
+ },
+ "s_fal_VaticanMuseumFrame": {
+  "name": "Frame Vatican Museum",
+  "cat": "Miscellaneous",
+  "w": 0.61,
+  "d": 0.02,
+  "h": 0.48,
+  "bytes": 22796,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_VaticanMuseumFrame",
+  "z": 1.5
+ },
+ "s_fal_EtretatFrame": {
+  "name": "Frame Etretat",
+  "cat": "Miscellaneous",
+  "w": 0.67,
+  "d": 0.02,
+  "h": 0.48,
+  "bytes": 13804,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_EtretatFrame",
+  "z": 1.5
+ },
+ "s_fal_ColoredFountainFrame": {
+  "name": "Frame Colored Fountain",
+  "cat": "Miscellaneous",
+  "w": 0.73,
+  "d": 0.02,
+  "h": 0.48,
+  "bytes": 12396,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_ColoredFountainFrame",
+  "z": 1.5
+ },
+ "s_fal_HorseShoeBendFrame": {
+  "name": "Frame Horse Shoe Bend",
+  "cat": "Miscellaneous",
+  "w": 0.61,
+  "d": 0.02,
+  "h": 0.48,
+  "bytes": 23460,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_HorseShoeBendFrame",
+  "z": 1.5
+ },
+ "s_fal_TucanFrame": {
+  "name": "Frame Tucan",
+  "cat": "Miscellaneous",
+  "w": 0.49,
+  "d": 0.02,
+  "h": 0.48,
+  "bytes": 12324,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_TucanFrame",
+  "z": 1.5
+ },
+ "s_fal_YosemiteFrame": {
+  "name": "Frame Yosemite",
+  "cat": "Miscellaneous",
+  "w": 0.73,
+  "d": 0.02,
+  "h": 0.48,
+  "bytes": 18004,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_YosemiteFrame",
+  "z": 1.5
+ },
+ "s_fal_WaterLilyFrame": {
+  "name": "Frame Water Lily",
+  "cat": "Miscellaneous",
+  "w": 0.67,
+  "d": 0.02,
+  "h": 0.48,
+  "bytes": 15544,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_WaterLilyFrame",
+  "z": 1.5
+ },
+ "s_fal_antenaParabolica": {
+  "name": "Satellite dish",
+  "cat": "Outdoor",
+  "w": 0.65,
+  "d": 0.7,
+  "h": 0.71,
+  "bytes": 36472,
+  "by": [
+   "Miguel Angel Serra"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_antenaParabolica"
+ },
+ "s_fal_antenaTV": {
+  "name": "Antenna TV",
+  "cat": "Outdoor",
+  "w": 2,
+  "d": 0.8,
+  "h": 2.67,
+  "bytes": 213440,
+  "by": [
+   "Miguel Angel Serra"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_antenaTV"
+ },
+ "s_fal_ruffledVase": {
+  "name": "Ruffled vase",
+  "cat": "Miscellaneous",
+  "w": 0.27,
+  "d": 0.29,
+  "h": 0.38,
+  "bytes": 37284,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_ruffledVase"
+ },
+ "s_fal_escritorio": {
+  "name": "PC table",
+  "cat": "Tables & desks",
+  "w": 1.4,
+  "d": 0.59,
+  "h": 0.76,
+  "bytes": 4056,
+  "by": [
+   "Migdalia Lopez"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_escritorio"
+ },
+ "s_fal_radiator_7section": {
+  "name": "Radiator",
+  "cat": "Miscellaneous",
+  "w": 0.68,
+  "d": 0.19,
+  "h": 0.91,
+  "bytes": 136556,
+  "by": [
+   "Russian"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_radiator_7section",
+  "z": 0.2
+ },
+ "s_fal_bureauEcolier": {
+  "name": "School desk",
+  "cat": "Tables & desks",
+  "w": 0.89,
+  "d": 0.56,
+  "h": 0.9,
+  "bytes": 25916,
+  "by": [
+   "Fabrice Delobe"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bureauEcolier"
+ },
+ "s_fal_aspirateur": {
+  "name": "Vacuum",
+  "cat": "Kitchen",
+  "w": 1.43,
+  "d": 0.33,
+  "h": 0.82,
+  "bytes": 45864,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_aspirateur"
+ },
+ "s_fal_autocuiseur": {
+  "name": "Rice cooker",
+  "cat": "Kitchen",
+  "w": 0.26,
+  "d": 0.23,
+  "h": 0.23,
+  "bytes": 43792,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_autocuiseur"
+ },
+ "s_fal_baguettePain": {
+  "name": "Bread",
+  "cat": "Kitchen",
+  "w": 0.55,
+  "d": 0.07,
+  "h": 0.04,
+  "bytes": 26884,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_baguettePain"
+ },
+ "s_fal_baguettes": {
+  "name": "Chopsticks",
+  "cat": "Kitchen",
+  "w": 0.01,
+  "d": 0.21,
+  "h": 0.01,
+  "bytes": 3448,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_baguettes"
+ },
+ "s_fal_bd": {
+  "name": "Comics book",
+  "cat": "Miscellaneous",
+  "w": 0.21,
+  "d": 0.3,
+  "h": 0.01,
+  "bytes": 37304,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bd"
+ },
+ "s_fal_bdOuverte": {
+  "name": "Opened comics book",
+  "cat": "Miscellaneous",
+  "w": 0.42,
+  "d": 0.3,
+  "h": 0.03,
+  "bytes": 37292,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bdOuverte"
+ },
+ "s_fal_bolDeRiz": {
+  "name": "Rice bowl",
+  "cat": "Kitchen",
+  "w": 0.11,
+  "d": 0.11,
+  "h": 0.06,
+  "bytes": 23052,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bolDeRiz"
+ },
+ "s_fal_bouilloire": {
+  "name": "Boiler",
+  "cat": "Kitchen",
+  "w": 0.17,
+  "d": 0.2,
+  "h": 0.22,
+  "bytes": 22364,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bouilloire"
+ },
+ "s_fal_casserole": {
+  "name": "Pan",
+  "cat": "Kitchen",
+  "w": 0.17,
+  "d": 0.3,
+  "h": 0.09,
+  "bytes": 14484,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_casserole"
+ },
+ "s_fal_couteauADecouper": {
+  "name": "Kitchen knife",
+  "cat": "Kitchen",
+  "w": 0.03,
+  "d": 0.32,
+  "h": 0.02,
+  "bytes": 9284,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_couteauADecouper"
+ },
+ "s_fal_couteauAPain": {
+  "name": "Bread knife",
+  "cat": "Kitchen",
+  "w": 0.03,
+  "d": 0.29,
+  "h": 0.01,
+  "bytes": 15464,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_couteauAPain"
+ },
+ "s_fal_eponge": {
+  "name": "Sponge",
+  "cat": "Kitchen",
+  "w": 0.1,
+  "d": 0.06,
+  "h": 0.01,
+  "bytes": 16924,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_eponge"
+ },
+ "s_fal_fer": {
+  "name": "Iron",
+  "cat": "Kitchen",
+  "w": 0.14,
+  "d": 0.13,
+  "h": 0.31,
+  "bytes": 27104,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_fer"
+ },
+ "s_fal_grillePain": {
+  "name": "Toaster",
+  "cat": "Kitchen",
+  "w": 0.34,
+  "d": 0.12,
+  "h": 0.18,
+  "bytes": 8684,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_grillePain"
+ },
+ "s_fal_invoice": {
+  "name": "Invoice",
+  "cat": "Office",
+  "w": 0.21,
+  "d": 0.3,
+  "h": 0.01,
+  "bytes": 9720,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_invoice"
+ },
+ "s_fal_livreAvecReliure": {
+  "name": "Book",
+  "cat": "Miscellaneous",
+  "w": 0.18,
+  "d": 0.11,
+  "h": 0.04,
+  "bytes": 5076,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_livreAvecReliure"
+ },
+ "s_fal_livreJava": {
+  "name": "Book Java 7",
+  "cat": "Miscellaneous",
+  "w": 0.21,
+  "d": 0.24,
+  "h": 0.03,
+  "bytes": 26292,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_livreJava"
+ },
+ "s_fal_percolateur": {
+  "name": "Coffee machine",
+  "cat": "Kitchen",
+  "w": 0.2,
+  "d": 0.3,
+  "h": 0.28,
+  "bytes": 32604,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_percolateur"
+ },
+ "s_fal_pileMagazines": {
+  "name": "Magazines pile",
+  "cat": "Miscellaneous",
+  "w": 0.27,
+  "d": 0.34,
+  "h": 0.01,
+  "bytes": 4176,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_pileMagazines"
+ },
+ "s_fal_pizza": {
+  "name": "Pizza",
+  "cat": "Kitchen",
+  "w": 0.3,
+  "d": 0.3,
+  "h": 0.01,
+  "bytes": 24980,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_pizza"
+ },
+ "s_fal_plancheADecouper": {
+  "name": "Chopping board",
+  "cat": "Kitchen",
+  "w": 0.35,
+  "d": 0.24,
+  "h": 0.02,
+  "bytes": 13728,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_plancheADecouper"
+ },
+ "s_fal_plancheARepasser": {
+  "name": "Ironing board",
+  "cat": "Kitchen",
+  "w": 1.37,
+  "d": 0.55,
+  "h": 0.8,
+  "bytes": 14624,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_plancheARepasser"
+ },
+ "s_fal_poele": {
+  "name": "Pan",
+  "cat": "Kitchen",
+  "w": 0.26,
+  "d": 0.43,
+  "h": 0.05,
+  "bytes": 17520,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_poele"
+ },
+ "s_fal_potBrossesADent": {
+  "name": "Tooth brushes and paste",
+  "cat": "Bathroom",
+  "w": 0.07,
+  "d": 0.09,
+  "h": 0.18,
+  "bytes": 16548,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_potBrossesADent"
+ },
+ "s_fal_savon": {
+  "name": "Soap",
+  "cat": "Bathroom",
+  "w": 0.07,
+  "d": 0.06,
+  "h": 0.17,
+  "bytes": 4688,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_savon"
+ },
+ "s_fal_secheCheveux": {
+  "name": "Hair dryer",
+  "cat": "Bathroom",
+  "w": 0.16,
+  "d": 0.15,
+  "h": 0.07,
+  "bytes": 16664,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_secheCheveux"
+ },
+ "s_fal_sh3dMag": {
+  "name": "Magazine",
+  "cat": "Miscellaneous",
+  "w": 0.21,
+  "d": 0.3,
+  "h": 0.01,
+  "bytes": 24108,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_sh3dMag"
+ },
+ "s_fal_SweetHome3DKompakt": {
+  "name": "Book Sweet Home 3D kompakt",
+  "cat": "Miscellaneous",
+  "w": 0.14,
+  "d": 0.21,
+  "h": 0.01,
+  "bytes": 28196,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_SweetHome3DKompakt"
+ },
+ "s_fal_toast": {
+  "name": "Toast",
+  "cat": "Kitchen",
+  "w": 0.1,
+  "d": 0.1,
+  "h": 0.01,
+  "bytes": 19184,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_toast"
+ },
+ "s_fal_armoireLotus": {
+  "name": "Wardrobe",
+  "cat": "Bedroom",
+  "w": 1.79,
+  "d": 0.68,
+  "h": 2.21,
+  "bytes": 15960,
+  "by": [
+   "Ga\u00ebl Bettinelli"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_armoireLotus"
+ },
+ "s_fal_barCusisine": {
+  "name": "Bar table",
+  "cat": "Kitchen",
+  "w": 1.21,
+  "d": 0.45,
+  "h": 1.08,
+  "bytes": 13988,
+  "by": [
+   "Ga\u00ebl Bettinelli"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_barCusisine"
+ },
+ "s_fal_bureauInfoClair": {
+  "name": "Desk",
+  "cat": "Tables & desks",
+  "w": 0.78,
+  "d": 0.55,
+  "h": 0.76,
+  "bytes": 15988,
+  "by": [
+   "Ga\u00ebl Bettinelli"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bureauInfoClair"
+ },
+ "s_fal_bureauInfoOuvert": {
+  "name": "Desk",
+  "cat": "Tables & desks",
+  "w": 0.78,
+  "d": 0.86,
+  "h": 0.76,
+  "bytes": 14352,
+  "by": [
+   "Ga\u00ebl Bettinelli"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bureauInfoOuvert"
+ },
+ "s_fal_bureau3": {
+  "name": "Desk",
+  "cat": "Tables & desks",
+  "w": 1.2,
+  "d": 0.59,
+  "h": 0.72,
+  "bytes": 11036,
+  "by": [
+   "Ga\u00ebl Bettinelli"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bureau3"
+ },
+ "s_fal_cageFuret": {
+  "name": "Cage",
+  "cat": "Miscellaneous",
+  "w": 0.79,
+  "d": 0.5,
+  "h": 0.74,
+  "bytes": 49300,
+  "by": [
+   "Ga\u00ebl Bettinelli"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_cageFuret"
+ },
+ "s_fal_canapeJardin": {
+  "name": "Garden sofa",
+  "cat": "Outdoor",
+  "w": 2.21,
+  "d": 0.75,
+  "h": 1.8,
+  "bytes": 16444,
+  "by": [
+   "Ga\u00ebl Bettinelli"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_canapeJardin"
+ },
+ "s_fal_clicClac": {
+  "name": "Sofa bed",
+  "cat": "Sofas & armchairs",
+  "w": 1.82,
+  "d": 0.93,
+  "h": 0.93,
+  "bytes": 10092,
+  "by": [
+   "Ga\u00ebl Bettinelli"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_clicClac"
+ },
+ "s_fal_clicClacOuvert": {
+  "name": "Opened sofa bed",
+  "cat": "Sofas & armchairs",
+  "w": 1.82,
+  "d": 1.32,
+  "h": 0.4,
+  "bytes": 8284,
+  "by": [
+   "Ga\u00ebl Bettinelli"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_clicClacOuvert"
+ },
+ "s_fal_elementHautSalon": {
+  "name": "Bookcase",
+  "cat": "Storage & shelving",
+  "w": 0.52,
+  "d": 0.43,
+  "h": 1.63,
+  "bytes": 23800,
+  "by": [
+   "Ga\u00ebl Bettinelli"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_elementHautSalon"
+ },
+ "s_fal_enceinteColonne": {
+  "name": "Speaker",
+  "cat": "Miscellaneous",
+  "w": 0.22,
+  "d": 0.3,
+  "h": 0.91,
+  "bytes": 47116,
+  "by": [
+   "Ga\u00ebl Bettinelli"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_enceinteColonne"
+ },
+ "s_fal_frigo": {
+  "name": "Fridge",
+  "cat": "Kitchen",
+  "w": 0.57,
+  "d": 0.6,
+  "h": 1.13,
+  "bytes": 66168,
+  "by": [
+   "Ga\u00ebl Bettinelli"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_frigo"
+ },
+ "s_fal_lit": {
+  "name": "Bed",
+  "cat": "Bedroom",
+  "w": 1.67,
+  "d": 2.2,
+  "h": 0.79,
+  "bytes": 14520,
+  "by": [
+   "Ga\u00ebl Bettinelli"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_lit"
+ },
+ "s_fal_meubleChaussures": {
+  "name": "Shoe cabinet",
+  "cat": "Kitchen",
+  "w": 0.72,
+  "d": 0.4,
+  "h": 1.02,
+  "bytes": 15376,
+  "by": [
+   "Ga\u00ebl Bettinelli"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_meubleChaussures"
+ },
+ "s_fal_meubleChevet": {
+  "name": "Bedside table",
+  "cat": "Tables & desks",
+  "w": 0.4,
+  "d": 0.29,
+  "h": 0.54,
+  "bytes": 5796,
+  "by": [
+   "Ga\u00ebl Bettinelli"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_meubleChevet"
+ },
+ "s_fal_meubleHiFiBas": {
+  "name": "TV shelf unit",
+  "cat": "Storage & shelving",
+  "w": 1.04,
+  "d": 0.44,
+  "h": 0.33,
+  "bytes": 7872,
+  "by": [
+   "Ga\u00ebl Bettinelli"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_meubleHiFiBas"
+ },
+ "s_fal_meubleHiFiHaut": {
+  "name": "Shelf unit",
+  "cat": "Storage & shelving",
+  "w": 1.56,
+  "d": 0.41,
+  "h": 1.83,
+  "bytes": 35092,
+  "by": [
+   "Ga\u00ebl Bettinelli"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_meubleHiFiHaut"
+ },
+ "s_fal_poubelleInox": {
+  "name": "Trash can",
+  "cat": "Kitchen",
+  "w": 0.29,
+  "d": 0.34,
+  "h": 0.65,
+  "bytes": 15108,
+  "by": [
+   "Ga\u00ebl Bettinelli"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_poubelleInox"
+ },
+ "s_fal_tableBasse2": {
+  "name": "Coffee table",
+  "cat": "Tables & desks",
+  "w": 1.12,
+  "d": 0.6,
+  "h": 0.39,
+  "bytes": 25028,
+  "by": [
+   "Ga\u00ebl Bettinelli"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_tableBasse2"
+ },
+ "s_fal_tabouretBar": {
+  "name": "Stool",
+  "cat": "Chairs & stools",
+  "w": 0.51,
+  "d": 0.44,
+  "h": 1.02,
+  "bytes": 77344,
+  "by": [
+   "Ga\u00ebl Bettinelli"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_tabouretBar"
+ },
+ "s_fal_tourRangeCD": {
+  "name": "CD rack",
+  "cat": "Storage & shelving",
+  "w": 0.2,
+  "d": 0.17,
+  "h": 1.8,
+  "bytes": 8112,
+  "by": [
+   "Ga\u00ebl Bettinelli"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_tourRangeCD"
+ },
+ "s_fal_AtorArriere": {
+  "name": "Stove",
+  "cat": "Miscellaneous",
+  "w": 0.6,
+  "d": 0.56,
+  "h": 1.17,
+  "bytes": 32624,
+  "by": [
+   "Ga\u00ebl Bettinelli"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_AtorArriere"
+ },
+ "s_fal_AtorHaut": {
+  "name": "Stove",
+  "cat": "Miscellaneous",
+  "w": 0.6,
+  "d": 0.53,
+  "h": 2.03,
+  "bytes": 44744,
+  "by": [
+   "Ga\u00ebl Bettinelli"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_AtorHaut"
+ },
+ "s_fal_desserte": {
+  "name": "Cart",
+  "cat": "Kitchen",
+  "w": 0.47,
+  "d": 0.37,
+  "h": 0.86,
+  "bytes": 57444,
+  "by": [
+   "Ga\u00ebl Bettinelli"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_desserte"
+ },
+ "s_fal_imprimanteFaxPhotocopieur": {
+  "name": "Photocopier printer",
+  "cat": "Office",
+  "w": 1.06,
+  "d": 0.69,
+  "h": 1.1,
+  "bytes": 24412,
+  "by": [
+   "Christophe Tellerain"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_imprimanteFaxPhotocopieur"
+ },
+ "s_fal_pancaFratinoSing": {
+  "name": "Bench",
+  "cat": "Chairs & stools",
+  "w": 0.85,
+  "d": 0.5,
+  "h": 0.85,
+  "bytes": 9056,
+  "by": [
+   "Nictac"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_pancaFratinoSing"
+ },
+ "s_fal_swimmingPool": {
+  "name": "Swimming pool",
+  "cat": "Outdoor",
+  "w": 8.32,
+  "d": 3.39,
+  "h": 2.13,
+  "bytes": 29952,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_swimmingPool"
+ },
+ "s_fal_tavoloFratino": {
+  "name": "Table",
+  "cat": "Tables & desks",
+  "w": 1.1,
+  "d": 0.7,
+  "h": 0.75,
+  "bytes": 15144,
+  "by": [
+   "Nictac"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_tavoloFratino"
+ },
+ "s_fal_TVCenter": {
+  "name": "TV center",
+  "cat": "Living room",
+  "w": 0.77,
+  "d": 0.54,
+  "h": 1.3,
+  "bytes": 50520,
+  "by": [
+   "Pencilart"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_TVCenter"
+ },
+ "s_fal_livres": {
+  "name": "Books",
+  "cat": "Miscellaneous",
+  "w": 0.24,
+  "d": 0.17,
+  "h": 0.27,
+  "bytes": 29800,
+  "by": [
+   "Toomy"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_livres"
+ },
+ "s_fal_pesePersonne": {
+  "name": "Scale",
+  "cat": "Bathroom",
+  "w": 0.28,
+  "d": 0.32,
+  "h": 0.03,
+  "bytes": 16296,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_pesePersonne"
+ },
+ "s_fal_awning_bracket": {
+  "name": "Awning",
+  "cat": "Outdoor",
+  "w": 3.1,
+  "d": 1.69,
+  "h": 0.62,
+  "bytes": 17164,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_awning_bracket",
+  "z": 1.88
+ },
+ "s_fal_balancelle": {
+  "name": "Swinging chair",
+  "cat": "Outdoor",
+  "w": 1.5,
+  "d": 1.47,
+  "h": 1.82,
+  "bytes": 7444,
+  "by": [
+   "Roger Lonqueux"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_balancelle"
+ },
+ "s_fal_barbecue": {
+  "name": "Barbecue",
+  "cat": "Outdoor",
+  "w": 0.39,
+  "d": 0.48,
+  "h": 0.51,
+  "bytes": 16500,
+  "by": [
+   "Sophie"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_barbecue"
+ },
+ "s_fal_bath_L": {
+  "name": "Bath L shape",
+  "cat": "Bathroom",
+  "w": 1.7,
+  "d": 0.85,
+  "h": 1.86,
+  "bytes": 8024,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bath_L"
+ },
+ "s_fal_bathroom_cupboard_mirror": {
+  "name": "Cupboard mirror",
+  "cat": "Bathroom",
+  "w": 0.6,
+  "d": 0.15,
+  "h": 0.78,
+  "bytes": 19144,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bathroom_cupboard_mirror"
+ },
+ "s_fal_bathroom_sink": {
+  "name": "Washbasin with cabinet",
+  "cat": "Bathroom",
+  "w": 1.22,
+  "d": 0.55,
+  "h": 0.78,
+  "bytes": 10552,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bathroom_sink",
+  "z": 0.2
+ },
+ "s_fal_bathtub_jet_system": {
+  "name": "Bathtub jet system",
+  "cat": "Bathroom",
+  "w": 1.6,
+  "d": 0.7,
+  "h": 0.58,
+  "bytes": 38652,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bathtub_jet_system"
+ },
+ "s_fal_batterie": {
+  "name": "Drums",
+  "cat": "Living room",
+  "w": 1.41,
+  "d": 0.93,
+  "h": 1.16,
+  "bytes": 80340,
+  "by": [
+   "Sophie"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_batterie"
+ },
+ "s_fal_bucket": {
+  "name": "Bucket",
+  "cat": "Kitchen",
+  "w": 0.3,
+  "d": 0.28,
+  "h": 0.27,
+  "bytes": 5408,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bucket"
+ },
+ "s_fal_casierBouteilles": {
+  "name": "Bottles rack",
+  "cat": "Kitchen",
+  "w": 0.6,
+  "d": 0.25,
+  "h": 0.6,
+  "bytes": 6104,
+  "by": [
+   "Sophie"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_casierBouteilles"
+ },
+ "s_fal_chair_granmother": {
+  "name": "Armchair",
+  "cat": "Sofas & armchairs",
+  "w": 0.61,
+  "d": 0.58,
+  "h": 1.05,
+  "bytes": 6936,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_chair_granmother"
+ },
+ "s_fal_chair_high": {
+  "name": "Armchair",
+  "cat": "Sofas & armchairs",
+  "w": 0.65,
+  "d": 0.7,
+  "h": 1.35,
+  "bytes": 5472,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_chair_high"
+ },
+ "s_fal_chair_office_x": {
+  "name": "Armchair",
+  "cat": "Sofas & armchairs",
+  "w": 0.52,
+  "d": 0.51,
+  "h": 0.87,
+  "bytes": 3908,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_chair_office_x"
+ },
+ "s_fal_chair_office_y": {
+  "name": "Chair",
+  "cat": "Chairs & stools",
+  "w": 0.48,
+  "d": 0.49,
+  "h": 0.87,
+  "bytes": 3752,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_chair_office_y"
+ },
+ "s_fal_citrouille": {
+  "name": "Pumpkin",
+  "cat": "Kitchen",
+  "w": 0.29,
+  "d": 0.29,
+  "h": 0.25,
+  "bytes": 81824,
+  "by": [
+   "Sophie"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_citrouille"
+ },
+ "s_fal_clothes_line": {
+  "name": "Clothes line",
+  "cat": "Bathroom",
+  "w": 5,
+  "d": 0.15,
+  "h": 1.4,
+  "bytes": 62852,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_clothes_line",
+  "z": 0.6
+ },
+ "s_fal_cloture": {
+  "name": "Fence",
+  "cat": "Outdoor",
+  "w": 1.17,
+  "d": 0.1,
+  "h": 1.19,
+  "bytes": 5552,
+  "by": [
+   "Roger Lonqueux"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_cloture"
+ },
+ "s_fal_column_balustrade_corner": {
+  "name": "Balustrade corner",
+  "cat": "Outdoor",
+  "w": 0.54,
+  "d": 0.54,
+  "h": 0.93,
+  "bytes": 27788,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_column_balustrade_corner"
+ },
+ "s_fal_column_balustrade": {
+  "name": "Balustrade column",
+  "cat": "Outdoor",
+  "w": 0.3,
+  "d": 0.24,
+  "h": 0.93,
+  "bytes": 16360,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_column_balustrade"
+ },
+ "s_fal_cookingPlate": {
+  "name": "Cooking plate",
+  "cat": "Kitchen",
+  "w": 0.4,
+  "d": 0.2,
+  "h": 0.03,
+  "bytes": 15220,
+  "by": [
+   "Peter Glas"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_cookingPlate"
+ },
+ "s_fal_fence_grid_gate": {
+  "name": "Fence grid gate",
+  "cat": "Outdoor",
+  "w": 0.85,
+  "d": 0.05,
+  "h": 1.1,
+  "bytes": 2944,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_fence_grid_gate"
+ },
+ "s_fal_fence_grid": {
+  "name": "Fence grid",
+  "cat": "Outdoor",
+  "w": 2,
+  "d": 0.05,
+  "h": 1.05,
+  "bytes": 1720,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_fence_grid"
+ },
+ "s_fal_fence_picket": {
+  "name": "Fence picket",
+  "cat": "Outdoor",
+  "w": 0.85,
+  "d": 0.06,
+  "h": 1.25,
+  "bytes": 2036,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_fence_picket"
+ },
+ "s_fal_frame_horizontal": {
+  "name": "Horizontal frame",
+  "cat": "Miscellaneous",
+  "w": 1.55,
+  "d": 0.1,
+  "h": 1.3,
+  "bytes": 28216,
+  "by": [
+   "Ola-Kristian Hoff & Annick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_frame_horizontal",
+  "z": 1.02
+ },
+ "s_fal_frame_square": {
+  "name": "Square frame",
+  "cat": "Miscellaneous",
+  "w": 1,
+  "d": 0.1,
+  "h": 1,
+  "bytes": 30860,
+  "by": [
+   "Ola-Kristian Hoff & Annick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_frame_square",
+  "z": 1.22
+ },
+ "s_fal_frame_vertical": {
+  "name": "Vertical frame",
+  "cat": "Miscellaneous",
+  "w": 1.27,
+  "d": 0.07,
+  "h": 1.55,
+  "bytes": 35912,
+  "by": [
+   "Ola-Kristian Hoff & Annick"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_frame_vertical",
+  "z": 0.77
+ },
+ "s_fal_frame3HorizontalMomijiPhotos": {
+  "name": "Frame momiji photos",
+  "cat": "Miscellaneous",
+  "w": 0.25,
+  "d": 0.03,
+  "h": 0.53,
+  "bytes": 62348,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_frame3HorizontalMomijiPhotos",
+  "z": 1.48
+ },
+ "s_fal_frame3HorizontalNorwayPhotos": {
+  "name": "Frame Norway photos",
+  "cat": "Miscellaneous",
+  "w": 0.25,
+  "d": 0.03,
+  "h": 0.53,
+  "bytes": 55484,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_frame3HorizontalNorwayPhotos",
+  "z": 1.48
+ },
+ "s_fal_frame3VerticalSummerPhotos": {
+  "name": "Frame summer photos",
+  "cat": "Miscellaneous",
+  "w": 0.53,
+  "d": 0.03,
+  "h": 0.25,
+  "bytes": 28316,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_frame3VerticalSummerPhotos",
+  "z": 1.61
+ },
+ "s_fal_frame3VerticalTowerPhotos": {
+  "name": "Frame Towers",
+  "cat": "Miscellaneous",
+  "w": 0.53,
+  "d": 0.03,
+  "h": 0.25,
+  "bytes": 39416,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_frame3VerticalTowerPhotos",
+  "z": 1.61
+ },
+ "s_fal_bordure": {
+  "name": "Edge",
+  "cat": "Outdoor",
+  "w": 0.45,
+  "d": 0.03,
+  "h": 0.18,
+  "bytes": 3108,
+  "by": [
+   "Roger Lonqueux"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bordure"
+ },
+ "s_fal_gate_grind": {
+  "name": "Gate",
+  "cat": "Outdoor",
+  "w": 1.91,
+  "d": 0.12,
+  "h": 0.86,
+  "bytes": 16284,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_gate_grind",
+  "z": 0.1
+ },
+ "s_fal_gate_iron": {
+  "name": "Gate",
+  "cat": "Outdoor",
+  "w": 0.98,
+  "d": 0.01,
+  "h": 2.35,
+  "bytes": 12400,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_gate_iron",
+  "z": 0.1
+ },
+ "s_fal_gaz": {
+  "name": "Gaz bottle",
+  "cat": "Kitchen",
+  "w": 0.31,
+  "d": 0.31,
+  "h": 0.63,
+  "bytes": 46508,
+  "by": [
+   "Sophie"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_gaz"
+ },
+ "s_fal_greenhouse": {
+  "name": "Greenhouse",
+  "cat": "Outdoor",
+  "w": 3.1,
+  "d": 3.1,
+  "h": 2.9,
+  "bytes": 100344,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_greenhouse"
+ },
+ "s_fal_ladder_simple": {
+  "name": "Ladder",
+  "cat": "Miscellaneous",
+  "w": 0.56,
+  "d": 0.87,
+  "h": 2.83,
+  "bytes": 2700,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_ladder_simple"
+ },
+ "s_fal_ladder_water": {
+  "name": "Ladder",
+  "cat": "Miscellaneous",
+  "w": 0.44,
+  "d": 0.85,
+  "h": 2.25,
+  "bytes": 4228,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_ladder_water"
+ },
+ "s_fal_lamp_office": {
+  "name": "Desk lamp",
+  "cat": "Lighting",
+  "w": 0.16,
+  "d": 0.5,
+  "h": 0.47,
+  "bytes": 8588,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_lamp_office"
+ },
+ "s_fal_office_desk": {
+  "name": "Desk",
+  "cat": "Tables & desks",
+  "w": 1.6,
+  "d": 0.8,
+  "h": 0.72,
+  "bytes": 4720,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_office_desk"
+ },
+ "s_fal_outdoor_staircase": {
+  "name": "Outdoor staircase",
+  "cat": "Structure",
+  "w": 1.28,
+  "d": 2.82,
+  "h": 2.06,
+  "bytes": 55988,
+  "by": [
+   "DaniFeri"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_outdoor_staircase"
+ },
+ "s_fal_pergola": {
+  "name": "Pergola",
+  "cat": "Outdoor",
+  "w": 2.4,
+  "d": 2.56,
+  "h": 2.63,
+  "bytes": 22300,
+  "by": [
+   "Sophie"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_pergola"
+ },
+ "s_fal_picnic_table": {
+  "name": "Picnic table",
+  "cat": "Outdoor",
+  "w": 1.8,
+  "d": 1.45,
+  "h": 0.75,
+  "bytes": 11636,
+  "by": [
+   "Hawkdawg"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_picnic_table"
+ },
+ "s_fal_plastic_storage_box": {
+  "name": "Plastic storage box",
+  "cat": "Miscellaneous",
+  "w": 0.58,
+  "d": 0.41,
+  "h": 0.2,
+  "bytes": 6300,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_plastic_storage_box"
+ },
+ "s_fal_pool_ladder": {
+  "name": "Pool ladder",
+  "cat": "Outdoor",
+  "w": 0.5,
+  "d": 0.5,
+  "h": 1.9,
+  "bytes": 3960,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_pool_ladder"
+ },
+ "s_fal_portail": {
+  "name": "Gate",
+  "cat": "Outdoor",
+  "w": 1.91,
+  "d": 0.13,
+  "h": 2.1,
+  "bytes": 6300,
+  "by": [
+   "Roger Lonqueux"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_portail",
+  "z": 0.1
+ },
+ "s_fal_portillon": {
+  "name": "Gate",
+  "cat": "Outdoor",
+  "w": 1.22,
+  "d": 0.07,
+  "h": 1.1,
+  "bytes": 2668,
+  "by": [
+   "Roger Lonqueux"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_portillon",
+  "z": 0.1
+ },
+ "s_fal_putekasse": {
+  "name": "Trunk",
+  "cat": "Miscellaneous",
+  "w": 1.18,
+  "d": 0.45,
+  "h": 0.58,
+  "bytes": 5072,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_putekasse"
+ },
+ "s_fal_railing_glass": {
+  "name": "Railing glass",
+  "cat": "Miscellaneous",
+  "w": 1.55,
+  "d": 0.05,
+  "h": 1.3,
+  "bytes": 3084,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_railing_glass"
+ },
+ "s_fal_rocking_chair": {
+  "name": "Rocking chair",
+  "cat": "Chairs & stools",
+  "w": 0.65,
+  "d": 0.8,
+  "h": 1.09,
+  "bytes": 21640,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_rocking_chair"
+ },
+ "s_fal_sauna_120x120": {
+  "name": "Sauna",
+  "cat": "Miscellaneous",
+  "w": 1.2,
+  "d": 1.32,
+  "h": 1.98,
+  "bytes": 21372,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_sauna_120x120"
+ },
+ "s_fal_sewing_machine": {
+  "name": "Sewing machine",
+  "cat": "Miscellaneous",
+  "w": 0.52,
+  "d": 0.12,
+  "h": 0.44,
+  "bytes": 12212,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_sewing_machine"
+ },
+ "s_fal_shelves_storage_steel": {
+  "name": "Steel shelves",
+  "cat": "Storage & shelving",
+  "w": 0.8,
+  "d": 0.3,
+  "h": 1.8,
+  "bytes": 11792,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_shelves_storage_steel"
+ },
+ "s_fal_shelves_storage_wood": {
+  "name": "Wood shelves",
+  "cat": "Storage & shelving",
+  "w": 0.78,
+  "d": 0.32,
+  "h": 1.71,
+  "bytes": 12700,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_shelves_storage_wood"
+ },
+ "s_fal_shelves_storage_wood2": {
+  "name": "Wood shelves",
+  "cat": "Storage & shelving",
+  "w": 0.77,
+  "d": 0.37,
+  "h": 1.7,
+  "bytes": 12132,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_shelves_storage_wood2"
+ },
+ "s_fal_shower_cabin": {
+  "name": "Shower cabin",
+  "cat": "Bathroom",
+  "w": 0.9,
+  "d": 0.9,
+  "h": 1.99,
+  "bytes": 20372,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_shower_cabin"
+ },
+ "s_fal_solar_panel_140W": {
+  "name": "Solar panel",
+  "cat": "Outdoor",
+  "w": 0.67,
+  "d": 1.07,
+  "h": 1.07,
+  "bytes": 10976,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_solar_panel_140W"
+ },
+ "s_fal_staircase_samba_265x150x85": {
+  "name": "Staircase samba",
+  "cat": "Structure",
+  "w": 0.85,
+  "d": 1.5,
+  "h": 2.62,
+  "bytes": 24564,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_staircase_samba_265x150x85"
+ },
+ "s_fal_stairs_180_circular_notopstep_rail": {
+  "name": "Semicircular staircase",
+  "cat": "Structure",
+  "w": 6,
+  "d": 3.01,
+  "h": 3.55,
+  "bytes": 33576,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_stairs_180_circular_notopstep_rail"
+ },
+ "s_fal_suits_racked": {
+  "name": "Hanging suits",
+  "cat": "Bedroom",
+  "w": 0.8,
+  "d": 0.6,
+  "h": 0.94,
+  "bytes": 58772,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_suits_racked",
+  "z": 0.62
+ },
+ "s_fal_table_granmother_marble": {
+  "name": "Marble table",
+  "cat": "Tables & desks",
+  "w": 1.2,
+  "d": 1.2,
+  "h": 0.7,
+  "bytes": 8000,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_table_granmother_marble"
+ },
+ "s_fal_toilet_hang_round": {
+  "name": "Hanged toilet",
+  "cat": "Bathroom",
+  "w": 0.38,
+  "d": 0.56,
+  "h": 0.82,
+  "bytes": 15204,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_toilet_hang_round",
+  "z": 0.16
+ },
+ "s_fal_towel_rack": {
+  "name": "Towel rack",
+  "cat": "Bathroom",
+  "w": 0.45,
+  "d": 0.21,
+  "h": 0.3,
+  "bytes": 19476,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_towel_rack",
+  "z": 0.65
+ },
+ "s_fal_wash_basin_corner": {
+  "name": "Corner washbasin",
+  "cat": "Bathroom",
+  "w": 0.5,
+  "d": 0.5,
+  "h": 0.81,
+  "bytes": 11940,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_wash_basin_corner",
+  "z": 0.15
+ },
+ "s_fal_washer_dryer": {
+  "name": "Washer dryer",
+  "cat": "Kitchen",
+  "w": 0.59,
+  "d": 0.55,
+  "h": 0.85,
+  "bytes": 24176,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_washer_dryer"
+ },
+ "s_fal_waterFountain": {
+  "name": "Fountain",
+  "cat": "Outdoor",
+  "w": 0.51,
+  "d": 0.51,
+  "h": 0.47,
+  "bytes": 37252,
+  "by": [
+   "Sparkywalk"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_waterFountain"
+ },
+ "s_fal_wheelie_bin": {
+  "name": "Wheelie bin",
+  "cat": "Outdoor",
+  "w": 0.6,
+  "d": 0.62,
+  "h": 1.01,
+  "bytes": 16584,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_wheelie_bin"
+ },
+ "s_fal_ceiling_lamp_globo_feria": {
+  "name": "Ceiling lamp",
+  "cat": "Lighting",
+  "w": 0.46,
+  "d": 0.46,
+  "h": 0.11,
+  "bytes": 7160,
+  "by": [
+   "MineaCristian"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_ceiling_lamp_globo_feria",
+  "z": 2.39
+ },
+ "s_fal_stair_straight_open_stringer": {
+  "name": "Staircase with open stringer",
+  "cat": "Structure",
+  "w": 0.8,
+  "d": 3.34,
+  "h": 3.5,
+  "bytes": 18912,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_stair_straight_open_stringer"
+ },
+ "s_fal_stairs_topcurve_90": {
+  "name": "Staircase curved at top",
+  "cat": "Structure",
+  "w": 2,
+  "d": 4.01,
+  "h": 3.59,
+  "bytes": 8960,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_stairs_topcurve_90"
+ },
+ "s_fal_staircase_360_circle": {
+  "name": "Spiral staircase",
+  "cat": "Structure",
+  "w": 2.3,
+  "d": 2.3,
+  "h": 3.53,
+  "bytes": 40552,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_staircase_360_circle"
+ },
+ "s_fal_staircase_180_landing": {
+  "name": "Half landing staircase",
+  "cat": "Structure",
+  "w": 2,
+  "d": 2.6,
+  "h": 3.49,
+  "bytes": 53348,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_staircase_180_landing"
+ },
+ "s_fal_staircase_ladder_steep": {
+  "name": "Steep staircase",
+  "cat": "Structure",
+  "w": 0.94,
+  "d": 1.67,
+  "h": 3.57,
+  "bytes": 16868,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_staircase_ladder_steep"
+ },
+ "s_fal_staircase_90_top": {
+  "name": "Top winder staircase",
+  "cat": "Structure",
+  "w": 1,
+  "d": 3.3,
+  "h": 3.47,
+  "bytes": 37264,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_staircase_90_top"
+ },
+ "s_fal_staircase_90_bottom": {
+  "name": "Bottom winder staircase",
+  "cat": "Structure",
+  "w": 1,
+  "d": 3.3,
+  "h": 3.52,
+  "bytes": 35580,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_staircase_90_bottom"
+ },
+ "s_fal_staircase_180_long": {
+  "name": "Double winder staircase",
+  "cat": "Structure",
+  "w": 1,
+  "d": 3.3,
+  "h": 3.53,
+  "bytes": 50804,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_staircase_180_long"
+ },
+ "s_fal_staircase_270_box": {
+  "name": "Triple winder staircase",
+  "cat": "Structure",
+  "w": 2.25,
+  "d": 2.25,
+  "h": 3.41,
+  "bytes": 26648,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_staircase_270_box"
+ },
+ "s_fal_staircase_90_high_open": {
+  "name": "Winder staircase",
+  "cat": "Structure",
+  "w": 1.79,
+  "d": 2.54,
+  "h": 3.59,
+  "bytes": 8192,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_staircase_90_high_open"
+ },
+ "s_fal_staircase_straight": {
+  "name": "Straight staircase",
+  "cat": "Structure",
+  "w": 0.9,
+  "d": 3.42,
+  "h": 3.5,
+  "bytes": 13520,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_staircase_straight"
+ },
+ "s_fal_stairs_90_closed_legal_high": {
+  "name": "Quarter landing staircase",
+  "cat": "Structure",
+  "w": 1.66,
+  "d": 3,
+  "h": 3.63,
+  "bytes": 7336,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_stairs_90_closed_legal_high"
+ },
+ "s_fal_staircase_90_landing": {
+  "name": "Quarter landing staircase",
+  "cat": "Structure",
+  "w": 2.25,
+  "d": 2.28,
+  "h": 3.48,
+  "bytes": 31408,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_staircase_90_landing"
+ },
+ "s_fal_stair_ladder_loft": {
+  "name": "Staircase ladder",
+  "cat": "Structure",
+  "w": 0.58,
+  "d": 1.14,
+  "h": 2.62,
+  "bytes": 5744,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_stair_ladder_loft"
+ },
+ "s_fal_staircase_handrail_hor": {
+  "name": "Handrail",
+  "cat": "Miscellaneous",
+  "w": 0.94,
+  "d": 0.03,
+  "h": 0.88,
+  "bytes": 8568,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_staircase_handrail_hor"
+ },
+ "s_fal_stairs_legal": {
+  "name": "Straight staircase",
+  "cat": "Structure",
+  "w": 0.9,
+  "d": 3.08,
+  "h": 3.56,
+  "bytes": 6240,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_stairs_legal"
+ },
+ "s_fal_stairs_180_square": {
+  "name": "Square spiral staircase",
+  "cat": "Structure",
+  "w": 2,
+  "d": 1,
+  "h": 3.56,
+  "bytes": 15004,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_stairs_180_square"
+ },
+ "s_fal_stairs_spiral": {
+  "name": "Spiral staircase",
+  "cat": "Structure",
+  "w": 2,
+  "d": 2,
+  "h": 3.58,
+  "bytes": 21048,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_stairs_spiral"
+ },
+ "s_fal_stairs_rail": {
+  "name": "Rail",
+  "cat": "Structure",
+  "w": 3.3,
+  "d": 0.06,
+  "h": 2.35,
+  "bytes": 3020,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_stairs_rail",
+  "z": 0.94
+ },
+ "s_fal_armchair_wing": {
+  "name": "Armchair",
+  "cat": "Sofas & armchairs",
+  "w": 0.85,
+  "d": 0.9,
+  "h": 1.12,
+  "bytes": 20696,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_armchair_wing"
+ },
+ "s_fal_bar_stool": {
+  "name": "Bar stool",
+  "cat": "Chairs & stools",
+  "w": 0.45,
+  "d": 0.42,
+  "h": 0.7,
+  "bytes": 20328,
+  "by": [
+   "alaX"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bar_stool"
+ },
+ "s_fal_boiteALettre": {
+  "name": "Letters box",
+  "cat": "Outdoor",
+  "w": 0.31,
+  "d": 0.3,
+  "h": 0.3,
+  "bytes": 8640,
+  "by": [
+   "Venceslas"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_boiteALettre",
+  "z": 1
+ },
+ "s_fal_childBed": {
+  "name": "Child bed",
+  "cat": "Bedroom",
+  "w": 1.05,
+  "d": 2.1,
+  "h": 1.1,
+  "bytes": 10420,
+  "by": [
+   "Jabberwalky"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_childBed"
+ },
+ "s_fal_clock2": {
+  "name": "Clock",
+  "cat": "Miscellaneous",
+  "w": 0.3,
+  "d": 0.03,
+  "h": 0.3,
+  "bytes": 12652,
+  "by": [
+   "alaX"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_clock2",
+  "z": 2
+ },
+ "s_fal_cornice": {
+  "name": "Cornice",
+  "cat": "Miscellaneous",
+  "w": 1,
+  "d": 0.1,
+  "h": 0.1,
+  "bytes": 1812,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_cornice",
+  "z": 2.4
+ },
+ "s_fal_corniceConcaveCorner": {
+  "name": "Concave corner cornice",
+  "cat": "Miscellaneous",
+  "w": 0.1,
+  "d": 0.1,
+  "h": 0.1,
+  "bytes": 1916,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_corniceConcaveCorner",
+  "z": 2.4
+ },
+ "s_fal_couchTable": {
+  "name": "Couch table",
+  "cat": "Sofas & armchairs",
+  "w": 1.0,
+  "d": 0.7,
+  "h": 0.44,
+  "bytes": 15360,
+  "by": [
+   "Jabberwalky"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_couchTable"
+ },
+ "s_fal_curvedTVForTable": {
+  "name": "Curved TV",
+  "cat": "Living room",
+  "w": 1.26,
+  "d": 0.18,
+  "h": 0.8,
+  "bytes": 3476,
+  "by": [
+   "Jabberwalky"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_curvedTVForTable"
+ },
+ "s_fal_curvedWallOLEDTV": {
+  "name": "Curved wall TV",
+  "cat": "Living room",
+  "w": 1.51,
+  "d": 0.13,
+  "h": 0.87,
+  "bytes": 5784,
+  "by": [
+   "RonnieTantriady"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_curvedWallOLEDTV",
+  "z": 0.9
+ },
+ "s_fal_etendoirLinge": {
+  "name": "Cloth lines",
+  "cat": "Outdoor",
+  "w": 4.17,
+  "d": 0.9,
+  "h": 2.04,
+  "bytes": 12744,
+  "by": [
+   "Julie Fabre"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_etendoirLinge"
+ },
+ "s_fal_flag_hinged_pole": {
+  "name": "Flag hinged pole",
+  "cat": "Outdoor",
+  "w": 2.3,
+  "d": 1.4,
+  "h": 8.2,
+  "bytes": 13972,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_flag_hinged_pole"
+ },
+ "s_fal_folding_chair": {
+  "name": "Folding chair",
+  "cat": "Chairs & stools",
+  "w": 0.49,
+  "d": 0.51,
+  "h": 0.77,
+  "bytes": 25104,
+  "by": [
+   "alaX"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_folding_chair"
+ },
+ "s_fal_gardeCorps": {
+  "name": "Railing",
+  "cat": "Miscellaneous",
+  "w": 1.4,
+  "d": 0.06,
+  "h": 1.08,
+  "bytes": 15788,
+  "by": [
+   "Julie Fabre"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_gardeCorps"
+ },
+ "s_fal_kommode": {
+  "name": "Chest",
+  "cat": "Bedroom",
+  "w": 0.95,
+  "d": 0.42,
+  "h": 0.93,
+  "bytes": 3760,
+  "by": [
+   "Jabberwalky"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_kommode"
+ },
+ "s_fal_lamp_paraffin_feuerhand": {
+  "name": "Oil lamp",
+  "cat": "Lighting",
+  "w": 0.12,
+  "d": 0.11,
+  "h": 0.33,
+  "bytes": 26556,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_lamp_paraffin_feuerhand"
+ },
+ "s_fal_lamp_wall_outside": {
+  "name": "Wall lamp",
+  "cat": "Lighting",
+  "w": 0.45,
+  "d": 0.5,
+  "h": 0.65,
+  "bytes": 3344,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_lamp_wall_outside",
+  "z": 1.5
+ },
+ "s_fal_litMezzanine2": {
+  "name": "Mezzanine bed",
+  "cat": "Bedroom",
+  "w": 2.96,
+  "d": 1.85,
+  "h": 2.1,
+  "bytes": 99952,
+  "by": [
+   "Clyriss"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_litMezzanine2"
+ },
+ "s_fal_longcase_clock": {
+  "name": "Longcase clock",
+  "cat": "Living room",
+  "w": 0.5,
+  "d": 0.3,
+  "h": 2,
+  "bytes": 21436,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_longcase_clock"
+ },
+ "s_fal_metalBeam": {
+  "name": "Metal beam",
+  "cat": "Miscellaneous",
+  "w": 2,
+  "d": 0.2,
+  "h": 0.2,
+  "bytes": 1768,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_metalBeam"
+ },
+ "s_fal_painting_light": {
+  "name": "Painting light",
+  "cat": "Lighting",
+  "w": 0.4,
+  "d": 0.15,
+  "h": 0.03,
+  "bytes": 4496,
+  "by": [
+   "Ronnie Tantriady"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_painting_light",
+  "z": 2.2
+ },
+ "s_fal_parasol_str": {
+  "name": "Umbrella",
+  "cat": "Outdoor",
+  "w": 2,
+  "d": 2,
+  "h": 2.49,
+  "bytes": 6856,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_parasol_str"
+ },
+ "s_fal_quarterSlope": {
+  "name": "Quarter slope",
+  "cat": "Structure",
+  "w": 8,
+  "d": 8,
+  "h": 1.51,
+  "bytes": 11832,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_quarterSlope"
+ },
+ "s_fal_scissors": {
+  "name": "Scissors",
+  "cat": "Office",
+  "w": 0.04,
+  "d": 0.12,
+  "h": 0.01,
+  "bytes": 13572,
+  "by": [
+   "alaX"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_scissors"
+ },
+ "s_fal_staircase_u2h": {
+  "name": "Triple winder staircase",
+  "cat": "Structure",
+  "w": 3.38,
+  "d": 1.76,
+  "h": 3.42,
+  "bytes": 30864,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_staircase_u2h"
+ },
+ "s_fal_stool_small": {
+  "name": "Stool",
+  "cat": "Chairs & stools",
+  "w": 0.3,
+  "d": 0.3,
+  "h": 0.45,
+  "bytes": 15952,
+  "by": [
+   "alaX"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_stool_small"
+ },
+ "s_fal_storeCalifornien": {
+  "name": "Blind",
+  "cat": "Miscellaneous",
+  "w": 2.96,
+  "d": 0.16,
+  "h": 2.16,
+  "bytes": 9680,
+  "by": [
+   "Julie Fabre"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_storeCalifornien"
+ },
+ "s_fal_street_light_modern": {
+  "name": "Street light",
+  "cat": "Lighting",
+  "w": 0.34,
+  "d": 2.45,
+  "h": 7.7,
+  "bytes": 6020,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_street_light_modern"
+ },
+ "s_fal_table_half_round": {
+  "name": "Half round table",
+  "cat": "Tables & desks",
+  "w": 1.02,
+  "d": 0.59,
+  "h": 0.78,
+  "bytes": 12236,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_table_half_round"
+ },
+ "s_fal_tendaDoccia": {
+  "name": "Corner shower curtain",
+  "cat": "Bathroom",
+  "w": 0.74,
+  "d": 0.93,
+  "h": 1.98,
+  "bytes": 37012,
+  "by": [
+   "Alex"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_tendaDoccia"
+ },
+ "s_fal_traffic_light_ped": {
+  "name": "Traffic light",
+  "cat": "Outdoor",
+  "w": 0.53,
+  "d": 0.53,
+  "h": 3,
+  "bytes": 10160,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_traffic_light_ped"
+ },
+ "s_fal_wall_handrail": {
+  "name": "Wall handrail",
+  "cat": "Miscellaneous",
+  "w": 2.3,
+  "d": 0.1,
+  "h": 0.1,
+  "bytes": 5928,
+  "by": [
+   "Ola-Kristian Hoff"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_wall_handrail",
+  "z": 0.98
+ },
+ "s_fal_wall_lamp": {
+  "name": "Wall lamp",
+  "cat": "Lighting",
+  "w": 0.22,
+  "d": 0.11,
+  "h": 0.09,
+  "bytes": 16144,
+  "by": [
+   "alaX"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_wall_lamp",
+  "z": 1.5
+ },
+ "s_fal_barreAppui": {
+  "name": "Grab bar",
+  "cat": "Miscellaneous",
+  "w": 0.58,
+  "d": 0.11,
+  "h": 0.07,
+  "bytes": 3952,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_barreAppui",
+  "z": 0.9
+ },
+ "s_fal_bump": {
+  "name": "Bump",
+  "cat": "Outdoor",
+  "w": 1,
+  "d": 1,
+  "h": 0.11,
+  "bytes": 3500,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_bump"
+ },
+ "s_fal_dropLeafTable": {
+  "name": "Drop leaf table",
+  "cat": "Tables & desks",
+  "w": 2.6,
+  "d": 0.78,
+  "h": 0.72,
+  "bytes": 19448,
+  "by": [
+   "Seber Rider"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_dropLeafTable"
+ },
+ "s_fal_hangingUmbrella": {
+  "name": "Hanging umbrella",
+  "cat": "Outdoor",
+  "w": 2.4,
+  "d": 2.97,
+  "h": 2.72,
+  "bytes": 8352,
+  "by": [
+   "Seber Rider"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_hangingUmbrella"
+ },
+ "s_fal_barreAppuiCoude": {
+  "name": "Angled grab bar",
+  "cat": "Bathroom",
+  "w": 0.77,
+  "d": 0.11,
+  "h": 0.36,
+  "bytes": 5044,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_barreAppuiCoude",
+  "z": 0.8
+ },
+ "s_fal_barreAppuiL": {
+  "name": "L shaped grab bar",
+  "cat": "Bathroom",
+  "w": 0.59,
+  "d": 0.12,
+  "h": 1.28,
+  "bytes": 7588,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_barreAppuiL",
+  "z": 0.8
+ },
+ "s_fal_minispot": {
+  "name": "Mini spot",
+  "cat": "Lighting",
+  "w": 0.07,
+  "d": 0.07,
+  "h": 0.01,
+  "bytes": 8484,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_minispot",
+  "z": 2.5
+ },
+ "s_fal_pwdRamp": {
+  "name": "PWD ramp",
+  "cat": "Miscellaneous",
+  "w": 0.76,
+  "d": 1.19,
+  "h": 0.2,
+  "bytes": 58828,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_pwdRamp"
+ },
+ "s_fal_wheelchairSymbol": {
+  "name": "PWD symbol",
+  "cat": "Miscellaneous",
+  "w": 1.49,
+  "d": 1.49,
+  "h": 0.01,
+  "bytes": 9760,
+  "by": [
+   "Emmanuel Puybaret"
+  ],
+  "lic": "FAL-1.3",
+  "file": "fal_wheelchairSymbol"
  }
 }

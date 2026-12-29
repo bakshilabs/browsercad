@@ -17,7 +17,13 @@ export function loadModel(id) {
       gltf.scene.position.sub(new THREE.Vector3(c.x, box.min.y, c.z));
       const object = new THREE.Group();
       object.add(gltf.scene);
-      object.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.userData.shared = true; } });
+      // Converted OBJ models are not reliably wound outward, so they are drawn two-sided.
+      const twoSided = /^(cc0|fal)_/.test(id);
+      object.traverse((o) => {
+        if (!o.isMesh) return;
+        o.castShadow = true; o.receiveShadow = true; o.userData.shared = true;
+        if (twoSided) o.material.side = THREE.DoubleSide;
+      });
       return { object, size };
     }).catch((err) => { cache.delete(id); throw err; }));
   }

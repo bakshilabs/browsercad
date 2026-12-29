@@ -31,11 +31,11 @@ export class View3D {
     sky.width = 4; sky.height = 256;
     const sg = sky.getContext('2d');
     const grad = sg.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0, '#cfe0f4'); grad.addColorStop(0.55, '#eef2f7'); grad.addColorStop(1, '#eef0ee');
+    grad.addColorStop(0, '#d5e3f3'); grad.addColorStop(0.5, '#eceff2'); grad.addColorStop(1, '#eceeed');
     sg.fillStyle = grad; sg.fillRect(0, 0, 4, 256);
     scene.background = new THREE.CanvasTexture(sky);
     scene.background.colorSpace = THREE.SRGBColorSpace;
-    scene.fog = new THREE.Fog('#eef0ee', 45, 140);
+    scene.fog = new THREE.Fog('#eceeed', 30, 95);
     this.scene = scene;
 
     this.camera = new THREE.PerspectiveCamera(45, 1, 0.1, 400);
@@ -58,11 +58,20 @@ export class View3D {
 
     const ground = new THREE.Mesh(
       new THREE.CircleGeometry(200, 64).rotateX(-Math.PI / 2),
-      new THREE.MeshStandardMaterial({ color: '#dfe3dc', roughness: 1 }),
+      new THREE.MeshStandardMaterial({ color: '#e6e8e6', roughness: 1 }),
     );
     ground.position.y = -0.03;
     ground.receiveShadow = true;
     scene.add(ground);
+    // A faint metre grid that dissolves into the fog gives the model something to stand on.
+    const grid = new THREE.GridHelper(200, 200, '#b9c0c6', '#cfd4d8');
+    grid.position.y = -0.02;
+    grid.material.transparent = true;
+    grid.material.opacity = 0.55;
+    scene.add(grid);
+    // The cut tops of walls are darker than their faces, so the plan reads clearly from above.
+    this.capMat = new THREE.MeshStandardMaterial({ color: '#59616b', roughness: 0.9 });
+    this.controls.addEventListener('start', () => { this.userMoved = true; });
 
     this.floorMat = new THREE.MeshStandardMaterial({ map: plankTexture(), roughness: 0.75, side: THREE.DoubleSide });
     this.glassMat = new THREE.MeshStandardMaterial({ color: '#bfe3f2', transparent: true, opacity: 0.32, roughness: 0.05, metalness: 0.1, side: THREE.DoubleSide });
@@ -81,6 +90,8 @@ export class View3D {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    // Until the camera has been moved by hand, keep the model framed as the pane changes shape.
+    if (!this.userMoved && this.framed) this.frameView(this.lastView ?? 'iso');
   }
 
   frame() {
@@ -140,7 +151,10 @@ export class View3D {
       const H = w.height, T = w.thickness;
       const piece = (x0, x1, y0, y1) => {
         const m = this.box(g, x1 - x0, y1 - y0, T, (x0 + x1) / 2, (y0 + y1) / 2, 0, wallMat);
-        if (m) m.userData.wallPiece = true;
+        if (m) {
+          m.userData.wallPiece = true;
+          if (y1 >= H - 1e-6) m.material = [wallMat, wallMat, this.capMat, wallMat, wallMat, wallMat]; // +y face is the cut top
+        }
       };
       const holes = [];
 
@@ -274,13 +288,15 @@ export class View3D {
 
   /** Move the camera to a preset looking at the whole building. */
   frameView(kind) {
+    this.lastView = kind;
+    this.userMoved = false;
     const b = this.bounds();
     const c = b.getCenter(new THREE.Vector3());
     // Distance at which the bounding sphere fits both the vertical and horizontal field of view.
     const radius = Math.max(b.getSize(new THREE.Vector3()).length() / 2, 3);
     const vfov = (this.camera.fov * Math.PI) / 360;
     const hfov = Math.atan(Math.tan(vfov) * this.camera.aspect);
-    const dist = (radius / Math.sin(Math.min(vfov, hfov))) * 1.02;
+    const dist = (radius / Math.sin(Math.min(vfov, hfov))) * 1.16;
     const dir = kind === 'top' ? new THREE.Vector3(0, 1, 0.001)
       : kind === 'front' ? new THREE.Vector3(0, 0.25, 1)
       : new THREE.Vector3(0.5, 0.85, 0.85);

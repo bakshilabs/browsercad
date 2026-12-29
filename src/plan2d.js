@@ -11,7 +11,7 @@ import { uid, makeItem, OPENING_DEFAULTS } from './model.js';
 
 const PAPER = '#f7f5f0';
 const WALL = '#3b4048';
-const ACCENT = '#2f7df6';
+const ACCENT = '#0e8f7e';
 const GRID = 0.1;
 
 export class Plan2D {
@@ -88,6 +88,15 @@ export class Plan2D {
   eventPos(e) {
     const r = this.canvas.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  /** Zoom by factor k about a screen point. */
+  zoomBy(k, sx, sy) {
+    const before = this.toWorld(sx, sy);
+    this.scale = clamp(this.scale * k, 12, 400);
+    this.ox = sx - before.x * this.scale;
+    this.oy = sy - before.y * this.scale;
+    this.draw();
   }
 
   onWheel(e) {
@@ -563,6 +572,7 @@ export class Plan2D {
     ctx.restore();
 
     this.drawLabels();
+    this.app.planDrawn?.();
   }
 
   pathPoly(poly) {

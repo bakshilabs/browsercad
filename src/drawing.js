@@ -75,8 +75,9 @@ export function projectScene(root, { origin, v, cut = false }) {
     if (!mesh.isMesh) return;
     const g = mesh.geometry, par = g.parameters;
     const wallish = mesh.userData.layer === 'WALLS';
-    const glass = mesh.material.transparent;
-    const fill = glass ? '#dcedf5' : wallish ? '#f6f3ec' : '#' + mesh.material.color.clone().lerp(WHITE, 0.55).getHexString();
+    const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+    const glass = material.transparent;
+    const fill = glass ? '#dcedf5' : wallish ? '#f6f3ec' : '#' + material.color.clone().lerp(WHITE, 0.55).getHexString();
     const cutFill = wallish ? '#3b4048' : '#a9aeb6';
     const style = { fill, lw: wallish ? 1.3 : 0.8, layer: mesh.userData.layer };
 
