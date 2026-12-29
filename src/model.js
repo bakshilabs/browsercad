@@ -1,5 +1,5 @@
 // Document model: plain JSON data plus undo/redo and change notification.
-import { CATALOG } from './catalog.js';
+import { CATALOG, PITCH, roofRise } from './catalog.js';
 
 const MIRROR_KEY = 'browsercad.current.v2';
 const LEGACY_KEY = 'browsercad.project.v1';
@@ -44,11 +44,22 @@ function attach(data, model) {
   return data;
 }
 
+/** A roof's height follows from its size and pitch; keep the stored value in step. */
+export function syncRoof(it) {
+  const kind = CATALOG[it.type]?.roof;
+  if (!kind) return it;
+  it.pitch = Math.min(70, Math.max(5, Number.isFinite(+it.pitch) ? +it.pitch : PITCH));
+  it.h = +roofRise(kind, it.w, it.d, it.pitch).toFixed(3);
+  return it;
+}
+
 export function makeItem(type, x, y, rot = 0, over = {}) {
   const def = CATALOG[type];
   // z is the height of the item's base above the floor (ceiling fittings hang from 2.7 m by default).
   const z = def.ceiling ? Math.max(0, +(2.7 - def.h).toFixed(2)) : def.z ?? 0;
-  return { id: uid(), type, x, y, rot, w: def.w, d: def.d, h: def.h, ...(z ? { z } : {}), ...over };
+  const it = { id: uid(), type, x, y, rot, w: def.w, d: def.d, h: def.h, ...(z ? { z } : {}), ...over };
+  if (def.roof) syncRoof(it);
+  return it;
 }
 
 export const OPENING_DEFAULTS = {
@@ -210,7 +221,9 @@ export function normalize(d) {
         id: String(i.id ?? uid()), type: i.type, x: num(i.x, 0), y: num(i.y, 0), rot: num(i.rot, 0),
         w: lim(num(i.w, def.w), 0.05, 40), d: lim(num(i.d, def.d), 0.05, 40), h: lim(num(i.h, def.h), 0.005, 12),
         ...(num(i.z, 0) > 0 ? { z: lim(num(i.z, 0), 0, 20) } : {}),
+        ...(def.roof ? { pitch: num(i.pitch, PITCH) } : {}),
       });
+      syncRoof(out.items.at(-1));
     }
     for (const m of src.dims ?? []) if (m?.a && m?.b) out.dims.push({ id: String(m.id ?? uid()), a: pt(m.a), b: pt(m.b), offset: num(m.offset, 0.6) });
     for (const n of src.notes ?? []) if (n) out.notes.push({ id: String(n.id ?? uid()), x: num(n.x, 0), y: num(n.y, 0), text: String(n.text ?? '').slice(0, 200), size: num(n.size, 0.25) });
@@ -353,7 +366,7 @@ export function sampleProject() {
     I('rug', 9.75, 8.3);
     I('plant', 6.0, 7.4);
     // The garage roof sits on the ground-floor walls, beside this storey.
-    I('roofHip', 14.475, 5, 0, { w: 4.05, d: 6, h: 1.3 });
+    I('roofHip', 14.475, 5, 0, { w: 4.05, d: 6, pitch: 30 });
 
     note(2.75, 3.3, 'Bedroom 1');
     note(2.75, 5.4, 'Bedroom 2');
@@ -366,8 +379,9 @@ export function sampleProject() {
   // ---- Roof: a hipped main roof with a gable over the entrance bay
   {
     const { L, I } = build('Roof');
-    I('roofHip', 6, 4, 0, { w: 12, d: 8, h: 2.5 });
-    I('roofGable', 9.75, 6.8, 0, { w: 4.5, d: 6.4, h: 2.0 });
+    // Same pitch on both, so the gable's slopes die into the hip along clean valleys.
+    I('roofHip', 6, 4, 0, { w: 12, d: 8 });
+    I('roofGable', 9.75, 6.8, 0, { w: 4.5, d: 6.4 });
     p.levels.push(L);
   }
   p.sections.push({ id: uid(), name: 'A', a: { x: -0.9, y: 5.8 }, b: { x: 17.4, y: 5.8 } });

@@ -1,6 +1,6 @@
 // Application shell: toolbars, object library, properties panel, shortcuts, exports.
 import * as THREE from 'three';
-import { Model, sampleProject, emptyProject, uid, emptyLevel, SLAB } from './model.js';
+import { Model, sampleProject, emptyProject, uid, emptyLevel, SLAB, syncRoof } from './model.js';
 import { Plan2D } from './plan2d.js';
 import { View3D } from './view3d.js';
 import { CATALOG, CATEGORIES, drawPartsTopDown } from './catalog.js';
@@ -981,13 +981,14 @@ class App {
       num('X (m)', o.x, (v) => (o.x = v), { min: -500, max: 500 });
       num('Y (m)', o.y, (v) => (o.y = v), { min: -500, max: 500 });
       num('Rotation (°)', o.rot, (v) => (o.rot = v), { min: 0, max: 360, step: 15, digits: 0 });
-      num('Width (m)', o.w, (v) => (o.w = v), { min: 0.2, max: 12 });
-      num(o.type === 'stair' ? 'Run length (m)' : 'Depth (m)', o.d, (v) => (o.d = v), { min: 0.2, max: 12 });
-      num(o.type === 'stair' ? 'Rise (m)' : 'Height (m)', o.h, (v) => (o.h = v), { min: 0.01, max: 6 });
+      num('Width (m)', o.w, (v) => { o.w = v; syncRoof(o); }, { min: 0.2, max: def.roof ? 40 : 12 });
+      num(o.type === 'stair' ? 'Run length (m)' : 'Depth (m)', o.d, (v) => { o.d = v; syncRoof(o); }, { min: 0.2, max: def.roof ? 40 : 12 });
+      if (def.roof) num('Pitch (°)', o.pitch ?? 35, (v) => { o.pitch = v; syncRoof(o); }, { min: 5, max: 70, step: 1, digits: 0 });
+      else num(o.type === 'stair' ? 'Rise (m)' : 'Height (m)', o.h, (v) => (o.h = v), { min: 0.01, max: 6 });
       if (o.type !== 'stair') num('Above floor (m)', o.z || 0, (v) => { if (v > 0) o.z = v; else delete o.z; }, { min: 0, max: 20 });
       buttons(
         ['Rotate 90°', () => this.rotateSelection(90)],
-        ['Reset size', () => { o.w = def.w; o.d = def.d; o.h = def.h; model.commit(); this.renderProps(true); }],
+        ['Reset size', () => { o.w = def.w; o.d = def.d; o.h = def.h; syncRoof(o); model.commit(); this.renderProps(true); }],
       );
       buttons(['Duplicate', () => this.duplicateSelection()], ['Delete', () => this.deleteSelection(), 'danger']);
     }

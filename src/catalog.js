@@ -353,3 +353,11 @@ export function roofLines(kind, w, d) {
   const near = (c) => (Math.hypot(c[0] - ridge[0][0], c[1] - ridge[0][1]) <= Math.hypot(c[0] - ridge[1][0], c[1] - ridge[1][1]) ? ridge[0] : ridge[1]);
   return { eave, ridge, hips: eave.map((c) => [c, near(c)]) };
 }
+
+/** Default roof pitch in degrees. Roofs that share a pitch meet in clean valleys and hips. */
+export const PITCH = 35;
+/** Rise from the eaves to the ridge: every slope of a roof has the same pitch. */
+export function roofRise(kind, w, d, pitch = PITCH) {
+  const run = (kind === 'gable' ? w / 2 : Math.min(w, d) / 2) + EAVE;
+  return Math.tan((Math.min(Math.max(pitch, 5), 70) * Math.PI) / 180) * run;
+}

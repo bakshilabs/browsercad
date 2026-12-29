@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { wallFrame, wallExtensions, openingSpan, findRooms } from './geometry.js';
-import { CATALOG, itemParts, roofLines, EAVE } from './catalog.js';
+import { CATALOG, itemParts, roofLines, roofRise, EAVE } from './catalog.js';
 import { SLAB, levelElevation } from './model.js';
 import { loadModel } from './models3d.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -60,7 +60,7 @@ export class View3D {
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.bias = -0.0004;
-    sun.shadow.normalBias = 0.03;
+    sun.shadow.normalBias = 0.05;
     scene.add(sun, sun.target);
     this.sun = sun;
 
@@ -332,7 +332,7 @@ export class View3D {
   /** A roof as surfaces: slopes, the triangles closing a gable, and a slab that sits on the walls. */
   buildRoof(g, kind, it) {
     const { eave, ridge } = roofLines(kind, it.w, it.d);
-    const h = it.h;
+    const h = roofRise(kind, it.w, it.d, it.pitch);
     const V = ([x, y], up = 0) => [x, up, y];
     const [e0, e1, e2, e3] = eave; // back-left, back-right, front-right, front-left
     const [r0, r1] = ridge;
