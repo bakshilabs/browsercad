@@ -71,8 +71,9 @@ export function projectScene(root, { origin, v, cut = false }) {
   };
 
   root.updateMatrixWorld(true);
+  const onSite = (o) => { for (; o; o = o.parent) if (o.userData.site) return true; return false; };
   root.traverse((mesh) => {
-    if (!mesh.isMesh) return;
+    if (!mesh.isMesh || onSite(mesh)) return;
     const g = mesh.geometry, par = g.parameters;
     const wallish = mesh.userData.layer === 'WALLS';
     const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;

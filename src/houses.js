@@ -191,10 +191,10 @@ export function sampleProject() {
     dim(-7, 11, 0, 11, 4.4); dim(0, 11, 7, 11, 4.4); dim(7, 11, 13, 11, 4.4); dim(13, 11, 20, 11, 4.4); dim(20, 11, 27, 11, 4.4);
     dim(-7, 11, 27, 11, 5.6);
     dim(-7, 1, -7, 10, 1.4); dim(27, 10, 27, 1, 1.4);
-    note(10, 5.4, 'Hall'); note(3.6, 4.7, 'Dining room'); note(1.6, 10.3, 'Drawing room');
+    note(10, 5.4, 'Hall'); note(1.9, 4.6, 'Dining room'); note(5.9, 6.9, 'Drawing room');
     note(-3.5, 5.3, 'Kitchen / Family'); note(15.6, 0.7, 'Games room'); note(16.0, 7.0, 'Library');
     note(23.5, 6.8, 'Gym & spa'); note(23.5, 2.9, 'Laundry'); note(10, 12.3, 'Portico');
-    note(10, -0.6, 'Garden room'); note(10, -8.3, 'Terrace'); note(10, -17.4, 'Pool'); note(10, 21.6, 'Forecourt');
+    note(9.7, -1.7, 'Garden room'); note(10, -8.3, 'Terrace'); note(10, -17.4, 'Pool'); note(10, 21.6, 'Forecourt');
     p.levels = [L];
   }
 
@@ -251,10 +251,10 @@ export function sampleProject() {
         Im('toilet', 7.05, y + dir * 0.1, 90);
         Im('m_s_cc0_modernVanity', 7.05, y + dir * 1.5, 90);
       });
-      note(x(-3.5), 7.4, m ? 'Bedroom 6' : 'Master bedroom');
-      note(x(-5.2), 3.0, 'Bath'); note(x(-1.7), 3.7, 'Dressing');
-      note(x(3.0), 10.4, m ? 'Bedroom 4' : 'Bedroom 2');
-      note(x(3.0), 0.7, m ? 'Bedroom 5' : 'Bedroom 3');
+      note(x(-3.5), 5.0, m ? 'Bedroom 6' : 'Master bedroom');
+      note(x(-5.2), 3.0, 'Bath'); note(x(-1.7), 2.5, 'Dressing');
+      note(x(3.4), 7.0, m ? 'Bedroom 4' : 'Bedroom 2');
+      note(x(3.4), 3.7, m ? 'Bedroom 5' : 'Bedroom 3');
     }
     // Gallery landing and study
     I('rug', 10, 9.2, 0, { w: 2.8, d: 2.0 });
@@ -282,6 +282,6 @@ export function sampleProject() {
     p.levels.push(L);
   }
   p.sections.push({ id: uid(), name: 'B', a: { x: 10, y: -4.5 }, b: { x: 10, y: 15 } });
-  p.sections.push({ id: uid(), name: 'A', a: { x: -8.5, y: 8.0 }, b: { x: 28.5, y: 8.0 } });
+  p.sections.push({ id: uid(), name: 'A', a: { x: -8.5, y: 8.9 }, b: { x: 28.5, y: 8.9 } });
   return p;
 }

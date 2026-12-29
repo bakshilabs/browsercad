@@ -285,6 +285,8 @@ export class View3D {
       for (const it of d.items) {
         const g = new THREE.Group();
         g.userData.sel = { kind: 'item', id: it.id, level: li };
+        // Paving, lawns and planting are left out of elevations and sections.
+        g.userData.site = !!CATALOG[it.type]?.flat || ['Garden & outdoor', 'Rugs & plants'].includes(CATALOG[it.type]?.cat);
         g.position.set(it.x, CATALOG[it.type]?.ground ? -0.015 : it.z || 0, it.y);
         const def = CATALOG[it.type];
         const proxies = [];

@@ -68,18 +68,19 @@ export class Plan2D {
     if (!w || !h) return;
     const pts = [];
     // Every storey counts, so the view does not jump when switching between them.
-    for (const l of this.model.data.levels) {
-      for (const wl of l.walls) pts.push(wl.a, wl.b);
-      for (const it of l.items) pts.push(it);
-    }
-    for (const n of this.model.data.notes) pts.push(n);
-    for (const s of this.model.data.sections) pts.push(s.a, s.b);
+    for (const l of this.model.data.levels) for (const wl of l.walls) pts.push(wl.a, wl.b);
+    // With a building drawn, fit to it (and its dimensions) rather than to the grounds around it.
     for (const m of this.model.data.dims) { const g = dimGeometry(m); pts.push(g.A, g.B); }
+    if (!pts.length) {
+      for (const l of this.model.data.levels) for (const it of l.items) pts.push(it);
+      for (const n of this.model.data.notes) pts.push(n);
+      for (const s of this.model.data.sections) pts.push(s.a, s.b);
+    }
     if (!pts.length) { this.scale = 55; this.ox = w / 2 - 5 * 55; this.oy = h / 2 - 4 * 55; this.fitted = true; return; }
     const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     const m = Math.max(44, Math.min(w, h) * 0.1); // breathing room around the drawing
-    this.scale = clamp(Math.min((w - 2 * m) / Math.max(x1 - x0, 1), (h - 2 * m) / Math.max(y1 - y0, 1)), 15, 160);
+    this.scale = clamp(Math.min((w - 2 * m) / Math.max(x1 - x0, 1), (h - 2 * m) / Math.max(y1 - y0, 1)), 4, 160);
     this.ox = w / 2 - ((x0 + x1) / 2) * this.scale;
     this.oy = h / 2 - ((y0 + y1) / 2) * this.scale;
     this.fitted = true;
@@ -100,7 +101,7 @@ export class Plan2D {
   /** Zoom by factor k about a screen point. */
   zoomBy(k, sx, sy) {
     const before = this.toWorld(sx, sy);
-    this.scale = clamp(this.scale * k, 12, 400);
+    this.scale = clamp(this.scale * k, 4, 400);
     this.ox = sx - before.x * this.scale;
     this.oy = sy - before.y * this.scale;
     this.draw();
@@ -110,7 +111,7 @@ export class Plan2D {
     e.preventDefault();
     const m = this.eventPos(e);
     const before = this.toWorld(m.x, m.y);
-    this.scale = clamp(this.scale * Math.exp(-e.deltaY * 0.0015), 12, 400);
+    this.scale = clamp(this.scale * Math.exp(-e.deltaY * 0.0015), 4, 400);
     this.ox = m.x - before.x * this.scale;
     this.oy = m.y - before.y * this.scale;
     this.draw();
@@ -336,7 +337,7 @@ export class Plan2D {
         if (!b) return;
         const g = this.pinch;
         const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-        const ns = clamp((g.scale * Math.hypot(a.x - b.x, a.y - b.y)) / g.d, 12, 400);
+        const ns = clamp((g.scale * Math.hypot(a.x - b.x, a.y - b.y)) / g.d, 4, 400);
         this.ox = mx - ((g.mx - g.ox) / g.scale) * ns;
         this.oy = my - ((g.my - g.oy) / g.scale) * ns;
         this.scale = ns;
@@ -608,6 +609,8 @@ export class Plan2D {
 
     // Rugs first so walls and furniture sit on top of them.
     for (const it of d.items) if (CATALOG[it.type]?.flat && !CATALOG[it.type].ground) this.drawItem(it);
+
+    this.drawRoomAreas();
 
     // Walls
     ctx.fillStyle = WALL;
@@ -883,11 +886,10 @@ export class Plan2D {
     ctx.fillText(text, s.x, s.y + 0.5);
   }
 
-  drawLabels() {
+  /** Area of each room, drawn under the furniture so it never hides an object. */
+  drawRoomAreas() {
     const d = this.model.data;
-    const ctx = this.ctx;
-    // Room areas
-    if (this.scale > 22) {
+    if (this.scale > 13) {
       for (const r of this.app.rooms) {
         // The area sits under the room's name when it has one, so the two never overlap.
         const inside = (n) => { let c = false; for (let i = 0, j = r.poly.length - 1; i < r.poly.length; j = i++) { const a = r.poly[i], b = r.poly[j]; if ((a.y > n.y) !== (b.y > n.y) && n.x < ((b.x - a.x) * (n.y - a.y)) / (b.y - a.y) + a.x) c = !c; } return c; };
@@ -898,6 +900,11 @@ export class Plan2D {
         this.pill(r.area.toFixed(1) + ' m²', at, { bg: 'rgba(255,253,247,0.9)', color: '#6b5a36', size: 11 });
       }
     }
+  }
+
+  drawLabels() {
+    const d = this.model.data;
+    const ctx = this.ctx;
     // Wall lengths
     const sel = this.app.selection;
     for (const w of d.walls) {
