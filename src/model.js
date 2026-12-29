@@ -1,5 +1,5 @@
 // Document model: plain JSON data plus undo/redo and change notification.
-import { CATALOG, PITCH, roofRise } from './catalog.js';
+import { CATALOG, PITCH, roofRise, userPlaceholder } from './catalog.js';
 
 const MIRROR_KEY = 'browsercad.current.v2';
 const LEGACY_KEY = 'browsercad.project.v1';
@@ -215,7 +215,7 @@ export function normalize(d) {
       });
     }
     for (const i of src.items ?? []) {
-      const def = CATALOG[i?.type];
+      const def = CATALOG[i?.type] ?? userPlaceholder(i);
       if (!def) continue;
       out.items.push({
         id: String(i.id ?? uid()), type: i.type, x: num(i.x, 0), y: num(i.y, 0), rot: num(i.rot, 0),

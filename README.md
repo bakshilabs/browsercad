@@ -74,6 +74,8 @@ The library lists about 800 objects for space planning: seating, tables, desks, 
 
 The models come from Poly Haven and the Sweet Home 3D model libraries. `src/models.json` holds all 1,400 converted models; `src/catalog.js` decides which are listed (small props, clothing, road pieces and the like are left out) and files them into categories by name.
 
+**Your own models.** The Import button in the library (or dropping files on it) adds `.glb` models, including Draco-compressed ones. Each is measured, given a plan picture and a thumbnail in the browser, kept on the device and stored in your account in the `user_models` and `user_model_parts` tables (files are split into 1.4 MB chunks; up to 33 MB per model, 300 models per person). Right-click an imported card to rename or delete it.
+
 - `models/glb/` holds the web-ready files, `src/models.json` their names and sizes, and `models/lib/` a plan-view picture and a thumbnail for each.
 - `scripts/build-models.mjs` is the pipeline that produced them (download, simplify to about 9,000 triangles, 512 px WebP textures, Meshopt compression).
 - When deployed, the Worker serves models at `/models/<name>.glb` and pictures at `/lib/<name>.webp` from the D1 `assets` table; `npm run models:upload` fills that table. In `npm run dev` and `npm run preview` they are read straight from `models/`.

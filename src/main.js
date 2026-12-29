@@ -4,6 +4,8 @@ import { Model, emptyProject, uid, emptyLevel, SLAB, syncRoof } from './model.js
 import { Plan2D } from './plan2d.js';
 import { View3D } from './view3d.js';
 import { sampleProject } from './houses.js';
+import { initUserModels, importModel, renameUserModel, deleteUserModel } from './usermodels.js';
+import { modelImage, forgetModel } from './models3d.js';
 import { CATALOG, CATEGORIES, drawPartsTopDown } from './catalog.js';
 import { findRooms, wallFrame, openingSpan, same, clamp, sectionView } from './geometry.js';
 import { planDxf, modelDxf, drawingsPdf, planPrimitives, download } from './export.js';
@@ -740,8 +742,50 @@ class App {
       b.addEventListener('click', () => { this.libCat = cat; this.renderLibrary(); $('#library').scrollTop = 0; });
       cats.appendChild(b);
     }
+    $('#lib-import').addEventListener('click', () => $('#lib-file').click());
+    $('#lib-file').addEventListener('change', (e) => { this.importModels([...e.target.files]); e.target.value = ''; });
+    // Dropping .glb files anywhere on the library imports them too.
+    const side = $('#lib-file').closest('aside') ?? document.body;
+    side.addEventListener('dragover', (e) => { if (e.dataTransfer?.types?.includes('Files')) e.preventDefault(); });
+    side.addEventListener('drop', (e) => { const f = [...(e.dataTransfer?.files ?? [])].filter((x) => /\.glb$/i.test(x.name)); if (f.length) { e.preventDefault(); this.importModels(f); } });
+    initUserModels(() => { this.renderLibrary(); this.plan.draw(); this.view.dirty = true; });
     $('#lib-search').addEventListener('input', () => { if ($('#lib-search').value.trim()) this.libCat = 'All'; this.renderLibrary(); });
     this.renderLibrary();
+  }
+
+  /** Add .glb files to the library, one after another, and open the Imported category. */
+  async importModels(files) {
+    if (!files.length) return;
+    let done = 0;
+    for (const f of files) {
+      toast(`Importing ${f.name}…`, { ms: 60000 });
+      try { await importModel(f); done++; } catch (err) { console.error(err); clearToasts(); toast(`${f.name}: ${err.message || 'could not be read'}`, { ms: 6000 }); await new Promise((r) => setTimeout(r, 1500)); }
+    }
+    clearToasts();
+    if (!done) return;
+    this.libCat = 'Imported';
+    $('#lib-search').value = '';
+    this.renderLibrary();
+    $('#library').scrollTop = 0;
+    toast(done === 1 ? 'Model added to Imported — click it to place' : `${done} models added to Imported`, { ms: 3600 });
+  }
+
+  userModelMenu(type, x, y) {
+    const def = CATALOG[type];
+    contextMenu(x, y, [
+      ['Rename…', async () => {
+        const name = prompt('Name for this model', def.name)?.trim();
+        if (name) { await renameUserModel(def.user, name.slice(0, 60)); this.renderLibrary(); }
+      }],
+      null,
+      ['Delete from library', async () => {
+        if (!(await confirmDialog(`Delete "${def.name}" from your library?`, 'It is removed from this device and your account. Copies already placed in projects turn into plain boxes.'))) return;
+        if (this.placeType === type) this.setTool('select');
+        await deleteUserModel(def.user);
+        forgetModel(def.model);
+        this.renderLibrary(); this.plan.draw(); this.view.dirty = true;
+      }, 'danger'],
+    ]);
   }
 
   /** Library cards, filtered by the search box and the chosen category. */
@@ -782,7 +826,8 @@ class App {
           img.loading = 'lazy';
           img.draggable = false; // the card is dragged by our own code, not as an image
           img.alt = '';
-          img.src = new URL(`lib/${def.model}.thumb.webp`, document.baseURI).href;
+          if (def.user) { const t = modelImage(def.model, 'thumb', () => { img.src = t.src; }); if (t.src) img.src = t.src; }
+          else img.src = new URL(`lib/${def.model}.thumb.webp`, document.baseURI).href;
           pic.appendChild(img);
         } else {
           const c = document.createElement('canvas');
@@ -802,6 +847,7 @@ class App {
         cap.appendChild(dims);
         b.append(pic, cap);
         b.addEventListener('pointerdown', (e) => { if (e.button === 0) this.startLibraryDrag(b, type, e); });
+        if (def.user) b.addEventListener('contextmenu', (e) => { e.preventDefault(); this.userModelMenu(type, e.clientX, e.clientY); });
         b.addEventListener('click', () => {
           if (this.dragged) return;
           this.placeRot = 0;
@@ -820,7 +866,7 @@ class App {
         lib.append(more);
       }
     }
-    if (!shown) { const e = document.createElement('div'); e.className = 'lib-empty'; e.textContent = 'Nothing matches that search.'; lib.appendChild(e); }
+    if (!shown) { const e = document.createElement('div'); e.className = 'lib-empty'; e.textContent = !q && this.libCat === 'Imported' ? 'Nothing imported yet. Use Import to add your own .glb models; they are kept in your account.' : 'Nothing matches that search.'; lib.appendChild(e); }
     $('#lib-count').textContent = count.toLocaleString() + ' items';
   }
 

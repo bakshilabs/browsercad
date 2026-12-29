@@ -86,7 +86,7 @@ function stair(w, d, h) {
   return parts;
 }
 
-export const CATEGORIES = ['Structure', 'Sofas & armchairs', 'Chairs & stools', 'Tables', 'Desks & office', 'Beds', 'Wardrobes & storage', 'Kitchen units', 'Appliances', 'Bathroom', 'Lighting', 'Equipment & leisure', 'Rugs & plants', 'Garden & outdoor'];
+export const CATEGORIES = ['Imported', 'Structure', 'Sofas & armchairs', 'Chairs & stools', 'Tables', 'Desks & office', 'Beds', 'Wardrobes & storage', 'Kitchen units', 'Appliances', 'Bathroom', 'Lighting', 'Equipment & leisure', 'Rugs & plants', 'Garden & outdoor'];
 
 export const CATALOG = {
   stair: { name: 'Stairs', cat: 'Structure', w: 1.0, d: 4.05, h: 2.7, parts: stair },
@@ -331,6 +331,26 @@ for (const [id, m] of Object.entries(MODELS)) {
     name: m.name, w: m.w, d: m.d, h: m.h, model: m.file ?? id, z: m.z, ceiling: m.ceiling,
     parts: (w, d, h) => [box(0, 0, 0, w, d, h, '#cfc8bb')],
   };
+}
+
+/** Add (or refresh) a model the person imported themselves; its files are fetched by id. */
+export function registerUserModel(m) {
+  const size = m.size;
+  CATALOG['u_' + m.id] = {
+    cat: 'Imported', name: m.name, w: m.w, d: m.d, h: m.h, model: 'u:' + m.id, user: m.id, size,
+    parts: (w, d, h) => [box(0, 0, 0, w, d, h, '#cfc8bb')],
+  };
+  return CATALOG['u_' + m.id];
+}
+
+/**
+ * A project can name an imported model this device has not heard of yet (the list from the account
+ * arrives later, or the model was deleted). Keep the object, as a stand-in of its own size.
+ */
+export function userPlaceholder(item) {
+  if (typeof item?.type !== 'string' || !/^u_[A-Za-z0-9_-]{1,64}$/.test(item.type)) return undefined;
+  const n = (v) => (Number.isFinite(+v) && +v > 0 ? +v : 1);
+  return registerUserModel({ id: item.type.slice(2), name: 'Imported model', w: n(item.w), d: n(item.d), h: n(item.h) });
 }
 
 /** Solids for a placed item, using its own (possibly resized) dimensions. */

@@ -55,12 +55,13 @@ export default {
   },
 };
 
-async function route(request, url, env, owner) {
+export async function route(request, url, env, owner) {
   const db = env.DB;
   const parts = url.pathname.slice(5).split('/').filter(Boolean); // after "/api/"
   const method = request.method;
 
   if (parts[0] === 'me' && method === 'GET') return json({ email: owner });
+  if (parts[0] === 'models') return models(request, env.DB, owner, parts.slice(1));
   if (parts[0] !== 'projects') return json({ error: 'not found' }, 404);
 
   if (parts.length === 1 && method === 'GET') {
@@ -85,7 +86,7 @@ async function route(request, url, env, owner) {
     if (text.length > MAX_BODY) return json({ error: 'project too large' }, 413);
     let body;
     try { body = JSON.parse(text); } catch { return json({ error: 'bad json' }, 400); }
-    if (!body || typeof body.data !== 'object' || body.data === null || !Array.isArray(body.data.walls)) return json({ error: 'bad project' }, 400);
+    if (!body || typeof body.data !== 'object' || body.data === null || !(Array.isArray(body.data.levels) || Array.isArray(body.data.walls))) return json({ error: 'bad project' }, 400);
     const name = String(body.name ?? 'Untitled house').slice(0, 120);
     const base = Number(body.baseRevision) || 0;
     const now = Date.now();
@@ -148,4 +149,76 @@ async function asset(name, request, env) {
   if (request.headers.get('if-none-match') === headers.etag) return new Response(null, { status: 304, headers });
   const row = await env.DB.prepare('SELECT body FROM assets WHERE path = ?').bind(name).first();
   return new Response(new Uint8Array(row.body), { headers });
+}
+
+const MODEL_CHUNK = 1_500_000;   // one D1 row per chunk of a model file
+const MODEL_CHUNKS = 24;         // so a model can be up to 36 MB
+const MODEL_LIMIT = 300;         // models per person
+const PICTURES = { plan: 1, thumb: 1 };
+const bytes = (v) => (v instanceof ArrayBuffer ? new Uint8Array(v) : new Uint8Array(v ?? []));
+
+/**
+ * A person's own imported 3D models. The description is one row; the file is stored as numbered
+ * chunks (kind 'glb') next to its two pictures (kinds 'plan' and 'thumb'), because a D1 row holds 2 MB.
+ */
+async function models(request, db, owner, parts) {
+  const method = request.method;
+  if (!parts.length && method === 'GET') {
+    const { results } = await db.prepare('SELECT id, name, w, d, h, chunks, size, created_at AS createdAt FROM user_models WHERE owner = ? AND chunks > 0 ORDER BY created_at').bind(owner).all();
+    return json({ models: results });
+  }
+  const [id, kind, seq] = parts;
+  if (!id || !ID.test(id)) return json({ error: 'bad model id' }, 400);
+
+  if (!kind && method === 'PUT') {
+    let b;
+    try { b = await request.json(); } catch { return json({ error: 'bad json' }, 400); }
+    const dim = (v) => Math.min(100, Math.max(0.01, Number(v) || 1));
+    const chunks = Math.floor(Number(b?.chunks));
+    if (!(chunks >= 0 && chunks <= MODEL_CHUNKS)) return json({ error: 'model too large' }, 413);
+    const have = await db.prepare('SELECT COUNT(*) AS n FROM user_models WHERE owner = ? AND id != ?').bind(owner, id).first();
+    if (have.n >= MODEL_LIMIT) return json({ error: 'too many models' }, 413);
+    await db.prepare('INSERT INTO user_models (owner, id, name, w, d, h, chunks, size, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ' +
+      'ON CONFLICT (owner, id) DO UPDATE SET name = excluded.name, w = excluded.w, d = excluded.d, h = excluded.h, chunks = excluded.chunks, size = excluded.size')
+      .bind(owner, id, String(b.name ?? 'Model').slice(0, 80), dim(b.w), dim(b.d), dim(b.h), chunks, Math.max(0, Number(b.size) || 0), Date.now()).run();
+    return json({ ok: true });
+  }
+  if (!kind && method === 'DELETE') {
+    await db.batch([
+      db.prepare('DELETE FROM user_model_parts WHERE owner = ? AND id = ?').bind(owner, id),
+      db.prepare('DELETE FROM user_models WHERE owner = ? AND id = ?').bind(owner, id),
+    ]);
+    return json({ ok: true });
+  }
+
+  const n = kind === 'glb' ? Number(seq ?? 0) : 0;
+  if (!(kind === 'glb' || PICTURES[kind]) || !Number.isInteger(n) || n < 0 || n >= MODEL_CHUNKS) return json({ error: 'not found' }, 404);
+
+  if (method === 'PUT') {
+    const body = await request.arrayBuffer();
+    if (!body.byteLength || body.byteLength > MODEL_CHUNK) return json({ error: 'bad chunk' }, 413);
+    const type = kind === 'glb' ? 'model/gltf-binary' : (request.headers.get('content-type') === 'image/png' ? 'image/png' : 'image/webp');
+    await db.prepare('INSERT OR REPLACE INTO user_model_parts (owner, id, kind, seq, type, body) VALUES (?, ?, ?, ?, ?, ?)').bind(owner, id, kind, n, type, body).run();
+    return json({ ok: true });
+  }
+  if (method !== 'GET') return json({ error: 'not found' }, 404);
+
+  const headers = { 'cache-control': 'private, max-age=31536000, immutable' };
+  if (kind !== 'glb') {
+    const row = await db.prepare('SELECT type, body FROM user_model_parts WHERE owner = ? AND id = ? AND kind = ? AND seq = 0').bind(owner, id, kind).first();
+    return row ? new Response(bytes(row.body), { headers: { ...headers, 'content-type': row.type } }) : json({ error: 'not found' }, 404);
+  }
+  // The whole file: its chunks in order, read one row at a time.
+  const meta = await db.prepare('SELECT chunks, size FROM user_models WHERE owner = ? AND id = ?').bind(owner, id).first();
+  if (!meta?.chunks) return json({ error: 'not found' }, 404);
+  let i = 0;
+  const stream = new ReadableStream({
+    async pull(ctl) {
+      if (i >= meta.chunks) return ctl.close();
+      const row = await db.prepare("SELECT body FROM user_model_parts WHERE owner = ? AND id = ? AND kind = 'glb' AND seq = ?").bind(owner, id, i++).first();
+      if (!row) return ctl.error(new Error('missing chunk'));
+      ctl.enqueue(bytes(row.body));
+    },
+  });
+  return new Response(stream, { headers: { ...headers, 'content-type': 'model/gltf-binary' } });
 }
