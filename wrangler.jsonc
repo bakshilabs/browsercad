@@ -23,7 +23,7 @@
   "vars": {
     // From Cloudflare Zero Trust: your team domain and the Access application's AUD tag.
     // Until both are set the API refuses every request.
-    "TEAM_DOMAIN": "",
-    "POLICY_AUD": ""
+    "TEAM_DOMAIN": "https://flat-bread-344d.cloudflareaccess.com",
+    "POLICY_AUD": "6d75d70413e87cd3543fe93db792d2243f55aaf2ec8f7af897aa929a2e270e96"
   }
 }
