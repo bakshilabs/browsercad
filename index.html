@@ -17,7 +17,7 @@
       <div class="menu" id="export-menu">
         <button id="btn-export" class="menu-toggle" title="Download drawings and models">Export ▾</button>
         <div class="menu-items" hidden>
-          <button data-export="pdf">Drawings — PDF <small>plan to scale + 3D view, A3</small></button>
+          <button data-export="pdf">Drawings — PDF <small>plan, elevations, sections, 3D view — A3</small></button>
           <button data-export="plan-dxf">Floor plan — DXF <small>2D, layered, metres</small></button>
           <button data-export="model-dxf">3D model — DXF <small>3D faces, layered</small></button>
           <button data-export="glb">3D model — GLB <small>glTF with materials</small></button>
@@ -30,7 +30,7 @@
       <button id="btn-undo" title="Undo (Ctrl+Z)">Undo</button>
       <button id="btn-redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
     </div>
-    <label class="check"><input type="checkbox" id="chk-dims" checked /> Dimensions</label>
+    <label class="check" title="Show the length of every wall on the plan and in exports"><input type="checkbox" id="chk-dims" /> Wall lengths</label>
     <div class="spacer"></div>
     <div class="group seg" id="view-modes">
       <button data-mode="2d">Plan</button>
@@ -48,13 +48,25 @@
       <button data-tool="door" title="Place a door on a wall (D)"><b>D</b>Door</button>
       <button data-tool="window" title="Place a window on a wall (N)"><b>N</b>Window</button>
     </div>
+    <h3>Annotate</h3>
+    <div class="tools" id="tools-annotate">
+      <button data-tool="dim" title="Dimension: click two points, then place the line (M)"><b>M</b>Dimension</button>
+      <button data-tool="note" title="Text note (T)"><b>T</b>Text</button>
+      <button data-tool="section" title="Section line: click two points to cut a section drawing (S)"><b>S</b>Section</button>
+    </div>
     <div id="library"></div>
   </aside>
 
   <main id="views">
-    <section id="pane-2d"><canvas id="plan"></canvas></section>
+    <section id="pane-2d">
+      <canvas id="plan"></canvas>
+      <div class="overlay"><button id="btn-fit-plan" title="Zoom to extents (F)">Zoom extents</button></div>
+    </section>
     <section id="pane-3d">
+      <canvas id="drawing" hidden></canvas>
       <div class="overlay">
+        <select id="drawing-select" title="Choose the 3D view or a generated drawing"></select>
+        <button id="btn-fit-right" title="Zoom to extents">Zoom extents</button>
         <button data-view="iso">Perspective</button>
         <button data-view="top">Top</button>
         <button data-view="front">Front</button>
@@ -67,6 +79,7 @@
           </div>
         </div>
       </div>
+      <div class="nav-hint" id="nav-hint">Drag to orbit · right-drag to pan · scroll to zoom</div>
     </section>
   </main>
 

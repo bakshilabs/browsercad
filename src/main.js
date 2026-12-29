@@ -4,8 +4,9 @@ import { Model, sampleProject, emptyProject, uid } from './model.js';
 import { Plan2D } from './plan2d.js';
 import { View3D } from './view3d.js';
 import { CATALOG, CATEGORIES, drawPartsTopDown } from './catalog.js';
-import { findRooms, wallFrame, openingSpan, same, clamp } from './geometry.js';
-import { planDxf, modelDxf, drawingsPdf, download } from './export.js';
+import { findRooms, wallFrame, openingSpan, same, clamp, sectionView } from './geometry.js';
+import { planDxf, modelDxf, drawingsPdf, planPrimitives, download } from './export.js';
+import { DrawingView, ELEVATIONS, projectScene } from './drawing.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -15,6 +16,9 @@ const HINTS = {
   door: 'Click a wall to place a door — the side you click from sets the swing',
   window: 'Click a wall to place a window',
   place: 'Click to place · R rotates · Alt for free positioning · Esc when done',
+  dim: 'Click the two points to measure, then click again to position the dimension line · Esc when done',
+  note: 'Click where the text should go, then type it in the panel on the right',
+  section: 'Click two points to draw a section line across the plan · Shift locks 45°',
 };
 
 class App {
@@ -37,14 +41,19 @@ class App {
     });
     this.plan = new Plan2D($('#plan'), this);
     this.view = new View3D($('#pane-3d'), this);
+    this.drawing = new DrawingView($('#drawing'));
+    this.drawingKey = '3d';
     this.model.on((kind) => {
       this.plan.draw();
+      this.refreshDrawingList();
+      this.updateDrawing(false);
       this.renderProps(kind === 'replace');
       this.updateButtons();
     });
 
     this.buildLibrary();
     this.bindUI();
+    this.refreshDrawingList();
     this.setTool('select');
     this.renderProps(true);
     this.updateButtons();
@@ -59,7 +68,7 @@ class App {
     if (tool !== 'select') this.selection = null;
     this.plan.cancel();
     document.body.className = document.body.className.replace(/\btool-\S+/g, '').trim() + ' tool-' + tool;
-    document.querySelectorAll('#tools button').forEach((b) => b.classList.toggle('active', b.dataset.tool === tool));
+    document.querySelectorAll('.tools button').forEach((b) => b.classList.toggle('active', b.dataset.tool === tool));
     document.querySelectorAll('#library button').forEach((b) => b.classList.toggle('active', tool === 'place' && b.dataset.type === placeType));
     $('#hint').textContent = HINTS[tool];
     $('#hint').classList.remove('flash');
@@ -89,7 +98,7 @@ class App {
   selected() {
     const s = this.selection;
     if (!s) return null;
-    const obj = s.kind === 'wall' ? this.model.wall(s.id) : s.kind === 'opening' ? this.model.opening(s.id) : this.model.item(s.id);
+    const obj = this.model.find(s.kind, s.id);
     return obj ? { kind: s.kind, obj } : null;
   }
 
@@ -100,8 +109,10 @@ class App {
     if (s.kind === 'wall') {
       d.walls = d.walls.filter((w) => w !== s.obj);
       d.openings = d.openings.filter((o) => o.wall !== s.obj.id);
-    } else if (s.kind === 'opening') d.openings = d.openings.filter((o) => o !== s.obj);
-    else d.items = d.items.filter((i) => i !== s.obj);
+    } else {
+      const list = { opening: 'openings', item: 'items', dim: 'dims', note: 'notes', section: 'sections' }[s.kind];
+      d[list] = d[list].filter((o) => o !== s.obj);
+    }
     this.selection = null;
     this.model.commit();
     this.renderProps(true);
@@ -109,7 +120,7 @@ class App {
 
   duplicateSelection() {
     const s = this.selected();
-    if (!s || s.kind === 'wall') return;
+    if (!s || (s.kind !== 'item' && s.kind !== 'opening')) return;
     const copy = { ...s.obj, id: uid() };
     if (s.kind === 'item') {
       copy.x += 0.4; copy.y += 0.4;
@@ -271,6 +282,43 @@ class App {
         );
       }
       buttons(['Duplicate', () => this.duplicateSelection()], ['Delete', () => this.deleteSelection(), 'danger']);
+    } else if (s.kind === 'dim') {
+      add('div', 'title', 'Dimension');
+      const stats = add('div', 'stats');
+      stats.append(Object.assign(document.createElement('span'), { textContent: 'Measured length' }), Object.assign(document.createElement('span'), { textContent: wallFrame(o).L.toFixed(2) + ' m' }));
+      num('Offset (m)', o.offset, (v) => (o.offset = v), { min: -20, max: 20 });
+      buttons(['Flip side', () => { o.offset = -o.offset; model.commit(); this.renderProps(true); }], ['Delete', () => this.deleteSelection(), 'danger']);
+      add('div', 'note', 'Drag the dimension line to move it nearer or further from the measured points.');
+    } else if (s.kind === 'note') {
+      add('div', 'title', 'Text');
+      const row = add('div', 'field wide');
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.id = 'prop-focus';
+      input.value = o.text;
+      input.maxLength = 200;
+      input.addEventListener('input', () => { o.text = input.value; model.touch(); });
+      input.addEventListener('change', () => model.commit());
+      row.append(input);
+      num('Text height (m)', o.size, (v) => (o.size = v), { min: 0.08, max: 2, step: 0.02 });
+      buttons(['Delete', () => this.deleteSelection(), 'danger']);
+    } else if (s.kind === 'section') {
+      add('div', 'title', 'Section ' + o.name);
+      const row = add('div', 'field');
+      const l = document.createElement('label');
+      l.textContent = 'Name';
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = o.name;
+      input.maxLength = 8;
+      input.addEventListener('change', () => { o.name = input.value.trim() || o.name; model.commit(); this.renderProps(true); });
+      row.append(l, input);
+      buttons(
+        ['Show drawing', () => this.openDrawing('sec:' + o.id)],
+        ['Flip direction', () => { [o.a, o.b] = [o.b, o.a]; model.commit(); }],
+      );
+      buttons(['Delete', () => this.deleteSelection(), 'danger']);
+      add('div', 'note', 'The arrows show which way the section looks. Drag the line or its ends to move the cut.');
     } else {
       const def = CATALOG[o.type];
       add('div', 'title', def.name);
@@ -286,6 +334,66 @@ class App {
       );
       buttons(['Duplicate', () => this.duplicateSelection()], ['Delete', () => this.deleteSelection(), 'danger']);
     }
+  }
+
+  focusProp() {
+    // Deferred: the click that placed the note would otherwise take focus straight back.
+    setTimeout(() => {
+      const el = $('#prop-focus');
+      if (el) { el.focus(); el.select(); }
+    }, 60);
+  }
+
+  // ---- elevation / section drawings -------------------------------------
+
+  drawingDefs() {
+    const defs = [];
+    for (const [key, e] of Object.entries(ELEVATIONS)) defs.push({ key, title: e.name });
+    for (const s of this.model.data.sections) defs.push({ key: 'sec:' + s.id, title: `Section ${s.name}-${s.name}` });
+    return defs;
+  }
+
+  /** Primitives for one generated drawing, projected from the current 3D scene. */
+  drawingPrims(key) {
+    const root = this.view.ensureBuilt();
+    if (key.startsWith('sec:')) {
+      const s = this.model.find('section', key.slice(4));
+      return s ? projectScene(root, { origin: s.a, v: sectionView(s).v, cut: true }) : null;
+    }
+    const c = this.view.bounds().getCenter(new THREE.Vector3());
+    return ELEVATIONS[key] ? projectScene(root, { origin: { x: c.x, y: c.z }, v: ELEVATIONS[key].v }) : null;
+  }
+
+  refreshDrawingList() {
+    const sel = $('#drawing-select');
+    const defs = [{ key: '3d', title: '3D view' }, ...this.drawingDefs()];
+    const sig = JSON.stringify(defs);
+    if (sig !== this.drawingSig) {
+      this.drawingSig = sig;
+      sel.textContent = '';
+      for (const d of defs) sel.add(new Option(d.title, d.key));
+    }
+    if (!defs.some((d) => d.key === this.drawingKey)) this.drawingKey = '3d';
+    sel.value = this.drawingKey;
+  }
+
+  openDrawing(key) {
+    this.drawingKey = key;
+    this.refreshDrawingList();
+    if (document.body.classList.contains('mode-2d')) this.setMode('split');
+    this.updateDrawing(true);
+  }
+
+  updateDrawing(refit) {
+    const is3d = this.drawingKey === '3d';
+    $('#drawing').hidden = is3d;
+    $('#pane-3d').classList.toggle('show-drawing', !is3d);
+    $('#nav-hint').textContent = is3d ? 'Drag to orbit · right-drag to pan · scroll to zoom' : 'Drag to pan · scroll to zoom';
+    if (is3d) return;
+    const prims = this.drawingPrims(this.drawingKey);
+    if (!prims) { this.openDrawing('3d'); return; }
+    const title = this.drawingDefs().find((d) => d.key === this.drawingKey)?.title ?? '';
+    this.drawing.set(prims, title, refit);
   }
 
   updateButtons() {
@@ -309,7 +417,7 @@ class App {
     const base = this.fileBase();
     try {
       if (kind === 'plan-dxf') {
-        download(base + '-plan.dxf', planDxf(data, this.rooms), 'application/dxf');
+        download(base + '-plan.dxf', planDxf(data, this.rooms, { dims: this.plan.showDims }), 'application/dxf');
       } else if (kind === 'model-dxf') {
         this.view.snapshot(); // make sure the scene reflects the latest edits
         download(base + '-3d.dxf', modelDxf(this.view.root, THREE), 'application/dxf');
@@ -330,7 +438,12 @@ class App {
         const { jsPDF } = await import('jspdf');
         const shot = this.view.snapshot('image/jpeg');
         const usable = shot.url.length > 2000 && Number.isFinite(shot.aspect);
-        const doc = drawingsPdf(jsPDF, data, this.rooms, { name: data.settings.name, image: usable ? shot.url : null, imageAspect: shot.aspect });
+        const area = this.rooms.reduce((a, r) => a + r.area, 0);
+        const sheets = [
+          { title: 'Floor plan', info: `${this.rooms.length} rooms, ${area.toFixed(1)} m² to wall centrelines`, prims: planPrimitives(data, this.rooms, { dims: this.plan.showDims }) },
+          ...this.drawingDefs().map((d) => ({ title: d.title, prims: this.drawingPrims(d.key) })),
+        ];
+        const doc = drawingsPdf(jsPDF, sheets, { name: data.settings.name, image: usable ? shot.url : null, imageAspect: shot.aspect });
         doc.save(base + '-drawings.pdf');
       }
     } catch (err) {
@@ -340,7 +453,10 @@ class App {
   }
 
   bindUI() {
-    document.querySelectorAll('#tools button').forEach((b) => b.addEventListener('click', () => this.setTool(b.dataset.tool)));
+    document.querySelectorAll('.tools button').forEach((b) => b.addEventListener('click', () => this.setTool(b.dataset.tool)));
+    $('#drawing-select').addEventListener('change', (e) => this.openDrawing(e.target.value));
+    $('#btn-fit-plan').addEventListener('click', () => { this.plan.fit(); this.plan.draw(); });
+    $('#btn-fit-right').addEventListener('click', () => (this.drawingKey === '3d' ? this.view.zoomExtents() : this.drawing.fit()));
     document.querySelectorAll('#view-modes button').forEach((b) => b.addEventListener('click', () => this.setMode(b.dataset.mode)));
     document.querySelectorAll('#pane-3d .overlay button[data-view]').forEach((b) => b.addEventListener('click', () => this.view.frameView(b.dataset.view)));
 
@@ -371,7 +487,7 @@ class App {
     document.addEventListener('click', () => closeMenus());
 
     window.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'INPUT') { if (e.key === 'Escape' || e.key === 'Enter') e.target.blur(); return; }
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') { if (e.key === 'Escape' || e.key === 'Enter') e.target.blur(); return; }
       const mod = e.ctrlKey || e.metaKey;
       const k = e.key.toLowerCase();
       if (e.key === ' ') { this.plan.spaceDown = true; e.preventDefault(); }
@@ -390,6 +506,9 @@ class App {
       else if (k === 'w') this.setTool('wall');
       else if (k === 'd') this.setTool('door');
       else if (k === 'n') this.setTool('window');
+      else if (k === 'm') this.setTool('dim');
+      else if (k === 't') this.setTool('note');
+      else if (k === 's') this.setTool('section');
       else if (k === 'f') { this.plan.fit(); this.plan.draw(); }
     });
     window.addEventListener('keyup', (e) => { if (e.key === ' ') this.plan.spaceDown = false; });

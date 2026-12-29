@@ -236,6 +236,7 @@ export class DrawingView {
     if (!w || !h) return;
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
+    this.needsFit = true; // the pane changed size, so re-centre the drawing
     this.draw();
   }
 

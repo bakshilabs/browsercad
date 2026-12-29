@@ -1,12 +1,39 @@
 // Exports: 2D plan and 3D model as DXF, drawings as PDF, 3D model as GLB.
 // The plan is first reduced to simple primitives (in metres, y down) that both
 // the DXF and PDF writers consume, so the two always show the same drawing.
-import { wallFrame, wallExtensions, openingSpan, polygonCentroid } from './geometry.js';
+import { wallFrame, wallExtensions, openingSpan, polygonCentroid, dimGeometry, sectionView } from './geometry.js';
 import { CATALOG, itemParts } from './catalog.js';
 
 const LAYERS = {
-  WALLS: 7, DOORS: 30, WINDOWS: 4, FURNITURE: 8, STAIRS: 3, DIMENSIONS: 1, ROOMS: 5, FLOORS: 42,
+  WALLS: 7, DOORS: 30, WINDOWS: 4, FURNITURE: 8, STAIRS: 3, DIMENSIONS: 1, ROOMS: 5, FLOORS: 42, ANNOTATIONS: 2, SECTIONS: 6,
 };
+
+/** User-placed dimensions, text notes and section lines (shared by the plan view and exports). */
+export function annotationPrims(data) {
+  const prims = [];
+  const DIM = '#1f5fbf', SEC = '#c0392b';
+  for (const dm of data.dims ?? []) {
+    const g = dimGeometry(dm);
+    for (const [a, b] of g.lines) prims.push({ t: 'line', layer: 'DIMENSIONS', a, b, ink: DIM, lw: 1 });
+    for (const [a, b] of g.ticks) prims.push({ t: 'line', layer: 'DIMENSIONS', a, b, ink: DIM, lw: 1.8 });
+    prims.push({ t: 'text', layer: 'DIMENSIONS', ...g.text, h: 0.17, ink: DIM });
+  }
+  for (const n of data.notes ?? []) {
+    prims.push({ t: 'text', layer: 'ANNOTATIONS', p: { x: n.x, y: n.y }, text: n.text, h: n.size, bold: true, ink: '#30343a' });
+  }
+  for (const s of data.sections ?? []) {
+    const { r, v } = sectionView(s);
+    prims.push({ t: 'line', layer: 'SECTIONS', a: s.a, b: s.b, ink: SEC, lw: 1.6, dash: [12, 4, 2, 4] });
+    for (const [e, dir] of [[s.a, -1], [s.b, 1]]) {
+      const tip = { x: e.x + v.x * 0.5, y: e.y + v.y * 0.5 };
+      const back = (k) => ({ x: tip.x - v.x * 0.16 + r.x * k, y: tip.y - v.y * 0.16 + r.y * k });
+      prims.push({ t: 'line', layer: 'SECTIONS', a: e, b: tip, ink: SEC, lw: 2.2 });
+      prims.push({ t: 'poly', layer: 'SECTIONS', pts: [tip, back(0.1), back(-0.1)], fill: SEC, ink: SEC, lw: 1 });
+      prims.push({ t: 'text', layer: 'SECTIONS', p: { x: e.x + r.x * dir * 0.32, y: e.y + r.y * dir * 0.32 }, text: s.name, h: 0.32, bold: true, ink: SEC });
+    }
+  }
+  return prims;
+}
 
 export function planPrimitives(data, rooms, { dims = true } = {}) {
   const prims = [];
@@ -72,8 +99,9 @@ export function planPrimitives(data, rooms, { dims = true } = {}) {
   }
 
   for (const r of rooms) {
-    prims.push({ t: 'text', layer: 'ROOMS', p: polygonCentroid(r.poly), text: r.area.toFixed(1) + ' m²', h: 0.22 });
+    prims.push({ t: 'text', layer: 'ROOMS', p: polygonCentroid(r.poly), text: r.area.toFixed(1) + ' m²', h: 0.2 });
   }
+  prims.push(...annotationPrims(data));
   return prims;
 }
 
@@ -108,10 +136,10 @@ function dxfDocument(entities) {
 }
 
 /** 2D floor plan as an ASCII DXF (R12). Units are metres; plan y is flipped to CAD's y-up. */
-export function planDxf(data, rooms) {
+export function planDxf(data, rooms, opts) {
   const e = [];
   const xy = (p, i = 0) => [String(10 + i), n6(p.x), String(20 + i), n6(-p.y)];
-  for (const p of planPrimitives(data, rooms)) {
+  for (const p of planPrimitives(data, rooms, opts)) {
     if (p.t === 'line') {
       e.push('0', 'LINE', '8', p.layer, ...xy(p.a), ...xy(p.b, 1));
     } else if (p.t === 'poly') {
@@ -128,7 +156,7 @@ export function planDxf(data, rooms) {
       e.push('0', 'ARC', '8', p.layer, ...xy(p.c), '40', n6(p.r), '50', n6(b0), '51', n6(b1));
     } else if (p.t === 'text') {
       const text = p.text.replace('²', '2');
-      e.push('0', 'TEXT', '8', p.layer, ...xy(p.p), '40', n6(p.h), '1', text, '72', '1', '73', '2', ...xy(p.p, 1));
+      e.push('0', 'TEXT', '8', p.layer, ...xy(p.p), '40', n6(p.h), '1', text, '50', n6((-(p.rot ?? 0) * 180) / Math.PI), '72', '1', '73', '2', ...xy(p.p, 1));
     }
   }
   return dxfDocument(e);
@@ -162,36 +190,22 @@ export function modelDxf(root, THREE) {
 // ---- PDF ------------------------------------------------------------------
 
 const SCALES = [20, 25, 50, 75, 100, 125, 150, 200, 250, 500, 1000];
+const PDF_STYLE = { WALLS: [0.1, 40], DOORS: [0.18, 40], WINDOWS: [0.18, 40], FURNITURE: [0.1, 120], STAIRS: [0.12, 90], DIMENSIONS: [0.12, 110], ROOMS: [0.12, 50] };
 
 /**
- * A3 landscape drawing set: the floor plan at a standard scale, then the 3D view.
+ * A3 landscape drawing set. Each sheet is { title, info, prims } and is fitted at
+ * the largest standard scale that fits; an optional 3D image goes on a last page.
  * `jsPDF` is passed in so the library is only loaded when a PDF is requested.
  */
-export function drawingsPdf(jsPDF, data, rooms, { name, image, imageAspect }) {
+export function drawingsPdf(jsPDF, sheets, { name, image, imageAspect }) {
   const PW = 420, PH = 297, M = 12, TB = 16; // page, margin, title block height (mm)
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a3' });
-  const prims = planPrimitives(data, rooms);
-
-  // Extents of the drawing
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  const grow = (p, pad = 0) => { x0 = Math.min(x0, p.x - pad); y0 = Math.min(y0, p.y - pad); x1 = Math.max(x1, p.x + pad); y1 = Math.max(y1, p.y + pad); };
-  for (const p of prims) {
-    if (p.t === 'line') { grow(p.a); grow(p.b); }
-    else if (p.t === 'poly') p.pts.forEach((q) => grow(q));
-    else if (p.t === 'circle' || p.t === 'arc') grow(p.c, p.r);
-    else grow(p.p, 0.3);
-  }
-  if (!Number.isFinite(x0)) { x0 = 0; y0 = 0; x1 = 10; y1 = 8; }
-
-  const availW = PW - 2 * M - 16, availH = PH - 2 * M - TB - 16;
-  const den = SCALES.find((s) => ((x1 - x0) * 1000) / s <= availW && ((y1 - y0) * 1000) / s <= availH) ?? SCALES[SCALES.length - 1];
-  const k = 1000 / den; // mm on paper per metre
-  const cx = M + (PW - 2 * M) / 2, cy = M + (PH - 2 * M - TB) / 2;
-  const X = (p) => cx + (p.x - (x0 + x1) / 2) * k;
-  const Y = (p) => cy + (p.y - (y0 + y1) / 2) * k;
+  const total = sheets.length + (image ? 1 : 0);
+  let pageNo = 0;
 
   const frame = (title, right) => {
-    doc.setDrawColor(40); doc.setLineWidth(0.4);
+    pageNo++;
+    doc.setDrawColor(40); doc.setLineWidth(0.4); doc.setLineDashPattern([], 0);
     doc.rect(M, M, PW - 2 * M, PH - 2 * M);
     doc.line(M, PH - M - TB, PW - M, PH - M - TB);
     doc.setTextColor(30); doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
@@ -199,45 +213,73 @@ export function drawingsPdf(jsPDF, data, rooms, { name, image, imageAspect }) {
     doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(90);
     doc.text(title, M + 5, PH - M - TB + 12.5);
     doc.text(right, PW - M - 5, PH - M - TB + 7, { align: 'right' });
-    doc.text(new Date().toISOString().slice(0, 10), PW - M - 5, PH - M - TB + 12.5, { align: 'right' });
+    doc.text(`${new Date().toISOString().slice(0, 10)}   Sheet ${pageNo} of ${total}`, PW - M - 5, PH - M - TB + 12.5, { align: 'right' });
   };
 
-  const path = (pts, close) => {
-    doc.moveTo(X(pts[0]), Y(pts[0]));
-    for (let i = 1; i < pts.length; i++) doc.lineTo(X(pts[i]), Y(pts[i]));
-    if (close) doc.close();
-  };
-  const style = { WALLS: [0.1, 40], DOORS: [0.18, 40], WINDOWS: [0.18, 40], FURNITURE: [0.1, 120], STAIRS: [0.12, 90] };
-
-  for (const p of prims) {
-    const [lw, grey] = style[p.layer] ?? [0.12, 60];
-    doc.setLineWidth(p.heavy ? 0.35 : lw);
-    doc.setDrawColor(grey);
-    if (p.t === 'line') doc.line(X(p.a), Y(p.a), X(p.b), Y(p.b));
-    else if (p.t === 'poly') { doc.setFillColor(p.fill); path(p.pts, true); doc.fillStroke(); }
-    else if (p.t === 'circle') { doc.setFillColor(p.fill); doc.circle(X(p.c), Y(p.c), p.r * k, 'FD'); }
-    else if (p.t === 'arc') { doc.setLineDashPattern([0.8, 0.6], 0); path(arcPoints(p), false); doc.stroke(); doc.setLineDashPattern([], 0); }
-    else if (p.t === 'text') {
-      const dim = p.layer === 'DIMENSIONS';
-      doc.setFont('helvetica', dim ? 'normal' : 'bold');
-      doc.setFontSize(Math.max(5, Math.min(dim ? 7 : 10, p.h * k * 2.83)));
-      doc.setTextColor(dim ? 110 : 50);
-      doc.text(p.text, X(p.p), Y(p.p), { align: 'center', baseline: 'middle' });
+  sheets.forEach((sheet, si) => {
+    if (si) doc.addPage('a3', 'landscape');
+    const prims = sheet.prims;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const grow = (p, pad = 0) => { x0 = Math.min(x0, p.x - pad); y0 = Math.min(y0, p.y - pad); x1 = Math.max(x1, p.x + pad); y1 = Math.max(y1, p.y + pad); };
+    for (const p of prims) {
+      if (p.t === 'line') { grow(p.a); grow(p.b); }
+      else if (p.t === 'poly') p.pts.forEach((q) => grow(q));
+      else if (p.t === 'circle' || p.t === 'arc') grow(p.c, p.r);
+      else grow(p.p, 0.3);
     }
-  }
+    if (!Number.isFinite(x0)) { x0 = 0; y0 = 0; x1 = 10; y1 = 8; }
 
-  // Scale bar
-  const barM = [1, 2, 5, 10, 20, 50].find((m) => m * k >= 25) ?? 50;
-  const bx = PW - M - 8 - barM * k, by = PH - M - TB - 7;
-  doc.setDrawColor(30); doc.setLineWidth(0.3); doc.setFillColor(30);
-  doc.rect(bx, by, barM * k, 1.2);
-  doc.rect(bx, by, (barM * k) / 2, 1.2, 'F');
-  doc.setFontSize(7); doc.setTextColor(60); doc.setFont('helvetica', 'normal');
-  doc.text('0', bx, by - 1.2, { align: 'center' });
-  doc.text(barM + ' m', bx + barM * k, by - 1.2, { align: 'center' });
+    const availW = PW - 2 * M - 16, availH = PH - 2 * M - TB - 20;
+    const den = SCALES.find((s) => ((x1 - x0) * 1000) / s <= availW && ((y1 - y0) * 1000) / s <= availH) ?? SCALES[SCALES.length - 1];
+    const k = 1000 / den; // mm on paper per metre
+    const cx = M + (PW - 2 * M) / 2, cy = M + (PH - 2 * M - TB) / 2;
+    const X = (p) => cx + (p.x - (x0 + x1) / 2) * k;
+    const Y = (p) => cy + (p.y - (y0 + y1) / 2) * k;
+    const path = (pts, close) => {
+      doc.moveTo(X(pts[0]), Y(pts[0]));
+      for (let i = 1; i < pts.length; i++) doc.lineTo(X(pts[i]), Y(pts[i]));
+      if (close) doc.close();
+    };
 
-  const total = rooms.reduce((s, r) => s + r.area, 0);
-  frame(`Floor plan  ·  ${rooms.length} rooms  ·  ${total.toFixed(1)} m² (to wall centrelines)  ·  dimensions in metres`, `Scale 1:${den}  ·  A3`);
+    for (const p of prims) {
+      const [lw, grey] = PDF_STYLE[p.layer] ?? [0.12, 60];
+      doc.setLineWidth(p.heavy ? 0.35 : p.lw ? p.lw * 0.13 : lw);
+      doc.setDrawColor(p.ink ?? grey);
+      doc.setLineDashPattern(p.dash ? p.dash.map((n) => n * 0.22) : [], 0);
+      if (p.t === 'line') doc.line(X(p.a), Y(p.a), X(p.b), Y(p.b));
+      else if (p.t === 'poly') {
+        path(p.pts, true);
+        for (const h of p.holes ?? []) path(h, true);
+        if (p.fill) { doc.setFillColor(p.fill); doc.fillStrokeEvenOdd(); } else doc.stroke();
+      }
+      else if (p.t === 'circle') { doc.setFillColor(p.fill ?? '#ffffff'); doc.circle(X(p.c), Y(p.c), p.r * k, 'FD'); }
+      else if (p.t === 'arc') { doc.setLineDashPattern([0.8, 0.6], 0); path(arcPoints(p), false); doc.stroke(); }
+      else if (p.t === 'text') {
+        const pt = Math.max(5, Math.min(16, p.h * k * 2.83));
+        doc.setFont('helvetica', p.bold || p.layer === 'ROOMS' ? 'bold' : 'normal');
+        doc.setFontSize(pt);
+        doc.setTextColor(p.ink ?? (p.layer === 'DIMENSIONS' ? 110 : 50));
+        // Centre the (possibly rotated) text on its anchor by hand; jsPDF aligns before rotating.
+        const rot = p.rot ?? 0, w = doc.getTextWidth(p.text), drop = pt * 0.3528 * 0.35;
+        const sx = X(p.p) - (Math.cos(rot) * w) / 2 - Math.sin(rot) * drop;
+        const sy = Y(p.p) - (Math.sin(rot) * w) / 2 + Math.cos(rot) * drop;
+        doc.text(p.text, sx, sy, { angle: (-rot * 180) / Math.PI });
+      }
+    }
+    doc.setLineDashPattern([], 0);
+
+    // Scale bar
+    const barM = [1, 2, 5, 10, 20, 50].find((m) => m * k >= 25) ?? 50;
+    const bx = PW - M - 8 - barM * k, by = PH - M - TB - 7;
+    doc.setDrawColor(30); doc.setLineWidth(0.3); doc.setFillColor(30);
+    doc.rect(bx, by, barM * k, 1.2);
+    doc.rect(bx, by, (barM * k) / 2, 1.2, 'F');
+    doc.setFontSize(7); doc.setTextColor(60); doc.setFont('helvetica', 'normal');
+    doc.text('0', bx, by - 1.2, { align: 'center' });
+    doc.text(barM + ' m', bx + barM * k, by - 1.2, { align: 'center' });
+
+    frame(sheet.title + (sheet.info ? '  -  ' + sheet.info : ''), `Scale 1:${den}  -  A3  -  metres`);
+  });
 
   if (image) {
     doc.addPage('a3', 'landscape');

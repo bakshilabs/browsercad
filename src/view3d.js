@@ -129,7 +129,11 @@ export class View3D {
       const [ea, eb] = wallExtensions(w, d.walls);
       this.layer = 'WALLS';
       const H = w.height, T = w.thickness;
-      const piece = (x0, x1, y0, y1) => this.box(g, x1 - x0, y1 - y0, T, (x0 + x1) / 2, (y0 + y1) / 2, 0, wallMat);
+      const piece = (x0, x1, y0, y1) => {
+        const m = this.box(g, x1 - x0, y1 - y0, T, (x0 + x1) / 2, (y0 + y1) / 2, 0, wallMat);
+        if (m) m.userData.wallPiece = true;
+      };
+      const holes = [];
 
       const ops = d.openings.filter((o) => o.wall === w.id)
         .map((o) => ({ o, sp: openingSpan(o, w) }))
@@ -143,6 +147,7 @@ export class View3D {
         piece(cursor, x0, 0, H);
         piece(x0, sp.x1, 0, bottom);
         piece(x0, sp.x1, top, H);
+        holes.push({ x0, x1: sp.x1, y0: bottom, y1: top });
         this.layer = o.type === 'door' ? 'DOORS' : 'WINDOWS';
         if (o.type === 'door') this.buildDoor(g, o, x0, sp.x1, top, T);
         else this.buildWindow(g, x0, sp.x1, bottom, top, T);
@@ -150,6 +155,8 @@ export class View3D {
         cursor = sp.x1;
       }
       piece(cursor, f.L + eb, 0, H);
+      // Used by the elevation/section generator to draw each wall side as one face.
+      g.userData.wallFaces = { x0: -ea, x1: f.L + eb, H, T, holes };
     }
 
     for (const it of d.items) {
@@ -289,6 +296,25 @@ export class View3D {
       this.camera.updateProjectionMatrix();
       r.render(this.scene, this.camera);
     }
+  }
+
+  /** Make sure the scene matches the model (it normally rebuilds lazily, once per frame). */
+  ensureBuilt() {
+    if (this.dirty) { this.rebuild(); this.dirty = false; }
+    return this.root;
+  }
+
+  /** Fit the whole building in view without changing the viewing direction. */
+  zoomExtents() {
+    const b = this.bounds();
+    const c = b.getCenter(new THREE.Vector3());
+    const radius = Math.max(b.getSize(new THREE.Vector3()).length() / 2, 3);
+    const vfov = (this.camera.fov * Math.PI) / 360;
+    const hfov = Math.atan(Math.tan(vfov) * this.camera.aspect);
+    const dir = this.camera.position.clone().sub(this.controls.target).normalize();
+    this.controls.target.set(c.x, 0.6, c.z);
+    this.camera.position.copy(this.controls.target).addScaledVector(dir, (radius / Math.sin(Math.min(vfov, hfov))) * 0.92);
+    this.controls.update();
   }
 
   snapshot(type = 'image/png') {

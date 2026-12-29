@@ -12,6 +12,9 @@ export const emptyProject = () => ({
   walls: [],
   openings: [],
   items: [],
+  dims: [],      // linear dimensions { id, a, b, offset }
+  notes: [],     // text annotations { id, x, y, text, size }
+  sections: [],  // section lines { id, name, a, b }
 });
 
 export function makeItem(type, x, y, rot = 0, over = {}) {
@@ -93,6 +96,10 @@ export class Model {
 
   wall(id) { return this.data.walls.find((w) => w.id === id); }
   opening(id) { return this.data.openings.find((o) => o.id === id); }
+  find(kind, id) {
+    const list = { wall: 'walls', opening: 'openings', item: 'items', dim: 'dims', note: 'notes', section: 'sections' }[kind];
+    return this.data[list]?.find((o) => o.id === id);
+  }
   item(id) { return this.data.items.find((i) => i.id === id); }
 }
 
@@ -132,6 +139,10 @@ export function normalize(d) {
       w: num(i.w, def.w), d: num(i.d, def.d), h: num(i.h, def.h),
     });
   }
+  const pt = (p) => ({ x: num(p?.x, 0), y: num(p?.y, 0) });
+  for (const m of d.dims ?? []) if (m?.a && m?.b) base.dims.push({ id: String(m.id ?? uid()), a: pt(m.a), b: pt(m.b), offset: num(m.offset, 0.6) });
+  for (const n of d.notes ?? []) if (n) base.notes.push({ id: String(n.id ?? uid()), x: num(n.x, 0), y: num(n.y, 0), text: String(n.text ?? '').slice(0, 200), size: num(n.size, 0.25) });
+  for (const s of d.sections ?? []) if (s?.a && s?.b) base.sections.push({ id: String(s.id ?? uid()), name: String(s.name ?? 'A').slice(0, 8), a: pt(s.a), b: pt(s.b) });
   return base;
 }
 
@@ -197,5 +208,16 @@ export function sampleProject() {
   I('washbasin', 10.4, 4.75);
   // Hall
   I('plant', 9.15, 7.55, 0, { w: 0.45, d: 0.45, h: 0.9 });
+
+  p.dims.push({ id: uid(), a: { x: 0, y: 8 }, b: { x: 7.5, y: 8 }, offset: 0.9 });
+  p.dims.push({ id: uid(), a: { x: 7.5, y: 8 }, b: { x: 12, y: 8 }, offset: 0.9 });
+  p.dims.push({ id: uid(), a: { x: 12, y: 0 }, b: { x: 12, y: 4.4 }, offset: -0.9 });
+  p.dims.push({ id: uid(), a: { x: 12, y: 4.4 }, b: { x: 12, y: 8 }, offset: -0.9 });
+  const note = (x, y, text) => p.notes.push({ id: uid(), x, y, text, size: 0.26 });
+  note(4.6, 4.6, 'Living / Kitchen');
+  note(9.6, 3.0, 'Bedroom');
+  note(8.55, 5.6, 'Hall');
+  note(10.6, 5.5, 'Bath');
+  p.sections.push({ id: uid(), name: 'A', a: { x: -0.9, y: 5.2 }, b: { x: 12.9, y: 5.2 } });
   return p;
 }

@@ -1,7 +1,10 @@
 // 2D floor plan editor on a canvas: drawing, snapping, selection and dragging.
 import {
   wallFrame, projectOnWall, wallPolygon, openingSpan, polygonCentroid, same, snapTo, clamp,
+  dimGeometry, distToSegment,
 } from './geometry.js';
+import { annotationPrims } from './export.js';
+import { drawPrims } from './drawing.js';
 import { CATALOG, itemParts, drawPartsTopDown } from './catalog.js';
 import { uid, makeItem, OPENING_DEFAULTS } from './model.js';
 
@@ -23,7 +26,8 @@ export class Plan2D {
     this.cursor = null; // snapped world position under the pointer
     this.drag = null;
     this.wallStart = null;
-    this.showDims = true;
+    this.pending = []; // points clicked so far by the dimension / section tools
+    this.showDims = false;
     this.spaceDown = false;
     this.fitted = false;
 
@@ -55,6 +59,9 @@ export class Plan2D {
     const pts = [];
     for (const wl of this.model.data.walls) pts.push(wl.a, wl.b);
     for (const it of this.model.data.items) pts.push(it);
+    for (const n of this.model.data.notes) pts.push(n);
+    for (const s of this.model.data.sections) pts.push(s.a, s.b);
+    for (const m of this.model.data.dims) { const g = dimGeometry(m); pts.push(g.A, g.B); }
     if (!pts.length) { this.scale = 55; this.ox = w / 2 - 5 * 55; this.oy = h / 2 - 4 * 55; this.fitted = true; return; }
     const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
@@ -132,8 +139,20 @@ export class Plan2D {
     return { x: it.x + Math.sin(a) * r, y: it.y - Math.cos(a) * r };
   }
 
+  noteBox(n) { return { hw: Math.max(2, n.text.length) * Math.max(n.size, this.px(9)) * 0.3, hh: Math.max(n.size, this.px(9)) * 0.7 }; }
+
   hitTest(p) {
     const d = this.model.data;
+    // Annotations sit on top of the drawing.
+    for (const n of d.notes) {
+      const b = this.noteBox(n);
+      if (Math.abs(p.x - n.x) <= b.hw && Math.abs(p.y - n.y) <= b.hh) return { kind: 'note', id: n.id };
+    }
+    for (const m of d.dims) {
+      const g = dimGeometry(m);
+      if (distToSegment(p, g.A, g.B) < this.px(7) || Math.hypot(p.x - g.text.p.x, p.y - g.text.p.y) < this.px(14)) return { kind: 'dim', id: m.id };
+    }
+    for (const s of d.sections) if (distToSegment(p, s.a, s.b) < this.px(7)) return { kind: 'section', id: s.id };
     const inItem = (it) => {
       const l = this.itemLocal(it, p);
       return Math.abs(l.x) <= it.w / 2 && Math.abs(l.y) <= it.d / 2;
@@ -187,6 +206,9 @@ export class Plan2D {
     if (app.tool === 'wall') return this.wallClick(p, e);
     if (app.tool === 'door' || app.tool === 'window') return this.placeOpening(p);
     if (app.tool === 'place') return this.placeItem(p, e);
+    if (app.tool === 'dim') return this.dimClick(p, e);
+    if (app.tool === 'section') return this.sectionClick(p, e);
+    if (app.tool === 'note') return this.noteClick(p);
 
     // Select tool: handles of the current selection take priority.
     const sel = app.selection;
@@ -205,9 +227,27 @@ export class Plan2D {
       }
     }
 
+    if (sel?.kind === 'section') {
+      const sec = this.model.find('section', sel.id);
+      for (const end of sec ? [sec.a, sec.b] : []) {
+        if (Math.hypot(p.x - end.x, p.y - end.y) < this.px(9)) { this.drag = { type: 'endpoint', pts: [end], gridOnly: true }; return; }
+      }
+    }
+
     const hit = this.hitTest(p);
     app.select(hit);
     if (!hit) { this.startPan(m); return; }
+    if (hit.kind === 'note') {
+      const it = this.model.find('note', hit.id);
+      this.drag = { type: 'item', it, dx: p.x - it.x, dy: p.y - it.y };
+      return;
+    }
+    if (hit.kind === 'dim') { this.drag = { type: 'dim', dm: this.model.find('dim', hit.id) }; return; }
+    if (hit.kind === 'section') {
+      const sec = this.model.find('section', hit.id);
+      this.drag = { type: 'wall', start: p, pts: [sec.a, sec.b].map((ref) => ({ ref, x: ref.x, y: ref.y })) };
+      return;
+    }
     if (hit.kind === 'item') {
       const it = this.model.item(hit.id);
       this.drag = { type: 'item', it, dx: p.x - it.x, dy: p.y - it.y };
@@ -250,13 +290,19 @@ export class Plan2D {
       const dx = snapTo(p.x - dr.start.x, g), dy = snapTo(p.y - dr.start.y, g);
       for (const q of dr.pts) { q.ref.x = q.x + dx; q.ref.y = q.y + dy; }
       dr.moved = true;
+    } else if (dr?.type === 'dim') {
+      dr.dm.offset = this.dimOffset(dr.dm.a, dr.dm.b, p);
+      dr.moved = true;
     } else if (dr?.type === 'endpoint') {
-      const s = this.snap(p, { exclude: dr.exclude, free: e.altKey });
+      const s = dr.gridOnly ? { x: snapTo(p.x, g), y: snapTo(p.y, g) } : this.snap(p, { exclude: dr.exclude, free: e.altKey });
       for (const ref of dr.pts) { ref.x = s.x; ref.y = s.y; }
       dr.moved = true;
     }
 
-    this.cursor = this.app.tool === 'wall' ? this.wallCursor(p, e) : p;
+    const t = this.app.tool;
+    this.cursor = t === 'wall' ? this.wallCursor(p, e)
+      : t === 'dim' && this.pending.length < 2 ? this.snap(p, { free: e.altKey })
+      : t === 'section' ? this.sectionPoint(p, e) : p;
     if (dr?.moved) this.model.touch(); else this.draw();
     this.app.setStatusCoords(this.cursor);
   }
@@ -298,7 +344,64 @@ export class Plan2D {
     if (this.wallStart) { this.wallStart = null; this.draw(); }
   }
 
+  // Dimension tool: two measured points, then a third click sets how far the line sits from them.
+  dimOffset(a, b, p) {
+    const f = wallFrame({ a, b });
+    const off = snapTo((p.x - a.x) * f.n.x + (p.y - a.y) * f.n.y, GRID / 2);
+    return Math.abs(off) < 0.15 ? (off < 0 ? -0.15 : 0.15) : off;
+  }
+
+  dimClick(p, e) {
+    const pts = this.pending;
+    if (pts.length < 2) {
+      const s = this.snap(p, { free: e.altKey });
+      if (pts.length === 1 && Math.hypot(s.x - pts[0].x, s.y - pts[0].y) < 0.05) return;
+      pts.push({ x: s.x, y: s.y });
+      this.draw();
+      return;
+    }
+    this.model.data.dims.push({ id: uid(), a: pts[0], b: pts[1], offset: this.dimOffset(pts[0], pts[1], p) });
+    this.pending = [];
+    this.model.commit();
+  }
+
+  sectionPoint(p, e) {
+    const a = this.pending[0];
+    if (a && e.shiftKey) {
+      const ang = snapTo(Math.atan2(p.y - a.y, p.x - a.x), Math.PI / 4);
+      const len = snapTo(Math.hypot(p.x - a.x, p.y - a.y), GRID);
+      return { x: a.x + Math.cos(ang) * len, y: a.y + Math.sin(ang) * len };
+    }
+    return { x: snapTo(p.x, GRID), y: snapTo(p.y, GRID) };
+  }
+
+  sectionClick(p, e) {
+    const s = this.sectionPoint(p, e);
+    if (!this.pending.length) { this.pending = [s]; this.draw(); return; }
+    const a = this.pending[0];
+    if (Math.hypot(s.x - a.x, s.y - a.y) < 0.3) return;
+    const used = new Set(this.model.data.sections.map((x) => x.name));
+    const name = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].find((c) => !used.has(c)) ?? 'S' + (used.size + 1);
+    const sec = { id: uid(), name, a, b: s };
+    this.model.data.sections.push(sec);
+    this.pending = [];
+    this.model.commit();
+    this.app.setTool('select');
+    this.app.select({ kind: 'section', id: sec.id });
+    this.app.openDrawing('sec:' + sec.id);
+  }
+
+  noteClick(p) {
+    const note = { id: uid(), x: snapTo(p.x, GRID / 2), y: snapTo(p.y, GRID / 2), text: 'Note', size: 0.25 };
+    this.model.data.notes.push(note);
+    this.model.commit();
+    this.app.setTool('select');
+    this.app.select({ kind: 'note', id: note.id });
+    this.app.focusProp();
+  }
+
   cancel() {
+    this.pending = [];
     this.wallStart = null;
     this.drag = null;
     this.draw();
@@ -367,6 +470,7 @@ export class Plan2D {
 
     for (const op of d.openings) this.drawOpening(op);
     for (const it of d.items) if (!CATALOG[it.type]?.flat) this.drawItem(it);
+    drawPrims(ctx, annotationPrims(d), this.px(1));
 
     this.drawSelection();
     this.drawToolPreview();
@@ -500,6 +604,28 @@ export class Plan2D {
       ctx.fillRect(sp.x0 - m, -w.thickness / 2 - m, sp.width + 2 * m, w.thickness + 2 * m);
       ctx.strokeRect(sp.x0 - m, -w.thickness / 2 - m, sp.width + 2 * m, w.thickness + 2 * m);
       ctx.restore();
+    } else if (sel.kind === 'note') {
+      const n = this.model.find('note', sel.id);
+      if (!n) return;
+      const b = this.noteBox(n);
+      ctx.setLineDash([this.px(5), this.px(4)]);
+      ctx.strokeRect(n.x - b.hw, n.y - b.hh, b.hw * 2, b.hh * 2);
+      ctx.setLineDash([]);
+    } else if (sel.kind === 'dim') {
+      const m = this.model.find('dim', sel.id);
+      if (!m) return;
+      const g = dimGeometry(m);
+      ctx.lineWidth = this.px(3);
+      ctx.beginPath(); ctx.moveTo(g.A.x, g.A.y); ctx.lineTo(g.B.x, g.B.y); ctx.stroke();
+      ctx.lineWidth = this.px(2);
+      handle(m.a); handle(m.b);
+    } else if (sel.kind === 'section') {
+      const s = this.model.find('section', sel.id);
+      if (!s) return;
+      ctx.lineWidth = this.px(3);
+      ctx.beginPath(); ctx.moveTo(s.a.x, s.a.y); ctx.lineTo(s.b.x, s.b.y); ctx.stroke();
+      ctx.lineWidth = this.px(2);
+      handle(s.a); handle(s.b);
     } else if (sel.kind === 'item') {
       const it = this.model.item(sel.id);
       if (!it) return;
@@ -540,6 +666,21 @@ export class Plan2D {
       if (g) {
         // Temporarily resolve the ghost against its wall without touching the model.
         this.drawOpening(g, 0.75);
+      }
+    } else if (app.tool === 'dim' || app.tool === 'section') {
+      const pts = this.pending;
+      let prims = [];
+      if (app.tool === 'dim' && pts.length === 2) prims = annotationPrims({ dims: [{ a: pts[0], b: pts[1], offset: this.dimOffset(pts[0], pts[1], c) }] });
+      else if (pts.length === 1 && Math.hypot(c.x - pts[0].x, c.y - pts[0].y) > 0.05) {
+        prims = app.tool === 'dim'
+          ? [{ t: 'line', a: pts[0], b: c, ink: ACCENT, lw: 1.5, dash: [5, 4] }]
+          : annotationPrims({ sections: [{ name: '', a: pts[0], b: c }] });
+      }
+      drawPrims(ctx, prims, this.px(1));
+      for (const q of [...pts, ...(pts.length < 2 ? [c] : [])]) {
+        ctx.beginPath(); ctx.arc(q.x, q.y, this.px(4.5), 0, Math.PI * 2);
+        ctx.fillStyle = c.kind === 'end' || c.kind === 'wall' ? '#f08a24' : ACCENT;
+        ctx.fill();
       }
     } else if (app.tool === 'place') {
       const it = makeItem(app.placeType, snapTo(c.x, GRID / 2), snapTo(c.y, GRID / 2), app.placeRot);
