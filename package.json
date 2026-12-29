@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "vite build && wrangler deploy",
+    "deploy:embedded": "vite build && node scripts/embed.mjs && wrangler deploy -c wrangler.embedded.jsonc",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {

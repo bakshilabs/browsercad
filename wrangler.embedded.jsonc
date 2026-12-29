@@ -1,0 +1,24 @@
+{
+  // One Worker serves the built app and the /api endpoints behind Cloudflare Access.
+  "name": "browsercad",
+  "main": ".embed/worker.js",
+  "rules": [{ "type": "Data", "globs": ["**/*.bin"], "fallthrough": false }],
+  "compatibility_date": "2026-01-01",
+  // Only the one address that Access protects; no preview addresses.
+  "workers_dev": true,
+  "preview_urls": false,
+    "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "browsercad",
+      "database_id": "9e0128db-fa75-4580-bb3d-01e0e123f6ff",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    // From Cloudflare Zero Trust: your team domain and the Access application's AUD tag.
+    // Until both are set the API refuses every request.
+    "TEAM_DOMAIN": "",
+    "POLICY_AUD": ""
+  }
+}
