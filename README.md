@@ -24,7 +24,47 @@ npm run dev
 - Each change is written at once to a small crash-safety copy, then (within half a second) to the browser's IndexedDB database, which holds all projects.
 - A history snapshot is kept when a project is opened or left and every five minutes while it is being edited (up to 50 per project). Restoring one first records the current state, and can be undone.
 - If a save fails, the status turns red and offers a backup download, saving is retried every few seconds, and the browser warns before the tab is closed.
-- Everything is stored in this browser on this computer. There is no cloud sync yet, so clearing the site's data removes projects; use **Project > Download backup** for a copy you control.
+- When the app is deployed with accounts (below), every project is also saved to the signed-in person's account and appears on their other devices. Without that, projects live only in this browser, so clearing the site's data removes them; **Project > Download backup** gives a copy you control either way.
+
+## Accounts and cloud saving (Cloudflare)
+
+`worker/index.js` is a Cloudflare Worker that serves the built app and a small API; projects are stored per person in a D1 database (`migrations/`). Sign-in is handled by Cloudflare Access placed in front of the Worker, so only you and the email addresses you invite can reach the app at all. The Worker verifies the Access token on every API request and refuses everything until Access is configured.
+
+How syncing behaves:
+
+- Edits save on the device first and upload a moment later; the top bar says whether work is saved to the account, still syncing, or waiting for a connection.
+- Each save names the server revision it was based on. If another device saved first, nothing is overwritten: the account's version opens and your version is kept as "(conflicted copy)".
+- Deleting a project marks it deleted in the account (recoverable in the database) and removes it from your other devices.
+- The account keeps its own version history (one entry per five minutes of editing, last 100), shown under **Project > Version history**.
+- Projects are limited to about 1.9 MB each (D1's row limit).
+
+One-time setup, from a machine signed in to Cloudflare (`npx wrangler login`):
+
+```bash
+npx wrangler d1 create browsercad
+```
+
+Put the printed `database_id` into `wrangler.jsonc`, then:
+
+```bash
+npx wrangler d1 migrations apply browsercad --remote
+```
+
+```bash
+npm run deploy
+```
+
+Then in the Cloudflare dashboard, under Zero Trust > Access > Applications, add a self-hosted application for the Worker's hostname with a policy that allows your email and anyone you invite. Copy the application's AUD tag and your team domain (`https://<team>.cloudflareaccess.com`) into `POLICY_AUD` and `TEAM_DOMAIN` in `wrangler.jsonc` and deploy again.
+
+To try it locally without Access, `.dev.vars` containing `DEV_USER=you@example.com` signs every request in as that address (this file is never deployed):
+
+```bash
+npx wrangler d1 migrations apply browsercad --local
+```
+
+```bash
+npm run build && npx wrangler dev
+```
 
 ## Exports
 
@@ -66,4 +106,6 @@ DWG is a proprietary binary format and is not written directly. The DXF files op
 - `src/drawing.js` — elevation and section generator, drawing viewer
 - `src/export.js` — DXF, PDF and download helpers
 - `src/storage.js` — IndexedDB project store and version history
+- `src/cloud.js` — account sync (push, pull, conflict handling)
+- `worker/index.js`, `migrations/`, `wrangler.jsonc` — Cloudflare Worker API, database schema and deployment config
 - `src/main.js` — toolbars, library, properties panel, shortcuts

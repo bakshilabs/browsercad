@@ -8,6 +8,7 @@ import { findRooms, wallFrame, openingSpan, same, clamp, sectionView } from './g
 import { planDxf, modelDxf, drawingsPdf, planPrimitives, download } from './export.js';
 import { DrawingView, ELEVATIONS, projectScene } from './drawing.js';
 import { ProjectStore } from './storage.js';
+import { Sync, signature } from './cloud.js';
 
 const SAVE_DELAY = 400;            // ms after the last change before writing to IndexedDB
 const SNAPSHOT_EVERY = 5 * 60000;  // at most one automatic history snapshot per 5 minutes
@@ -40,7 +41,9 @@ const TOUCH_HINTS = {
 class App {
   constructor() {
     this.model = new Model();
-    if (!this.model.loadFromStorage()) {
+    // A first visit on this device starts from the sample house, unless the account already has projects.
+    this.freshStart = !this.model.loadFromStorage();
+    if (this.freshStart) {
       this.model.data = sampleProject();
       this.model.saved = JSON.stringify(this.model.data);
     }
@@ -65,6 +68,7 @@ class App {
     this.drawing = new DrawingView($('#drawing'));
     this.drawingKey = '3d';
     this.model.on((kind) => {
+      if (kind === 'commit') this.freshStart = false;
       if (kind !== 'touch') this.scheduleSave();
       this.plan.draw();
       this.refreshDrawingList();
@@ -85,14 +89,40 @@ class App {
 
   // ---- saving, projects and version history ------------------------------
 
+  /** Top-bar status: where the work is safe right now (this device, and the account if signed in). */
   setSaveStatus(state, text) {
     const el = $('#save-status');
     this.saveState = state;
-    el.className = 'save-status ' + state;
-    el.textContent = text;
-    el.title = state === 'error'
-      ? 'Automatic saving is failing. Click to download a backup file now.'
-      : 'Your work is saved automatically in this browser. Project > Download backup keeps a copy elsewhere.';
+    const sync = this.sync?.state ?? 'off';
+    let cls = state, label = text, title = 'Your work is saved automatically in this browser. Project > Download backup keeps a copy elsewhere.';
+    if (state === 'error') title = 'Automatic saving is failing. Click to download a backup file now.';
+    else if (state === 'saved' && sync !== 'off') {
+      const who = this.sync.email ? ` (${this.sync.email})` : '';
+      if (sync === 'synced') { label = text.replace('Saved', 'Saved to your account'); title = 'Saved on this device and in your account' + who + '.'; }
+      else if (sync === 'syncing') { cls = 'saving'; label = 'Saved here · syncing…'; title = 'Saved on this device; uploading to your account' + who + '.'; }
+      else if (sync === 'offline') { cls = 'saving'; label = 'Saved here · offline'; title = 'Saved on this device. It will upload to your account when the connection returns.'; }
+      else if (sync === 'signed-out') { cls = 'error'; label = 'Saved here · sign in to sync'; title = 'Saved on this device only. Click to sign in again and resume syncing.'; }
+    }
+    this.statusText = text;
+    el.className = 'save-status ' + cls;
+    el.textContent = label;
+    el.title = title;
+  }
+
+  createSync() {
+    this.sync = new Sync(this.store, {
+      onState: () => { if (this.statusText) this.setSaveStatus(this.saveState, this.statusText); },
+      flushOpen: () => this.saveNow(),
+      openSig: () => signature(this.model.saved),
+      currentId: () => this.model.projectId,
+      canReplaceOpen: () => this.saveState === 'saved' && !this.plan.drag,
+      flash: (msg) => this.flash(msg, 9000),
+      onOpenReplaced: (rec, why) => {
+        this.model.reset(rec.data, rec.id, rec.updatedAt);
+        this.plan.fit(); this.plan.draw();
+        if (why) this.flash(why);
+      },
+    });
   }
 
   async initStorage() {
@@ -102,12 +132,27 @@ class App {
     this.saveChain = opening.catch(() => {}); // saves requested meanwhile wait for the database
     try {
       await opening;
+      this.createSync();
+      // New device: if the account already holds projects, open the latest one rather than a sample.
+      if (this.freshStart && !(await this.store.list()).length) {
+        await Promise.race([this.sync.connect(), new Promise((r) => setTimeout(r, 4000))]);
+        if (this.sync.mode === 'on') {
+          await this.sync.tick();
+          const latest = (await this.store.list())[0];
+          if (latest && this.freshStart) {
+            const rec = await this.store.get(latest.id);
+            this.model.reset(rec.data, rec.id, rec.updatedAt);
+            this.plan.fit(); this.plan.draw();
+          }
+        }
+      }
       // If the durable copy is newer than the crash mirror (or there was no mirror), prefer it.
       const stored = await this.store.get(this.model.projectId);
       if (stored && stored.updatedAt > this.model.updatedAt) this.model.reset(stored.data, stored.id, stored.updatedAt);
       this.lastSnapshotAt = Date.now(); // the 'Opened' entry below is this session's first snapshot
       await this.saveNow();
       await this.store.addSnapshot(this.model.projectId, this.model.saved, 'Opened');
+      this.sync.start(); // not awaited: local saving never waits for the network
     } catch (err) {
       console.error(err);
       this.store = null;
@@ -130,11 +175,15 @@ class App {
     if (!this.store) return Promise.resolve();
     clearTimeout(this.saveTimer);
     const m = this.model;
-    const record = { id: m.projectId, name: m.data.settings.name, updatedAt: m.updatedAt, data: JSON.parse(m.saved) };
     const json = m.saved;
+    const record = { id: m.projectId, name: m.data.settings.name, updatedAt: m.updatedAt, data: JSON.parse(json), sig: signature(json) };
     this.saveChain = this.saveChain.then(async () => {
       try {
-        await this.store.put(record);
+        // Keep the sync bookkeeping, and only flag the project for upload if its content really changed.
+        const stored = await this.store.update(record.id, (prev) => ({
+          ...record, revision: prev?.revision || 0, dirty: prev ? prev.dirty || prev.sig !== record.sig || prev.name !== record.name : true,
+        }));
+        if (stored.dirty) this.sync?.queue(record.id);
         if (Date.now() - this.lastSnapshotAt > SNAPSHOT_EVERY) {
           this.lastSnapshotAt = Date.now();
           await this.store.addSnapshot(record.id, json, 'Autosave');
@@ -211,7 +260,10 @@ class App {
     if (!this.store) return this.flash('Project storage is unavailable in this browser');
     await this.saveNow();
     const when = (t) => new Date(t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
-    const row = this.showDialog('All projects', 'Projects are stored in this browser on this computer. Download a backup to keep a copy elsewhere.');
+    const signedIn = this.sync?.mode === 'on' || this.sync?.mode === 'offline';
+    const row = this.showDialog('All projects', signedIn
+      ? `Signed in as ${this.sync.email ?? 'your account'}. Projects are saved on this device and in your account, and appear on your other devices.`
+      : 'Projects are stored in this browser on this device only. Download a backup to keep a copy elsewhere.');
     for (const p of await this.store.list()) {
       const current = p.id === this.model.projectId;
       row(p.name, 'Last changed ' + when(p.updatedAt), current ? 'current' : '',
@@ -219,6 +271,7 @@ class App {
         ['Delete', async () => {
           if (!confirm(`Delete "${p.name}" and its version history? This cannot be undone.`)) return;
           await this.store.remove(p.id);
+          this.sync?.remove(p.id);
           if (current) {
             const rest = await this.store.list();
             if (rest.length) await this.openProject(await this.store.get(rest[0].id));
@@ -237,19 +290,30 @@ class App {
       'Saved automatically when you open or leave the project and every few minutes while you work. Restoring keeps the current state as a new entry, so nothing is lost.');
     const snaps = await this.store.snapshots(id);
     if (!snaps.length) row('No earlier versions yet', '', '');
+    const restore = async (d, at) => {
+      await this.store.addSnapshot(id, this.model.saved, 'Before restore');
+      this.model.load(d); // undoable
+      this.plan.fit(); this.plan.draw();
+      await this.saveNow();
+      $('#dlg').close();
+      this.flash('Restored the version from ' + new Date(at).toLocaleTimeString());
+    };
+    if (this.sync?.mode === 'on') {
+      // Versions kept in the account, which also cover work done on other devices.
+      this.sync.versions(id).then((list) => {
+        if (this.model.projectId !== id || !$('#dlg').open) return;
+        for (const v of list) {
+          row(new Date(v.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'medium' }), `In your account · revision ${v.revision}`, '',
+            ['Restore', async () => restore((await this.sync.version(id, v.vid)).data, v.at)]);
+        }
+      }).catch(() => {});
+    }
     for (const s of snaps) {
       const d = JSON.parse(s.json);
       const same = s.json === this.model.saved;
       row(new Date(s.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'medium' }),
         `${s.reason} · ${d.walls.length} walls, ${d.openings.length} openings, ${d.items.length} objects${same ? ' · same as now' : ''}`, '',
-        ...(same ? [] : [['Restore', async () => {
-          await this.store.addSnapshot(id, this.model.saved, 'Before restore');
-          this.model.load(d); // undoable
-          this.plan.fit(); this.plan.draw();
-          await this.saveNow();
-          $('#dlg').close();
-          this.flash('Restored the version from ' + new Date(s.at).toLocaleTimeString());
-        }]]));
+        ...(same ? [] : [['Restore', () => restore(d, s.at)]]));
     }
   }
 
@@ -313,12 +377,12 @@ class App {
     document.body.classList.toggle(cls);
   }
 
-  flash(msg) {
+  flash(msg, ms = 2500) {
     const el = $('#hint');
     el.textContent = msg;
     el.classList.add('flash');
     clearTimeout(this.flashTimer);
-    this.flashTimer = setTimeout(() => { el.textContent = this.hint(); el.classList.remove('flash'); }, 2500);
+    this.flashTimer = setTimeout(() => { el.textContent = this.hint(); el.classList.remove('flash'); }, ms);
   }
 
   setStatusCoords(p) {
@@ -701,7 +765,10 @@ class App {
     $('#btn-toggle-props').addEventListener('click', () => this.togglePanel('hide-props'));
     if (innerWidth <= 900) document.body.classList.add('hide-props');
     if (innerWidth <= 1250) this.setMode('2d'); // not enough room for plan and 3D side by side
-    $('#save-status').addEventListener('click', () => { if (this.saveState === 'error') this.downloadBackup(); });
+    $('#save-status').addEventListener('click', () => {
+      if (this.saveState === 'error') this.downloadBackup();
+      else if (this.sync?.mode === 'signed-out') location.reload(); // Access shows its sign-in page
+    });
     $('#dlg-close').addEventListener('click', () => $('#dlg').close());
     // Flush pending saves when the tab is hidden or closed; warn if the work is not safely stored.
     const flush = () => { if (this.saveState !== 'saved') this.saveNow(); };

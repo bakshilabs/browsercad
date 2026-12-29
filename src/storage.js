@@ -42,6 +42,18 @@ export class ProjectStore {
 
   get(id) { return req(this.store('projects').get(id)); }
 
+  all() { return req(this.store('projects').getAll()); }
+
+  /** Atomic read-modify-write: fn gets the stored record (or undefined) and returns what to store. */
+  update(id, fn) {
+    let out;
+    return this.write('projects', (tx) => {
+      const st = tx.objectStore('projects');
+      const g = st.get(id);
+      g.onsuccess = () => { out = fn(g.result); if (out) st.put(out); };
+    }).then(() => out);
+  }
+
   put(project) { return this.write('projects', (tx) => tx.objectStore('projects').put(project)); }
 
   async remove(id) {
