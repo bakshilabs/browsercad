@@ -13,7 +13,7 @@
     {
       "binding": "DB",
       "database_name": "browsercad",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "9e0128db-fa75-4580-bb3d-01e0e123f6ff",
       "migrations_dir": "migrations"
     }
   ],
