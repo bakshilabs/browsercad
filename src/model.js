@@ -1,7 +1,8 @@
 // Document model: plain JSON data plus undo/redo and change notification.
 import { CATALOG } from './catalog.js';
 
-const STORAGE_KEY = 'browsercad.project.v1';
+const MIRROR_KEY = 'browsercad.current.v2';
+const LEGACY_KEY = 'browsercad.project.v1';
 
 let counter = 0;
 export const uid = () => 'e' + Date.now().toString(36) + (counter++).toString(36);
@@ -34,6 +35,9 @@ export class Model {
     this.undoStack = [];
     this.redoStack = [];
     this.saved = JSON.stringify(this.data);
+    this.projectId = uid();
+    this.updatedAt = Date.now();
+    this.mirrorOk = true;
   }
 
   on(fn) { this.listeners.push(fn); }
@@ -80,18 +84,46 @@ export class Model {
     this.restore(JSON.stringify(normalize(data)));
   }
 
+  /**
+   * Synchronous crash-safety copy of the open project. The durable copy and the
+   * version history live in IndexedDB (see storage.js) and are written by the app.
+   */
   persist() {
-    try { localStorage.setItem(STORAGE_KEY, this.saved); } catch { /* storage unavailable */ }
+    this.updatedAt = Date.now();
+    try {
+      localStorage.setItem(MIRROR_KEY, `{"id":${JSON.stringify(this.projectId)},"updatedAt":${this.updatedAt},"data":${this.saved}}`);
+      this.mirrorOk = true;
+    } catch { this.mirrorOk = false; }
   }
 
+  /** Restore the mirror left by the last session. Returns false if there is none. */
   loadFromStorage() {
     try {
-      const s = localStorage.getItem(STORAGE_KEY);
-      if (!s) return false;
-      this.data = normalize(JSON.parse(s));
+      const m = JSON.parse(localStorage.getItem(MIRROR_KEY) ?? 'null');
+      if (m?.data) {
+        this.data = normalize(m.data);
+        this.projectId = String(m.id);
+        this.updatedAt = +m.updatedAt || Date.now();
+      } else {
+        const legacy = localStorage.getItem(LEGACY_KEY);
+        if (!legacy) return false;
+        this.data = normalize(JSON.parse(legacy));
+      }
       this.saved = JSON.stringify(this.data);
       return true;
     } catch { return false; }
+  }
+
+  /** Switch to a different project: no undo across projects. */
+  reset(data, projectId, updatedAt) {
+    this.data = normalize(data);
+    this.saved = JSON.stringify(this.data);
+    this.undoStack = [];
+    this.redoStack = [];
+    this.projectId = projectId;
+    this.persist();
+    if (updatedAt) this.updatedAt = updatedAt;
+    this.emit('replace');
   }
 
   wall(id) { return this.data.walls.find((w) => w.id === id); }

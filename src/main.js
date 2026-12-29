@@ -7,6 +7,10 @@ import { CATALOG, CATEGORIES, drawPartsTopDown } from './catalog.js';
 import { findRooms, wallFrame, openingSpan, same, clamp, sectionView } from './geometry.js';
 import { planDxf, modelDxf, drawingsPdf, planPrimitives, download } from './export.js';
 import { DrawingView, ELEVATIONS, projectScene } from './drawing.js';
+import { ProjectStore } from './storage.js';
+
+const SAVE_DELAY = 400;            // ms after the last change before writing to IndexedDB
+const SNAPSHOT_EVERY = 5 * 60000;  // at most one automatic history snapshot per 5 minutes
 
 const $ = (s) => document.querySelector(s);
 
@@ -44,6 +48,7 @@ class App {
     this.drawing = new DrawingView($('#drawing'));
     this.drawingKey = '3d';
     this.model.on((kind) => {
+      if (kind !== 'touch') this.scheduleSave();
       this.plan.draw();
       this.refreshDrawingList();
       this.updateDrawing(false);
@@ -58,6 +63,192 @@ class App {
     this.renderProps(true);
     this.updateButtons();
     window.app = this; // handy for debugging from the console
+    this.ready = this.initStorage();
+  }
+
+  // ---- saving, projects and version history ------------------------------
+
+  setSaveStatus(state, text) {
+    const el = $('#save-status');
+    this.saveState = state;
+    el.className = 'save-status ' + state;
+    el.textContent = text;
+    el.title = state === 'error'
+      ? 'Automatic saving is failing. Click to download a backup file now.'
+      : 'Your work is saved automatically in this browser. Project > Download backup keeps a copy elsewhere.';
+  }
+
+  async initStorage() {
+    this.store = new ProjectStore();
+    this.lastSnapshotAt = 0;
+    const opening = this.store.open();
+    this.saveChain = opening.catch(() => {}); // saves requested meanwhile wait for the database
+    try {
+      await opening;
+      // If the durable copy is newer than the crash mirror (or there was no mirror), prefer it.
+      const stored = await this.store.get(this.model.projectId);
+      if (stored && stored.updatedAt > this.model.updatedAt) this.model.reset(stored.data, stored.id, stored.updatedAt);
+      this.lastSnapshotAt = Date.now(); // the 'Opened' entry below is this session's first snapshot
+      await this.saveNow();
+      await this.store.addSnapshot(this.model.projectId, this.model.saved, 'Opened');
+    } catch (err) {
+      console.error(err);
+      this.store = null;
+      this.setSaveStatus(this.model.mirrorOk ? 'saving' : 'error', this.model.mirrorOk ? 'Saved (basic mode, no history)' : 'Not saved — download a backup');
+    }
+  }
+
+  scheduleSave() {
+    if (!this.store) {
+      if (this.saveChain) this.setSaveStatus(this.model.mirrorOk ? 'saving' : 'error', this.model.mirrorOk ? 'Saved (basic mode, no history)' : 'Not saved — download a backup');
+      return;
+    }
+    this.setSaveStatus('saving', 'Saving…');
+    clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(() => this.saveNow(), SAVE_DELAY);
+  }
+
+  /** Write the open project to IndexedDB. Writes are queued so they never overlap. */
+  saveNow() {
+    if (!this.store) return Promise.resolve();
+    clearTimeout(this.saveTimer);
+    const m = this.model;
+    const record = { id: m.projectId, name: m.data.settings.name, updatedAt: m.updatedAt, data: JSON.parse(m.saved) };
+    const json = m.saved;
+    this.saveChain = this.saveChain.then(async () => {
+      try {
+        await this.store.put(record);
+        if (Date.now() - this.lastSnapshotAt > SNAPSHOT_EVERY) {
+          this.lastSnapshotAt = Date.now();
+          await this.store.addSnapshot(record.id, json, 'Autosave');
+        }
+        if (m.saved === json && m.projectId === record.id) {
+          this.setSaveStatus('saved', 'Saved ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+        }
+        clearTimeout(this.retryTimer);
+      } catch (err) {
+        console.error('Autosave failed', err);
+        this.setSaveStatus('error', 'Not saved — click to download a backup');
+        clearTimeout(this.retryTimer);
+        this.retryTimer = setTimeout(() => this.saveNow(), 5000);
+      }
+    });
+    return this.saveChain;
+  }
+
+  downloadBackup() {
+    download(this.fileBase() + '.json', JSON.stringify(this.model.data, null, 2), 'application/json');
+  }
+
+  /** Leave the current project safely (saved, with a history entry) and open another. */
+  async openProject(record) {
+    if (this.store) {
+      await this.saveNow();
+      await this.store.addSnapshot(this.model.projectId, this.model.saved, 'Closed').catch(() => {});
+    }
+    this.model.reset(record.data, record.id);
+    this.lastSnapshotAt = Date.now();
+    this.selection = null;
+    this.setTool('select');
+    this.plan.fit(); this.plan.draw();
+    this.view.ensureBuilt(); this.view.frameView('iso');
+    await this.saveNow();
+    if (this.store) await this.store.addSnapshot(record.id, this.model.saved, 'Opened').catch(() => {});
+  }
+
+  async createProject(data, name) {
+    const names = new Set(this.store ? (await this.store.list()).map((p) => p.name) : []);
+    names.add(this.model.data.settings.name);
+    let unique = name, n = 2;
+    while (names.has(unique)) unique = `${name} ${n++}`;
+    const copy = JSON.parse(JSON.stringify(data));
+    copy.settings = { ...copy.settings, name: unique };
+    await this.openProject({ id: uid(), data: copy });
+  }
+
+  showDialog(title, note) {
+    $('#dlg-title').textContent = title;
+    $('#dlg-note').textContent = note;
+    const list = $('#dlg-list');
+    list.textContent = '';
+    if (!$('#dlg').open) $('#dlg').showModal();
+    return (label, sub, cls, ...actions) => {
+      const row = document.createElement('div');
+      row.className = 'dlg-row ' + (cls || '');
+      const grow = document.createElement('div');
+      grow.className = 'grow';
+      grow.append(Object.assign(document.createElement('b'), { textContent: label }), Object.assign(document.createElement('small'), { textContent: sub }));
+      row.append(grow);
+      for (const [text, fn, c] of actions) {
+        const b = document.createElement('button');
+        b.textContent = text;
+        if (c) b.className = c;
+        b.addEventListener('click', fn);
+        row.append(b);
+      }
+      list.append(row);
+    };
+  }
+
+  async showProjects() {
+    if (!this.store) return this.flash('Project storage is unavailable in this browser');
+    await this.saveNow();
+    const when = (t) => new Date(t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+    const row = this.showDialog('All projects', 'Projects are stored in this browser on this computer. Download a backup to keep a copy elsewhere.');
+    for (const p of await this.store.list()) {
+      const current = p.id === this.model.projectId;
+      row(p.name, 'Last changed ' + when(p.updatedAt), current ? 'current' : '',
+        ...(current ? [] : [['Open', async () => { await this.openProject(await this.store.get(p.id)); $('#dlg').close(); }]]),
+        ['Delete', async () => {
+          if (!confirm(`Delete "${p.name}" and its version history? This cannot be undone.`)) return;
+          await this.store.remove(p.id);
+          if (current) {
+            const rest = await this.store.list();
+            if (rest.length) await this.openProject(await this.store.get(rest[0].id));
+            else { this.model.reset(emptyProject(), uid()); await this.saveNow(); this.plan.fit(); this.plan.draw(); }
+          }
+          this.showProjects();
+        }, 'danger']);
+    }
+  }
+
+  async showHistory() {
+    if (!this.store) return this.flash('Version history is unavailable in this browser');
+    await this.saveNow();
+    const id = this.model.projectId;
+    const row = this.showDialog('Version history — ' + this.model.data.settings.name,
+      'Saved automatically when you open or leave the project and every few minutes while you work. Restoring keeps the current state as a new entry, so nothing is lost.');
+    const snaps = await this.store.snapshots(id);
+    if (!snaps.length) row('No earlier versions yet', '', '');
+    for (const s of snaps) {
+      const d = JSON.parse(s.json);
+      const same = s.json === this.model.saved;
+      row(new Date(s.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'medium' }),
+        `${s.reason} · ${d.walls.length} walls, ${d.openings.length} openings, ${d.items.length} objects${same ? ' · same as now' : ''}`, '',
+        ...(same ? [] : [['Restore', async () => {
+          await this.store.addSnapshot(id, this.model.saved, 'Before restore');
+          this.model.load(d); // undoable
+          this.plan.fit(); this.plan.draw();
+          await this.saveNow();
+          $('#dlg').close();
+          this.flash('Restored the version from ' + new Date(s.at).toLocaleTimeString());
+        }]]));
+    }
+  }
+
+  async action(kind) {
+    try {
+      if (kind === 'new') { await this.createProject(emptyProject(), 'Untitled house'); this.setTool('wall'); }
+      else if (kind === 'sample') await this.createProject(sampleProject(), 'Sample house');
+      else if (kind === 'duplicate') await this.createProject(this.model.data, this.model.data.settings.name + ' copy');
+      else if (kind === 'projects') await this.showProjects();
+      else if (kind === 'history') await this.showHistory();
+      else if (kind === 'backup') this.downloadBackup();
+      else if (kind === 'import') $('#file-input').click();
+    } catch (err) {
+      console.error(err);
+      this.flash('That did not work: ' + err.message);
+    }
   }
 
   // ---- tools & selection ------------------------------------------------
@@ -462,17 +653,24 @@ class App {
 
     $('#btn-undo').addEventListener('click', () => this.model.undo());
     $('#btn-redo').addEventListener('click', () => this.model.redo());
-    $('#btn-new').addEventListener('click', () => { this.model.load(emptyProject()); this.plan.fit(); this.plan.draw(); this.setTool('wall'); });
-    $('#btn-sample').addEventListener('click', () => { this.model.load(sampleProject()); this.plan.fit(); this.plan.draw(); this.view.frameView('iso'); });
-    $('#btn-save').addEventListener('click', () => download(this.fileBase() + '.json', JSON.stringify(this.model.data, null, 2), 'application/json'));
-    $('#btn-open').addEventListener('click', () => $('#file-input').click());
+    $('#save-status').addEventListener('click', () => { if (this.saveState === 'error') this.downloadBackup(); });
+    $('#dlg-close').addEventListener('click', () => $('#dlg').close());
+    // Flush pending saves when the tab is hidden or closed; warn if the work is not safely stored.
+    const flush = () => { if (this.saveState !== 'saved') this.saveNow(); };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+    window.addEventListener('pagehide', flush);
+    window.addEventListener('beforeunload', (e) => {
+      flush();
+      if (this.saveState === 'error') { e.preventDefault(); e.returnValue = ''; }
+    });
     $('#file-input').addEventListener('change', async (e) => {
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
       try {
-        this.model.load(JSON.parse(await file.text()));
-        this.plan.fit(); this.plan.draw(); this.view.frameView('iso');
+        const data = JSON.parse(await file.text());
+        if (!data || !Array.isArray(data.walls)) throw new Error('not a project');
+        await this.createProject(data, data.settings?.name || file.name.replace(/\.json$/i, ''));
       } catch { this.flash('That file is not a BrowserCAD project'); }
     });
     $('#chk-dims').addEventListener('change', (e) => { this.plan.showDims = e.target.checked; this.plan.draw(); });
@@ -482,11 +680,12 @@ class App {
     for (const m of menus) {
       const items = m.querySelector('.menu-items');
       m.querySelector('.menu-toggle').addEventListener('click', (e) => { e.stopPropagation(); closeMenus(m); items.hidden = !items.hidden; });
-      items.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => this.export(b.dataset.export)));
+      items.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => (b.dataset.action ? this.action(b.dataset.action) : this.export(b.dataset.export))));
     }
     document.addEventListener('click', () => closeMenus());
 
     window.addEventListener('keydown', (e) => {
+      if ($('#dlg').open) return;
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') { if (e.key === 'Escape' || e.key === 'Enter') e.target.blur(); return; }
       const mod = e.ctrlKey || e.metaKey;
       const k = e.key.toLowerCase();

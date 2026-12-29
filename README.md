@@ -16,7 +16,15 @@ npm run dev
 - **Dimensions and annotations** — a dimension tool (two points, then place the line), text notes, and section lines.
 - **Elevations and sections** — the right-hand pane can show the four elevations and any section you have drawn, generated from the model and updated live.
 - **Properties** — every wall, opening and object has editable dimensions; furniture is parametric (a wider sofa gets more cushions, a taller stair gets more steps).
-- **Undo/redo**, autosave to the browser, and save/open of project files (`.json`).
+- **Projects and autosave** — every change is saved automatically, with the save status shown in the top bar. Keep several projects, duplicate one before big changes, and restore earlier states from the version history. Backups download as `.json` files.
+- **Undo/redo** throughout.
+
+## How saving works
+
+- Each change is written at once to a small crash-safety copy, then (within half a second) to the browser's IndexedDB database, which holds all projects.
+- A history snapshot is kept when a project is opened or left and every five minutes while it is being edited (up to 50 per project). Restoring one first records the current state, and can be undone.
+- If a save fails, the status turns red and offers a backup download, saving is retried every few seconds, and the browser warns before the tab is closed.
+- Everything is stored in this browser on this computer. There is no cloud sync yet, so clearing the site's data removes projects; use **Project > Download backup** for a copy you control.
 
 ## Exports
 
@@ -57,4 +65,5 @@ DWG is a proprietary binary format and is not written directly. The DXF files op
 - `src/view3d.js` — three.js scene built from the plan
 - `src/drawing.js` — elevation and section generator, drawing viewer
 - `src/export.js` — DXF, PDF and download helpers
+- `src/storage.js` — IndexedDB project store and version history
 - `src/main.js` — toolbars, library, properties panel, shortcuts

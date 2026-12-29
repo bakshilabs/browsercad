@@ -10,10 +10,18 @@
   <header id="topbar">
     <div class="brand">Browser<span>CAD</span></div>
     <div class="group">
-      <button id="btn-new" title="Start an empty project">New</button>
-      <button id="btn-sample" title="Load the sample house">Sample</button>
-      <button id="btn-open" title="Open a saved project (.json)">Open</button>
-      <button id="btn-save" title="Download the project as .json">Save</button>
+      <div class="menu" id="project-menu">
+        <button class="menu-toggle" title="Projects, backups and version history">Project ▾</button>
+        <div class="menu-items" hidden>
+          <button data-action="new">New project <small>starts empty; the current one is kept</small></button>
+          <button data-action="sample">New from sample house</button>
+          <button data-action="duplicate">Duplicate this project <small>try changes on a copy</small></button>
+          <button data-action="projects">All projects… <small>open, delete</small></button>
+          <button data-action="history">Version history… <small>restore an earlier state</small></button>
+          <button data-action="backup">Download backup <small>.json file you can keep anywhere</small></button>
+          <button data-action="import">Open backup file… <small>opens as a new project</small></button>
+        </div>
+      </div>
       <div class="menu" id="export-menu">
         <button id="btn-export" class="menu-toggle" title="Download drawings and models">Export ▾</button>
         <div class="menu-items" hidden>
@@ -32,6 +40,7 @@
     </div>
     <label class="check" title="Show the length of every wall on the plan and in exports"><input type="checkbox" id="chk-dims" /> Wall lengths</label>
     <div class="spacer"></div>
+    <button id="save-status" class="save-status" title="Your work is saved automatically in this browser">Starting…</button>
     <div class="group seg" id="view-modes">
       <button data-mode="2d">Plan</button>
       <button data-mode="split" class="active">Split</button>
@@ -90,6 +99,12 @@
     <span class="spacer"></span>
     <span id="coords"></span>
   </footer>
+
+  <dialog id="dlg">
+    <div class="dlg-head"><span id="dlg-title"></span><button id="dlg-close">Close</button></div>
+    <div id="dlg-note" class="note"></div>
+    <div id="dlg-list"></div>
+  </dialog>
 
   <script type="module" src="/src/main.js"></script>
 </body>

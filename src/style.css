@@ -97,7 +97,8 @@ h3:first-child { margin-top: 0; }
 .tool-select #plan { cursor: default; }
 .tool-wall #plan, .tool-door #plan, .tool-window #plan, .tool-place #plan { cursor: crosshair; }
 
-.overlay { position: absolute; top: 10px; right: 10px; z-index: 2; display: flex; gap: 4px; }
+.overlay { position: absolute; top: 10px; right: 10px; left: 10px; z-index: 2; display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; pointer-events: none; }
+.overlay > * { pointer-events: auto; white-space: nowrap; }
 .overlay button { background: rgba(38, 42, 50, 0.85); font-size: 12px; padding: 4px 9px; }
 
 #status {
@@ -166,3 +167,24 @@ kbd {
   background: rgba(38, 42, 50, 0.6); padding: 3px 8px; border-radius: 5px; pointer-events: none;
 }
 .tool-dim #plan, .tool-note #plan, .tool-section #plan { cursor: crosshair; }
+
+.save-status { border: 0; background: none; color: var(--muted); font-size: 12px; cursor: default; white-space: nowrap; }
+.save-status:hover { background: none; }
+.save-status::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #5fbf7a; }
+.save-status.saving::before { background: #e0b34a; }
+.save-status.error { color: #ff8f8f; cursor: pointer; text-decoration: underline; }
+.save-status.error::before { background: #ff6b6b; }
+dialog {
+  width: min(560px, 92vw); max-height: 80vh; padding: 0; color: var(--text); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+.dlg-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 600; }
+#dlg-note { padding: 0 14px; }
+#dlg-list { padding: 4px 14px 14px; overflow-y: auto; max-height: 56vh; user-select: text; }
+.dlg-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.dlg-row:last-child { border-bottom: 0; }
+.dlg-row .grow { flex: 1; min-width: 0; }
+.dlg-row .grow b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dlg-row .grow small { color: var(--muted); }
+.dlg-row.current b::after { content: '  · open now'; color: var(--accent); font-weight: 400; }
