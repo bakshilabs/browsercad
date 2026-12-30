@@ -78,6 +78,8 @@ The library lists about 1,100 objects for space planning: seating, tables, desks
 
 
 **IKEA set.** 307 IKEA models (sofas, chairs, tables, desks, beds, storage, outdoor) sit in their usual categories and come first in each; the IKEA chip lists the whole set, and searching a range name such as "billy" finds it.
+
+**Full IKEA catalogue.** With IKEA chosen in the library, *Browse the full IKEA catalogue* opens a window with about six thousand models, arranged by IKEA's own categories, with search by name, type, colour or article number. The models live in a Cloudflare R2 bucket (`ikea-library`, bound to the Worker as `IKEA`); only a small index is loaded up front and each model is fetched when first used. Models you pick stay listed in the main library.
 The models come from Poly Haven and the Sweet Home 3D model libraries. `src/models.json` holds all 1,400 converted models; `src/catalog.js` decides which are listed (small props, clothing, road pieces and the like are left out) and files them into categories by name.
 
 **Your own models.** The Import button in the library (or dropping files on it) adds `.glb` models, including Draco-compressed ones. Each is measured, given a plan picture and a thumbnail in the browser, kept on the device and stored in your account in the `user_models` and `user_model_parts` tables (files are split into 1.4 MB chunks; up to 33 MB per model, 300 models per person). Right-click an imported card to rename or delete it.
