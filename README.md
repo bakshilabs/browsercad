@@ -71,8 +71,10 @@ npm run build && npx wrangler dev
 
 ## Furniture library
 
-The library lists about 800 objects for space planning: seating, tables, desks, beds, storage, kitchen units, appliances, bathroom fixtures, lighting, large equipment, plants and garden furniture, next to the built-in parametric shapes. Furniture brought near a wall turns its back to it and sits flush (hold Alt to position freely); cards can be dragged onto the plan.
+The library lists about 1,100 objects for space planning: seating, tables, desks, beds, storage, kitchen units, appliances, bathroom fixtures, lighting, large equipment, plants and garden furniture, next to the built-in parametric shapes. Furniture brought near a wall turns its back to it and sits flush (hold Alt to position freely); cards can be dragged onto the plan.
 
+
+**IKEA set.** 307 IKEA models (sofas, chairs, tables, desks, beds, storage, outdoor) sit in their usual categories and come first in each; the IKEA chip lists the whole set, and searching a range name such as "billy" finds it.
 The models come from Poly Haven and the Sweet Home 3D model libraries. `src/models.json` holds all 1,400 converted models; `src/catalog.js` decides which are listed (small props, clothing, road pieces and the like are left out) and files them into categories by name.
 
 **Your own models.** The Import button in the library (or dropping files on it) adds `.glb` models, including Draco-compressed ones. Each is measured, given a plan picture and a thumbnail in the browser, kept on the device and stored in your account in the `user_models` and `user_model_parts` tables (files are split into 1.4 MB chunks; up to 33 MB per model, 300 models per person). Right-click an imported card to rename or delete it.
