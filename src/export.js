@@ -2,7 +2,7 @@
 // The plan is first reduced to simple primitives (in metres, y down) that both
 // the DXF and PDF writers consume, so the two always show the same drawing.
 import { wallFrame, wallExtensions, openingSpan, polygonCentroid, dimGeometry, sectionView } from './geometry.js';
-import { roofLines, CATALOG, itemParts } from './catalog.js';
+import { roofLines, CATALOG, itemParts, stairPath } from './catalog.js';
 
 const LAYERS = {
   WALLS: 7, DOORS: 30, WINDOWS: 4, FURNITURE: 8, STAIRS: 3, DIMENSIONS: 1, ROOMS: 5, FLOORS: 42, ANNOTATIONS: 2, SECTIONS: 6,
@@ -39,7 +39,7 @@ export function planPrimitives(data, rooms, { dims = true, below = null } = {}) 
   const prims = [];
   // Stairs arriving from the storey below: the stairwell, outlined and crossed.
   for (const it of below?.items ?? []) {
-    if (it.type !== 'stair') continue;
+    if (!CATALOG[it.type]?.stair || it.z) continue;
     const a = (it.rot * Math.PI) / 180, cs = Math.cos(a), sn = Math.sin(a), hw = it.w / 2, hd = it.d / 2;
     const P = (x, y) => ({ x: it.x + x * cs - y * sn, y: it.y + x * sn + y * cs });
     prims.push({ t: 'poly', layer: 'STAIRS', fill: '#ffffff', pts: [P(-hw, -hd), P(hw, -hd), P(hw, hd), P(-hw, hd)] },
@@ -49,7 +49,7 @@ export function planPrimitives(data, rooms, { dims = true, below = null } = {}) 
   // Rugs go underneath everything.
   const flatFirst = [...data.items].sort((a, b) => (CATALOG[b.type]?.flat ? 1 : 0) - (CATALOG[a.type]?.flat ? 1 : 0));
   for (const it of flatFirst) {
-    const layer = it.type === 'stair' ? 'STAIRS' : 'FURNITURE';
+    const layer = CATALOG[it.type]?.stair ? 'STAIRS' : 'FURNITURE';
     const a = (it.rot * Math.PI) / 180, cs = Math.cos(a), sn = Math.sin(a);
     const P = (x, y) => ({ x: it.x + x * cs - y * sn, y: it.y + x * sn + y * cs });
     const top = (p) => p.z + (p.s === 'sph' ? p.r * 2 : p.h);
@@ -62,17 +62,18 @@ export function planPrimitives(data, rooms, { dims = true, below = null } = {}) 
     }
     for (const p of itemParts(it).sort((m, n) => top(m) - top(n))) {
       if (p.s === 'box') {
-        const hw = p.w / 2, hd = p.d / 2;
-        prims.push({ t: 'poly', layer, fill: '#ffffff', pts: [P(p.x - hw, p.y - hd), P(p.x + hw, p.y - hd), P(p.x + hw, p.y + hd), P(p.x - hw, p.y + hd)] });
+        const hw = p.w / 2, hd = p.d / 2, c = Math.cos(p.a ?? 0), s = Math.sin(p.a ?? 0);
+        prims.push({ t: 'poly', layer, fill: '#ffffff', pts: [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([x, y]) => P(p.x + x * c - y * s, p.y + x * s + y * c)) });
       } else {
         prims.push({ t: 'circle', layer, fill: '#ffffff', c: P(p.x, p.y), r: p.r });
       }
     }
-    if (it.type === 'stair') {
-      const y0 = it.d / 2 - 0.12, y1 = -it.d / 2 + 0.2, k = Math.min(0.18, it.w / 4);
-      prims.push({ t: 'line', layer, a: P(0, y0), b: P(0, y1) });
-      prims.push({ t: 'line', layer, a: P(-k, y1 + k), b: P(0, y1) });
-      prims.push({ t: 'line', layer, a: P(k, y1 + k), b: P(0, y1) });
+    if (CATALOG[it.type]?.stair) {
+      // Walking line with an arrow at the top.
+      const path = stairPath(it), [e, f] = path.slice(-2), k = 0.18, u = Math.hypot(e[0] - f[0], e[1] - f[1]) || 1;
+      const ux = (e[0] - f[0]) / u, uy = (e[1] - f[1]) / u;
+      for (let n = 1; n < path.length; n++) prims.push({ t: 'line', layer, a: P(...path[n - 1]), b: P(...path[n]) });
+      for (const s of [-1, 1]) prims.push({ t: 'line', layer, a: P(f[0] + (ux - s * uy) * k, f[1] + (uy + s * ux) * k), b: P(...f) });
     }
   }
 

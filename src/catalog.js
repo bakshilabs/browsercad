@@ -76,20 +76,99 @@ function bed(w, d, h) {
   return parts;
 }
 
-function stair(w, d, h) {
-  const n = Math.max(2, Math.round(h / 0.18));
-  const rise = h / n, tread = d / n;
-  const parts = [];
-  for (let i = 0; i < n; i++) {
-    parts.push(box(0, d / 2 - (i + 0.5) * tread, 0, w, tread, (i + 1) * rise, i % 2 ? COL.wood : COL.woodLight));
+/** Stair shapes offered by the Stairs tool, each a catalogue type. */
+export const STAIRS = { straight: 'stair', l: 'stairL', u: 'stairU', spiral: 'stairSpiral' };
+const RAIL = 0.9;
+
+/** Layout shared by the 3D steps and the walking line on the plan. */
+function stairLayout(kind, w, d, h, it = {}) {
+  const n = Math.max(2, Math.min(40, Math.round(it.steps ?? h / 0.18)));
+  if (kind === 'l') {
+    const fw = Math.max(0.5, Math.min(it.fw ?? 1, w - 0.3, d - 0.3)), L1 = d - fw, L2 = w - fw;
+    const n1 = Math.max(1, Math.min(n - 2, Math.round(((n - 1) * L1) / (L1 + L2))));
+    return { n, fw, L1, L2, n1, n2: n - 1 - n1 };
   }
-  return parts;
+  if (kind === 'u') {
+    const g = 0.1, fw = (w - g) / 2, ld = Math.min(fw, d * 0.4), n1 = Math.max(1, Math.floor((n - 1) / 2));
+    return { n, g, fw, ld, L: d - ld, n1, n2: n - 1 - n1 };
+  }
+  if (kind === 'spiral') return { n, R: Math.min(w, d) / 2, da: (Math.min(24, 400 / n) * Math.PI) / 180 };
+  return { n };
+}
+
+/**
+ * Steps of a stair. The bottom step is at the front (+y); L and U stairs climb the left side
+ * first and turn right, spiral stairs turn clockwise on plan (item.flip mirrors all of them).
+ */
+function stair(w, d, h, it = {}, kind = 'straight') {
+  const q = stairLayout(kind, w, d, h, it), rise = h / q.n, parts = [];
+  const open = kind === 'spiral' || it.open, rail = it.rail ?? 'none';
+  const tone = (i) => it.color ?? (i % 2 ? COL.wood : COL.woodLight);
+  // One step: centre, size, index; `along` is the direction of travel, `sides` the edges that take a rail.
+  const step = (x, y, sw, sd, i, along, sides = []) => {
+    const top = (i + 1) * rise;
+    parts.push(open ? box(x, y, top - 0.05, sw, sd, 0.05, tone(i)) : box(x, y, 0, sw, sd, top, tone(i)));
+    for (const s of sides) {
+      const [px, py] = along === 'y' ? [x + s * (sw / 2 - 0.03), y] : [x, y + s * (sd / 2 - 0.03)];
+      parts.push(box(px, py, top, 0.035, 0.035, RAIL, '#3a3f46'));
+      parts.push(along === 'y' ? box(px, py, top + RAIL, 0.05, sd, 0.05, '#3a3f46') : box(px, py, top + RAIL, sw, 0.05, 0.05, '#3a3f46'));
+    }
+  };
+  // Which edges get a rail: [inner (open side), outer (wall side)] as -1/+1 across the flight.
+  const pick = (inner, outer) => (rail === 'both' ? [inner, outer] : rail === 'one' ? [inner] : []);
+  if (kind === 'l') {
+    const x1 = -w / 2 + q.fw / 2, yb = -d / 2 + q.fw / 2;
+    for (let i = 0; i < q.n1; i++) step(x1, d / 2 - (i + 0.5) * (q.L1 / q.n1), q.fw, q.L1 / q.n1, i, 'y', pick(1, -1));
+    step(x1, yb, q.fw, q.fw, q.n1, 'y');
+    for (let j = 0; j < q.n2; j++) step(-w / 2 + q.fw + (j + 0.5) * (q.L2 / q.n2), yb, q.L2 / q.n2, q.fw, q.n1 + 1 + j, 'x', pick(1, -1));
+  } else if (kind === 'u') {
+    const x1 = -(q.g / 2 + q.fw / 2);
+    for (let i = 0; i < q.n1; i++) step(x1, d / 2 - (i + 0.5) * (q.L / q.n1), q.fw, q.L / q.n1, i, 'y', pick(1, -1));
+    step(0, -d / 2 + q.ld / 2, w, q.ld, q.n1, 'y');
+    for (let j = 0; j < q.n2; j++) step(-x1, -d / 2 + q.ld + (j + 0.5) * (q.L / q.n2), q.fw, q.L / q.n2, q.n1 + 1 + j, 'y', pick(-1, 1));
+  } else if (kind === 'spiral') {
+    const { R, da } = q, len = R - 0.06;
+    parts.push(cyl(0, 0, 0, 0.07, h + RAIL, '#3a3f46'));
+    for (let i = 0; i < q.n; i++) {
+      const a = Math.PI / 2 - (i + 0.5) * da, top = (i + 1) * rise, c = Math.cos(a), sn = Math.sin(a);
+      parts.push(box((c * (R + 0.06)) / 2, (sn * (R + 0.06)) / 2, top - 0.05, len, 2 * R * 0.62 * Math.tan(da / 2) + 0.06, 0.05, tone(i), { a }));
+      if (rail !== 'none') {
+        parts.push(box(c * (R - 0.03), sn * (R - 0.03), top, 0.035, 0.035, RAIL, '#3a3f46'));
+        parts.push(box(c * (R - 0.03), sn * (R - 0.03), top + RAIL, 0.05, R * da * 1.08, 0.05, '#3a3f46', { a }));
+      }
+    }
+  } else {
+    const tread = d / q.n;
+    for (let i = 0; i < q.n; i++) step(0, d / 2 - (i + 0.5) * tread, w, tread, i, 'y', pick(-1, 1));
+  }
+  return it.flip ? parts.map((p) => ({ ...p, x: -p.x, ...(p.a != null ? { a: Math.PI - p.a } : {}) })) : parts;
+}
+
+/** The walking line of a stair on plan, bottom to top, in its own coordinates. */
+export function stairPath(it) {
+  const kind = CATALOG[it.type]?.stair, { w, d } = it, q = stairLayout(kind, w, d, it.h, it);
+  let pts;
+  if (kind === 'l') { const x = -w / 2 + q.fw / 2, y = -d / 2 + q.fw / 2; pts = [[x, d / 2 - 0.12], [x, y], [w / 2 - 0.2, y]]; }
+  else if (kind === 'u') { const x = q.g / 2 + q.fw / 2, y = -d / 2 + q.ld / 2; pts = [[-x, d / 2 - 0.12], [-x, y], [x, y], [x, d / 2 - 0.2]]; }
+  else if (kind === 'spiral') { pts = []; const m = q.n * 2; for (let i = 0; i <= m; i++) { const a = Math.PI / 2 - (i / m) * q.n * q.da; pts.push([Math.cos(a) * q.R * 0.62, Math.sin(a) * q.R * 0.62]); } }
+  else pts = [[0, d / 2 - 0.12], [0, -d / 2 + 0.2]];
+  return it.flip ? pts.map(([x, y]) => [-x, y]) : pts;
+}
+
+/** How many steps a stair has, and the height of each. */
+export function stairSteps(it) {
+  const n = stairLayout(CATALOG[it.type]?.stair, it.w, it.d, it.h, it).n;
+  return { n, rise: it.h / n };
 }
 
 export const CATEGORIES = ['Imported', 'Structure', 'Sofas & armchairs', 'Chairs & stools', 'Tables', 'Desks & office', 'Beds', 'Wardrobes & storage', 'Kitchen units', 'Appliances', 'Bathroom', 'Lighting', 'Equipment & leisure', 'Rugs & plants', 'Garden & outdoor'];
 
 export const CATALOG = {
-  stair: { name: 'Stairs', cat: 'Structure', w: 1.0, d: 4.05, h: 2.7, parts: stair },
+  // Stairs come from the Stairs tool.
+  stair: { name: 'Straight stairs', cat: 'Structure', w: 1.0, d: 4.05, h: 2.7, stair: 'straight', hidden: true, parts: (w, d, h, it) => stair(w, d, h, it, 'straight') },
+  stairL: { name: 'L-shaped stairs', cat: 'Structure', w: 2.6, d: 3.0, h: 2.7, stair: 'l', hidden: true, parts: (w, d, h, it) => stair(w, d, h, it, 'l') },
+  stairU: { name: 'U-shaped stairs', cat: 'Structure', w: 2.1, d: 3.2, h: 2.7, stair: 'u', hidden: true, parts: (w, d, h, it) => stair(w, d, h, it, 'u') },
+  stairSpiral: { name: 'Spiral stairs', cat: 'Structure', w: 1.8, d: 1.8, h: 2.7, stair: 'spiral', hidden: true, parts: (w, d, h, it) => stair(w, d, h, it, 'spiral') },
   // Roofs are placed like any object, on the storey above the walls they cover. Width and depth
   // are the walls underneath (the eaves overhang them); height is the rise to the ridge.
   column: {
@@ -366,7 +445,7 @@ export function userPlaceholder(item) {
 export function itemParts(item) {
   const def = CATALOG[item.type];
   if (!def) return [];
-  const parts = def.parts(item.w, item.d, item.h);
+  const parts = def.parts(item.w, item.d, item.h, item);
   return def.tint && item.color ? parts.map((p) => ({ ...p, c: item.color })) : parts;
 }
 
@@ -380,7 +459,11 @@ export function drawPartsTopDown(ctx, parts, lineWidth, alpha = 1) {
     ctx.globalAlpha = alpha * (p.op ? 0.45 : 1);
     ctx.fillStyle = p.c;
     ctx.beginPath();
-    if (p.s === 'box') ctx.rect(p.x - p.w / 2, p.y - p.d / 2, p.w, p.d);
+    if (p.s === 'box' && p.a != null) {
+      const c = Math.cos(p.a), sn = Math.sin(p.a), hw = p.w / 2, hd = p.d / 2;
+      [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].forEach(([x, y], k) => ctx[k ? 'lineTo' : 'moveTo'](p.x + x * c - y * sn, p.y + x * sn + y * c));
+      ctx.closePath();
+    } else if (p.s === 'box') ctx.rect(p.x - p.w / 2, p.y - p.d / 2, p.w, p.d);
     else ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();

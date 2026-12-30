@@ -5,7 +5,7 @@ import {
 } from './geometry.js';
 import { annotationPrims } from './export.js';
 import { drawPrims } from './drawing.js';
-import { CATALOG, itemParts, drawPartsTopDown, roofLines } from './catalog.js';
+import { CATALOG, itemParts, drawPartsTopDown, roofLines, stairPath } from './catalog.js';
 import { modelImage } from './models3d.js';
 import { uid, makeItem, OPENING_DEFAULTS, SLAB } from './model.js';
 
@@ -231,7 +231,7 @@ export class Plan2D {
     const t = this.app.tool;
     if (t === 'wall') this.wallClick(p, e);
     else if (t === 'door' || t === 'window') this.placeOpening(p);
-    else if (t === 'place' || t === 'roof') this.placeItem(p, e);
+    else if (t === 'place' || t === 'roof' || t === 'stairs') this.placeItem(p, e);
     else if (t === 'dim') this.dimClick(p, e);
     else if (t === 'section') this.sectionClick(p, e);
     else if (t === 'note') this.noteClick(p);
@@ -557,7 +557,7 @@ export class Plan2D {
 
   wallSnap(it) {
     const def = CATALOG[it.type];
-    if (!def || def.flat || def.roof || def.ceiling || it.z || it.type === 'stair') return;
+    if (!def || def.flat || def.roof || def.ceiling || it.z || def.stair) return;
     let best = null;
     for (const w of this.model.data.walls) {
       const f = wallFrame(w);
@@ -579,15 +579,15 @@ export class Plan2D {
 
   placeItem(p, e) {
     const g = e.altKey ? 0.001 : GRID / 2;
-    const roof = this.app.tool === 'roof';
-    const it = makeItem(this.app.placeType, snapTo(p.x, g), snapTo(p.y, g), roof ? 0 : this.app.placeRot, roof ? this.app.roofOptions() : {});
+    const roof = this.app.tool === 'roof', stairs = this.app.tool === 'stairs';
+    const it = makeItem(this.app.placeType, snapTo(p.x, g), snapTo(p.y, g), roof ? 0 : this.app.placeRot, roof ? this.app.roofOptions() : stairs ? this.app.stairOptions() : {});
     if (!e.altKey) this.wallSnap(it);
-    if (it.type === 'stair') it.h = this.model.data.settings.wallHeight + SLAB; // reach the floor above
+    if (CATALOG[it.type].stair) it.h = this.model.data.settings.wallHeight + SLAB; // reach the floor above
     if (CATALOG[it.type].ceiling) it.z = Math.max(0, +(this.model.data.settings.wallHeight - it.h).toFixed(2));
     if (CATALOG[it.type].roof && this.app.placeRoof(it)) return it;
     this.model.data.items.push(it);
     this.model.commit();
-    if (roof) { this.app.setTool('select'); this.app.select({ kind: 'item', id: it.id }); }
+    if (roof || stairs) { this.app.setTool('select'); this.app.select({ kind: 'item', id: it.id }); }
     return it;
   }
 
@@ -630,7 +630,7 @@ export class Plan2D {
 
     // Stairs coming up from the storey below: dashed, so the stairwell is planned around.
     for (const it of below?.items ?? []) {
-      if (it.type !== 'stair') continue;
+      if (!CATALOG[it.type]?.stair || it.z) continue;
       ctx.save();
       ctx.translate(it.x, it.y);
       ctx.rotate((it.rot * Math.PI) / 180);
@@ -815,16 +815,18 @@ export class Plan2D {
       ctx.drawImage(img, -it.w / 2, -it.d / 2, it.w, it.d);
       ctx.globalAlpha = 1;
     } else drawPartsTopDown(ctx, itemParts(it), this.px(1), alpha);
-    if (it.type === 'stair') {
-      // Arrow pointing up the flight.
-      const y0 = it.d / 2 - 0.12, y1 = -it.d / 2 + 0.2, a = Math.min(0.18, it.w / 4);
+    if (def.stair) {
+      // Walking line with an arrow at the top.
+      const path = stairPath(it), [e, f] = path.slice(-2), k = 0.18, u = Math.hypot(e[0] - f[0], e[1] - f[1]) || 1;
+      const ux = (e[0] - f[0]) / u, uy = (e[1] - f[1]) / u;
       ctx.globalAlpha = alpha;
       ctx.strokeStyle = '#30343a';
       ctx.lineWidth = this.px(1.5);
       ctx.beginPath();
-      ctx.moveTo(0, y0); ctx.lineTo(0, y1);
-      ctx.moveTo(-a, y1 + a); ctx.lineTo(0, y1); ctx.lineTo(a, y1 + a);
+      path.forEach(([x, y], n) => (n ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.moveTo(f[0] + (ux - uy) * k, f[1] + (uy + ux) * k); ctx.lineTo(f[0], f[1]); ctx.lineTo(f[0] + (ux + uy) * k, f[1] + (uy - ux) * k);
       ctx.stroke();
+      ctx.globalAlpha = 1;
     }
     ctx.restore();
   }
@@ -948,8 +950,8 @@ export class Plan2D {
         ctx.fillStyle = c.kind === 'end' || c.kind === 'wall' ? '#f08a24' : ACCENT;
         ctx.fill();
       }
-    } else if (app.tool === 'place' || app.tool === 'roof') {
-      const it = makeItem(app.placeType, snapTo(c.x, GRID / 2), snapTo(c.y, GRID / 2), app.tool === 'roof' ? 0 : app.placeRot, app.tool === 'roof' ? app.roofOptions() : {});
+    } else if (app.tool === 'place' || app.tool === 'roof' || app.tool === 'stairs') {
+      const it = makeItem(app.placeType, snapTo(c.x, GRID / 2), snapTo(c.y, GRID / 2), app.tool === 'roof' ? 0 : app.placeRot, app.tool === 'roof' ? app.roofOptions() : app.tool === 'stairs' ? app.stairOptions() : {});
       this.wallSnap(it);
       this.drawItem(it, 0.6);
     }

@@ -6,7 +6,7 @@ import { View3D } from './view3d.js';
 import { sampleProject } from './houses.js';
 import { initUserModels, importModel, renameUserModel, deleteUserModel } from './usermodels.js';
 import { modelImage, forgetModel } from './models3d.js';
-import { CATALOG, CATEGORIES, drawPartsTopDown, ROOFS, COVERINGS, EAVE, PITCH } from './catalog.js';
+import { CATALOG, CATEGORIES, drawPartsTopDown, ROOFS, COVERINGS, EAVE, PITCH, STAIRS, stairSteps } from './catalog.js';
 import { findRooms, wallFrame, openingSpan, same, clamp, sectionView } from './geometry.js';
 import { planDxf, modelDxf, drawingsPdf, planPrimitives, shiftPrims, download } from './export.js';
 import { DrawingView, ELEVATIONS, projectScene, primsExtent } from './drawing.js';
@@ -24,6 +24,7 @@ const HINTS = {
   wall: 'Click to start a wall, click again for each corner · Shift locks 45° · Esc or right-click to finish',
   door: 'Click a wall to place a door — the side you click from sets the swing',
   window: 'Click a wall to place a window',
+  stairs: 'Choose the stair shape on the right, then click where it should go · the floor above opens over it',
   roof: 'Choose the roof shape on the right, then click on the house — the roof is fitted to its walls',
   place: 'Click to place · snaps flush to walls · R rotates · Alt for free positioning · Esc when done',
   dim: 'Click the two points to measure, then click again to position the dimension line · Esc when done',
@@ -38,6 +39,7 @@ const TOUCH_HINTS = {
   door: 'Tap a wall to place a door',
   window: 'Tap a wall to place a window',
   roof: 'Choose the roof shape in the panel, then tap on the house',
+  stairs: 'Choose the stair shape in the panel, then tap where it should go',
   place: 'Tap to place · snaps flush to walls · tap Done when finished',
   dim: 'Drag between the two points to measure, then drag out to position the line',
   note: 'Tap where the text should go, then type it in the panel',
@@ -87,6 +89,7 @@ class App {
 
     this.buildLibrary();
     this.roof = { kind: 'hip', pitch: PITCH, eave: EAVE, cover: 'tile' };
+    this.stair = { kind: 'straight', rail: 'both' };
     this.bindUI();
     this.refreshDrawingList();
     this.setTool('select');
@@ -349,7 +352,7 @@ class App {
 
   setTool(tool, placeType = null) {
     this.tool = tool;
-    this.placeType = tool === 'roof' ? ROOFS[this.roof.kind] : placeType;
+    this.placeType = tool === 'roof' ? ROOFS[this.roof.kind] : tool === 'stairs' ? STAIRS[this.stair.kind] : placeType;
     if (tool !== 'select') this.selection = null;
     this.plan.cancel();
     document.body.className = document.body.className.replace(/\btool-\S+/g, '').trim() + ' tool-' + tool;
@@ -386,7 +389,7 @@ class App {
     const pill = $('#hint-pill');
     pill.hidden = this.tool === 'select';
     if (!pill.hidden) {
-      const name = this.tool === 'place' ? CATALOG[this.placeType]?.name : { wall: 'Wall', door: 'Door', window: 'Window', roof: 'Roof', dim: 'Measure', note: 'Text', section: 'Section' }[this.tool];
+      const name = this.tool === 'place' ? CATALOG[this.placeType]?.name : { wall: 'Wall', door: 'Door', window: 'Window', roof: 'Roof', stairs: 'Stairs', dim: 'Measure', note: 'Text', section: 'Section' }[this.tool];
       pill.textContent = '';
       pill.append(Object.assign(document.createElement('b'), { textContent: name }), this.hint());
     }
@@ -755,7 +758,7 @@ class App {
   }
 
   rotateSelection(deg) {
-    if (this.tool === 'place') { this.placeRot = (this.placeRot + deg + 360) % 360; this.plan.draw(); return; }
+    if (this.tool === 'place' || this.tool === 'stairs') { this.placeRot = (this.placeRot + deg + 360) % 360; this.plan.draw(); return; }
     const s = this.selected();
     if (s?.kind !== 'item') return;
     s.obj.rot = (s.obj.rot + deg + 360) % 360;
@@ -984,7 +987,46 @@ class App {
       colour('Soffit colour', r.soffit, '#e9e6df', (v) => (r.soffit = v));
     };
 
+    // Shape, handrails and steps of a stair: used by the Stairs tool and for a selected stair.
+    const STAIR_ICON = { straight: 'M5 20h3v-4h3v-4h3V8h3V4', l: 'M5 20V9h14M5 16h3M5 12.5h3M9 9v3M13 9v3M17 9v3', u: 'M7 20V6h10v14M7 16h3M7 12h3M14 16h3M14 12h3M12 6v14', spiral: 'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 12V4M12 12l6.9-4M12 12l6.9 4M12 12v8' };
+    const stairFields = (r, kind, pick, placed) => {
+      const grid = add('div', 'roof-kinds stair-kinds');
+      for (const [k, type] of Object.entries(STAIRS)) {
+        const b = document.createElement('button');
+        b.className = k === kind ? 'active' : '';
+        b.setAttribute('aria-pressed', k === kind);
+        b.innerHTML = `<svg viewBox="0 0 24 24" width="30" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${STAIR_ICON[k]}"/></svg>`;
+        b.append(Object.assign(document.createElement('span'), { textContent: CATALOG[type].name.replace(' stairs', '') }));
+        b.addEventListener('click', () => pick(k));
+        grid.appendChild(b);
+      }
+      const choice = (label, value, options, set) => {
+        const row = add('div', 'field sel');
+        const sel = document.createElement('select');
+        for (const [v, text] of options) sel.append(Object.assign(document.createElement('option'), { value: v, textContent: text, selected: v === value }));
+        sel.addEventListener('change', () => { set(sel.value); model.commit(); this.plan.draw(); this.renderProps(true); });
+        row.append(Object.assign(document.createElement('label'), { textContent: label }), sel);
+      };
+      if (kind === 'l') num('Flight width (m)', r.fw ?? 1, (v) => (r.fw = v), { min: 0.6, max: 2, step: 0.05 });
+      choice('Handrails', r.rail ?? 'none', kind === 'spiral' ? [['none', 'None'], ['both', 'Outer rail']] : [['none', 'None'], ['one', 'One side'], ['both', 'Both sides']], (v) => { if (v === 'none') delete r.rail; else r.rail = v; });
+      if (kind !== 'spiral') choice('Treads', r.open ? 'open' : 'closed', [['closed', 'Closed (solid)'], ['open', 'Open treads']], (v) => { if (v === 'open') r.open = true; else delete r.open; });
+      if (kind !== 'straight') choice(kind === 'spiral' ? 'Climbs' : 'Turns', r.flip ? 'l' : 'r', kind === 'spiral' ? [['r', 'Clockwise'], ['l', 'Anticlockwise']] : [['r', 'To the right'], ['l', 'To the left']], (v) => { if (v === 'l') r.flip = true; else delete r.flip; });
+      if (placed) {
+        const q = stairSteps(r);
+        num('Steps', q.n, (v) => (r.steps = Math.round(v)), { min: 2, max: 40, step: 1, digits: 0 });
+        add('div', 'note', `${q.n} steps of ${(q.rise * 100).toFixed(1)} cm each. A comfortable step is 15–19 cm.`);
+        colour('Tread colour', r.color, '#c79a6b', (v) => (r.color = v));
+      }
+    };
+
     const s = this.selected();
+    if (!s && this.tool === 'stairs') {
+      add('div', 'title', 'Stairs');
+      add('div', 'note', 'Pick a shape and click on the plan. The stair is made tall enough to reach the storey above, and that floor is opened over it.');
+      stairFields(this.stair, this.stair.kind, (k) => { this.stair.kind = k; if (k === 'spiral' && this.stair.rail === 'one') this.stair.rail = 'both'; this.setTool('stairs'); }, false);
+      add('div', 'note', 'R turns the stair before placing. Select it afterwards to set its size, the number of steps and the colour.');
+      return;
+    }
     if (!s && this.tool === 'roof') {
       add('div', 'title', 'Roof');
       add('div', 'note', 'Pick a shape and click on the house. The roof goes on top of the walls, on its own storey, sized to fit.');
@@ -1018,7 +1060,7 @@ class App {
       num('Thickness (m)', st.wallThickness, (v) => (st.wallThickness = v), { min: 0.05, max: 0.6, step: 0.01 });
       buttons(['Apply to all walls', () => {
         for (const w of model.data.walls) { w.height = st.wallHeight; w.thickness = st.wallThickness; }
-        for (const it of model.data.items) if (it.type === 'stair') it.h = st.wallHeight + SLAB;
+        for (const it of model.data.items) if (CATALOG[it.type]?.stair && !it.z) it.h = st.wallHeight + SLAB;
         model.commit();
       }]);
       add('h3', '', 'Summary');
@@ -1115,9 +1157,10 @@ class App {
       num('Width (m)', o.w, (v) => { o.w = v; syncRoof(o); }, { min: 0.2, max: def.roof ? 40 : 12 });
       num(o.type === 'stair' ? 'Run length (m)' : 'Depth (m)', o.d, (v) => { o.d = v; syncRoof(o); }, { min: 0.2, max: def.roof ? 40 : 12 });
       if (def.roof) roofFields(o, def.roof, (k) => { o.type = ROOFS[k]; syncRoof(o); model.commit(); this.renderProps(true); }, () => syncRoof(o));
-      else if (!def.hole) num(o.type === 'stair' ? 'Rise (m)' : 'Height (m)', o.h, (v) => (o.h = v), { min: 0.01, max: 6 });
+      else if (!def.hole) num(def.stair ? 'Rise (m)' : 'Height (m)', o.h, (v) => (o.h = v), { min: 0.01, max: 6 });
+      if (def.stair) stairFields(o, def.stair, (k) => { const nd = CATALOG[STAIRS[k]]; o.type = STAIRS[k]; o.w = nd.w; o.d = nd.d; if (k === 'spiral' && o.rail === 'one') o.rail = 'both'; model.commit(); this.renderProps(true); }, true);
       if (def.tint) colour('Colour', o.color, '#c9c4b8', (v) => (o.color = v));
-      if (o.type !== 'stair' && !def.hole) num('Above floor (m)', o.z || 0, (v) => { if (v > 0) o.z = v; else delete o.z; }, { min: 0, max: 20 });
+      if (!def.hole) num('Above floor (m)', o.z || 0, (v) => { if (v > 0) o.z = v; else delete o.z; }, { min: 0, max: 20 });
       buttons(
         ['Rotate 90°', () => this.rotateSelection(90)],
         ['Reset size', () => { o.w = def.w; o.d = def.d; o.h = def.h; syncRoof(o); model.commit(); this.renderProps(true); }],
@@ -1205,6 +1248,8 @@ class App {
   }
 
   /** What the Roof tool will place: its settings without the shape. */
+  stairOptions() { const { kind, ...rest } = this.stair; return structuredClone(rest); }
+
   roofOptions() { const { kind, ...rest } = this.roof; return structuredClone(rest); }
 
   /** Plan drawing of every storey that has something on it. */
@@ -1424,6 +1469,7 @@ class App {
       else if (k === 'd') this.setTool('door');
       else if (k === 'n') this.setTool('window');
       else if (k === 'o') this.setTool('roof');
+      else if (k === 'u') this.setTool('stairs');
       else if (k === 'm') this.setTool('dim');
       else if (k === 't') this.setTool('note');
       else if (k === 's') this.setTool('section');

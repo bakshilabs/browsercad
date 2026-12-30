@@ -223,7 +223,7 @@ export class View3D {
         return [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([x, y]) => new THREE.Vector2(st.x + x * c - y * s, st.y + x * s + y * c));
       };
       const voids = d.items.filter((it) => CATALOG[it.type]?.hole).map(rect);
-      const stairs = (li ? all.levels[li - 1].items.filter((it) => it.type === 'stair') : []).map(rect)
+      const stairs = (li ? all.levels[li - 1].items.filter((it) => CATALOG[it.type]?.stair && !it.z) : []).map(rect)
         .filter((q) => !voids.some((v) => q.some((pt) => inside(pt, v))));
       const cuts = [...voids, ...stairs];
       for (const r of findRooms(d.walls)) {
@@ -296,7 +296,7 @@ export class View3D {
         const def = CATALOG[it.type];
         const proxies = [];
         g.rotation.y = (-it.rot * Math.PI) / 180;
-        this.layer = it.type === 'stair' ? 'STAIRS' : 'FURNITURE';
+        this.layer = def?.stair ? 'STAIRS' : 'FURNITURE';
         if (def?.roof) { this.buildRoof(g, def.roof, it); root.add(g); continue; }
         if (def?.hole) continue; // an opening has nothing to show in 3D
         for (const p of itemParts(it)) {
@@ -304,6 +304,7 @@ export class View3D {
           let mesh;
           if (p.s === 'box') {
             mesh = this.box(g, p.w, p.h, p.d, p.x, p.z + p.h / 2, p.y, material, !p.op);
+            if (mesh && p.a != null) mesh.rotation.y = -p.a;
           } else if (p.s === 'cyl') {
             mesh = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r, p.h, 28), material);
             mesh.position.set(p.x, p.z + p.h / 2, p.y);
