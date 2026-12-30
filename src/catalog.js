@@ -79,6 +79,11 @@ function bed(w, d, h) {
 /** Stair shapes offered by the Stairs tool, each a catalogue type. */
 export const STAIRS = { straight: 'stair', l: 'stairL', u: 'stairU', spiral: 'stairSpiral' };
 const RAIL = 0.9;
+/** Handrail and baluster materials: name, colour, metalness (glass is drawn as clear panels). */
+export const RAIL_MATS = {
+  steel: ['Black steel', '#3a3f46', 0.5], stainless: ['Stainless steel', '#c3c8cd', 0.85], timber: ['Timber', '#9a6b3f', 0],
+  brass: ['Brass', '#b6924c', 0.85], white: ['White painted', '#f1eee8', 0], glass: ['Glass panels', '#bfe3f0', 0],
+};
 
 /** Layout shared by the 3D steps and the walking line on the plan. */
 function stairLayout(kind, w, d, h, it = {}) {
@@ -104,14 +109,19 @@ function stair(w, d, h, it = {}, kind = 'straight') {
   const q = stairLayout(kind, w, d, h, it), rise = h / q.n, parts = [];
   const open = kind === 'spiral' || it.open, rail = it.rail ?? 'none';
   const tone = (i) => it.color ?? (i % 2 ? COL.wood : COL.woodLight);
+  const hand = RAIL_MATS[it.railMat === 'glass' ? 'steel' : it.railMat] ?? RAIL_MATS.steel, bal = RAIL_MATS[it.balMat] ?? RAIL_MATS.steel;
+  const glass = it.balMat === 'glass';
+  const H = { m: hand[2] }, B = glass ? { op: 0.35 } : { m: bal[2] };
   // One step: centre, size, index; `along` is the direction of travel, `sides` the edges that take a rail.
   const step = (x, y, sw, sd, i, along, sides = []) => {
     const top = (i + 1) * rise;
     parts.push(open ? box(x, y, top - 0.05, sw, sd, 0.05, tone(i)) : box(x, y, 0, sw, sd, top, tone(i)));
     for (const s of sides) {
       const [px, py] = along === 'y' ? [x + s * (sw / 2 - 0.03), y] : [x, y + s * (sd / 2 - 0.03)];
-      parts.push(box(px, py, top, 0.035, 0.035, RAIL, '#3a3f46'));
-      parts.push(along === 'y' ? box(px, py, top + RAIL, 0.05, sd, 0.05, '#3a3f46') : box(px, py, top + RAIL, sw, 0.05, 0.05, '#3a3f46'));
+      // Balusters: a post on each step, or a glass panel the length of the tread.
+      if (glass) parts.push(along === 'y' ? box(px, py, top + 0.06, 0.02, sd, RAIL - 0.06, bal[1], B) : box(px, py, top + 0.06, sw, 0.02, RAIL - 0.06, bal[1], B));
+      else parts.push(box(px, py, top, 0.035, 0.035, RAIL, bal[1], B));
+      parts.push(along === 'y' ? box(px, py, top + RAIL, 0.05, sd, 0.05, hand[1], H) : box(px, py, top + RAIL, sw, 0.05, 0.05, hand[1], H));
     }
   };
   // Which edges get a rail: [inner (open side), outer (wall side)] as -1/+1 across the flight.
@@ -128,13 +138,14 @@ function stair(w, d, h, it = {}, kind = 'straight') {
     for (let j = 0; j < q.n2; j++) step(-x1, -d / 2 + q.ld + (j + 0.5) * (q.L / q.n2), q.fw, q.L / q.n2, q.n1 + 1 + j, 'y', pick(-1, 1));
   } else if (kind === 'spiral') {
     const { R, da } = q, len = R - 0.06;
-    parts.push(cyl(0, 0, 0, 0.07, h + RAIL, '#3a3f46'));
+    parts.push(cyl(0, 0, 0, 0.07, h + RAIL, glass ? RAIL_MATS.steel[1] : bal[1], glass ? {} : B));
     for (let i = 0; i < q.n; i++) {
       const a = Math.PI / 2 - (i + 0.5) * da, top = (i + 1) * rise, c = Math.cos(a), sn = Math.sin(a);
       parts.push(box((c * (R + 0.06)) / 2, (sn * (R + 0.06)) / 2, top - 0.05, len, 2 * R * 0.62 * Math.tan(da / 2) + 0.06, 0.05, tone(i), { a }));
       if (rail !== 'none') {
-        parts.push(box(c * (R - 0.03), sn * (R - 0.03), top, 0.035, 0.035, RAIL, '#3a3f46'));
-        parts.push(box(c * (R - 0.03), sn * (R - 0.03), top + RAIL, 0.05, R * da * 1.08, 0.05, '#3a3f46', { a }));
+        if (glass) parts.push(box(c * (R - 0.03), sn * (R - 0.03), top + 0.06, 0.02, R * da * 1.04, RAIL - 0.06, bal[1], { a, ...B }));
+        else parts.push(box(c * (R - 0.03), sn * (R - 0.03), top, 0.035, 0.035, RAIL, bal[1], B));
+        parts.push(box(c * (R - 0.03), sn * (R - 0.03), top + RAIL, 0.05, R * da * 1.08, 0.05, hand[1], { a, ...H }));
       }
     }
   } else {

@@ -171,11 +171,11 @@ export class View3D {
     if (this.needsRender) this.draw(); // only when something changed: easy on tablet batteries
   }
 
-  mat(color, opacity) {
-    const key = color + (opacity ?? '');
+  mat(color, opacity, metal = 0) {
+    const key = color + (opacity ?? '') + (metal ? 'm' + metal : '');
     if (!this.materials.has(key)) {
       this.materials.set(key, new THREE.MeshStandardMaterial({
-        color, roughness: 0.8, ...(opacity ? { transparent: true, opacity, roughness: 0.1 } : {}),
+        color, roughness: metal ? 0.35 : 0.8, metalness: metal, ...(opacity ? { transparent: true, opacity, roughness: 0.1 } : {}),
       }));
     }
     return this.materials.get(key);
@@ -300,7 +300,7 @@ export class View3D {
         if (def?.roof) { this.buildRoof(g, def.roof, it); root.add(g); continue; }
         if (def?.hole) continue; // an opening has nothing to show in 3D
         for (const p of itemParts(it)) {
-          const material = this.mat(p.c, p.op);
+          const material = this.mat(p.c, p.op, p.m);
           let mesh;
           if (p.s === 'box') {
             mesh = this.box(g, p.w, p.h, p.d, p.x, p.z + p.h / 2, p.y, material, !p.op);

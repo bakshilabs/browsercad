@@ -1,5 +1,5 @@
 // Document model: plain JSON data plus undo/redo and change notification.
-import { CATALOG, PITCH, EAVE, COVERINGS, roofRise, userPlaceholder } from './catalog.js';
+import { CATALOG, PITCH, EAVE, COVERINGS, RAIL_MATS, roofRise, userPlaceholder } from './catalog.js';
 
 const MIRROR_KEY = 'browsercad.current.v2';
 const LEGACY_KEY = 'browsercad.project.v1';
@@ -231,6 +231,8 @@ export function normalize(d) {
         ...(def.stair && Number.isFinite(+i.steps) ? { steps: lim(Math.round(+i.steps), 2, 40) } : {}),
         ...(def.stair && ['one', 'both'].includes(i.rail) ? { rail: i.rail } : {}),
         ...(def.stair && i.flip ? { flip: true } : {}),
+        ...(def.stair && RAIL_MATS[i.railMat] && i.railMat !== 'glass' ? { railMat: i.railMat } : {}),
+        ...(def.stair && RAIL_MATS[i.balMat] ? { balMat: i.balMat } : {}),
         ...(def.stair && i.open ? { open: true } : {}),
         ...(def.roof && HEX.test(i.soffit) ? { soffit: i.soffit } : {}),
         ...(def.roof && Number.isFinite(+i.eave) ? { eave: lim(+i.eave, 0, 1.5) } : {}),

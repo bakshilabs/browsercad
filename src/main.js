@@ -6,7 +6,7 @@ import { View3D } from './view3d.js';
 import { sampleProject } from './houses.js';
 import { initUserModels, importModel, renameUserModel, deleteUserModel } from './usermodels.js';
 import { modelImage, forgetModel } from './models3d.js';
-import { CATALOG, CATEGORIES, drawPartsTopDown, ROOFS, COVERINGS, EAVE, PITCH, STAIRS, stairSteps } from './catalog.js';
+import { CATALOG, CATEGORIES, drawPartsTopDown, ROOFS, COVERINGS, EAVE, PITCH, STAIRS, RAIL_MATS, stairSteps } from './catalog.js';
 import { findRooms, wallFrame, openingSpan, same, clamp, sectionView } from './geometry.js';
 import { planDxf, modelDxf, drawingsPdf, planPrimitives, shiftPrims, download } from './export.js';
 import { DrawingView, ELEVATIONS, projectScene, primsExtent } from './drawing.js';
@@ -1009,6 +1009,11 @@ class App {
       };
       if (kind === 'l') num('Flight width (m)', r.fw ?? 1, (v) => (r.fw = v), { min: 0.6, max: 2, step: 0.05 });
       choice('Handrails', r.rail ?? 'none', kind === 'spiral' ? [['none', 'None'], ['both', 'Outer rail']] : [['none', 'None'], ['one', 'One side'], ['both', 'Both sides']], (v) => { if (v === 'none') delete r.rail; else r.rail = v; });
+      if ((r.rail ?? 'none') !== 'none') {
+        const mats = Object.entries(RAIL_MATS).map(([k, m]) => [k, m[0]]);
+        choice('Handrail material', r.railMat ?? 'steel', mats.filter(([k]) => k !== 'glass'), (v) => (r.railMat = v));
+        choice('Baluster material', r.balMat ?? 'steel', mats, (v) => (r.balMat = v));
+      }
       if (kind !== 'spiral') choice('Treads', r.open ? 'open' : 'closed', [['closed', 'Closed (solid)'], ['open', 'Open treads']], (v) => { if (v === 'open') r.open = true; else delete r.open; });
       if (kind !== 'straight') choice(kind === 'spiral' ? 'Climbs' : 'Turns', r.flip ? 'l' : 'r', kind === 'spiral' ? [['r', 'Clockwise'], ['l', 'Anticlockwise']] : [['r', 'To the right'], ['l', 'To the left']], (v) => { if (v === 'l') r.flip = true; else delete r.flip; });
       if (placed) {
