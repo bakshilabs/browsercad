@@ -23,8 +23,6 @@ export function initViewCube(view, host) {
     f.tabIndex = label ? 0 : -1;
     f.style.transform = place.replace('VAR', half);
     if (label) f.setAttribute('aria-label', label === 'Top' ? 'Look straight down' : `${label} elevation; click near a corner for an isometric view`);
-    f.addEventListener('pointermove', (e) => { f.dataset.zone = zone(f, e).join(''); });
-    f.addEventListener('pointerleave', () => { delete f.dataset.zone; });
     f.addEventListener('click', (e) => {
       // Near an edge or corner the view leans towards the neighbouring faces.
       const [zu, zv] = e.detail === 0 ? [0, 0] : zone(f, e);

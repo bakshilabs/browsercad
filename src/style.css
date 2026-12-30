@@ -383,8 +383,4 @@ body:not(.tool-select) #hint { visibility: hidden; }
   display: grid; place-items: center; box-shadow: none; backface-visibility: hidden; cursor: pointer;
 }
 #viewcube .face:hover { background: #e3f4fa; color: var(--accent-ink, #006f91); border-color: var(--accent); }
-/* Where a click would lean the view: a tint on that edge or corner. */
-#viewcube .face[data-zone]:not([data-zone="00"]):hover { background-image: radial-gradient(circle at var(--zx, 50%) var(--zy, 50%), rgba(0, 160, 209, 0.55) 0 24%, transparent 46%); }
-#viewcube .face[data-zone^="-1"] { --zx: 6%; } #viewcube .face[data-zone^="1"] { --zx: 94%; }
-#viewcube .face[data-zone$="-1"] { --zy: 6%; } #viewcube .face[data-zone$="1"]:not([data-zone$="-1"]) { --zy: 94%; }
 @media (max-width: 900px) { #viewcube { --cube: 62px; right: 14px; bottom: 74px; } }
