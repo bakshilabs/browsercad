@@ -402,3 +402,35 @@ body:not(.tool-select) #hint { visibility: hidden; }
 #viewcube .home { position: absolute; left: -52px; top: -46px; width: 24px; height: 24px; color: #6a727e; display: grid; place-items: center; }
 #viewcube .home:hover { color: #1f7fd0; }
 @media (max-width: 900px) { #viewcube { --cube: 54px; right: 52px; bottom: 104px; } }
+
+/* ---- IKEA catalogue ---- */
+#ikea-dlg { width: min(1180px, 96vw); height: min(820px, 92vh); max-height: 92vh; overflow: hidden; }
+#ikea-dlg[open] { display: flex; flex-direction: column; }
+#ikea-dlg header { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+#ikea-dlg h2 { margin: 0; font-size: 16px; white-space: nowrap; }
+#ikea-dlg header input { flex: 1; min-width: 0; height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg, #f4f5f7); font: inherit; }
+#ikea-dlg .close { width: 34px; height: 34px; border: 0; background: none; font-size: 15px; color: var(--muted); border-radius: 8px; }
+#ikea-dlg .close:hover { background: var(--accent-soft); color: var(--text); }
+#ikea-dlg .body { flex: 1; min-height: 0; display: flex; }
+#ikea-dlg nav { width: 232px; flex: none; overflow-y: auto; padding: 10px 8px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 1px; }
+#ikea-dlg nav button { display: flex; justify-content: space-between; gap: 8px; text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: 8px; font-size: 13px; color: var(--text); }
+#ikea-dlg nav button small { color: var(--muted); font-size: 11.5px; }
+#ikea-dlg nav button:hover { background: var(--accent-soft); }
+#ikea-dlg nav button.active { background: var(--accent-soft); color: var(--accent-ink); font-weight: 650; }
+#ikea-dlg section { flex: 1; min-width: 0; overflow-y: auto; padding: 12px 16px 20px; }
+#ikea-dlg .subs { display: flex; flex-wrap: wrap; gap: 6px; }
+#ikea-dlg .subs:empty { display: none; }
+#ikea-dlg .subs button { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 4px 11px; font-size: 12px; color: var(--text); }
+#ikea-dlg .subs button.active { background: var(--text); color: #fff; border-color: var(--text); }
+#ikea-dlg .count { margin: 10px 0; color: var(--muted); font-size: 12.5px; }
+#ikea-dlg .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+#ikea-dlg .more { height: 1px; }
+.lib-more.ikea-all { margin: 10px 0 4px; border-style: solid; background: var(--accent-soft); }
+@media (max-width: 760px) {
+  #ikea-dlg .body { flex-direction: column; }
+  #ikea-dlg nav { width: auto; flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 8px; }
+  #ikea-dlg nav button { white-space: nowrap; flex: none; }
+  #ikea-dlg h2 { display: none; }
+}
+#ikea-dlg .count { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+#ikea-dlg .count label { display: flex; align-items: center; gap: 6px; white-space: nowrap; }

@@ -142,9 +142,9 @@ export async function route(request, url, env, owner) {
 
 /** Library models (/models/x.glb) and their pictures (/lib/x.webp) are kept in D1. */
 async function asset(name, request, env) {
-  if (request.method !== 'GET' || !/^(lib\/)?[\w.-]+\.(glb|webp|mp4)$/.test(name)) return new Response('Not found', { status: 404 });
+  if (request.method !== 'GET' || !/^(lib\/)?[\w.-]+\.(glb|webp|mp4|json)$/.test(name)) return new Response('Not found', { status: 404 });
   const head = await env.DB.prepare('SELECT etag, type FROM assets WHERE path = ?').bind(name).first();
-  if (!head) return new Response('Not found', { status: 404 });
+  if (!head) return ikea(name, request, env);
   const headers = { etag: `"${head.etag}"`, 'cache-control': 'private, max-age=604800', 'content-type': head.type };
   if (request.headers.get('if-none-match') === headers.etag) return new Response(null, { status: 304, headers });
   const row = await env.DB.prepare('SELECT body FROM assets WHERE path = ?').bind(name).first();
@@ -159,6 +159,19 @@ async function asset(name, request, env) {
     return new Response(body.subarray(start, end + 1), { status: 206, headers: { ...headers, 'content-range': `bytes ${start}-${end}/${body.length}` } });
   }
   return new Response(body, { headers });
+}
+
+/** The full IKEA catalogue lives in a storage bucket: an index, and per article a model and two pictures. */
+async function ikea(name, request, env) {
+  const m = /^ikea_(\d{6,10})\.glb$/.exec(name), p = /^lib\/ikea_(\d{6,10})\.(plan|thumb)\.webp$/.exec(name);
+  const key = m ? `glb/${m[1]}.glb` : p ? `lib/${p[1]}.${p[2]}.webp` : name === 'lib/ikea-index.json' ? 'index.json' : null;
+  if (!key || !env.IKEA) return new Response('Not found', { status: 404 });
+  const tag = request.headers.get('if-none-match');
+  const obj = await env.IKEA.get(key, tag ? { onlyIf: { etagDoesNotMatch: tag.replace(/"/g, '') } } : undefined);
+  if (!obj) return new Response('Not found', { status: 404 });
+  const headers = { etag: obj.httpEtag, 'cache-control': key === 'index.json' ? 'private, max-age=300' : 'private, max-age=2592000',
+    'content-type': m ? 'model/gltf-binary' : p ? 'image/webp' : 'application/json' };
+  return obj.body ? new Response(obj.body, { headers }) : new Response(null, { status: 304, headers });
 }
 
 const MODEL_CHUNK = 1_500_000;   // one D1 row per chunk of a model file

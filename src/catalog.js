@@ -488,6 +488,21 @@ for (const [id, m] of Object.entries(MODELS)) {
   };
 }
 
+/** Add (or fill in) a model from the full IKEA catalogue. Listed in the main library only once it has been used. */
+const IKEA_CATS = { 'Storage furniture': 'Wardrobes & storage', 'Tables & chairs': 'Tables', Kitchens: 'Kitchen units', 'Baby & children': 'Beds', 'Living room seating': 'Sofas & armchairs',
+  'Office furniture': 'Desks & office', 'Outdoor living': 'Garden & outdoor', Decoration: 'Rugs & plants', 'Beds & mattresses': 'Beds', 'Bathroom furniture & storage': 'Bathroom',
+  'Home storage & organisation': 'Wardrobes & storage', Lighting: 'Lighting', 'Home textiles & rugs': 'Rugs & plants', 'Plants & plant pots': 'Rugs & plants' };
+export function registerIkea(m) {
+  const type = 'm_ikea_' + m.no, old = CATALOG[type];
+  if (old && !old.stub) return old;                // already part of the built-in set
+  const cat = m.cat === 'Outdoor living' ? 'Garden & outdoor' : RULES.find(([, re]) => re.test(m.name.toLowerCase()))?.[0] ?? IKEA_CATS[m.cat] ?? 'Wardrobes & storage';
+  CATALOG[type] = {
+    cat, brand: 'IKEA', hidden: old ? old.hidden : true, name: m.name, w: m.w, d: m.d, h: m.h, model: 'ikea_' + m.no,
+    parts: (w, d, h) => [box(0, 0, 0, w, d, h, '#cfc8bb')],
+  };
+  return CATALOG[type];
+}
+
 /** Add (or refresh) a model the person imported themselves; its files are fetched by id. */
 export function registerUserModel(m) {
   const size = m.size;
@@ -503,8 +518,10 @@ export function registerUserModel(m) {
  * arrives later, or the model was deleted). Keep the object, as a stand-in of its own size.
  */
 export function userPlaceholder(item) {
-  if (typeof item?.type !== 'string' || !/^u_[A-Za-z0-9_-]{1,64}$/.test(item.type)) return undefined;
   const n = (v) => (Number.isFinite(+v) && +v > 0 ? +v : 1);
+  // A model from the full IKEA catalogue, before its index has arrived: its files are found by article number.
+  if (typeof item?.type === 'string' && /^m_ikea_\d{6,10}$/.test(item.type)) return Object.assign(registerIkea({ no: item.type.slice(7), name: 'IKEA item', cat: '', w: n(item.w), d: n(item.d), h: n(item.h) }), { stub: true, hidden: false });
+  if (typeof item?.type !== 'string' || !/^u_[A-Za-z0-9_-]{1,64}$/.test(item.type)) return undefined;
   return registerUserModel({ id: item.type.slice(2), name: 'Imported model', w: n(item.w), d: n(item.d), h: n(item.h) });
 }
 

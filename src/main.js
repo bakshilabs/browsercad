@@ -4,6 +4,7 @@ import { Model, emptyProject, uid, emptyLevel, SLAB, syncRoof } from './model.js
 import { Plan2D } from './plan2d.js';
 import { View3D } from './view3d.js';
 import { initViewCube } from './viewcube.js';
+import { loadIkea, showIkea } from './ikea.js';
 import { sampleProject } from './houses.js';
 import { initUserModels, importModel, renameUserModel, deleteUserModel } from './usermodels.js';
 import { modelImage, forgetModel } from './models3d.js';
@@ -92,6 +93,8 @@ class App {
     this.roof = { kind: 'hip', pitch: PITCH, eave: EAVE, cover: 'tile' };
     this.stair = { kind: 'straight', rail: 'both' };
     initViewCube(this.view, $('#viewcube'));
+    // The full IKEA catalogue's index arrives in the background; saved projects may use models from it.
+    loadIkea().then((rows) => { if (rows.length) { this.ikeaCount = rows.length; this.renderLibrary(); this.plan?.draw?.(); } });
     this.bindUI();
     this.refreshDrawingList();
     this.setTool('select');
@@ -835,6 +838,13 @@ class App {
     lib.textContent = '';
     let shown = 0, count = 0;
     const brand = !q && this.libCat === 'IKEA';
+    if ((brand || q) && this.ikeaCount) {
+      const all = document.createElement('button');
+      all.className = 'lib-more ikea-all';
+      all.textContent = `Browse the full IKEA catalogue · ${this.ikeaCount.toLocaleString()} models`;
+      all.addEventListener('click', () => showIkea((type) => { this.placeRot = 0; this.setTool('place', type); this.renderLibrary(); if (innerWidth <= 900) document.body.classList.add('hide-side'); }));
+      lib.append(all);
+    }
     for (const cat of CATEGORIES) {
       if (!q && !brand && this.libCat !== 'All' && cat !== this.libCat) continue;
       // Textured models first, then the plain built-in shapes.
