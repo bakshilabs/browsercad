@@ -326,6 +326,8 @@ class App {
   }
 
   async action(kind) {
+    if (kind === 'dims') return $('#btn-dims').click();
+    if (kind === 'help') return this.showShortcuts();
     try {
       if (kind === 'new') await this.createProject(emptyProject(), 'Untitled house');
       else if (kind === 'sample') await this.createProject(sampleProject(), 'Modern classical house');
@@ -652,7 +654,15 @@ class App {
   }
 
   showShortcuts() {
-    this.showDialog('Keyboard shortcuts', 'On a tablet, every action here also has a button on screen.');
+    const touch = matchMedia('(pointer: coarse)').matches;
+    this.showDialog(touch ? 'Help and gestures' : 'Keyboard shortcuts', 'On a tablet, every action here also has a button on screen.');
+    if (touch) {
+      const tips = Object.assign(document.createElement('div'), { className: 'keys' });
+      for (const [a, b] of [['Pan the plan', 'drag with two fingers'], ['Zoom', 'pinch'], ['Select', 'tap'], ['Move', 'drag the selection'], ['Draw a wall', 'Wall tool, then tap each corner'],
+        ['Add furniture', 'tap it in the library, then tap the plan'], ['Orbit the 3D view', 'drag with one finger'], ['Pan the 3D view', 'drag with two fingers']])
+        tips.append(Object.assign(document.createElement('span'), { textContent: a }), Object.assign(document.createElement('span'), { textContent: b }));
+      $('#dlg-list').append(tips);
+    }
     const grid = Object.assign(document.createElement('div'), { className: 'keys' });
     const rows = [['Select and move', 'V'], ['Draw walls', 'W'], ['Door', 'D'], ['Window', 'N'], ['Measure', 'M'], ['Text note', 'T'], ['Section line', 'S'],
       ['Rotate selected object', 'R'], ['Rotate by 15°', 'Shift R'], ['Duplicate', 'Ctrl D'], ['Copy / paste', 'Ctrl C / V'], ['Nudge selected object', '← ↑ → ↓'], ['Delete', 'Del'], ['Undo', 'Ctrl Z'], ['Redo', 'Ctrl Y'],
@@ -1274,6 +1284,8 @@ class App {
     this.closeMenus = () => { closeMenus(); closeContextMenu(); };
     addEventListener('blur', () => closeContextMenu());
 
+    // Safari's page pinch-zoom would magnify the whole interface; the canvases handle pinches themselves.
+    for (const g of ['gesturestart', 'gesturechange']) document.addEventListener(g, (e) => e.preventDefault());
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') this.closeMenus();
       if ($('#dlg').open || $('#confirm').open) return;

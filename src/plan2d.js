@@ -82,7 +82,7 @@ export class Plan2D {
     const m = Math.max(44, Math.min(w, h) * 0.1); // breathing room around the drawing
     // The storey list floats over the left edge of the plan: keep the drawing clear of it.
     const tabs = document.getElementById('levels');
-    const left = tabs && tabs.offsetParent && w > 700 ? Math.max(m, tabs.offsetLeft + tabs.offsetWidth + 28) : m;
+    const left = tabs && tabs.offsetParent && w > 420 ? Math.max(m, tabs.offsetLeft + tabs.offsetWidth + 28) : m;
     this.scale = clamp(Math.min((w - left - m) / Math.max(x1 - x0, 1), (h - 2 * m) / Math.max(y1 - y0, 1)), 4, 160);
     this.ox = left + (w - left - m) / 2 - ((x0 + x1) / 2) * this.scale;
     this.oy = h / 2 - ((y0 + y1) / 2) * this.scale;
@@ -636,6 +636,15 @@ export class Plan2D {
         const k = ((Math.max(...xs) - Math.min(...xs)) * this.scale - 8) / ctx.measureText(q.text).width;
         if (k < 1) h *= k;
         if (h < 8) continue;
+        // Rooms are not all rectangles: shrink further while the name would run over a wall.
+        const inside = (hh) => {
+          ctx.font = `600 ${hh}px system-ui, sans-serif`;
+          const hw = (ctx.measureText(q.text).width / 2 + 3) / this.scale, hv = (hh * 0.6) / this.scale;
+          return [[-hw, -hv], [hw, -hv], [-hw, hv], [hw, hv], [-hw, 0], [hw, 0]].every(([x, y]) => inPoly({ x: q.p.x + x, y: q.p.y + y }, room.poly));
+        };
+        let hh = h;
+        while (hh >= 8 && !inside(hh)) hh *= 0.92;
+        if (hh >= 8) h = hh;
       }
       fitted.push({ ...q, h: h / this.scale, halo: 'rgba(252,249,241,0.85)' });
     }
