@@ -497,7 +497,9 @@ export function registerIkea(m) {
   if (old && !old.stub) return old;                // already part of the built-in set
   const cat = m.cat === 'Outdoor living' ? 'Garden & outdoor' : RULES.find(([, re]) => re.test(m.name.toLowerCase()))?.[0] ?? IKEA_CATS[m.cat] ?? 'Wardrobes & storage';
   CATALOG[type] = {
-    cat, brand: 'IKEA', hidden: old ? old.hidden : true, name: m.name, w: m.w, d: m.d, h: m.h, model: 'ikea_' + m.no,
+    cat, brand: 'IKEA', hidden: old ? old.hidden : true, name: m.name, w: m.w, d: m.d, h: m.h, model: 'ikea_' + m.no, outline: true,
+    // Wall-mounted models are stored lying on their backs and ceiling ones upside down: `turn` rights them (1 stand up, 2 flip).
+    ...(m.turn === 2 ? { turn: 2, ceiling: true } : m.turn === 1 ? { turn: 1, z: +Math.min(1.5, Math.max(0.4, 2.2 - m.h)).toFixed(2) } : {}),
     parts: (w, d, h) => [box(0, 0, 0, w, d, h, '#cfc8bb')],
   };
   return CATALOG[type];

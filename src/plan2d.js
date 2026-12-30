@@ -6,7 +6,7 @@ import {
 import { annotationPrims, guardLines } from './export.js';
 import { drawPrims } from './drawing.js';
 import { CATALOG, itemParts, drawPartsTopDown, roofLines, stairPath } from './catalog.js';
-import { modelImage } from './models3d.js';
+import { modelImage, outlinedPicture } from './models3d.js';
 import { uid, makeItem, OPENING_DEFAULTS, SLAB } from './model.js';
 
 const PAPER = '#f7f5f0';
@@ -822,7 +822,7 @@ export class Plan2D {
     const img = def.model && modelImage(def.model, 'plan', () => this.draw());
     if (img && img.complete && img.naturalWidth) {
       ctx.globalAlpha = alpha;
-      ctx.drawImage(img, -it.w / 2, -it.d / 2, it.w, it.d);
+      ctx.drawImage(def.outline ? outlinedPicture(img) : img, -it.w / 2, -it.d / 2, it.w, it.d);
       ctx.globalAlpha = 1;
     } else drawPartsTopDown(ctx, itemParts(it), this.px(1), alpha);
     if (def.stair) {

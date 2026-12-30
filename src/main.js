@@ -4,7 +4,7 @@ import { Model, emptyProject, uid, emptyLevel, SLAB, syncRoof } from './model.js
 import { Plan2D } from './plan2d.js';
 import { View3D } from './view3d.js';
 import { initViewCube } from './viewcube.js';
-import { loadIkea, showIkea } from './ikea.js';
+import { startIkea, showIkea } from './ikea.js';
 import { sampleProject } from './houses.js';
 import { initUserModels, importModel, renameUserModel, deleteUserModel } from './usermodels.js';
 import { modelImage, forgetModel } from './models3d.js';
@@ -94,7 +94,7 @@ class App {
     this.stair = { kind: 'straight', rail: 'both' };
     initViewCube(this.view, $('#viewcube'));
     // The full IKEA catalogue's index arrives in the background; saved projects may use models from it.
-    loadIkea().then((rows) => { if (rows.length) { this.ikeaCount = rows.length; this.renderLibrary(); this.plan?.draw?.(); } });
+    startIkea().then((rows) => { if (rows.length) { this.ikeaCount = rows.length; this.renderLibrary(); this.plan?.draw?.(); } });
     this.bindUI();
     this.refreshDrawingList();
     this.setTool('select');
@@ -842,7 +842,12 @@ class App {
       const all = document.createElement('button');
       all.className = 'lib-more ikea-all';
       all.textContent = `Browse the full IKEA catalogue · ${this.ikeaCount.toLocaleString()} models`;
-      all.addEventListener('click', () => showIkea((type) => { this.placeRot = 0; this.setTool('place', type); this.renderLibrary(); if (innerWidth <= 900) document.body.classList.add('hide-side'); }));
+      all.addEventListener('click', () => showIkea((type) => {
+        // Objects are placed on the plan, so bring it back if only the 3D view is showing.
+        if (document.body.classList.contains('mode-3d')) this.setMode(innerWidth <= 1250 ? '2d' : 'split');
+        this.placeRot = 0; this.setTool('place', type); this.renderLibrary();
+        if (innerWidth <= 900) document.body.classList.add('hide-side');
+      }, $('#lib-search').value.trim()));
       lib.append(all);
     }
     for (const cat of CATEGORIES) {
@@ -1460,7 +1465,7 @@ class App {
     for (const g of ['gesturestart', 'gesturechange']) document.addEventListener(g, (e) => e.preventDefault());
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') this.closeMenus();
-      if ($('#dlg').open || $('#confirm').open) return;
+      if (document.querySelector('dialog[open]')) return; // shortcuts belong to the drawing, not to a window over it
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') { if (e.key === 'Escape' || e.key === 'Enter') e.target.blur(); return; }
       const mod = e.ctrlKey || e.metaKey;
       const k = e.key.toLowerCase();
