@@ -64,7 +64,7 @@ export class Plan2D {
   }
 
   fit() {
-    const { clientWidth: w, clientHeight: h } = this.canvas;
+    const { clientWidth: w, clientHeight: h } = this.shot ? { clientWidth: this.shot.w, clientHeight: this.shot.h } : this.canvas;
     if (!w || !h) return;
     const pts = [];
     // Every storey counts, so the view does not jump when switching between them.
@@ -81,7 +81,7 @@ export class Plan2D {
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     const m = Math.max(44, Math.min(w, h) * 0.1); // breathing room around the drawing
     // The storey list floats over the left edge of the plan: keep the drawing clear of it.
-    const tabs = document.getElementById('levels');
+    const tabs = this.shot ? null : document.getElementById('levels');
     const left = tabs && tabs.offsetParent && w > 420 ? Math.max(m, tabs.offsetLeft + tabs.offsetWidth + 28) : m;
     this.scale = clamp(Math.min((w - left - m) / Math.max(x1 - x0, 1), (h - 2 * m) / Math.max(y1 - y0, 1)), 4, 160);
     this.ox = left + (w - left - m) / 2 - ((x0 + x1) / 2) * this.scale;
@@ -262,7 +262,7 @@ export class Plan2D {
     this.down = { x: m.x, y: m.y, tool: app.tool };
     const p = this.toWorld(m.x, m.y);
 
-    if (e.button === 2 && app.tool === 'wall' && this.wallStart) { this.endChain(); return; }
+    if (e.button === 2 && app.tool === 'wall' && (this.wallStart || this.landed)) { this.landed = false; this.endChain(); return; }
     if (e.button === 2 && app.tool !== 'select') { app.setTool('select'); return; }
     if (e.button === 1 || e.button === 2 || this.spaceDown) { this.startPan(m); return; }
     if (e.button !== 0) return;
@@ -439,6 +439,7 @@ export class Plan2D {
 
   wallClick(p, e) {
     const s = this.wallCursor(p, e);
+    this.landed = false;
     if (!this.wallStart) { this.wallStart = { x: s.x, y: s.y }; this.draw(); return; }
     const a = this.wallStart;
     if (Math.hypot(s.x - a.x, s.y - a.y) < 0.05) return;
@@ -447,6 +448,7 @@ export class Plan2D {
     const lands = this.model.data.walls.some((w) => projectOnWall(s, w).dist < 1e-3);
     this.model.data.walls.push({ id: uid(), a: { x: a.x, y: a.y }, b: { x: s.x, y: s.y }, thickness: st.wallThickness, height: st.wallHeight });
     this.wallStart = lands ? null : { x: s.x, y: s.y };
+    this.landed = lands; // the run just closed itself: the next Esc should not also leave the tool
     this.model.commit();
   }
 
@@ -540,6 +542,19 @@ export class Plan2D {
    * Furniture brought close to a wall turns its back to it and sits flush against it,
    * which is how most of it is placed. Hold Alt to position freely.
    */
+  /** The plan of the storey being edited as a picture, fitted to the drawing whatever the pane shows. */
+  async image(w = 1500, h = 1000) {
+    const c = this.canvas, keep = [c.width, c.height, this.scale, this.ox, this.oy, this.fitted, this.fitView, this.app.selection];
+    this.shot = { w, h }; this.app.selection = null;
+    c.width = w * 2; c.height = h * 2;
+    this.fit(); this.draw();
+    const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
+    this.shot = null;
+    [c.width, c.height, this.scale, this.ox, this.oy, this.fitted, this.fitView, this.app.selection] = keep;
+    this.draw();
+    return blob;
+  }
+
   wallSnap(it) {
     const def = CATALOG[it.type];
     if (!def || def.flat || def.roof || def.ceiling || it.z || it.type === 'stair') return;
@@ -553,7 +568,7 @@ export class Plan2D {
       const nx = -f.u.y, ny = f.u.x;
       const dn = rx * nx + ry * ny;
       const gap = Math.abs(dn) - w.thickness / 2 - it.d / 2;
-      if (gap > 0.3 || Math.abs(dn) < 0.02 || (best && Math.abs(gap) >= Math.abs(best.gap))) continue;
+      if (gap > 0.15 || Math.abs(dn) < 0.02 || (best && Math.abs(gap) >= Math.abs(best.gap))) continue;
       const side = Math.sign(dn);
       best = { gap, x: w.a.x + f.u.x * s + nx * side * (w.thickness / 2 + it.d / 2), y: w.a.y + f.u.y * s + ny * side * (w.thickness / 2 + it.d / 2), rot: (Math.atan2(-nx * side, ny * side) * 180) / Math.PI };
     }
@@ -568,6 +583,7 @@ export class Plan2D {
     if (!e.altKey) this.wallSnap(it);
     if (it.type === 'stair') it.h = this.model.data.settings.wallHeight + SLAB; // reach the floor above
     if (CATALOG[it.type].ceiling) it.z = Math.max(0, +(this.model.data.settings.wallHeight - it.h).toFixed(2));
+    if (CATALOG[it.type].roof && this.app.placeRoof(it)) return it;
     this.model.data.items.push(it);
     this.model.commit();
     return it;
@@ -577,8 +593,8 @@ export class Plan2D {
 
   draw() {
     const ctx = this.ctx;
-    const dpr = window.devicePixelRatio || 1;
-    const W = this.canvas.clientWidth, H = this.canvas.clientHeight;
+    const dpr = this.shot ? 2 : window.devicePixelRatio || 1;
+    const W = this.shot?.w ?? this.canvas.clientWidth, H = this.shot?.h ?? this.canvas.clientHeight;
     if (!W || !H) return;
     const d = this.model.data;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -608,6 +624,20 @@ export class Plan2D {
       ctx.closePath();
       ctx.fillStyle = '#efe7d6';
       ctx.fill();
+    }
+
+    // Stairs coming up from the storey below: dashed, so the stairwell is planned around.
+    for (const it of below?.items ?? []) {
+      if (it.type !== 'stair') continue;
+      ctx.save();
+      ctx.translate(it.x, it.y);
+      ctx.rotate((it.rot * Math.PI) / 180);
+      ctx.strokeStyle = '#8a8f98'; ctx.lineWidth = this.px(1.3); ctx.setLineDash([this.px(6), this.px(4)]);
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.fillRect(-it.w / 2, -it.d / 2, it.w, it.d);
+      ctx.strokeRect(-it.w / 2, -it.d / 2, it.w, it.d);
+      ctx.beginPath(); ctx.moveTo(-it.w / 2, -it.d / 2); ctx.lineTo(it.w / 2, it.d / 2); ctx.moveTo(it.w / 2, -it.d / 2); ctx.lineTo(-it.w / 2, it.d / 2); ctx.stroke();
+      ctx.restore();
     }
 
     // Rugs first so walls and furniture sit on top of them.

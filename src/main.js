@@ -8,8 +8,8 @@ import { initUserModels, importModel, renameUserModel, deleteUserModel } from '.
 import { modelImage, forgetModel } from './models3d.js';
 import { CATALOG, CATEGORIES, drawPartsTopDown } from './catalog.js';
 import { findRooms, wallFrame, openingSpan, same, clamp, sectionView } from './geometry.js';
-import { planDxf, modelDxf, drawingsPdf, planPrimitives, download } from './export.js';
-import { DrawingView, ELEVATIONS, projectScene } from './drawing.js';
+import { planDxf, modelDxf, drawingsPdf, planPrimitives, shiftPrims, download } from './export.js';
+import { DrawingView, ELEVATIONS, projectScene, primsExtent } from './drawing.js';
 import { ProjectStore } from './storage.js';
 import { Sync, signature } from './cloud.js';
 import { toast, initTooltips, contextMenu, closeContextMenu, confirmDialog, clearToasts } from './ui.js';
@@ -499,11 +499,21 @@ class App {
     const top = d.levels.at(-1);
     const roofOnTop = d.levels.length > 1 && !top.walls.length && top.items.length && top.items.every((it) => CATALOG[it.type]?.roof);
     const at = roofOnTop ? d.levels.length - 1 : d.levels.length;
-    const level = emptyLevel(`Floor ${at}`);
+    const level = emptyLevel(['Ground floor', 'First floor', 'Second floor', 'Third floor', 'Fourth floor'][at] ?? `Floor ${at}`);
     d.levels.splice(at, 0, level);
     this.model.commit();
     this.setLevel(at);
-    toast(`Added "${level.name}" — the walls below show in grey to build over`, { ms: 3600 });
+    // Outside walls of the storey below: those with a room on one side only.
+    const below = d.levels[at - 1], rooms = below ? findRooms(below.walls) : [];
+    const inRoom = (p) => rooms.some((r) => { let c = false; for (let i = 0, j = r.poly.length - 1; i < r.poly.length; j = i++) { const a = r.poly[i], b = r.poly[j]; if ((a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) c = !c; } return c; });
+    const outer = (below?.walls ?? []).filter((w) => {
+      const f = wallFrame(w), m = { x: (w.a.x + w.b.x) / 2, y: (w.a.y + w.b.y) / 2 }, k = w.thickness / 2 + 0.15;
+      return inRoom({ x: m.x + f.n.x * k, y: m.y + f.n.y * k }) !== inRoom({ x: m.x - f.n.x * k, y: m.y - f.n.y * k });
+    });
+    toast(`Added "${level.name}" — the walls below show in grey to build over`, { ms: 9000, action: outer.length ? ['Copy outside walls', () => {
+      level.walls.push(...outer.map((w) => ({ ...structuredClone(w), id: uid() })));
+      this.model.commit();
+    }] : undefined });
   }
 
   async deleteLevel() {
@@ -815,7 +825,7 @@ class App {
       if (!q && !brand && this.libCat !== 'All' && cat !== this.libCat) continue;
       // Textured models first, then the plain built-in shapes.
       const entries = Object.entries(CATALOG)
-        .filter(([, def]) => !def.hidden && def.cat === cat && (!brand || def.brand === 'IKEA') && (!q || (def.name + ' ' + def.cat).toLowerCase().includes(q)))
+        .filter(([, def]) => !def.hidden && def.cat === cat && (!brand || def.brand === 'IKEA') && (!q || q.split(/\s+/).every((word) => (def.name + ' ' + def.cat).toLowerCase().includes(word))))
         // Names that match the search come before those found only through their category.
         .sort(([, a], [, b]) => (q ? rank(a.name, q) - rank(b.name, q) : 0) || (b.brand ? 1 : 0) - (a.brand ? 1 : 0) || (cat === 'Structure' ? -1 : 1) * ((a.model ? 0 : 1) - (b.model ? 0 : 1)));
       if (!entries.length) continue;
@@ -1153,12 +1163,60 @@ class App {
     return (this.model.data.settings.name || 'house').trim().replace(/[^\w\- ]+/g, '').replace(/\s+/g, '-').toLowerCase() || 'house';
   }
 
+  /** Plan drawing of every storey that has something on it. */
+  storeyPlans() {
+    const data = this.model.data;
+    return data.levels.filter((l) => l.walls.length || l.items.length).map((l) => {
+      const rooms = findRooms(l.walls);
+      return { name: l.name, rooms, prims: planPrimitives({ ...l, settings: data.settings, sections: data.sections }, rooms, { dims: this.plan.showDims }) };
+    });
+  }
+
+  /**
+   * A roof dropped on a storey that has walls belongs above them: put it on the storey over
+   * this one (adding a "Roof" storey if there is none) and size it to the walls it covers.
+   */
+  placeRoof(it) {
+    const d = this.model.data, i = this.model.level;
+    const here = d.levels[i], under = here.walls.length ? here : d.levels[i - 1];
+    if (!under?.walls.length) return false;
+    const xs = under.walls.flatMap((w) => [w.a.x, w.b.x]), ys = under.walls.flatMap((w) => [w.a.y, w.b.y]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const t = Math.max(...under.walls.map((w) => w.thickness));
+    if (it.x < x0 - 1 || it.x > x1 + 1 || it.y < y0 - 1 || it.y > y1 + 1) return false; // set down away from the house: leave it alone
+    // Fit only when this is the first roof over these walls; a second one is the user composing a roof.
+    const target = under === here ? i + 1 : i;
+    const first = !(d.levels[target]?.items ?? []).some((o) => CATALOG[o.type]?.roof);
+    if (first) Object.assign(it, { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: +(x1 - x0 + t).toFixed(2), d: +(y1 - y0 + t).toFixed(2), rot: 0 });
+    syncRoof(it);
+    if (under === here && d.levels[target]?.walls.length) return false; // another storey stands on these walls: a roof here is a lower roof, placed by hand
+    let made = false;
+    if (!d.levels[target]) { d.levels.push(emptyLevel('Roof')); made = true; }
+    d.levels[target].items.push(it);
+    this.model.commit();
+    if (under === here) this.setLevel(target);
+    this.setTool('select');
+    this.select({ kind: 'item', id: it.id });
+    this.plan.fit(); this.plan.draw();
+    toast(under === here ? `The roof sits on top of the walls, on ${made ? 'a new ' : 'the '}"${d.levels[target].name}" storey${first ? ', sized to the house' : ''}` : 'Roof sized to the walls below', { ms: 5200 });
+    return true;
+  }
+
   async export(kind) {
     const data = this.model.data;
     const base = this.fileBase();
     try {
       if (kind === 'plan-dxf') {
-        download(base + '-plan.dxf', planDxf(data, this.rooms, { dims: this.plan.showDims }), 'application/dxf');
+        // Every storey goes in, side by side, each under its name.
+        const plans = this.storeyPlans();
+        let x = 0; const prims = [];
+        for (const s of plans) {
+          const b = primsExtent(s.prims);
+          if (plans.length > 1) s.prims.push({ t: 'text', layer: 'ANNOTATIONS', p: { x: (b.x0 + b.x1) / 2, y: b.y0 - 1.2 }, h: 0.45, text: s.name });
+          prims.push(...shiftPrims(s.prims, x - b.x0));
+          x += b.x1 - b.x0 + 6;
+        }
+        download(base + '-plan.dxf', planDxf(data, this.rooms, { prims }), 'application/dxf');
       } else if (kind === 'model-dxf') {
         this.view.snapshot(); // make sure the scene reflects the latest edits
         download(base + '-3d.dxf', modelDxf(this.view.root, THREE), 'application/dxf');
@@ -1174,17 +1232,21 @@ class App {
         const blob = await (await fetch(this.view.renderImage(width))).blob();
         download(`${base}-render${width ? '-' + width : ''}.png`, blob);
       } else if (kind === 'plan-png') {
-        const blob = await new Promise((res) => $('#plan').toBlob(res, 'image/png'));
-        if (!blob) throw new Error('switch to Plan or Split view first');
+        const blob = await this.plan.image();
+        if (!blob) throw new Error('the plan could not be drawn');
         download(base + '-plan.png', blob);
       } else if (kind === 'pdf') {
         const { jsPDF } = await import('jspdf');
         // Rendered at a fixed 16:9 size so the sheet does not depend on the on-screen pane shape.
+        const cam = [this.view.camera.position.clone(), this.view.controls.target.clone()];
+        this.view.camera.aspect = 16 / 9; this.view.zoomExtents(); // the sheet shows the whole house, however the pane is zoomed
         const shot = { url: this.view.renderImage(2400, 'image/jpeg'), aspect: 16 / 9 };
+        this.view.camera.position.copy(cam[0]); this.view.controls.target.copy(cam[1]); this.view.controls.update(); this.view.needsRender = true;
         const usable = shot.url.length > 2000;
-        const area = this.rooms.reduce((a, r) => a + r.area, 0);
+        const plans = this.storeyPlans();
         const sheets = [
-          { title: 'Floor plan', info: `${this.rooms.length} rooms, ${area.toFixed(1)} m² to wall centrelines`, prims: planPrimitives(data, this.rooms, { dims: this.plan.showDims }) },
+          ...plans.map((s) => ({ title: plans.length > 1 ? `${s.name} — plan` : 'Floor plan', prims: s.prims,
+            info: s.rooms.length ? `${s.rooms.length} rooms, ${s.rooms.reduce((a, r) => a + r.area, 0).toFixed(1)} m² to wall centrelines` : '' })),
           ...this.drawingDefs().map((d) => ({ title: d.title, prims: this.drawingPrims(d.key) })),
         ];
         const doc = drawingsPdf(jsPDF, sheets, { name: data.settings.name, image: usable ? shot.url : null, imageAspect: shot.aspect });
@@ -1223,7 +1285,7 @@ class App {
     $('#empty-draw').addEventListener('click', () => this.setTool('wall'));
     $('#empty-sample').addEventListener('click', () => this.action('sample'));
     // On touch the bar can appear under the finger that just selected something: ignore that same tap.
-    $('#sel-bar').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && performance.now() - (this.selBarShown ?? 0) > 450) this.selAction(b.dataset.act); });
+    $('#sel-bar').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && (e.pointerType === 'mouse' || performance.now() - (this.selBarShown ?? 0) > 450)) this.selAction(b.dataset.act); });
     $('#plan').addEventListener('contextmenu', (e) => this.planMenu(e));
     const zoom = (k) => { const c = this.plan.canvas; this.plan.zoomBy(k, c.clientWidth / 2, c.clientHeight / 2); };
     $('#zoom-in').addEventListener('click', () => zoom(1.25));
@@ -1300,7 +1362,7 @@ class App {
       else if (mod && k === 'v') { if (this.clip) { e.preventDefault(); this.paste(); } }
       else if (mod) return;
       else if (e.key === 'Escape') {
-        if (this.tool === 'wall' && this.plan.wallStart) this.plan.endChain();
+        if (this.tool === 'wall' && (this.plan.wallStart || this.plan.landed)) { this.plan.landed = false; this.plan.endChain(); }
         else if (this.tool !== 'select') this.setTool('select');
         else this.select(null);
       }

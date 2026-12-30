@@ -136,10 +136,16 @@ function dxfDocument(entities) {
 }
 
 /** 2D floor plan as an ASCII DXF (R12). Units are metres; plan y is flipped to CAD's y-up. */
+/** Move drawing primitives sideways, to lay several storeys out next to each other. */
+export function shiftPrims(prims, dx) {
+  const m = (p) => ({ ...p, x: p.x + dx });
+  return prims.map((p) => ({ ...p, ...(p.a ? { a: m(p.a) } : {}), ...(p.b ? { b: m(p.b) } : {}), ...(p.c ? { c: m(p.c) } : {}), ...(p.p ? { p: m(p.p) } : {}), ...(p.pts ? { pts: p.pts.map(m) } : {}) }));
+}
+
 export function planDxf(data, rooms, opts) {
   const e = [];
   const xy = (p, i = 0) => [String(10 + i), n6(p.x), String(20 + i), n6(-p.y)];
-  for (const p of planPrimitives(data, rooms, opts)) {
+  for (const p of opts?.prims ?? planPrimitives(data, rooms, opts)) {
     if (p.t === 'line') {
       e.push('0', 'LINE', '8', p.layer, ...xy(p.a), ...xy(p.b, 1));
     } else if (p.t === 'poly') {
