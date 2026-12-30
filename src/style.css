@@ -371,3 +371,20 @@ body:not(.tool-select) #hint { visibility: hidden; }
 #lib-import:hover { background: var(--accent-soft); }
 
 .field input[type="color"] { width: 100%; height: 34px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); cursor: pointer; }
+
+/* ---- view cube ---- */
+#viewcube { --cube: 74px; position: absolute; right: 22px; bottom: 26px; width: var(--cube); height: var(--cube); perspective: 420px; z-index: 3; }
+#drawing:not([hidden]) ~ #viewcube { display: none; }
+#viewcube .cube { position: absolute; inset: 0; transform-style: preserve-3d; }
+#viewcube .face {
+  position: absolute; inset: 0; margin: 0; padding: 0; border-radius: 3px; min-height: 0;
+  border: 1px solid #8f98a5; background: rgba(250, 250, 248, 0.94); color: #414957;
+  font: 600 11.5px/1 Inter, system-ui, sans-serif; letter-spacing: 0.02em; text-transform: uppercase;
+  display: grid; place-items: center; box-shadow: none; backface-visibility: hidden; cursor: pointer;
+}
+#viewcube .face:hover { background: #e3f4fa; color: var(--accent-ink, #006f91); border-color: var(--accent); }
+/* Where a click would lean the view: a tint on that edge or corner. */
+#viewcube .face[data-zone]:not([data-zone="00"]):hover { background-image: radial-gradient(circle at var(--zx, 50%) var(--zy, 50%), rgba(0, 160, 209, 0.55) 0 24%, transparent 46%); }
+#viewcube .face[data-zone^="-1"] { --zx: 6%; } #viewcube .face[data-zone^="1"] { --zx: 94%; }
+#viewcube .face[data-zone$="-1"] { --zy: 6%; } #viewcube .face[data-zone$="1"]:not([data-zone$="-1"]) { --zy: 94%; }
+@media (max-width: 900px) { #viewcube { --cube: 62px; right: 14px; bottom: 74px; } }

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Model, emptyProject, uid, emptyLevel, SLAB, syncRoof } from './model.js';
 import { Plan2D } from './plan2d.js';
 import { View3D } from './view3d.js';
+import { initViewCube } from './viewcube.js';
 import { sampleProject } from './houses.js';
 import { initUserModels, importModel, renameUserModel, deleteUserModel } from './usermodels.js';
 import { modelImage, forgetModel } from './models3d.js';
@@ -90,6 +91,7 @@ class App {
     this.buildLibrary();
     this.roof = { kind: 'hip', pitch: PITCH, eave: EAVE, cover: 'tile' };
     this.stair = { kind: 'straight', rail: 'both' };
+    initViewCube(this.view, $('#viewcube'));
     this.bindUI();
     this.refreshDrawingList();
     this.setTool('select');

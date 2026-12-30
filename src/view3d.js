@@ -150,6 +150,7 @@ export class View3D {
     this.scene.fog.near = Math.max(30, dist * 1.3);
     this.scene.fog.far = Math.max(95, dist * 3.6);
     this.renderer.render(this.scene, this.camera);
+    this.onDraw?.();
   }
 
   resize() {
@@ -517,6 +518,24 @@ export class View3D {
     this.controls.target.set(c.x, 0.6, c.z);
     this.camera.position.copy(this.controls.target).addScaledVector(dir.normalize(), dist);
     this.controls.update();
+  }
+
+  /** Look at the whole model from a direction (x right, y up, z towards the front). */
+  lookFrom(dir) {
+    this.userMoved = true;
+    const b = this.bounds();
+    const c = b.getCenter(new THREE.Vector3());
+    const radius = Math.max(b.getSize(new THREE.Vector3()).length() / 2, 3);
+    const vfov = (this.camera.fov * Math.PI) / 360;
+    const hfov = Math.atan(Math.tan(vfov) * this.camera.aspect);
+    const v = new THREE.Vector3(...dir).normalize();
+    const level = Math.abs(v.y) < 0.01, down = v.y > 0.999;
+    // Elevations look at the middle of the building's height; straight down needs a hair of tilt for the controls.
+    this.controls.target.set(c.x, level ? c.y : 0.6, c.z);
+    if (down) v.set(0, 1, 0.001).normalize();
+    this.camera.position.copy(this.controls.target).addScaledVector(v, (radius / Math.sin(Math.min(vfov, hfov))) * 1.08);
+    this.controls.update();
+    this.needsRender = true;
   }
 
   /**
