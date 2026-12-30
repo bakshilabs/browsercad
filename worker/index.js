@@ -142,13 +142,23 @@ export async function route(request, url, env, owner) {
 
 /** Library models (/models/x.glb) and their pictures (/lib/x.webp) are kept in D1. */
 async function asset(name, request, env) {
-  if (request.method !== 'GET' || !/^(lib\/)?[\w.-]+\.(glb|webp)$/.test(name)) return new Response('Not found', { status: 404 });
+  if (request.method !== 'GET' || !/^(lib\/)?[\w.-]+\.(glb|webp|mp4)$/.test(name)) return new Response('Not found', { status: 404 });
   const head = await env.DB.prepare('SELECT etag, type FROM assets WHERE path = ?').bind(name).first();
   if (!head) return new Response('Not found', { status: 404 });
   const headers = { etag: `"${head.etag}"`, 'cache-control': 'private, max-age=604800', 'content-type': head.type };
   if (request.headers.get('if-none-match') === headers.etag) return new Response(null, { status: 304, headers });
   const row = await env.DB.prepare('SELECT body FROM assets WHERE path = ?').bind(name).first();
-  return new Response(new Uint8Array(row.body), { headers });
+  const body = new Uint8Array(row.body);
+  // Video players (Safari above all) ask for byte ranges.
+  headers['accept-ranges'] = 'bytes';
+  const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('range') ?? '');
+  if (range && (range[1] || range[2])) {
+    const start = range[1] ? +range[1] : Math.max(0, body.length - +range[2]);
+    const end = Math.min(range[1] && range[2] ? +range[2] : body.length - 1, body.length - 1);
+    if (start > end) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${body.length}` } });
+    return new Response(body.subarray(start, end + 1), { status: 206, headers: { ...headers, 'content-range': `bytes ${start}-${end}/${body.length}` } });
+  }
+  return new Response(body, { headers });
 }
 
 const MODEL_CHUNK = 1_500_000;   // one D1 row per chunk of a model file

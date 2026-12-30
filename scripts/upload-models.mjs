@@ -19,7 +19,7 @@ const query = async (sql, params = []) => {
 const have = new Map((await query('SELECT path, etag FROM assets')).map((r) => [r.path, r.etag]));
 const files = [
   ...readdirSync('models/glb').filter((n) => n.endsWith('.glb')).map((n) => ['models/glb/' + n, n, 'model/gltf-binary']),
-  ...readdirSync('models/lib').filter((n) => n.endsWith('.webp')).map((n) => ['models/lib/' + n, 'lib/' + n, 'image/webp']),
+  ...readdirSync('models/lib').filter((n) => /\.(webp|mp4)$/.test(n)).map((n) => ['models/lib/' + n, 'lib/' + n, n.endsWith('.mp4') ? 'video/mp4' : 'image/webp']),
 ];
 // Several rows per request, kept under D1's limits (100 bound values, about 1 MB of hex).
 let batch = [], size = 0, sent = 0;

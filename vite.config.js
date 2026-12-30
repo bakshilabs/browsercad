@@ -6,7 +6,7 @@ import { createReadStream, existsSync } from 'node:fs';
 const serve = (dir, type) => (req, res, next) => {
   const file = dir + (req.url ?? '').split('?')[0].replace(/[^\w.-]/g, '');
   if (!existsSync(file) || file === dir) return next();
-  res.setHeader('content-type', type);
+  res.setHeader('content-type', file.endsWith('.mp4') ? 'video/mp4' : type);
   createReadStream(file).pipe(res);
 };
 const library = (server) => {

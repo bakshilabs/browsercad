@@ -665,7 +665,11 @@ class App {
 
   showShortcuts() {
     const touch = matchMedia('(pointer: coarse)').matches;
-    this.showDialog(touch ? 'Help and gestures' : 'Keyboard shortcuts', 'On a tablet, every action here also has a button on screen.');
+    this.showDialog('Help', 'Watch a house being built from an empty project, then the ' + (touch ? 'gestures' : 'keyboard shortcuts') + ' below.');
+    const video = Object.assign(document.createElement('video'), { className: 'help-video', controls: true, preload: 'none', playsInline: true, poster: 'lib/demo.poster.webp', src: 'lib/demo.mp4' });
+    video.setAttribute('aria-label', 'Demonstration: starting a new project and building a house');
+    $('#dlg-list').append(video);
+    $('#dlg').addEventListener('close', () => video.pause(), { once: true });
     if (touch) {
       const tips = Object.assign(document.createElement('div'), { className: 'keys' });
       for (const [a, b] of [['Pan the plan', 'drag with two fingers'], ['Zoom', 'pinch'], ['Select', 'tap'], ['Move', 'drag the selection'], ['Draw a wall', 'Wall tool, then tap each corner'],

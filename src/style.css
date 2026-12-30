@@ -269,6 +269,7 @@ dialog.confirm { width: min(400px, 92vw); padding: 20px; }
 .confirm .row button { flex: none; min-width: 88px; }
 .danger-fill { background: var(--danger); border-color: var(--danger); color: #fff; font-weight: 600; }
 .danger-fill:hover { background: #b62f2f; }
+.help-video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; background: #111; margin: 4px 0 6px; }
 .keys { display: grid; grid-template-columns: 1fr auto; gap: 9px 16px; padding: 12px 0 4px; }
 .keys span:nth-child(even) { display: flex; gap: 4px; justify-content: flex-end; }
 
