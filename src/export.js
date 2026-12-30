@@ -2,7 +2,7 @@
 // The plan is first reduced to simple primitives (in metres, y down) that both
 // the DXF and PDF writers consume, so the two always show the same drawing.
 import { wallFrame, wallExtensions, openingSpan, polygonCentroid, dimGeometry, sectionView } from './geometry.js';
-import { CATALOG, itemParts } from './catalog.js';
+import { roofLines, CATALOG, itemParts } from './catalog.js';
 
 const LAYERS = {
   WALLS: 7, DOORS: 30, WINDOWS: 4, FURNITURE: 8, STAIRS: 3, DIMENSIONS: 1, ROOMS: 5, FLOORS: 42, ANNOTATIONS: 2, SECTIONS: 6,
@@ -35,8 +35,16 @@ export function annotationPrims(data) {
   return prims;
 }
 
-export function planPrimitives(data, rooms, { dims = true } = {}) {
+export function planPrimitives(data, rooms, { dims = true, below = null } = {}) {
   const prims = [];
+  // Stairs arriving from the storey below: the stairwell, outlined and crossed.
+  for (const it of below?.items ?? []) {
+    if (it.type !== 'stair') continue;
+    const a = (it.rot * Math.PI) / 180, cs = Math.cos(a), sn = Math.sin(a), hw = it.w / 2, hd = it.d / 2;
+    const P = (x, y) => ({ x: it.x + x * cs - y * sn, y: it.y + x * sn + y * cs });
+    prims.push({ t: 'poly', layer: 'STAIRS', fill: '#ffffff', pts: [P(-hw, -hd), P(hw, -hd), P(hw, hd), P(-hw, hd)] },
+      { t: 'line', layer: 'STAIRS', a: P(-hw, -hd), b: P(hw, hd) }, { t: 'line', layer: 'STAIRS', a: P(hw, -hd), b: P(-hw, hd) });
+  }
 
   // Rugs go underneath everything.
   const flatFirst = [...data.items].sort((a, b) => (CATALOG[b.type]?.flat ? 1 : 0) - (CATALOG[a.type]?.flat ? 1 : 0));
@@ -45,6 +53,13 @@ export function planPrimitives(data, rooms, { dims = true } = {}) {
     const a = (it.rot * Math.PI) / 180, cs = Math.cos(a), sn = Math.sin(a);
     const P = (x, y) => ({ x: it.x + x * cs - y * sn, y: it.y + x * sn + y * cs });
     const top = (p) => p.z + (p.s === 'sph' ? p.r * 2 : p.h);
+    if (CATALOG[it.type]?.roof) {
+      // Roof plan: eaves, ridge and hips.
+      const r = roofLines(CATALOG[it.type].roof, it.w, it.d);
+      prims.push({ t: 'poly', layer, pts: r.eave.map(([x, y]) => P(x, y)) });
+      for (const [p, q] of [r.ridge, ...r.hips]) prims.push({ t: 'line', layer, a: P(p[0], p[1]), b: P(q[0], q[1]) });
+      continue;
+    }
     for (const p of itemParts(it).sort((m, n) => top(m) - top(n))) {
       if (p.s === 'box') {
         const hw = p.w / 2, hd = p.d / 2;

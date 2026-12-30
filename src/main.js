@@ -752,6 +752,8 @@ class App {
     const s = this.selected();
     if (s?.kind !== 'item') return;
     s.obj.rot = (s.obj.rot + deg + 360) % 360;
+    // A roof turned a quarter keeps covering the same walls: its width and depth change places.
+    if (CATALOG[s.obj.type]?.roof && deg % 180) { [s.obj.w, s.obj.d] = [s.obj.d, s.obj.w]; syncRoof(s.obj); }
     this.model.commit();
   }
 
@@ -1166,10 +1168,10 @@ class App {
   /** Plan drawing of every storey that has something on it. */
   storeyPlans() {
     const data = this.model.data;
-    return data.levels.filter((l) => l.walls.length || l.items.length).map((l) => {
+    return data.levels.map((l, i, all) => {
       const rooms = findRooms(l.walls);
-      return { name: l.name, rooms, prims: planPrimitives({ ...l, settings: data.settings, sections: data.sections }, rooms, { dims: this.plan.showDims }) };
-    });
+      return { name: l.name, rooms, keep: l.walls.length || l.items.length, prims: planPrimitives({ ...l, settings: data.settings, sections: data.sections }, rooms, { dims: this.plan.showDims, below: all[i - 1] }) };
+    }).filter((s) => s.keep);
   }
 
   /**
@@ -1188,6 +1190,8 @@ class App {
     const target = under === here ? i + 1 : i;
     const first = !(d.levels[target]?.items ?? []).some((o) => CATALOG[o.type]?.roof);
     if (first) Object.assign(it, { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: +(x1 - x0 + t).toFixed(2), d: +(y1 - y0 + t).toFixed(2), rot: 0 });
+    // A gable's ridge runs along the long side of the house.
+    if (first && CATALOG[it.type].roof === 'gable' && it.w > it.d) Object.assign(it, { w: it.d, d: it.w, rot: 90 });
     syncRoof(it);
     if (under === here && d.levels[target]?.walls.length) return false; // another storey stands on these walls: a roof here is a lower roof, placed by hand
     let made = false;
@@ -1198,7 +1202,8 @@ class App {
     this.setTool('select');
     this.select({ kind: 'item', id: it.id });
     this.plan.fit(); this.plan.draw();
-    toast(under === here ? `The roof sits on top of the walls, on ${made ? 'a new ' : 'the '}"${d.levels[target].name}" storey${first ? ', sized to the house' : ''}` : 'Roof sized to the walls below', { ms: 5200 });
+    toast(!first ? `Added as a second roof on "${d.levels[target].name}" — set its size in the panel, or delete the other roof first to have it fitted`
+      : under === here ? `The roof sits on top of the walls, on ${made ? 'a new ' : 'the '}"${d.levels[target].name}" storey, sized to the house` : 'Roof sized to the walls below', { ms: 5200 });
     return true;
   }
 
