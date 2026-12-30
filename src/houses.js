@@ -59,9 +59,12 @@ export function sampleProject() {
     const front = X(6, 11, 14, 11);
     X(14, 11, 14, 13); const bayR = X(14, 13, 20, 13); X(20, 13, 20, 11);
     pier(B);
-    for (const x of [6.8, 13.2]) I('block', x, 11.17, 0, { w: 1.1, d: 0.05, h: 0.7, z: 2.8, color: TIMBER });
-    I('block', 10, 11.17, 0, { w: 3.1, d: 0.05, h: 0.3, z: 2.9, color: TIMBER });
-    for (const x of [0.45, 5.55, 14.45, 19.55]) I('block', x, 13.2, 0, { w: 0.9, d: 0.1, h: 4.3, color: STONE });   // pilasters
+    for (const x of [6.8, 13.2]) I('block', x, 11.17, 0, { w: 1.1, d: 0.05, h: 0.8, z: 2.7, color: TIMBER });
+    I('block', 10, 11.17, 0, { w: 3.1, d: 0.05, h: 0.5, z: 2.7, color: TIMBER });
+    // Bays: corner pilasters, a stone band at balcony level and wall lights
+    for (const x of [0.3, 5.7, 14.3, 19.7]) I('block', x, 13.2, 0, { w: 0.9, d: 0.25, h: 4.3, color: STONE });
+    for (const x of [3, 17]) I('block', x, 13.2, 0, { w: 6.5, d: 0.14, h: 0.45, z: 3.3, color: STONE });
+    for (const x of [0.3, 5.7, 14.3, 19.7]) I('m_s_kator_porch_light', x, 13.42, 180, { z: 2.0 });
     for (const x of [8, 12]) I('m_s_kator_porch_light', x, 13.0, 180, { z: 2.0 });
 
     const hallL = W(7.5, 0, 7.5, 11), hallR = W(12.5, 0, 12.5, 11);
@@ -72,14 +75,14 @@ export function sampleProject() {
     const gl = W(13, -3.6, 20, -3.6), ge = W(16, -3.6, 16, 0);
 
     // Front openings
-    win(bayL, 3, 3.4, 2.7); win(bayR, 17, 3.4, 2.7);
-    win(front, 6.8, 1.1, 2.7); win(front, 13.2, 1.1, 2.7);
-    door(front, 10, 1.7, { height: 2.9, color: DARK, swing: true });
-    win(front, 8.8, 0.6, 2.9, 0); win(front, 11.2, 0.6, 2.9, 0);
+    win(bayL, 3, 4.0, 2.6); win(bayR, 17, 4.0, 2.6);
+    win(front, 6.8, 1.1, 2.6); win(front, 13.2, 1.1, 2.6);
+    door(front, 10, 1.7, { height: 2.7, color: DARK, open: 0 });
+    win(front, 8.8, 0.6, 2.7, 0); win(front, 11.2, 0.6, 2.7, 0);
     // Sides and court
     win(s.west, 8.5, 1.6, 2.6); win(s.west, 3.9, 2.4, 2.6);
     win(s.east, 8.5, 1.6, 2.6); win(s.east, 3, 2.2, 2.6);
-    win(s.court, 8.9, 2.0, 0.65, 2.05); glazed(s.court, 11.4, 1.8);
+    glazed(s.court, 11.4, 1.8);
     // Kitchen wing
     win(s.lwW, -5.9, 2.4, 1.65, 1.05); glazed(s.lwE, -6, 3.0); glazed(s.lwN, 3.5, 3.6);
     door(s.lwW, -1.2, 0.95, { color: DARK });
@@ -89,22 +92,22 @@ export function sampleProject() {
     for (const x of [3.5, 16.5]) I('block', x, -9.67, 0, { w: 3.6, d: 0.05, h: 0.8, z: 2.7, color: TIMBER });
 
     // Inside doors
-    door(hallL, 8.5, 1.6, { height: 2.6 }); door(hallL, 5.1, 1.1, { height: 2.6 });
-    door(hallR, 8.5, 1.6, { height: 2.6 }); door(hallR, 5.1, 1.1, { height: 2.6 });
-    door(svc, 3.0, 1.4, { height: 2.6 }); door(midL, 5.0, 1.2, { height: 2.6 }); door(midR, 18.2, 1.0);
+    door(hallL, 8.5, 1.6, { height: 2.6 }); door(hallL, 5.3, 1.0, { height: 2.6 });
+    door(hallR, 8.5, 1.6, { height: 2.6, swing: true }); door(hallR, 5.3, 1.0, { height: 2.6 });
+    door(svc, 3.0, 1.0, { height: 2.6 }); door(midL, 5.0, 1.2, { height: 2.6 }); door(midR, 15.2, 0.9);
     door(pass, 4.4, 0.9); door(pass, 1.3, 0.8);
-    door(s.k0, 6.45, 0.9); door(ks, 6.3, 0.9); door(ks, 1.6, 0.85); door(lob, -1.2, 0.8);
+    door(s.k0, 6.4, 0.8); door(ks, 6.3, 0.9); door(ks, 1.6, 0.85); door(lob, -1.2, 0.8);
     door(s.g0, 13.65, 0.9); door(gl, 14.3, 0.9); door(ge, -1.8, 0.8);
 
-    // Stair: a dog-leg in the west half of the hall, leaving the axis clear to the court door
-    I('stair', 8.25, 2.9, 0, { w: 1.2, d: 2.8, h: RISE });
+    // Stair: a dog-leg in the west half of the hall, its foot towards the front door
+    I('stair', 9.5, 2.9, 0, { w: 1.2, d: 2.8, h: RISE });
     I('block', 8.875, 0.8, 0, { w: 2.45, d: 1.3, h: 0.15, z: RISE - 0.15, color: TIMBER });
-    I('stair', 9.5, 2.9, 180, { w: 1.2, d: 2.8, h: RISE, z: RISE });
-    I('block', 9.5, 2.9, 0, { w: 1.2, d: 2.8, h: RISE, color: TIMBER });   // cupboard under the upper flight
+    I('stair', 8.25, 2.9, 180, { w: 1.2, d: 2.8, h: RISE, z: RISE });
+    I('block', 8.25, 2.9, 0, { w: 1.2, d: 2.8, h: RISE, color: TIMBER });   // cupboard under the upper flight
     // Hall
     I('rug', 10, 8.3, 0, { w: 3.2, d: 4.2 });
     I('roundTable', 10, 8.3, 0, { w: 1.2, d: 1.2 }); I('m_potted_plant_02', 10, 8.3, 0, { w: 0.5, d: 0.5, h: 0.6, z: 0.75 });
-    I('m_ClassicConsole_01', 7.95, 10.05, 270); I('m_ornate_mirror_01', 7.62, 10.05, 270, { w: 0.9, d: 0.05, h: 1.3, z: 1.2 });
+    I('m_ClassicConsole_01', 7.95, 10.15, 270, { w: 1.3 }); I('m_ornate_mirror_01', 7.62, 10.15, 270, { w: 0.9, d: 0.05, h: 1.3, z: 1.2 });
     I('m_s_cc0_bench', 12.2, 10.1, 90, { w: 1.5 }); I('m_Chandelier_02', 10, 8.3, 0, { w: 1.3, d: 1.2, h: 1.6, z: 4.6 });
     I('m_potted_plant_01', 7.95, 6.7); I('m_potted_plant_01', 12.05, 6.7); I('m_potted_plant_01', 12.05, 3.6);
 
@@ -121,28 +124,30 @@ export function sampleProject() {
     for (const x of [1.85, 2.55, 3.25, 3.95]) { I('m_dining_chair_02', x, 2.0, 0); I('m_dining_chair_02', x, 4.0, 180); }
     I('m_dining_chair_02', 1.05, 3.0, 270); I('m_dining_chair_02', 4.75, 3.0, 90);
     I('m_modern_wooden_cabinet', 3.0, 0.45, 0); I('m_Chandelier_02', 2.9, 3.0, 0, { w: 1.0, d: 0.95, h: 1.1, z: 2.0 });
-    I('m_ClassicConsole_01', 7.1, 2.0, 90);
+    I('m_ClassicConsole_01', 7.1, 1.2, 90);
     // Kitchen and family room, open to the pergola and the court
     for (const y of [-8.3, -7.1, -4.7]) I('counter', 0.47, y, 270);
     I('sinkCounter', 0.47, -5.9, 270); I('stove', 0.47, -3.8, 270); I('m_s_ccby_hood', 0.45, -3.8, 270, { z: 1.7 });
     I('fridge', 6.5, -8.9, 90, { w: 0.8 }); I('fridge', 6.5, -8.05, 90, { w: 0.8 });
-    I('m_s_fal_kitchenIsland', 2.9, -6.0, 90, { w: 2.4 });
-    for (const y of [-6.7, -6.0, -5.3]) I('m_bar_chair_round_01', 3.85, y, 90);
-    I('m_s_cc0_L_shaped_sofa', 3.9, -3.2, 180, { w: 2.6 }); I('coffeeTable', 3.9, -4.5, 0, { w: 1.0, d: 0.5 });
-    I('m_potted_plant_01', 6.5, -3.0);
+    I('m_s_fal_kitchenIsland', 2.9, -6.6, 90, { w: 2.4 });
+    for (const y of [-7.3, -6.6, -5.9]) I('m_bar_chair_round_01', 3.85, y, 90);
+    I('roundTable', 5.5, -6.0, 0, { w: 1.3, d: 1.3 });
+    for (const [x, y, r] of [[5.5, -6.95, 0], [5.5, -5.05, 180], [4.6, -6.0, 270], [6.4, -6.0, 90]]) I('chair', x, y, r);
+    I('m_s_cc0_L_shaped_sofa', 3.9, -3.2, 180, { w: 2.6 }); I('coffeeTable', 3.9, -4.4, 0, { w: 1.0, d: 0.5 });
+    I('m_potted_plant_01', 6.55, -4.0);
     // Utility and pantry
     I('m_s_ccby_washing_machine', 1.4, -0.45, 180); I('m_s_scopia_dryer_machine', 2.1, -0.45, 180); I('sinkCounter', 2.7, -1.75, 90, { w: 1.1 });
     I('bookshelf', 4.4, -0.3, 180, { w: 2.0 }); I('m_s_kator_fridge', 3.65, -1.95, 0);
     // Library
-    I('m_s_fal_bookcase', 13.5, 6.3, 0, { h: 2.6 }); I('m_s_fal_bookcase', 15.35, 6.3, 0, { h: 2.6 }); I('m_s_fal_bookcase', 16.85, 6.3, 0, { w: 1.1, h: 2.6 });
+    I('m_s_fal_bookcase', 13.5, 6.3, 0, { h: 2.6 }); I('m_s_fal_bookcase', 16.75, 6.3, 0, { h: 2.6 }); I('m_s_fal_bookcase', 18.6, 6.3, 0, { h: 2.6 });
     I('m_s_fal_bookcase', 19.65, 6.95, 90, { w: 1.5, h: 2.6 }); I('m_s_fal_bookcase', 19.65, 10.1, 90, { w: 1.5, h: 2.6 });
-    I('m_s_cc0_lbDesk', 17, 11.9, 0, { w: 1.9 }); I('m_s_fal_officeChair2', 17, 12.5, 0);
+    I('m_s_cc0_lbDesk', 17, 11.9, 0, { w: 1.9 }); I('m_s_fal_officeChair2', 17, 12.5, 180);
     I('rug', 16.2, 8.6, 0, { w: 4.2, d: 2.8 }); I('m_sofa_03', 16.2, 9.7, 180, { w: 2.3 });
     I('armchair', 14.4, 8.2, 270); I('armchair', 18.2, 8.2, 90); I('coffeeTable', 16.2, 8.3);
     I('floorLamp', 13.0, 10.5); I('m_potted_plant_01', 19.4, 12.4);
     // Passage, WC and snug
     I('wardrobe', 15.1, 2.98, 0, { w: 1.6 }); I('toilet', 15.1, 0.5, 0); I('washbasin', 15.65, 1.9, 90, { w: 0.6, d: 0.42 });
-    I('m_s_ccby_cornerSofa', 18.55, 1.25, 0, { w: 2.6, d: 2.0 }); I('m_s_ccby_tvStand', 16.4, 5.6, 180); I('m_s_fal_curvedWallOLEDTV', 16.4, 5.85, 180, { z: 1.1 });
+    I('m_s_ccby_cornerSofa', 18.55, 1.25, 0, { w: 2.6, d: 2.0 }); I('m_s_ccby_tvStand', 18.55, 5.6, 180); I('m_s_fal_curvedWallOLEDTV', 18.55, 5.85, 180, { z: 1.1 });
     I('rug', 18.0, 3.6, 0, { w: 3.0, d: 2.0 }); I('coffeeTable', 18.0, 3.4); I('floorLamp', 16.5, 0.5);
     // Guest suite (bedroom 6)
     I('bedDouble', 17.2, -4.72, 180, { w: 1.8 }); I('nightstand', 15.95, -3.92, 180); I('nightstand', 18.45, -3.92, 180);
@@ -160,8 +165,8 @@ export function sampleProject() {
     for (const y of [17.2, 19.4, 21.6, 23.8]) { I('m_s_scopia_bush', 7.2, y, 0, { w: 0.9, d: 0.9, h: 0.7 }); I('m_s_scopia_bush', 12.8, y, 0, { w: 0.9, d: 0.9, h: 0.7 }); }
     // Grounds
     I('lawn', 11, 0.5, 0, { w: 54, d: 53 });
-    I('gravel', -7.25, 11.4, 0, { w: 6.5, d: 29.8 }); I('gravel', 1.6, 26.5, 0, { w: 23.2, d: 3 }); I('paving', -2, -1.2, 0, { w: 4, d: 1.4, h: 0.03, color: '#d9d2c2' });
-    for (let x = -14.5; x <= 36.5; x += 3) { I('m_s_scopia_hedgeTextured', x, -25.4, 0, { w: 3, h: 1.6 }); if (x < -11 || x > 14) I('m_s_scopia_hedgeTextured', x, 26.4, 0, { w: 3, h: 1.2 }); }
+    I('gravel', -7.25, 11.75, 0, { w: 6.5, d: 30.5 }); I('paving', -3, -10.5, 0, { w: 2.2, d: 2, h: 0.03, color: '#d9d2c2' }); I('paving', -2, -1.2, 0, { w: 4, d: 1.4, h: 0.03, color: '#d9d2c2' });
+    for (let x = -14.5; x <= 36.5; x += 3) { I('m_s_scopia_hedgeTextured', x, -25.4, 0, { w: 3, h: 1.6 }); if ((x < -11 || x > -3.4) && Math.abs(x - 10) > 2.6) I('m_s_scopia_hedgeTextured', x, 26.4, 0, { w: 3, h: 1.2 }); }
     for (let y = -24; y <= 25; y += 3) { I('m_s_scopia_hedgeTextured', -15.6, y, 90, { w: 3, h: 1.6 }); I('m_s_scopia_hedgeTextured', 37.6, y, 90, { w: 3, h: 1.6 }); }
     for (const [x, y] of [[30, 20], [31, 6], [30, -8], [33, -20], [-11.5, -21], [22.5, 22], [-2, 22]]) I('m_s_trees_tree', x, y);
     for (const [x, y] of [[25, 15], [33.5, -4], [-12.5, -15], [25, 0]]) I('m_s_trees_quakingAspen', x, y);
@@ -177,7 +182,7 @@ export function sampleProject() {
     I('m_s_fal_canapeJardin', 16.5, -12.9, 0, { w: 2.6, h: 0.9 }); I('m_s_fal_canapeJardin', 14.4, -11.7, 270, { w: 2.2, h: 0.9 }); I('coffeeTable', 16.5, -11.6);
     I('paving', 10, -18.6, 0, { w: 18, d: 9.8, h: 0.04, color: '#d9d2c2' });
     I('pool', 10, -19.4, 0, { w: 13, d: 4.8 });
-    for (const x of [8.2, 9.4, 10.6, 11.8]) I('m_s_ccby_poolLounge', x, -15.3, 0);
+    for (const x of [8.2, 9.4, 10.6, 11.8]) I('m_s_ccby_poolLounge', x, -15.3, 180);
     for (const x of [7.0, 13.0]) I('m_s_cc0_umbrella', x, -15.2, 0, { w: 2.2, d: 2.2, h: 2.4 });
     // Garage court on the service side, reached by the side drive
     {
@@ -188,7 +193,7 @@ export function sampleProject() {
     }
 
     note(10, 6.9, 'Hall'); note(3, 7.3, 'Drawing room'); note(2.9, 5.15, 'Dining room'); note(4.6, -5.0, 'Kitchen');
-    note(4.4, -1.3, 'Pantry', 0.2); note(1.6, -1.4, 'Utility', 0.2); note(16.3, 6.95, 'Library', 0.26); note(18.6, 5.1, 'Snug');
+    note(4.4, -1.3, 'Pantry', 0.2); note(1.6, -1.4, 'Utility', 0.2); note(16.3, 6.95, 'Library', 0.26); note(17.2, 4.5, 'Snug'); note(6.7, 4.2, 'Passage', 0.18); note(13.35, 3.4, 'Passage', 0.18);
     note(15.1, 1.3, 'WC', 0.2); note(16.5, -7.9, 'Bedroom 6'); note(18, -1.9, 'Shower', 0.2); note(14.5, -2.1, 'Lobby', 0.2);
     note(10, -7.4, 'Garden court'); note(10, -13.0, 'Terrace'); note(-7.25, -7, 'Garage'); note(-7.25, 12, 'Drive'); note(10, 22.5, 'Entrance path');
     dim(0, 13, 20, 13, 2.2); dim(0, 13, 6, 13, 1.2); dim(14, 13, 20, 13, 1.2);
@@ -219,7 +224,7 @@ export function sampleProject() {
 
     const hallL = W(7.5, 0, 7.5, 11), hallR = W(12.5, 0, 12.5, 11);
     const rail = { height: 1.0, thickness: 0.08, color: DARK };
-    W(7.5, 4.4, 8.85, 4.4, rail); W(10.15, 0, 10.15, 4.4, rail);    // round the stairwell
+    W(8.85, 4.4, 10.15, 4.4, rail); W(10.15, 0, 10.15, 4.4, rail);    // round the stairwell
     W(7.5, 6.1, 12.5, 6.1, rail);                                    // bridge over the hall
     I('void', 8.9, 2.25, 0, { w: 2.5, d: 4.2 }); I('void', 10, 8.55, 0, { w: 4.8, d: 4.7 });
     // West side: the principal suite
@@ -231,9 +236,9 @@ export function sampleProject() {
     const b4 = W(0, -4, 7, -4), b4e = W(3.6, -4, 3.6, 0), b5 = W(13, -4, 20, -4), b5e = W(16.4, -4, 16.4, 0);
 
     // Front: glazed doors onto the balconies, link windows over those below
-    glazed(f1, 3, 3.6); glazed(f3, 17, 3.6); win(f2, 10, 3.0, 2.7);
-    win(f2, 6.8, 1.1, 2.7); win(f2, 13.2, 1.1, 2.7);
-    win(s.west, 8.5, 1.6, 2.6); win(s.west, 4.7, 1.0, 1.7, 1.0); win(s.west, 1.7, 1.0, 1.4, 1.3);
+    glazed(f1, 3, 3.6); glazed(f3, 17, 3.6); win(f2, 10, 3.0, 2.6);
+    win(f2, 6.8, 1.1, 2.6); win(f2, 13.2, 1.1, 2.6);
+    win(s.west, 8.5, 1.6, 2.6); win(s.west, 4.0, 1.0, 1.7, 1.0); win(s.west, 1.7, 1.0, 1.4, 1.3);
     win(s.east, 8.5, 1.6, 2.6); win(s.east, 5.25, 0.8, 2.6); win(s.east, 3.4, 1.4, 2.4, 0.3); win(s.east, 1.2, 0.7, 1.3, 1.4);
     win(s.court, 8.9, 2.0, 2.6); win(s.court, 11.4, 1.8, 2.6);
     win(s.lwW, -6.8, 1.6, 2.4, 0.3); win(s.lwW, -2, 0.8, 1.3, 1.4); win(s.lwN, 3.5, 3.6, 2.4, 0.3); win(s.lwE, -6.8, 1.6, 2.4, 0.3); win(s.lwE, -2, 1.0, 2.4, 0.3);
@@ -251,7 +256,7 @@ export function sampleProject() {
     I('rug', 4.6, 8.6, 0, { w: 3.0, d: 3.6 }); I('m_vintage_day_bed', 3, 7.0, 0);
     I('armchair', 1.0, 9.6, 270); I('roundTable', 1.1, 10.55, 0, { w: 0.6, d: 0.6, h: 0.55 }); I('floorLamp', 0.5, 7.2);
     // Dressing room and bathroom
-    I('wardrobe', 1.46, 3.8, 0, { w: 2.6, h: 2.4 }); I('wardrobe', 1.9, 5.6, 180, { w: 3.4, h: 2.4 }); I('m_painted_wooden_bench', 4.9, 4.9, 90, { w: 1.1 });
+    I('wardrobe', 1.46, 3.8, 0, { w: 2.6, h: 2.4 }); I('wardrobe', 1.9, 5.6, 180, { w: 3.4, h: 2.4 }); I('m_painted_wooden_bench', 4.75, 8.6, 90, { w: 1.1 });
     I('bathtub', 2.4, 1.7, 0, { w: 1.8, d: 0.85 }); I('m_s_fal_bathroom_sink', 3.2, 0.42, 0); I('m_s_fal_bathroom_sink', 4.5, 0.42, 0);
     I('m_s_fal_shower_cabin', 0.65, 2.75, 0, { w: 1.0, d: 1.0 }); I('toilet', 4.87, 2.2, 90);
     // West landing
@@ -272,12 +277,12 @@ export function sampleProject() {
       const mx = (x) => (k ? 20 - x : x), r = (a) => (k ? (360 - a) % 360 : a);
       I('bedDouble', mx(3.0), -5.1, 180, { w: 1.8 }); I('nightstand', mx(1.75), -4.3, 180); I('nightstand', mx(4.25), -4.3, 180);
       I('rug', mx(3.0), -7.0, 0, { w: 3.2, d: 2.0 }); I('m_s_cc0_lbDesk', mx(0.45), -8.3, r(270), { w: 1.4, d: 0.6 }); I('chair', mx(1.05), -8.3, r(90));
-      I('armchair', mx(6.2), -8.7, r(90)); I('floorLamp', mx(6.5), -9.0);
+      I('armchair', mx(6.2), -8.7, r(90)); I('floorLamp', mx(6.6), -7.9);
       I('wardrobe', mx(4.45), -0.5, 180, { w: 1.6 }); I('m_painted_wooden_bench', mx(4.0), -3.0, r(270), { w: 1.0, d: 0.4 });
       I('bathtub', mx(0.6), -2.0, r(270), { w: 1.7 }); I('toilet', mx(2.9), -3.55, 0); I('m_s_fal_bathroom_sink', mx(2.6), -0.42, 180);
     }
     // Balconies, furnished to look out
-    for (const x of [3, 17]) { I('armchair', x - 1.3, 12.2, 0, { w: 0.8, d: 0.75 }); I('armchair', x + 1.3, 12.2, 0, { w: 0.8, d: 0.75 }); I('roundTable', x, 12.3, 0, { w: 0.6, d: 0.6, h: 0.5 }); I('m_potted_plant_02', x - 2.45, 12.4); I('m_potted_plant_02', x + 2.45, 12.4); }
+    for (const x of [3, 17]) { I('armchair', x - 1.6, 11.85, 0, { w: 0.8, d: 0.75 }); I('armchair', x + 1.6, 11.85, 0, { w: 0.8, d: 0.75 }); I('roundTable', x, 12.0, 0, { w: 0.6, d: 0.6, h: 0.5 }); I('m_potted_plant_02', x - 2.45, 12.4); I('m_potted_plant_02', x + 2.45, 12.4); }
     I('roofHip', -7.25, -7, 0, { w: 7.1, d: 7.6, pitch: 20, color: TILE, soffit: SOFFIT });
 
     note(3.2, 10.4, 'Principal bedroom'); note(2.6, 4.7, 'Dressing', 0.22); note(2.9, 2.6, 'Bathroom', 0.22); note(6.4, 1.6, 'Landing', 0.2);

@@ -298,6 +298,7 @@ export class View3D {
         g.rotation.y = (-it.rot * Math.PI) / 180;
         this.layer = it.type === 'stair' ? 'STAIRS' : 'FURNITURE';
         if (def?.roof) { this.buildRoof(g, def.roof, it); root.add(g); continue; }
+        if (def?.hole) continue; // an opening has nothing to show in 3D
         for (const p of itemParts(it)) {
           const material = this.mat(p.c, p.op);
           let mesh;
