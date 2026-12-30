@@ -80,8 +80,11 @@ export class Plan2D {
     const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     const m = Math.max(44, Math.min(w, h) * 0.1); // breathing room around the drawing
-    this.scale = clamp(Math.min((w - 2 * m) / Math.max(x1 - x0, 1), (h - 2 * m) / Math.max(y1 - y0, 1)), 4, 160);
-    this.ox = w / 2 - ((x0 + x1) / 2) * this.scale;
+    // The storey list floats over the left edge of the plan: keep the drawing clear of it.
+    const tabs = document.getElementById('levels');
+    const left = tabs && tabs.offsetParent && w > 700 ? Math.max(m, tabs.offsetLeft + tabs.offsetWidth + 14) : m;
+    this.scale = clamp(Math.min((w - left - m) / Math.max(x1 - x0, 1), (h - 2 * m) / Math.max(y1 - y0, 1)), 4, 160);
+    this.ox = left + (w - left - m) / 2 - ((x0 + x1) / 2) * this.scale;
     this.oy = h / 2 - ((y0 + y1) / 2) * this.scale;
     this.fitted = true;
     this.fitView = [this.scale, this.ox, this.oy];
@@ -610,12 +613,6 @@ export class Plan2D {
     // Rugs first so walls and furniture sit on top of them.
     for (const it of d.items) if (CATALOG[it.type]?.flat && !CATALOG[it.type].ground) this.drawItem(it);
 
-    // Room areas are sized in screen pixels, so step out of the plan's own scale to draw them.
-    ctx.save();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    this.drawRoomAreas();
-    ctx.restore();
-
     // Walls
     ctx.fillStyle = WALL;
     for (const w of d.walls) this.pathPoly(wallPolygon(w, d.walls)), ctx.fill();
@@ -623,12 +620,16 @@ export class Plan2D {
     for (const op of d.openings) this.drawOpening(op);
     for (const it of d.items) if (!CATALOG[it.type]?.flat) this.drawItem(it);
     // Zoomed far out, names and dimension figures would pile up: keep the lines, drop the text.
-    drawPrims(ctx, annotationPrims(d).filter((q) => q.t !== 'text' || this.scale >= 12 || q.layer === 'SECTIONS'), this.px(1));
+    // Zoomed out, text keeps a readable size on screen; zoomed far out it drops away and the lines stay.
+    const small = (q) => q.t === 'text' && q.layer !== 'SECTIONS';
+    drawPrims(ctx, annotationPrims(d).filter((q) => !small(q) || this.scale >= 12)
+      .map((q) => (small(q) ? { ...q, h: Math.max(q.h, this.px(q.layer === 'DIMENSIONS' ? 9 : 10.5)) } : q)), this.px(1));
 
     this.drawSelection();
     this.drawToolPreview();
     ctx.restore();
 
+    this.drawRoomAreas();
     this.drawLabels();
     this.app.planDrawn?.();
   }
@@ -910,18 +911,18 @@ export class Plan2D {
   }
 
   /** Area of each room, drawn under the furniture so it never hides an object. */
+  /** Room areas, drawn over everything so furniture never cuts them; under the room's name when it has one. */
   drawRoomAreas() {
     const d = this.model.data;
-    if (this.scale >= 12) {
-      for (const r of this.app.rooms) {
-        // The area sits under the room's name when it has one, so the two never overlap.
-        const inside = (n) => { let c = false; for (let i = 0, j = r.poly.length - 1; i < r.poly.length; j = i++) { const a = r.poly[i], b = r.poly[j]; if ((a.y > n.y) !== (b.y > n.y) && n.x < ((b.x - a.x) * (n.y - a.y)) / (b.y - a.y) + a.x) c = !c; } return c; };
-        const name = d.notes.find(inside);
-        const xs = r.poly.map((q) => q.x);
-        if ((Math.max(...xs) - Math.min(...xs)) * this.scale < 58) continue;
-        const at = name ? { x: name.x, y: name.y + Math.max(name.size, this.px(9)) * 0.7 + this.px(11) } : polygonCentroid(r.poly);
-        this.pill(r.area.toFixed(1) + ' m²', at, { bg: 'rgba(255,253,247,0.9)', color: '#6b5a36', size: 11 });
-      }
+    if (this.scale < 14) return;
+    for (const r of this.app.rooms) {
+      const inside = (n) => { let c = false; for (let i = 0, j = r.poly.length - 1; i < r.poly.length; j = i++) { const a = r.poly[i], b = r.poly[j]; if ((a.y > n.y) !== (b.y > n.y) && n.x < ((b.x - a.x) * (n.y - a.y)) / (b.y - a.y) + a.x) c = !c; } return c; };
+      const name = d.notes.find(inside);
+      const xs = r.poly.map((q) => q.x), ys = r.poly.map((q) => q.y);
+      if ((Math.max(...xs) - Math.min(...xs)) * this.scale < 64 || (Math.max(...ys) - Math.min(...ys)) * this.scale < 44) continue;
+      const at = name ? { x: name.x, y: name.y + Math.max(name.size, this.px(10.5)) * 0.6 + this.px(12) } : polygonCentroid(r.poly);
+      if (!inside({ x: at.x, y: at.y + this.px(8) })) continue; // would land on a wall
+      this.pill(r.area.toFixed(1) + ' m²', at, { bg: 'rgba(255,253,247,0.92)', color: '#6b5a36', size: 11 });
     }
   }
 

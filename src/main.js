@@ -406,6 +406,7 @@ class App {
     const bar = $('#sel-bar');
     const s = this.tool === 'select' && !this.plan.drag ? this.selected() : null;
     if (!s) { bar.hidden = true; return; }
+    if (bar.hidden) this.selBarShown = performance.now();
     const o = s.obj, plan = this.plan;
     let p, up = 0.5;
     if (s.kind === 'item') { p = o; up = Math.hypot(o.w, o.d) / 2; }
@@ -1048,10 +1049,10 @@ class App {
       num('Width (m)', o.w, (v) => { o.w = v; syncRoof(o); }, { min: 0.2, max: def.roof ? 40 : 12 });
       num(o.type === 'stair' ? 'Run length (m)' : 'Depth (m)', o.d, (v) => { o.d = v; syncRoof(o); }, { min: 0.2, max: def.roof ? 40 : 12 });
       if (def.roof) num('Pitch (°)', o.pitch ?? 35, (v) => { o.pitch = v; syncRoof(o); }, { min: 5, max: 70, step: 1, digits: 0 });
-      else num(o.type === 'stair' ? 'Rise (m)' : 'Height (m)', o.h, (v) => (o.h = v), { min: 0.01, max: 6 });
+      else if (!def.hole) num(o.type === 'stair' ? 'Rise (m)' : 'Height (m)', o.h, (v) => (o.h = v), { min: 0.01, max: 6 });
       if (def.roof) { colour('Tile colour', o.color, '#8a5140', (v) => (o.color = v)); colour('Soffit colour', o.soffit, '#e9e6df', (v) => (o.soffit = v)); }
       if (def.tint) colour('Colour', o.color, '#c9c4b8', (v) => (o.color = v));
-      if (o.type !== 'stair') num('Above floor (m)', o.z || 0, (v) => { if (v > 0) o.z = v; else delete o.z; }, { min: 0, max: 20 });
+      if (o.type !== 'stair' && !def.hole) num('Above floor (m)', o.z || 0, (v) => { if (v > 0) o.z = v; else delete o.z; }, { min: 0, max: 20 });
       buttons(
         ['Rotate 90°', () => this.rotateSelection(90)],
         ['Reset size', () => { o.w = def.w; o.d = def.d; o.h = def.h; syncRoof(o); model.commit(); this.renderProps(true); }],
@@ -1188,7 +1189,7 @@ class App {
     $('#drawing-select').addEventListener('change', (e) => { this.openDrawing(e.target.value); e.target.blur(); });
     $('#btn-fit-plan').addEventListener('click', () => { this.plan.fit(); this.plan.draw(); });
     $('#btn-fit-right').addEventListener('click', () => (this.drawingKey === '3d' ? this.view.zoomExtents() : this.drawing.fit()));
-    document.querySelectorAll('#view-modes button').forEach((b) => b.addEventListener('click', () => this.setMode(b.dataset.mode)));
+    document.querySelectorAll('#view-modes button').forEach((b) => b.addEventListener('click', () => { if (b.dataset.mode === '3d' && b.classList.contains('active') === false && this.drawingKey !== '3d') this.openDrawing('3d'); this.setMode(b.dataset.mode); }));
     const presets = [...document.querySelectorAll('#view-presets button')];
     const markPreset = (kind) => presets.forEach((b) => b.classList.toggle('active', b.dataset.view === kind));
     presets.forEach((b) => b.addEventListener('click', () => { this.view.frameView(b.dataset.view); markPreset(b.dataset.view); }));
@@ -1207,7 +1208,8 @@ class App {
     $('#btn-help').addEventListener('click', () => this.showShortcuts());
     $('#empty-draw').addEventListener('click', () => this.setTool('wall'));
     $('#empty-sample').addEventListener('click', () => this.action('sample'));
-    $('#sel-bar').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) this.selAction(b.dataset.act); });
+    // On touch the bar can appear under the finger that just selected something: ignore that same tap.
+    $('#sel-bar').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && performance.now() - (this.selBarShown ?? 0) > 450) this.selAction(b.dataset.act); });
     $('#plan').addEventListener('contextmenu', (e) => this.planMenu(e));
     const zoom = (k) => { const c = this.plan.canvas; this.plan.zoomBy(k, c.clientWidth / 2, c.clientHeight / 2); };
     $('#zoom-in').addEventListener('click', () => zoom(1.25));
@@ -1254,7 +1256,7 @@ class App {
       dims.setAttribute('aria-pressed', this.plan.showDims);
       try { localStorage.setItem('browsercad.wallLengths', this.plan.showDims ? '1' : '0'); } catch { /* optional */ }
       this.plan.draw();
-      toast(this.plan.showDims ? 'Wall lengths shown' : 'Wall lengths hidden', { ms: 1400 });
+      toast(!this.plan.showDims ? 'Wall lengths hidden' : this.plan.scale > 30 ? 'Wall lengths shown' : 'Wall lengths on: zoom in to see them', { ms: 1800 });
     });
 
     const menus = [...document.querySelectorAll('.menu')];

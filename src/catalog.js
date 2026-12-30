@@ -99,7 +99,7 @@ export const CATALOG = {
   // A plain coloured block: lintels, canopies, cladding panels, plinths, steps.
   block: { name: 'Block', cat: 'Structure', w: 1.2, d: 0.3, h: 0.4, tint: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.stone)] },
   // Cuts the floor of its storey: double-height rooms and stairwells.
-  void: { name: 'Floor opening', cat: 'Structure', w: 3, d: 3, h: 0.02, flat: true, hole: true, parts: () => [] },
+  void: { name: 'Floor opening', cat: 'Structure', w: 3, d: 3, h: 0.02, flat: true, hole: true, parts: (w, d) => [box(0, 0, 0, w, d, 0.001, '#ffffff', 0.35)] },
   chimney: {
     name: 'Chimney', cat: 'Structure', w: 1.1, d: 0.7, h: 4,
     parts: (w, d, h) => [box(0, 0, 0, w, d, h - 0.25, COL.brick), box(0, 0, h - 0.25, w + 0.16, d + 0.16, 0.14, COL.stone),

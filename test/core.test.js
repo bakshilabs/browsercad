@@ -36,8 +36,8 @@ test('crossing walls are split at the crossing', () => {
 test('sample house: rooms on both storeys add up to their footprints', () => {
   const area = (p) => findRooms(p.walls).reduce((s, r) => s + r.area, 0);
   const ground = open(0), first = open(1);
-  const main = 220, wings = 2 * 66.5, bays = 2 * 7.2;
-  assert.equal(findRooms(ground.walls).length, 15);
+  const main = 220, wings = 2 * 66.5, bays = 2 * 12;
+  assert.equal(findRooms(ground.walls).length, 16);
   assert.ok(Math.abs(area(ground) - (main + wings + bays + 45.5)) < 1e-6); // with the garage
   assert.equal(findRooms(first.walls).length, 20);
   assert.ok(Math.abs(area(first) - (main + wings + bays + 7)) < 1e-6);     // balconies over the bays and the door
