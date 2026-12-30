@@ -122,8 +122,7 @@ function stair(w, d, h, it = {}, kind = 'straight') {
     sides.forEach((s, k) => {
       const [px, py] = along === 'y' ? [x + s * (sw / 2 - 0.03), y] : [x, y + s * (sd / 2 - 0.03)];
       // Balusters: a post on each step, or a glass panel the length of the tread.
-      if (glass) parts.push(along === 'y' ? box(px, py, top + 0.06, 0.02, sd, RAIL - 0.06, bal[1], B) : box(px, py, top + 0.06, sw, 0.02, RAIL - 0.06, bal[1], B));
-      else parts.push(box(px, py, top, 0.035, 0.035, RAIL, bal[1], B));
+      if (!glass) parts.push(box(px, py, top, 0.035, 0.035, RAIL, bal[1], B));
       railAt(keys[k], px, py, top + RAIL);
     });
   };
@@ -152,8 +151,7 @@ function stair(w, d, h, it = {}, kind = 'straight') {
       const a = Math.PI / 2 - (i + 0.5) * da, top = (i + 1) * rise, c = Math.cos(a), sn = Math.sin(a);
       parts.push(box((c * (R + 0.06)) / 2, (sn * (R + 0.06)) / 2, top - 0.05, len, 2 * R * 0.62 * Math.tan(da / 2) + 0.06, 0.05, tone(i), { a }));
       if (rail !== 'none') {
-        if (glass) parts.push(box(c * (R - 0.03), sn * (R - 0.03), top + 0.06, 0.02, R * da * 1.04, RAIL - 0.06, bal[1], { a, ...B }));
-        else parts.push(box(c * (R - 0.03), sn * (R - 0.03), top, 0.035, 0.035, RAIL, bal[1], B));
+        if (!glass) parts.push(box(c * (R - 0.03), sn * (R - 0.03), top, 0.035, 0.035, RAIL, bal[1], B));
         railAt('a', c * (R - 0.03), sn * (R - 0.03), top + RAIL);
       }
     }
@@ -167,6 +165,14 @@ function stair(w, d, h, it = {}, kind = 'straight') {
     const ext = (p, q2) => [p[0] + (p[0] - q2[0]) / 2, p[1] + (p[1] - q2[1]) / 2, p[2] + (p[2] - q2[2]) / 2];
     const line = [ext(pts[0], pts[1]), ...pts, ext(pts.at(-1), pts.at(-2))];
     const zs = line.map((p) => p[2]);
+    // Glass infill: one pane under each stretch of rail, its top and bottom edges sloping with it.
+    if (glass) {
+      for (let k = 1; k < line.length; k++) {
+        const [p, q2] = [line[k - 1], line[k]], lo = RAIL - 0.08, hi = 0.03;
+        const pane = [[p[0], p[1], p[2] - lo], [q2[0], q2[1], q2[2] - lo], [q2[0], q2[1], q2[2] - hi], [p[0], p[1], p[2] - hi]];
+        parts.push({ s: 'pane', pts: pane, c: bal[1], op: 0.35, x: 0, y: 0, z: Math.min(p[2], q2[2]) - lo, h: lo });
+      }
+    }
     parts.push({ s: 'rail', pts: line, r: 0.025, c: hand[1], m: hand[2], smooth: kind === 'spiral', x: 0, y: 0, z: Math.min(...zs), h: Math.max(...zs) - Math.min(...zs) });
   }
   return it.flip ? parts.map((p) => ({ ...p, x: -p.x, ...(p.a != null ? { a: Math.PI - p.a } : {}), ...(p.pts ? { pts: p.pts.map(([x, y, z]) => [-x, y, z]) } : {}) })) : parts;
@@ -487,6 +493,7 @@ export function drawPartsTopDown(ctx, parts, lineWidth, alpha = 1) {
     ctx.globalAlpha = alpha * (p.op ? 0.45 : 1);
     ctx.fillStyle = p.c;
     ctx.beginPath();
+    if (p.s === 'pane') continue; // under the rail, which is drawn
     if (p.s === 'rail') { p.pts.forEach(([x, y], k) => ctx[k ? 'lineTo' : 'moveTo'](x, y)); ctx.stroke(); continue; }
     if (p.s === 'box' && p.a != null) {
       const c = Math.cos(p.a), sn = Math.sin(p.a), hw = p.w / 2, hd = p.d / 2;

@@ -61,6 +61,7 @@ export function planPrimitives(data, rooms, { dims = true, below = null } = {}) 
       continue;
     }
     for (const p of itemParts(it).sort((m, n) => top(m) - top(n))) {
+      if (p.s === 'pane') continue;
       if (p.s === 'rail') {
         for (let n = 1; n < p.pts.length; n++) prims.push({ t: 'line', layer, a: P(p.pts[n - 1][0], p.pts[n - 1][1]), b: P(p.pts[n][0], p.pts[n][1]) });
       } else if (p.s === 'box') {

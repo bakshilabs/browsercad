@@ -305,6 +305,15 @@ export class View3D {
           if (p.s === 'box') {
             mesh = this.box(g, p.w, p.h, p.d, p.x, p.z + p.h / 2, p.y, material, !p.op);
             if (mesh && p.a != null) mesh.rotation.y = -p.a;
+          } else if (p.s === 'pane') {
+            // A pane of glass standing under the handrail.
+            const v = p.pts.map(([x, y, z]) => [x, z, y]);
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute([v[0], v[1], v[2], v[0], v[2], v[3]].flat(), 3));
+            geo.computeVertexNormals();
+            this.paneMats ??= {};
+            mesh = new THREE.Mesh(geo, this.paneMats[p.c] ??= new THREE.MeshStandardMaterial({ color: p.c, transparent: true, opacity: p.op, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false }));
+            g.add(mesh);
           } else if (p.s === 'rail') {
             // A handrail: one tube along the whole run, curved on a spiral.
             const pts = p.pts.map(([x, y, z]) => new THREE.Vector3(x, z, y));
