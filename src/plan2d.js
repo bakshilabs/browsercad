@@ -3,7 +3,7 @@ import {
   wallFrame, projectOnWall, wallPolygon, openingSpan, polygonCentroid, same, snapTo, clamp,
   dimGeometry, distToSegment,
 } from './geometry.js';
-import { annotationPrims } from './export.js';
+import { annotationPrims, guardLines } from './export.js';
 import { drawPrims } from './drawing.js';
 import { CATALOG, itemParts, drawPartsTopDown, roofLines, stairPath } from './catalog.js';
 import { modelImage } from './models3d.js';
@@ -639,6 +639,16 @@ export class Plan2D {
       ctx.fillRect(-it.w / 2, -it.d / 2, it.w, it.d);
       ctx.strokeRect(-it.w / 2, -it.d / 2, it.w, it.d);
       ctx.beginPath(); ctx.moveTo(-it.w / 2, -it.d / 2); ctx.lineTo(it.w / 2, it.d / 2); ctx.moveTo(it.w / 2, -it.d / 2); ctx.lineTo(-it.w / 2, it.d / 2); ctx.stroke();
+      ctx.restore();
+      // The balustrade round the opening: a solid double line, open where the stair arrives.
+      ctx.save();
+      ctx.lineCap = 'round';
+      for (const [w2, col] of [[4.2, '#30343a'], [1.6, '#ffffff']]) {
+        ctx.strokeStyle = col; ctx.lineWidth = this.px(w2);
+        ctx.beginPath();
+        for (const [p, q] of guardLines(it, d)) { ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); }
+        ctx.stroke();
+      }
       ctx.restore();
     }
 

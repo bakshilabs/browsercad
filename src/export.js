@@ -2,7 +2,8 @@
 // The plan is first reduced to simple primitives (in metres, y down) that both
 // the DXF and PDF writers consume, so the two always show the same drawing.
 import { wallFrame, wallExtensions, openingSpan, polygonCentroid, dimGeometry, sectionView } from './geometry.js';
-import { roofLines, CATALOG, itemParts, stairPath } from './catalog.js';
+import { roofLines, CATALOG, itemParts, stairPath, stairGuard } from './catalog.js';
+import { projectOnWall as onWall } from './geometry.js';
 
 const LAYERS = {
   WALLS: 7, DOORS: 30, WINDOWS: 4, FURNITURE: 8, STAIRS: 3, DIMENSIONS: 1, ROOMS: 5, FLOORS: 42, ANNOTATIONS: 2, SECTIONS: 6,
@@ -35,6 +36,21 @@ export function annotationPrims(data) {
   return prims;
 }
 
+/**
+ * Handrail lines, on plan, of the balustrade round a stair opening: the stair is on the storey
+ * below, `level` is the storey with the opening. Empty when the stair has none.
+ */
+export function guardLines(st, level) {
+  if (!CATALOG[st.type]?.stair || st.z || st.guard === false) return [];
+  const a = (st.rot * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+  const W = (x, y) => ({ x: st.x + x * c - y * s, y: st.y + x * s + y * c });
+  // A floor opening placed over the stair takes its place, with rails of its own.
+  const covered = level.items.some((h) => CATALOG[h.type]?.hole && Math.abs(st.x - h.x) < Math.max(h.w, h.d) / 2 && Math.abs(st.y - h.y) < Math.max(h.w, h.d) / 2);
+  if (covered) return [];
+  const walled = (x, y) => level.walls.some((w) => onWall(W(x, y), w).dist < w.thickness / 2 + 0.2);
+  return stairGuard(st, walled).filter((p) => p.s === 'rail').map((p) => [W(p.pts[0][0], p.pts[0][1]), W(p.pts.at(-1)[0], p.pts.at(-1)[1])]);
+}
+
 export function planPrimitives(data, rooms, { dims = true, below = null } = {}) {
   const prims = [];
   // Stairs arriving from the storey below: the stairwell, outlined and crossed.
@@ -44,6 +60,7 @@ export function planPrimitives(data, rooms, { dims = true, below = null } = {}) 
     const P = (x, y) => ({ x: it.x + x * cs - y * sn, y: it.y + x * sn + y * cs });
     prims.push({ t: 'poly', layer: 'STAIRS', fill: '#ffffff', pts: [P(-hw, -hd), P(hw, -hd), P(hw, hd), P(-hw, hd)] },
       { t: 'line', layer: 'STAIRS', a: P(-hw, -hd), b: P(hw, hd) }, { t: 'line', layer: 'STAIRS', a: P(hw, -hd), b: P(-hw, hd) });
+    for (const [p, q] of guardLines(it, data)) prims.push({ t: 'line', layer: 'STAIRS', a: p, b: q, w: 2.2 });
   }
 
   // Rugs go underneath everything.
