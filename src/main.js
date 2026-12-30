@@ -1,6 +1,6 @@
 // Application shell: toolbars, object library, properties panel, shortcuts, exports.
 import * as THREE from 'three';
-import { Model, emptyProject, uid, emptyLevel, SLAB, syncRoof } from './model.js';
+import { Model, emptyProject, uid, emptyLevel, SLAB, syncRoof, levelHeight } from './model.js';
 import { Plan2D } from './plan2d.js';
 import { View3D } from './view3d.js';
 import { initViewCube } from './viewcube.js';
@@ -1076,6 +1076,23 @@ class App {
         const inp = document.createElement('input'); inp.type = 'text'; inp.setAttribute('type', 'text'); inp.value = lv.name; inp.maxLength = 40;
         inp.addEventListener('change', () => { lv.name = inp.value.trim() || lv.name; model.commit(); });
         r.append(l, inp);
+        // Floor-to-floor height: the storey's walls, its stairs and its ceiling fittings follow it.
+        if (lv.walls.length || !lv.items.some((it) => CATALOG[it.type]?.roof)) {
+          const setHeight = (v) => {
+            // Stairs keep their share of the climb: a half flight to a landing stays a half flight.
+            const k = v / levelHeight(model.data, model.level);
+            lv.height = +v.toFixed(3);
+            for (const w of lv.walls) w.height = +(v - SLAB).toFixed(3);
+            for (const it of lv.items) {
+              const def = CATALOG[it.type];
+              if (def?.stair) { it.h = +(it.h * k).toFixed(3); if (it.z) it.z = +(it.z * k).toFixed(3); }
+              else if (def?.ceiling) it.z = Math.max(0, +(v - SLAB - it.h).toFixed(2));
+            }
+          };
+          const ff = levelHeight(model.data, model.level);
+          num('Floor to floor (m)', ff, setHeight, { min: 2.1, max: 6.3, step: 0.05 });
+          add('div', 'note', `Walls ${(ff - SLAB).toFixed(2)} m high, plus a ${SLAB.toFixed(2)} m floor. Storeys above move with it, and stairs on this storey reach the next floor.`);
+        }
         if (model.data.levels.length > 1) buttons(['Delete this storey', () => this.deleteLevel(), 'danger']);
       }
       add('h3', '', 'New walls');
@@ -1084,6 +1101,7 @@ class App {
       buttons(['Apply to all walls', () => {
         for (const w of model.data.walls) { w.height = st.wallHeight; w.thickness = st.wallThickness; }
         for (const it of model.data.items) if (CATALOG[it.type]?.stair && !it.z) it.h = st.wallHeight + SLAB;
+        delete model.data.levels[model.level].height; // this storey follows its walls again
         model.commit();
       }]);
       add('h3', '', 'Summary');

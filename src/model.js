@@ -28,7 +28,10 @@ export const emptyProject = () => ({
 });
 
 /** Floor-to-floor height of a storey: its tallest wall plus the slab above. */
-export const levelHeight = (data, i) => Math.max(data.settings.wallHeight, ...data.levels[i].walls.map((w) => w.height)) + SLAB;
+/** Floor-to-floor height of a storey: its own setting if it has one, and never less than its tallest wall plus the slab. */
+export const levelHeight = (data, i) => Math.max((data.levels[i].height ?? data.settings.wallHeight + SLAB) - SLAB, ...data.levels[i].walls.map((w) => w.height)) + SLAB;
+/** The height new walls get on a storey: up to the underside of the floor above. */
+export const storeyWallHeight = (data, i) => (data.levels[i].height != null ? +(data.levels[i].height - SLAB).toFixed(3) : data.settings.wallHeight);
 /** Height of a storey's floor above the ground. */
 export const levelElevation = (data, i) => { let z = 0; for (let k = 0; k < i; k++) z += levelHeight(data, k); return z; };
 
@@ -197,6 +200,7 @@ export function normalize(d) {
   const level = (src, name) => {
     const out = emptyLevel(typeof src.name === 'string' && src.name.trim() ? src.name.trim().slice(0, 40) : name);
     if (src.id) out.id = String(src.id);
+    if (Number.isFinite(+src.height) && src.height != null) out.height = lim(+src.height, 2.1, 6.3);
     for (const w of src.walls ?? []) {
       if (!w?.a || !w?.b) continue;
       if (Math.hypot(num(w.b.x, 0) - num(w.a.x, 0), num(w.b.y, 0) - num(w.a.y, 0)) < 0.01) continue;

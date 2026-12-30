@@ -7,7 +7,7 @@ import { annotationPrims, guardLines } from './export.js';
 import { drawPrims } from './drawing.js';
 import { CATALOG, itemParts, drawPartsTopDown, roofLines, stairPath } from './catalog.js';
 import { modelImage, outlinedPicture } from './models3d.js';
-import { uid, makeItem, OPENING_DEFAULTS, SLAB } from './model.js';
+import { uid, makeItem, OPENING_DEFAULTS, SLAB, storeyWallHeight } from './model.js';
 
 const PAPER = '#f7f5f0';
 const WALL = '#3b4048';
@@ -446,7 +446,7 @@ export class Plan2D {
     const st = this.model.data.settings;
     // Landing on an existing wall closes the run; otherwise keep chaining.
     const lands = this.model.data.walls.some((w) => projectOnWall(s, w).dist < 1e-3);
-    this.model.data.walls.push({ id: uid(), a: { x: a.x, y: a.y }, b: { x: s.x, y: s.y }, thickness: st.wallThickness, height: st.wallHeight });
+    this.model.data.walls.push({ id: uid(), a: { x: a.x, y: a.y }, b: { x: s.x, y: s.y }, thickness: st.wallThickness, height: storeyWallHeight(this.model.data, this.model.level) });
     this.wallStart = lands ? null : { x: s.x, y: s.y };
     this.landed = lands; // the run just closed itself: the next Esc should not also leave the tool
     this.model.commit();
@@ -582,8 +582,8 @@ export class Plan2D {
     const roof = this.app.tool === 'roof', stairs = this.app.tool === 'stairs';
     const it = makeItem(this.app.placeType, snapTo(p.x, g), snapTo(p.y, g), roof ? 0 : this.app.placeRot, roof ? this.app.roofOptions() : stairs ? this.app.stairOptions() : {});
     if (!e.altKey) this.wallSnap(it);
-    if (CATALOG[it.type].stair) it.h = this.model.data.settings.wallHeight + SLAB; // reach the floor above
-    if (CATALOG[it.type].ceiling) it.z = Math.max(0, +(this.model.data.settings.wallHeight - it.h).toFixed(2));
+    if (CATALOG[it.type].stair) it.h = storeyWallHeight(this.model.data, this.model.level) + SLAB; // reach the floor above
+    if (CATALOG[it.type].ceiling) it.z = Math.max(0, +(storeyWallHeight(this.model.data, this.model.level) - it.h).toFixed(2));
     if (CATALOG[it.type].roof && this.app.placeRoof(it)) return it;
     this.model.data.items.push(it);
     this.model.commit();
