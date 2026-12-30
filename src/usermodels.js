@@ -87,7 +87,7 @@ const tidy = (file) => {
 };
 
 /** Top-down picture for the plan and a three-quarter view for the library card. */
-async function pictures(object, size) {
+export async function pictures(object, size) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();

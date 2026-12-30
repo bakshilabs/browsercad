@@ -322,6 +322,7 @@ const RULES = [
   ['Rugs & plants', /rug|carpet|tatami|plant|fern|yucca|bonsai|spathiphyllum|mirror|curtain|screen|clock/],
 ];
 function classify(m) {
+  if (m.brand) return { cat: m.cat, hidden: false, brand: m.brand }; // supplied sets come ready sorted
   const name = m.name.toLowerCase();
   // Ceiling and wall fittings are small on plan but belong; other things under 45 cm are props.
   const small = Math.max(m.w, m.d) < 0.45 && !/lamp|light|chandelier|pendant|toilet|basin|stool|radiator/.test(name);

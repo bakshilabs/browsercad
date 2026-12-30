@@ -740,7 +740,7 @@ class App {
   buildLibrary() {
     this.libCat = 'All';
     const cats = $('#lib-cats');
-    for (const cat of ['All', ...CATEGORIES]) {
+    for (const cat of ['All', 'IKEA', ...CATEGORIES]) {
       const b = document.createElement('button');
       b.textContent = cat;
       b.addEventListener('click', () => { this.libCat = cat; this.renderLibrary(); $('#library').scrollTop = 0; });
@@ -800,18 +800,19 @@ class App {
     document.querySelectorAll('#lib-cats button').forEach((b) => b.classList.toggle('active', b.textContent === this.libCat));
     lib.textContent = '';
     let shown = 0, count = 0;
+    const brand = !q && this.libCat === 'IKEA';
     for (const cat of CATEGORIES) {
-      if (!q && this.libCat !== 'All' && cat !== this.libCat) continue;
+      if (!q && !brand && this.libCat !== 'All' && cat !== this.libCat) continue;
       // Textured models first, then the plain built-in shapes.
       const entries = Object.entries(CATALOG)
-        .filter(([, def]) => !def.hidden && def.cat === cat && (!q || (def.name + ' ' + def.cat).toLowerCase().includes(q)))
+        .filter(([, def]) => !def.hidden && def.cat === cat && (!brand || def.brand === 'IKEA') && (!q || (def.name + ' ' + def.cat).toLowerCase().includes(q)))
         // Names that match the search come before those found only through their category.
-        .sort(([, a], [, b]) => (q ? rank(a.name, q) - rank(b.name, q) : 0) || (cat === 'Structure' ? -1 : 1) * ((a.model ? 0 : 1) - (b.model ? 0 : 1)));
+        .sort(([, a], [, b]) => (q ? rank(a.name, q) - rank(b.name, q) : 0) || (b.brand ? 1 : 0) - (a.brand ? 1 : 0) || (cat === 'Structure' ? -1 : 1) * ((a.model ? 0 : 1) - (b.model ? 0 : 1)));
       if (!entries.length) continue;
       // The overview shows a few of each kind; the chip (or "Show all") opens the whole category.
       const total = entries.length;
       count += total;
-      const brief = !q && this.libCat === 'All' && total > 6;
+      const brief = !q && !brand && this.libCat === 'All' && total > 6;
       if (brief) entries.length = 6;
       const h = document.createElement('h3');
       h.textContent = cat;
