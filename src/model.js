@@ -1,5 +1,5 @@
 // Document model: plain JSON data plus undo/redo and change notification.
-import { CATALOG, PITCH, roofRise, userPlaceholder } from './catalog.js';
+import { CATALOG, PITCH, EAVE, COVERINGS, roofRise, userPlaceholder } from './catalog.js';
 
 const MIRROR_KEY = 'browsercad.current.v2';
 const LEGACY_KEY = 'browsercad.project.v1';
@@ -49,7 +49,7 @@ export function syncRoof(it) {
   const kind = CATALOG[it.type]?.roof;
   if (!kind) return it;
   it.pitch = Math.min(70, Math.max(5, Number.isFinite(+it.pitch) ? +it.pitch : PITCH));
-  it.h = +roofRise(kind, it.w, it.d, it.pitch).toFixed(3);
+  it.h = +roofRise(kind, it.w, it.d, it.pitch, it.eave ?? EAVE).toFixed(3);
   return it;
 }
 
@@ -228,6 +228,8 @@ export function normalize(d) {
         ...(def.roof ? { pitch: num(i.pitch, PITCH) } : {}),
         ...((def.roof || def.tint) && HEX.test(i.color) ? { color: i.color } : {}),
         ...(def.roof && HEX.test(i.soffit) ? { soffit: i.soffit } : {}),
+        ...(def.roof && Number.isFinite(+i.eave) ? { eave: lim(+i.eave, 0, 1.5) } : {}),
+        ...(def.roof && COVERINGS[i.cover] ? { cover: i.cover } : {}),
       });
       syncRoof(out.items.at(-1));
     }

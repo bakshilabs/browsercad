@@ -6,7 +6,7 @@ import { View3D } from './view3d.js';
 import { sampleProject } from './houses.js';
 import { initUserModels, importModel, renameUserModel, deleteUserModel } from './usermodels.js';
 import { modelImage, forgetModel } from './models3d.js';
-import { CATALOG, CATEGORIES, drawPartsTopDown } from './catalog.js';
+import { CATALOG, CATEGORIES, drawPartsTopDown, ROOFS, COVERINGS, EAVE, PITCH } from './catalog.js';
 import { findRooms, wallFrame, openingSpan, same, clamp, sectionView } from './geometry.js';
 import { planDxf, modelDxf, drawingsPdf, planPrimitives, shiftPrims, download } from './export.js';
 import { DrawingView, ELEVATIONS, projectScene, primsExtent } from './drawing.js';
@@ -24,6 +24,7 @@ const HINTS = {
   wall: 'Click to start a wall, click again for each corner · Shift locks 45° · Esc or right-click to finish',
   door: 'Click a wall to place a door — the side you click from sets the swing',
   window: 'Click a wall to place a window',
+  roof: 'Choose the roof shape on the right, then click on the house — the roof is fitted to its walls',
   place: 'Click to place · snaps flush to walls · R rotates · Alt for free positioning · Esc when done',
   dim: 'Click the two points to measure, then click again to position the dimension line · Esc when done',
   note: 'Click where the text should go, then type it in the panel on the right',
@@ -36,6 +37,7 @@ const TOUCH_HINTS = {
   wall: 'Pencil: press, drag and lift to draw each wall (or tap corner to corner) · finger pans · tap Finish wall when done',
   door: 'Tap a wall to place a door',
   window: 'Tap a wall to place a window',
+  roof: 'Choose the roof shape in the panel, then tap on the house',
   place: 'Tap to place · snaps flush to walls · tap Done when finished',
   dim: 'Drag between the two points to measure, then drag out to position the line',
   note: 'Tap where the text should go, then type it in the panel',
@@ -84,6 +86,7 @@ class App {
     });
 
     this.buildLibrary();
+    this.roof = { kind: 'hip', pitch: PITCH, eave: EAVE, cover: 'tile' };
     this.bindUI();
     this.refreshDrawingList();
     this.setTool('select');
@@ -346,7 +349,7 @@ class App {
 
   setTool(tool, placeType = null) {
     this.tool = tool;
-    this.placeType = placeType;
+    this.placeType = tool === 'roof' ? ROOFS[this.roof.kind] : placeType;
     if (tool !== 'select') this.selection = null;
     this.plan.cancel();
     document.body.className = document.body.className.replace(/\btool-\S+/g, '').trim() + ' tool-' + tool;
@@ -383,7 +386,7 @@ class App {
     const pill = $('#hint-pill');
     pill.hidden = this.tool === 'select';
     if (!pill.hidden) {
-      const name = this.tool === 'place' ? CATALOG[this.placeType]?.name : { wall: 'Wall', door: 'Door', window: 'Window', dim: 'Measure', note: 'Text', section: 'Section' }[this.tool];
+      const name = this.tool === 'place' ? CATALOG[this.placeType]?.name : { wall: 'Wall', door: 'Door', window: 'Window', roof: 'Roof', dim: 'Measure', note: 'Text', section: 'Section' }[this.tool];
       pill.textContent = '';
       pill.append(Object.assign(document.createElement('b'), { textContent: name }), this.hint());
     }
@@ -955,7 +958,40 @@ class App {
       }
     };
 
+    // Shape, slope, overhang and covering of a roof: used by the Roof tool and for a selected roof.
+    const ICON = { hip: 'M2 17 7 8h10l5 9z', gable: 'M3 17l9-10 9 10z', shed: 'M3 17 21 8v9z', flat: 'M3 13h18v4H3z', mansard: 'M2 17l3-7 4-2h6l4 2 3 7z', gambrel: 'M3 17l3-6 6-4 6 4 3 6z' };
+    // A single slope is shallow; the other shapes start at the usual pitch.
+    const usualPitch = (r, k) => { if (k === 'shed' && (r.pitch ?? PITCH) === PITCH) r.pitch = 12; else if (k !== 'shed' && r.pitch === 12) r.pitch = PITCH; };
+    const roofFields = (r, kind, pick, changed) => {
+      const grid = add('div', 'roof-kinds');
+      for (const [k, type] of Object.entries(ROOFS)) {
+        const b = document.createElement('button');
+        b.className = k === kind ? 'active' : '';
+        b.setAttribute('aria-pressed', k === kind);
+        b.innerHTML = `<svg viewBox="0 0 24 24" width="30" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
+        b.append(Object.assign(document.createElement('span'), { textContent: CATALOG[type].name.replace(' roof', '') }));
+        b.addEventListener('click', () => { usualPitch(r, k); pick(k); });
+        grid.appendChild(b);
+      }
+      if (kind !== 'flat') num(kind === 'mansard' || kind === 'gambrel' ? 'Upper pitch (°)' : 'Pitch (°)', r.pitch ?? PITCH, (v) => { r.pitch = v; changed(); }, { min: 5, max: 70, step: 1, digits: 0 });
+      num('Overhang (m)', r.eave ?? EAVE, (v) => { r.eave = v; changed(); }, { min: 0, max: 1.5, step: 0.05 });
+      const row = add('div', 'field sel');
+      const sel = document.createElement('select');
+      for (const [k, c] of Object.entries(COVERINGS)) sel.append(Object.assign(document.createElement('option'), { value: k, textContent: c[0], selected: k === (r.cover ?? 'tile') }));
+      sel.addEventListener('change', () => { r.cover = sel.value; delete r.color; changed(); model.commit(); this.renderProps(true); });
+      row.append(Object.assign(document.createElement('label'), { textContent: 'Covering' }), sel);
+      colour('Colour', r.color, COVERINGS[r.cover ?? 'tile'][1], (v) => (r.color = v));
+      colour('Soffit colour', r.soffit, '#e9e6df', (v) => (r.soffit = v));
+    };
+
     const s = this.selected();
+    if (!s && this.tool === 'roof') {
+      add('div', 'title', 'Roof');
+      add('div', 'note', 'Pick a shape and click on the house. The roof goes on top of the walls, on its own storey, sized to fit.');
+      roofFields(this.roof, this.roof.kind, (k) => { this.roof.kind = k; this.setTool('roof'); }, () => this.plan.draw());
+      add('div', 'note', 'For an L- or T-shaped house, add one roof per wing and let them overlap: roofs with the same pitch meet cleanly. Select a roof afterwards to change any of this.');
+      return;
+    }
     if (!s) {
       const st = model.data.settings;
       add('div', 'title', 'Project');
@@ -1078,9 +1114,8 @@ class App {
       num('Rotation (°)', o.rot, (v) => (o.rot = v), { min: 0, max: 360, step: 15, digits: 0 });
       num('Width (m)', o.w, (v) => { o.w = v; syncRoof(o); }, { min: 0.2, max: def.roof ? 40 : 12 });
       num(o.type === 'stair' ? 'Run length (m)' : 'Depth (m)', o.d, (v) => { o.d = v; syncRoof(o); }, { min: 0.2, max: def.roof ? 40 : 12 });
-      if (def.roof) num('Pitch (°)', o.pitch ?? 35, (v) => { o.pitch = v; syncRoof(o); }, { min: 5, max: 70, step: 1, digits: 0 });
+      if (def.roof) roofFields(o, def.roof, (k) => { o.type = ROOFS[k]; syncRoof(o); model.commit(); this.renderProps(true); }, () => syncRoof(o));
       else if (!def.hole) num(o.type === 'stair' ? 'Rise (m)' : 'Height (m)', o.h, (v) => (o.h = v), { min: 0.01, max: 6 });
-      if (def.roof) { colour('Tile colour', o.color, '#8a5140', (v) => (o.color = v)); colour('Soffit colour', o.soffit, '#e9e6df', (v) => (o.soffit = v)); }
       if (def.tint) colour('Colour', o.color, '#c9c4b8', (v) => (o.color = v));
       if (o.type !== 'stair' && !def.hole) num('Above floor (m)', o.z || 0, (v) => { if (v > 0) o.z = v; else delete o.z; }, { min: 0, max: 20 });
       buttons(
@@ -1169,6 +1204,9 @@ class App {
     return (this.model.data.settings.name || 'house').trim().replace(/[^\w\- ]+/g, '').replace(/\s+/g, '-').toLowerCase() || 'house';
   }
 
+  /** What the Roof tool will place: its settings without the shape. */
+  roofOptions() { const { kind, ...rest } = this.roof; return structuredClone(rest); }
+
   /** Plan drawing of every storey that has something on it. */
   storeyPlans() {
     const data = this.model.data;
@@ -1195,7 +1233,7 @@ class App {
     const first = !(d.levels[target]?.items ?? []).some((o) => CATALOG[o.type]?.roof);
     if (first) Object.assign(it, { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: +(x1 - x0 + t).toFixed(2), d: +(y1 - y0 + t).toFixed(2), rot: 0 });
     // A gable's ridge runs along the long side of the house.
-    if (first && CATALOG[it.type].roof === 'gable' && it.w > it.d) Object.assign(it, { w: it.d, d: it.w, rot: 90 });
+    if (first && /gable|gambrel|shed/.test(CATALOG[it.type].roof) && it.w > it.d) Object.assign(it, { w: it.d, d: it.w, rot: 90 });
     syncRoof(it);
     if (under === here && d.levels[target]?.walls.length) return false; // another storey stands on these walls: a roof here is a lower roof, placed by hand
     let made = false;
@@ -1385,6 +1423,7 @@ class App {
       else if (k === 'w') this.setTool('wall');
       else if (k === 'd') this.setTool('door');
       else if (k === 'n') this.setTool('window');
+      else if (k === 'o') this.setTool('roof');
       else if (k === 'm') this.setTool('dim');
       else if (k === 't') this.setTool('note');
       else if (k === 's') this.setTool('section');

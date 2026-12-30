@@ -12,7 +12,8 @@ npm run dev
 ## What it does
 
 - **Plan editor** — draw walls with snapping (grid, wall ends, wall lines), place doors and windows on walls, drop in stairs and furniture from the library. Closed wall loops become rooms with a floor and an area label.
-- **Storeys and roofs** — a project holds any number of storeys, edited one at a time from the tabs over the plan (the storey below shows in grey). Hip and gable roofs are placed like objects on the storey above the walls they cover; overlap several for a complex roof.
+- **Storeys and roofs** — a project holds any number of storeys, edited one at a time from the tabs over the plan (the storey below shows in grey). Roofs come from the Roof tool and sit on the storey above the walls they cover; overlap several for a complex roof.
+- **Roof tool** — the Roof button in the left toolbar (O) opens a panel with six shapes (hip, gable, shed, flat with parapet, mansard, gambrel), pitch, overhang, covering (clay tile, slate, standing-seam metal, shingle, green roof, membrane) and colours. Click on the house and the roof is placed on its own storey above the walls, sized to fit; select it later to change shape or any setting.
 - **3D view** — generated from the plan as you draw: stacked storeys with floor slabs and stair openings, walls with real door and window openings, roofs, stairs and furniture. Click an object to select it. Show the whole building or only up to the storey being edited. Orbit, zoom and pan; perspective, top and front presets.
 - **Finishes** — walls take a finish colour, windows and doors a frame colour, doors can be glazed, and roofs have tile and soffit colours. A *Block* (lintels, panels, rails, steps) and a *Floor opening* (double-height rooms, stairwells) are in the Structure category.
 - **Photo render** — the camera menu in the 3D pane can path-trace the current view (soft shadows, bounced light, real glass) and save it as an image.

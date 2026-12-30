@@ -113,8 +113,12 @@ export const CATALOG = {
     name: 'Swimming pool', cat: 'Garden & outdoor', w: 10, d: 4.5, h: 0.09, flat: true,
     parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.stone), box(0, 0, h, w - 0.7, d - 0.7, 0.004, '#5fb4d6')],
   },
-  roofHip: { name: 'Hip roof', cat: 'Structure', w: 8, d: 6, h: 2.2, roof: 'hip', parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.roof)] },
-  roofGable: { name: 'Gable roof', cat: 'Structure', w: 6, d: 8, h: 2.2, roof: 'gable', parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.roof)] },
+  roofHip: { name: 'Hip roof', cat: 'Structure', w: 8, d: 6, h: 2.2, roof: 'hip', hidden: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.roof)] },
+  roofGable: { name: 'Gable roof', cat: 'Structure', w: 6, d: 8, h: 2.2, roof: 'gable', hidden: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.roof)] },
+  roofShed: { name: 'Shed roof', cat: 'Structure', w: 8, d: 6, h: 2.2, roof: 'shed', hidden: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.roof)] },
+  roofFlat: { name: 'Flat roof', cat: 'Structure', w: 8, d: 6, h: 2.2, roof: 'flat', hidden: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.roof)] },
+  roofMansard: { name: 'Mansard roof', cat: 'Structure', w: 8, d: 6, h: 2.2, roof: 'mansard', hidden: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.roof)] },
+  roofGambrel: { name: 'Gambrel roof', cat: 'Structure', w: 8, d: 6, h: 2.2, roof: 'gambrel', hidden: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.roof)] },
 
   sofa: { name: 'Sofa', cat: 'Equipment & leisure', w: 2.2, d: 0.95, h: 0.82, parts: sofa },
   armchair: { name: 'Armchair', cat: 'Equipment & leisure', w: 0.95, d: 0.9, h: 0.82, parts: sofa },
@@ -384,24 +388,88 @@ export function drawPartsTopDown(ctx, parts, lineWidth, alpha = 1) {
   ctx.globalAlpha = 1;
 }
 
-/**
- * Outline and ridge lines of a roof in its own coordinates (x across, y along the depth):
- * { eave: [[x, y] x4], ridge: [[x, y], [x, y]], hips: [[[x, y], [x, y]], ...] }.
- * A gable roof's ridge runs front to back; a hip roof's along its longer side.
- */
-export function roofLines(kind, w, d) {
-  const a = w / 2 + EAVE, b = d / 2 + EAVE;
-  const eave = [[-a, -b], [a, -b], [a, b], [-a, b]];
-  if (kind === 'gable') return { eave, ridge: [[0, -b], [0, b]], hips: [] };
-  const ridge = a >= b ? [[-(a - b), 0], [a - b, 0]] : [[0, -(b - a)], [0, b - a]];
-  const near = (c) => (Math.hypot(c[0] - ridge[0][0], c[1] - ridge[0][1]) <= Math.hypot(c[0] - ridge[1][0], c[1] - ridge[1][1]) ? ridge[0] : ridge[1]);
-  return { eave, ridge, hips: eave.map((c) => [c, near(c)]) };
-}
-
 /** Default roof pitch in degrees. Roofs that share a pitch meet in clean valleys and hips. */
 export const PITCH = 35;
-/** Rise from the eaves to the ridge: every slope of a roof has the same pitch. */
-export function roofRise(kind, w, d, pitch = PITCH) {
-  const run = (kind === 'gable' ? w / 2 : Math.min(w, d) / 2) + EAVE;
-  return Math.tan((Math.min(Math.max(pitch, 5), 70) * Math.PI) / 180) * run;
+
+/** Roof shapes offered by the Roof tool, each a catalogue type. */
+export const ROOFS = { hip: 'roofHip', gable: 'roofGable', shed: 'roofShed', flat: 'roofFlat', mansard: 'roofMansard', gambrel: 'roofGambrel' };
+/** Roof coverings: name, colour, and how the surface catches light. */
+export const COVERINGS = {
+  tile: ['Clay tile', '#8a5140', 0.85, 0], slate: ['Slate', '#4b5058', 0.7, 0], metal: ['Standing-seam metal', '#7b868f', 0.42, 0.55],
+  shingle: ['Shingle', '#5e544b', 0.95, 0], green: ['Green roof', '#6f8f55', 1, 0], membrane: ['Membrane', '#a5a59f', 0.9, 0],
+};
+
+/**
+ * The whole shape of a roof in its own coordinates (x across, y along the depth, heights from the eaves):
+ *   eave   outline on plan, [[x, y] x4]
+ *   faces  roof surfaces, each a list of [x, y, height]
+ *   walls  wall infill under the roof (gable ends and the like), same form
+ *   lines  ridges, hips and breaks for the plan, [[[x, y], [x, y]], ...]
+ *   rise   height of the highest point above the eaves
+ * A gable or gambrel ridge runs front to back; a hip roof's runs along its longer side;
+ * a shed roof is low on the left and high on the right.
+ */
+export function roofShape(kind, w, d, pitch = PITCH, over = EAVE) {
+  const t = Math.tan((Math.min(Math.max(pitch, 5), 70) * Math.PI) / 180);
+  const a = w / 2 + over, b = d / 2 + over, hw = w / 2, hd = d / 2;
+  const eave = [[-a, -b], [a, -b], [a, b], [-a, b]];
+  const flat2 = (l) => l.map(([p, q]) => [[p[0], p[1]], [q[0], q[1]]]);
+  // A hip roof over the rectangle ±A, ±B, standing at height z0.
+  const hip = (A, B, z0) => {
+    const c = [[-A, -B, z0], [A, -B, z0], [A, B, z0], [-A, B, z0]];
+    const h = z0 + t * Math.min(A, B);
+    const [r0, r1] = A >= B ? [[-(A - B), 0, h], [A - B, 0, h]] : [[0, -(B - A), h], [0, B - A, h]];
+    const faces = A >= B
+      ? [[c[0], c[1], r1, r0], [c[3], r0, r1, c[2]], [c[0], r0, c[3]], [c[1], c[2], r1]]
+      : [[c[0], r0, r1, c[3]], [c[1], c[2], r1, r0], [c[0], c[1], r0], [c[3], r1, c[2]]];
+    const near = (q) => (Math.hypot(q[0] - r0[0], q[1] - r0[1]) <= Math.hypot(q[0] - r1[0], q[1] - r1[1]) ? r0 : r1);
+    return { faces, lines: [[r0, r1], ...c.map((q) => [q, near(q)])], rise: h };
+  };
+  if (kind === 'flat') {
+    return { eave, faces: [[[-a, -b, 0.012], [a, -b, 0.012], [a, b, 0.012], [-a, b, 0.012]]], walls: [], lines: [], rise: 0.4 };
+  }
+  if (kind === 'shed') {
+    const at = (x) => t * (x + a), h = at(a);
+    const side = (y) => [[-hw, y, 0], [hw, y, 0], [hw, y, at(hw)], [-hw, y, at(-hw)]];
+    return { eave, rise: h, lines: [], faces: [[[-a, -b, 0], [a, -b, h], [a, b, h], [-a, b, 0]]],
+      walls: [side(-hd), side(hd), [[hw, -hd, 0], [hw, hd, 0], [hw, hd, at(hw)], [hw, -hd, at(hw)]], [[-hw, -hd, 0], [-hw, hd, 0], [-hw, hd, at(-hw)], [-hw, -hd, at(-hw)]]] };
+  }
+  if (kind === 'gable') {
+    const h = t * a, k = hw / a;
+    return { eave, rise: h, lines: [[[0, -b], [0, b]]],
+      faces: [[[-a, -b, 0], [0, -b, h], [0, b, h], [-a, b, 0]], [[a, -b, 0], [a, b, 0], [0, b, h], [0, -b, h]]],
+      walls: [-hd, hd].map((y) => [[-hw, y, 0], [hw, y, 0], [0, y, h * k]]) };
+  }
+  if (kind === 'gambrel') {
+    // Two slopes each side: a steep lower one, then the chosen pitch up to the ridge.
+    const steep = Math.tan((62 * Math.PI) / 180);
+    const i = Math.min(0.35 * a, 2.2 / steep), hl = steep * i, xb = a - i, h = hl + t * xb;
+    const prof = (x) => (Math.abs(x) >= xb ? (hl * (a - Math.abs(x))) / i : hl + t * (xb - Math.abs(x)));
+    const half = (s) => [[[s * a, -b, 0], [s * xb, -b, hl], [s * xb, b, hl], [s * a, b, 0]], [[s * xb, -b, hl], [0, -b, h], [0, b, h], [s * xb, b, hl]]];
+    const end = (y) => [[-hw, y, 0], [hw, y, 0], [hw, y, prof(hw)], ...(xb < hw ? [[xb, y, hl]] : []), [0, y, h], ...(xb < hw ? [[-xb, y, hl]] : []), [-hw, y, prof(hw)]];
+    return { eave, rise: h, faces: [...half(-1), ...half(1)], walls: [end(-hd), end(hd)], lines: [[[0, -b], [0, b]], [[-xb, -b], [-xb, b]], [[xb, -b], [xb, b]]] };
+  }
+  if (kind === 'mansard') {
+    // Steep slopes all round up to a break, then a low hip roof on top.
+    const steep = Math.tan((70 * Math.PI) / 180);
+    const hl = Math.min(1.6, steep * Math.min(a, b) * 0.35), i = hl / steep, A = a - i, B = b - i;
+    const top = hip(A, B, hl);
+    const lo = eave.map(([x, y]) => [x, y, 0]), up = [[-A, -B, hl], [A, -B, hl], [A, B, hl], [-A, B, hl]];
+    const skirt = [0, 1, 2, 3].map((n) => [lo[n], lo[(n + 1) % 4], up[(n + 1) % 4], up[n]]);
+    return { eave, rise: top.rise, walls: [], faces: [...skirt, ...top.faces],
+      lines: flat2([...top.lines, ...[0, 1, 2, 3].flatMap((n) => [[lo[n], up[n]], [up[n], up[(n + 1) % 4]]])]) };
+  }
+  const r = hip(a, b, 0);
+  return { eave, rise: r.rise, faces: r.faces, walls: [], lines: flat2(r.lines) };
+}
+
+/** Outline and plan lines of a roof: { eave, lines }. */
+export function roofLines(kind, w, d, over = EAVE, pitch = PITCH) {
+  const r = roofShape(kind, w, d, pitch, over);
+  return { eave: r.eave, lines: r.lines };
+}
+
+/** Rise from the eaves to the highest point. */
+export function roofRise(kind, w, d, pitch = PITCH, over = EAVE) {
+  return roofShape(kind, w, d, pitch, over).rise;
 }

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { wallFrame, wallExtensions, openingSpan, findRooms } from './geometry.js';
-import { CATALOG, itemParts, roofLines, roofRise, EAVE } from './catalog.js';
+import { CATALOG, itemParts, roofShape, COVERINGS, EAVE } from './catalog.js';
 import { SLAB, levelElevation } from './model.js';
 import { loadModel } from './models3d.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -339,48 +339,41 @@ export class View3D {
 
   /** A roof as surfaces: slopes, the triangles closing a gable, and a slab that sits on the walls. */
   buildRoof(g, kind, it) {
-    const { eave, ridge } = roofLines(kind, it.w, it.d);
-    const h = roofRise(kind, it.w, it.d, it.pitch);
-    const V = ([x, y], up = 0) => [x, up, y];
-    const [e0, e1, e2, e3] = eave; // back-left, back-right, front-right, front-left
-    const [r0, r1] = ridge;
-    const tris = [], polys = []; // polys: the same surfaces as outlines, for elevation drawings
-    const quad = (a, b, c, d) => { tris.push(a, b, c, a, c, d); polys.push([a, b, c, d]); };
-    const tri = (a, b, c) => { tris.push(a, b, c); polys.push([a, b, c]); };
-    if (kind === 'gable') {
-      quad(V(e0), V(r0, h), V(r1, h), V(e3));
-      quad(V(e1), V(e2), V(r1, h), V(r0, h));
-    } else if (ridge[0][1] === ridge[1][1]) { // ridge runs across
-      quad(V(e0), V(e1), V(r1, h), V(r0, h));
-      quad(V(e3), V(r0, h), V(r1, h), V(e2));
-      tri(V(e0), V(r0, h), V(e3)); tri(V(e1), V(e2), V(r1, h));
-    } else {
-      quad(V(e0), V(r0, h), V(r1, h), V(e3));
-      quad(V(e1), V(e2), V(r1, h), V(r0, h));
-      tri(V(e0), V(e1), V(r0, h)); tri(V(e3), V(r1, h), V(e2));
-    }
-    const mesh = (list, outline, material) => {
+    const over = it.eave ?? EAVE;
+    const shape = roofShape(kind, it.w, it.d, it.pitch, over);
+    const V = ([x, y, up]) => [x, up, y];
+    // Each surface as triangles for the mesh and as an outline for elevation drawings.
+    const mesh = (faces, material) => {
+      if (!faces.length) return;
+      const polys = faces.map((f) => f.map(V)), tris = [];
+      for (const f of polys) for (let n = 1; n < f.length - 1; n++) tris.push(f[0], f[n], f[n + 1]);
       const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(list.flat(), 3));
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(tris.flat(), 3));
       geo.computeVertexNormals();
       const m = new THREE.Mesh(geo, material);
       m.userData.layer = 'ROOF';
-      m.userData.polys = outline;
+      m.userData.polys = polys;
       m.castShadow = true; m.receiveShadow = true;
       g.add(m);
     };
-    const tile = it.color ?? '#8a5140';
+    const cover = COVERINGS[it.cover] ?? COVERINGS.tile;
+    const tile = it.color ?? cover[1], key = tile + cover[2] + cover[3];
     this.roofMats ??= {};
-    mesh(tris, polys, this.roofMats[tile] ??= new THREE.MeshStandardMaterial({ color: tile, roughness: 0.85, side: THREE.DoubleSide }));
-    if (kind === 'gable') {
-      // Gable ends stand on the walls, set back from the edge of the roof.
-      const y = it.d / 2, k = (it.w / 2) / (it.w / 2 + EAVE);
-      const end = (s) => [[-it.w / 2, 0, s * y], [it.w / 2, 0, s * y], [0, h * k, s * y]];
-      mesh([...end(1), ...end(-1)], [end(1), end(-1)], this.gableMat ??= new THREE.MeshStandardMaterial({ color: '#f1eee8', roughness: 0.8, side: THREE.DoubleSide }));
-    }
+    mesh(shape.faces, this.roofMats[key] ??= new THREE.MeshStandardMaterial({ color: tile, roughness: cover[2], metalness: cover[3], side: THREE.DoubleSide }));
+    // Gable ends and the like stand on the walls, set back from the edge of the roof.
+    mesh(shape.walls, this.gableMat ??= new THREE.MeshStandardMaterial({ color: '#f1eee8', roughness: 0.8, side: THREE.DoubleSide }));
     // Soffit and fascia: closes the gap above the walls and carries the eaves.
     this.layer = 'ROOF';
-    this.box(g, it.w + 2 * EAVE, SLAB, it.d + 2 * EAVE, 0, -SLAB / 2, 0, this.mat(it.soffit ?? '#e9e6df'));
+    const soffit = this.mat(it.soffit ?? '#e9e6df');
+    this.box(g, it.w + 2 * over, SLAB, it.d + 2 * over, 0, -SLAB / 2, 0, soffit);
+    if (kind === 'flat') {
+      // A parapet round the edge of the deck.
+      const a = it.w / 2 + over, b = it.d / 2 + over, T = 0.2, H = 0.4;
+      for (const s of [-1, 1]) {
+        this.box(g, 2 * a, H, T, 0, H / 2, s * (b - T / 2), soffit);
+        this.box(g, T, H, 2 * b - 2 * T, s * (a - T / 2), H / 2, 0, soffit);
+      }
+    }
   }
 
   buildDoor(g, o, x0, x1, top, T) {

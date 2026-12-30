@@ -55,9 +55,9 @@ export function planPrimitives(data, rooms, { dims = true, below = null } = {}) 
     const top = (p) => p.z + (p.s === 'sph' ? p.r * 2 : p.h);
     if (CATALOG[it.type]?.roof) {
       // Roof plan: eaves, ridge and hips.
-      const r = roofLines(CATALOG[it.type].roof, it.w, it.d);
+      const r = roofLines(CATALOG[it.type].roof, it.w, it.d, it.eave, it.pitch);
       prims.push({ t: 'poly', layer, pts: r.eave.map(([x, y]) => P(x, y)) });
-      for (const [p, q] of [r.ridge, ...r.hips]) prims.push({ t: 'line', layer, a: P(p[0], p[1]), b: P(q[0], q[1]) });
+      for (const [p, q] of r.lines) prims.push({ t: 'line', layer, a: P(p[0], p[1]), b: P(q[0], q[1]) });
       continue;
     }
     for (const p of itemParts(it).sort((m, n) => top(m) - top(n))) {

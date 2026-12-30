@@ -231,7 +231,7 @@ export class Plan2D {
     const t = this.app.tool;
     if (t === 'wall') this.wallClick(p, e);
     else if (t === 'door' || t === 'window') this.placeOpening(p);
-    else if (t === 'place') this.placeItem(p, e);
+    else if (t === 'place' || t === 'roof') this.placeItem(p, e);
     else if (t === 'dim') this.dimClick(p, e);
     else if (t === 'section') this.sectionClick(p, e);
     else if (t === 'note') this.noteClick(p);
@@ -579,13 +579,15 @@ export class Plan2D {
 
   placeItem(p, e) {
     const g = e.altKey ? 0.001 : GRID / 2;
-    const it = makeItem(this.app.placeType, snapTo(p.x, g), snapTo(p.y, g), this.app.placeRot);
+    const roof = this.app.tool === 'roof';
+    const it = makeItem(this.app.placeType, snapTo(p.x, g), snapTo(p.y, g), roof ? 0 : this.app.placeRot, roof ? this.app.roofOptions() : {});
     if (!e.altKey) this.wallSnap(it);
     if (it.type === 'stair') it.h = this.model.data.settings.wallHeight + SLAB; // reach the floor above
     if (CATALOG[it.type].ceiling) it.z = Math.max(0, +(this.model.data.settings.wallHeight - it.h).toFixed(2));
     if (CATALOG[it.type].roof && this.app.placeRoof(it)) return it;
     this.model.data.items.push(it);
     this.model.commit();
+    if (roof) { this.app.setTool('select'); this.app.select({ kind: 'item', id: it.id }); }
     return it;
   }
 
@@ -769,7 +771,7 @@ export class Plan2D {
     const def = CATALOG[it.type];
     if (def.roof) {
       // Roof plan: eaves, ridge and hips over a light wash so what is underneath stays readable.
-      const r = roofLines(def.roof, it.w, it.d);
+      const r = roofLines(def.roof, it.w, it.d, it.eave, it.pitch);
       ctx.globalAlpha = alpha;
       ctx.beginPath();
       r.eave.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
@@ -780,7 +782,10 @@ export class Plan2D {
       ctx.lineWidth = this.px(1.6);
       ctx.stroke();
       ctx.beginPath();
-      for (const [p, q] of [r.ridge, ...r.hips]) { ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); }
+      for (const [p, q] of r.lines) { ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); }
+      if (def.roof === 'shed') { // arrow pointing up the slope
+        const k = Math.min(it.w, it.d) * 0.12; ctx.moveTo(-it.w / 4, 0); ctx.lineTo(it.w / 4, 0); ctx.moveTo(it.w / 4 - k, -k * 0.6); ctx.lineTo(it.w / 4, 0); ctx.lineTo(it.w / 4 - k, k * 0.6);
+      }
       ctx.stroke();
       ctx.globalAlpha = 1;
       ctx.restore();
@@ -943,8 +948,8 @@ export class Plan2D {
         ctx.fillStyle = c.kind === 'end' || c.kind === 'wall' ? '#f08a24' : ACCENT;
         ctx.fill();
       }
-    } else if (app.tool === 'place') {
-      const it = makeItem(app.placeType, snapTo(c.x, GRID / 2), snapTo(c.y, GRID / 2), app.placeRot);
+    } else if (app.tool === 'place' || app.tool === 'roof') {
+      const it = makeItem(app.placeType, snapTo(c.x, GRID / 2), snapTo(c.y, GRID / 2), app.tool === 'roof' ? 0 : app.placeRot, app.tool === 'roof' ? app.roofOptions() : {});
       this.wallSnap(it);
       this.drawItem(it, 0.6);
     }

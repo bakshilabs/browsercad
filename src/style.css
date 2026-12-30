@@ -269,6 +269,11 @@ dialog.confirm { width: min(400px, 92vw); padding: 20px; }
 .confirm .row button { flex: none; min-width: 88px; }
 .danger-fill { background: var(--danger); border-color: var(--danger); color: #fff; font-weight: 600; }
 .danger-fill:hover { background: #b62f2f; }
+.roof-kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 4px 0 10px; }
+.roof-kinds button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px 6px; font-size: 11.5px; }
+.roof-kinds button.active { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.field.sel { grid-template-columns: 1fr 150px; }
+.field select { width: 100%; padding: 6px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); color: var(--text); font: inherit; }
 .help-video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; background: #111; margin: 4px 0 6px; }
 .keys { display: grid; grid-template-columns: 1fr auto; gap: 9px 16px; padding: 12px 0 4px; }
 .keys span:nth-child(even) { display: flex; gap: 4px; justify-content: flex-end; }
