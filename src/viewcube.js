@@ -16,31 +16,54 @@ export function initViewCube(view, host) {
   const half = 'calc(var(--cube) / 2)';
   const cube = document.createElement('div');
   cube.className = 'cube';
+  const go = (dir) => {
+    const d = [...dir];
+    if (d[1] < 0) d[1] = 0;                           // never from below the ground
+    if (d[0] || d[1] || d[2]) view.lookFrom(d);
+  };
+  // Every face is nine targets: the face itself, four edges and four corners. An edge or corner
+  // belongs to two or three faces, and lights up on all of them at once.
+  const lit = (key, on) => cube.querySelectorAll(`[data-dir="${key}"]`).forEach((c) => c.classList.toggle('hot', on));
   for (const [label, place, n, u, v] of FACES) {
-    const f = document.createElement('button');
-    f.className = 'face';
-    f.textContent = label;
-    f.tabIndex = label ? 0 : -1;
+    const f = document.createElement('div');
+    f.className = 'face' + (label === 'Top' ? ' top' : label === 'Right' || label === 'Left' ? ' side' : '');
     f.style.transform = place.replace('VAR', half);
-    if (label) f.setAttribute('aria-label', label === 'Top' ? 'Look straight down' : `${label} elevation; click near a corner for an isometric view`);
-    f.addEventListener('click', (e) => {
-      // Near an edge or corner the view leans towards the neighbouring faces.
-      const [zu, zv] = e.detail === 0 ? [0, 0] : zone(f, e);
+    for (const zv of [-1, 0, 1]) for (const zu of [-1, 0, 1]) {
       const dir = [0, 1, 2].map((k) => n[k] + zu * u[k] + zv * v[k]);
-      if (dir[1] < 0) dir[1] = 0;                       // never from below the ground
-      if (!dir[0] && !dir[2] && dir[1] <= 0) return;
-      view.lookFrom(dir);
-    });
+      const c = document.createElement('button');
+      const kind = zu && zv ? 'corner' : zu || zv ? 'edge' : 'centre';
+      c.className = kind;
+      c.dataset.dir = dir.join(',');
+      c.tabIndex = kind === 'centre' && label ? 0 : -1;
+      if (kind === 'centre') { c.textContent = label; if (label) c.setAttribute('aria-label', label === 'Top' ? 'Look straight down' : `${label} elevation`); }
+      else c.setAttribute('aria-hidden', 'true');
+      c.addEventListener('pointerenter', () => lit(c.dataset.dir, true));
+      c.addEventListener('pointerleave', () => lit(c.dataset.dir, false));
+      c.addEventListener('click', () => { lit(c.dataset.dir, false); go(dir); });
+      f.appendChild(c);
+    }
     cube.appendChild(f);
   }
+  // Compass ring on the ground under the cube: north is the back of the plan.
+  const ring = document.createElement('div');
+  ring.className = 'ring';
+  for (const [letter, dir, name] of [['N', [0, 0, -1], 'north'], ['E', [1, 0, 0], 'east'], ['S', [0, 0, 1], 'south'], ['W', [-1, 0, 0], 'west']]) {
+    const b = document.createElement('button');
+    b.className = 'pt ' + letter;
+    b.textContent = letter;
+    b.setAttribute('aria-label', `View from the ${name}`);
+    b.addEventListener('click', () => go(dir));
+    ring.appendChild(b);
+  }
+  cube.appendChild(ring);
   host.appendChild(cube);
-
-  const zone = (f, e) => {
-    const r = f.getBoundingClientRect();
-    // The face is drawn in perspective, so its box on screen is only roughly the face: good enough for thirds.
-    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-    return [x < 0.27 ? -1 : x > 0.73 ? 1 : 0, y < 0.27 ? -1 : y > 0.73 ? 1 : 0];
-  };
+  const home = document.createElement('button');
+  home.className = 'home';
+  home.title = 'Home view';
+  home.setAttribute('aria-label', 'Home view');
+  home.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V19h11V9.5"/></svg>';
+  home.addEventListener('click', () => { view.frameView('iso'); view.needsRender = true; });
+  host.appendChild(home);
 
   // Turn the cube with the camera: the camera's rotation, with y flipped for CSS.
   view.onDraw = () => {
