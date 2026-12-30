@@ -1014,6 +1014,7 @@ class App {
         choice('Handrail material', r.railMat ?? 'steel', mats.filter(([k]) => k !== 'glass'), (v) => (r.railMat = v));
         choice('Baluster material', r.balMat ?? 'steel', mats, (v) => (r.balMat = v));
       }
+      choice('Opening above', r.guard === false ? 'none' : 'guard', [['guard', 'Balustrade'], ['none', 'No balustrade']], (v) => { if (v === 'none') r.guard = false; else delete r.guard; });
       if (kind !== 'spiral') choice('Treads', r.open ? 'open' : 'closed', [['closed', 'Closed (solid)'], ['open', 'Open treads']], (v) => { if (v === 'open') r.open = true; else delete r.open; });
       if (kind !== 'straight') choice(kind === 'spiral' ? 'Climbs' : 'Turns', r.flip ? 'l' : 'r', kind === 'spiral' ? [['r', 'Clockwise'], ['l', 'Anticlockwise']] : [['r', 'To the right'], ['l', 'To the left']], (v) => { if (v === 'l') r.flip = true; else delete r.flip; });
       if (placed) {

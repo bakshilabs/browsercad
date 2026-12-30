@@ -189,6 +189,39 @@ export function stairPath(it) {
   return it.flip ? pts.map(([x, y]) => [-x, y]) : pts;
 }
 
+/**
+ * The balustrade round a stair's opening in the floor above, in the stair's own coordinates
+ * with heights from that floor. The edge where the stair arrives is left open; `walled(x, y)`
+ * says whether a point is against a wall, where no balustrade is needed.
+ */
+export function stairGuard(it, walled = () => false) {
+  const kind = CATALOG[it.type]?.stair, { w, d } = it, q = stairLayout(kind, w, d, it.h, it);
+  const m = 0.1, a = w / 2 + m, b = d / 2 + m, f = it.flip ? -1 : 1, GH = 1.0;
+  // The four edges as [from, to]; the arrival gap is cut out of one of them.
+  let edges = [[[-a, -b], [a, -b]], [[a, -b], [a, b]], [[a, b], [-a, b]], [[-a, b], [-a, -b]]];
+  const cut = (n, from, to) => { const [p, r] = edges[n]; edges[n] = null; const out = []; if (Math.hypot(from[0] - p[0], from[1] - p[1]) > 0.15) out.push([p, from]); if (Math.hypot(r[0] - to[0], r[1] - to[1]) > 0.15) out.push([to, r]); edges.push(...out); };
+  if (kind === 'l') cut(1, [a, -b], [a, -d / 2 + q.fw + m]);           // top of the second flight, on the right
+  else if (kind === 'u') cut(2, [a, b], [q.g / 2, b]);                 // return flight, front right
+  else if (kind === 'spiral') { const t = Math.PI / 2 - q.n * q.da, c = Math.cos(t), s = Math.sin(t); edges[Math.abs(c) > Math.abs(s) ? (c > 0 ? 1 : 3) : s > 0 ? 2 : 0] = null; }
+  else edges[0] = null;                                                 // straight: top at the back
+  const hand = RAIL_MATS[it.railMat === 'glass' ? 'steel' : it.railMat] ?? RAIL_MATS.steel, bal = RAIL_MATS[it.balMat] ?? RAIL_MATS.steel;
+  const glass = it.balMat === 'glass', parts = [];
+  for (const e of edges) {
+    if (!e) continue;
+    const [p, r] = e.map(([x, y]) => [x * f, y]);
+    if (walled((p[0] + r[0]) / 2, (p[1] + r[1]) / 2)) continue;
+    const len = Math.hypot(r[0] - p[0], r[1] - p[1]), n = Math.max(1, Math.round(len / (glass ? 1.2 : 0.12)));
+    for (let k = 0; k <= n; k++) {
+      const x = p[0] + ((r[0] - p[0]) * k) / n, y = p[1] + ((r[1] - p[1]) * k) / n;
+      const post = k === 0 || k === n;
+      if (!glass || post) parts.push(box(x, y, 0, post ? 0.05 : 0.03, post ? 0.05 : 0.03, GH, glass ? hand[1] : bal[1], { m: glass ? hand[2] : bal[2] }));
+    }
+    if (glass) parts.push({ s: 'pane', pts: [[p[0], p[1], 0.08], [r[0], r[1], 0.08], [r[0], r[1], GH - 0.03], [p[0], p[1], GH - 0.03]], c: bal[1], op: 0.35, x: 0, y: 0, z: 0.08, h: GH });
+    parts.push({ s: 'rail', pts: [[p[0], p[1], GH], [(p[0] + r[0]) / 2, (p[1] + r[1]) / 2, GH], [r[0], r[1], GH]], r: 0.025, c: hand[1], m: hand[2], x: 0, y: 0, z: GH, h: 0.05 });
+  }
+  return parts;
+}
+
 /** How many steps a stair has, and the height of each. */
 export function stairSteps(it) {
   const n = stairLayout(CATALOG[it.type]?.stair, it.w, it.d, it.h, it).n;

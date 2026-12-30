@@ -1,8 +1,8 @@
 // 3D view: rebuilds a three.js scene from the plan whenever the model changes.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { wallFrame, wallExtensions, openingSpan, findRooms } from './geometry.js';
-import { CATALOG, itemParts, roofShape, COVERINGS, EAVE } from './catalog.js';
+import { wallFrame, wallExtensions, openingSpan, findRooms, projectOnWall } from './geometry.js';
+import { CATALOG, itemParts, roofShape, stairGuard, COVERINGS, EAVE } from './catalog.js';
 import { SLAB, levelElevation } from './model.js';
 import { loadModel } from './models3d.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -240,6 +240,24 @@ export class View3D {
         root.add(floor);
       }
 
+      // A balustrade round each stair opening, left open where the stair arrives.
+      if (li) {
+        for (const st of all.levels[li - 1].items) {
+          if (!CATALOG[st.type]?.stair || st.z || st.guard === false) continue;
+          const corners = rect(st);
+          if (voids.some((v) => corners.some((pt) => inside(pt, v))) || !findRooms(d.walls).some((r) => corners.every((q) => inside(q, r.poly)))) continue;
+          const c = Math.cos((st.rot * Math.PI) / 180), sn = Math.sin((st.rot * Math.PI) / 180);
+          // Sides that run along a wall of this storey need no balustrade.
+          const walled = (x, y) => { const q = { x: st.x + x * c - y * sn, y: st.y + x * sn + y * c }; return d.walls.some((w) => projectOnWall(q, w).dist < w.thickness / 2 + 0.2); };
+          const g = new THREE.Group();
+          g.position.set(st.x, 0.012, st.y);
+          g.rotation.y = (-st.rot * Math.PI) / 180;
+          this.layer = 'STAIRS';
+          for (const p of stairGuard(st, walled)) this.addPart(g, p);
+          root.add(g);
+        }
+      }
+
       for (const w of d.walls) {
         const f = wallFrame(w);
         if (f.L < 0.01) continue;
@@ -300,37 +318,8 @@ export class View3D {
         if (def?.roof) { this.buildRoof(g, def.roof, it); root.add(g); continue; }
         if (def?.hole) continue; // an opening has nothing to show in 3D
         for (const p of itemParts(it)) {
-          const material = this.mat(p.c, p.op, p.m);
-          let mesh;
-          if (p.s === 'box') {
-            mesh = this.box(g, p.w, p.h, p.d, p.x, p.z + p.h / 2, p.y, material, !p.op);
-            if (mesh && p.a != null) mesh.rotation.y = -p.a;
-          } else if (p.s === 'pane') {
-            // A pane of glass standing under the handrail.
-            const v = p.pts.map(([x, y, z]) => [x, z, y]);
-            const geo = new THREE.BufferGeometry();
-            geo.setAttribute('position', new THREE.Float32BufferAttribute([v[0], v[1], v[2], v[0], v[2], v[3]].flat(), 3));
-            geo.computeVertexNormals();
-            this.paneMats ??= {};
-            mesh = new THREE.Mesh(geo, this.paneMats[p.c] ??= new THREE.MeshStandardMaterial({ color: p.c, transparent: true, opacity: p.op, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false }));
-            g.add(mesh);
-          } else if (p.s === 'rail') {
-            // A handrail: one tube along the whole run, curved on a spiral.
-            const pts = p.pts.map(([x, y, z]) => new THREE.Vector3(x, z, y));
-            const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', p.smooth ? 0.5 : 0);
-            mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, pts.length * (p.smooth ? 6 : 4), p.r, 8), material);
-            mesh.userData.polys = pts.slice(1).map((b2, k) => { const a2 = pts[k]; return [[a2.x, a2.y - p.r, a2.z], [b2.x, b2.y - p.r, b2.z], [b2.x, b2.y + p.r, b2.z], [a2.x, a2.y + p.r, a2.z]]; });
-            g.add(mesh);
-          } else if (p.s === 'cyl') {
-            mesh = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r, p.h, 28), material);
-            mesh.position.set(p.x, p.z + p.h / 2, p.y);
-            g.add(mesh);
-          } else {
-            mesh = new THREE.Mesh(new THREE.SphereGeometry(p.r, 20, 14), material);
-            mesh.position.set(p.x, p.z + p.r, p.y);
-            g.add(mesh);
-          }
-          if (mesh) { mesh.userData.layer = this.layer; mesh.castShadow = !p.op; mesh.receiveShadow = true; proxies.push(mesh); }
+          const mesh = this.addPart(g, p);
+          if (mesh) proxies.push(mesh);
         }
         root.add(g);
         if (def?.model) {
@@ -352,6 +341,42 @@ export class View3D {
 
     this.updateSun();
     if (!this.framed && all.levels.some((l) => l.walls.length || l.items.length)) { this.resize(); this.frameView('iso'); this.framed = true; }
+  }
+
+  /** Build one catalogue part (box, cylinder, sphere, handrail or glass pane) inside a group. */
+  addPart(g, p) {
+    const material = this.mat(p.c, p.op, p.m);
+    let mesh;
+    if (p.s === 'box') {
+      mesh = this.box(g, p.w, p.h, p.d, p.x, p.z + p.h / 2, p.y, material, !p.op);
+      if (mesh && p.a != null) mesh.rotation.y = -p.a;
+    } else if (p.s === 'pane') {
+      // A pane of glass standing under the handrail.
+      const v = p.pts.map(([x, y, z]) => [x, z, y]);
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute([v[0], v[1], v[2], v[0], v[2], v[3]].flat(), 3));
+      geo.computeVertexNormals();
+      this.paneMats ??= {};
+      mesh = new THREE.Mesh(geo, this.paneMats[p.c] ??= new THREE.MeshStandardMaterial({ color: p.c, transparent: true, opacity: p.op, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false }));
+      g.add(mesh);
+    } else if (p.s === 'rail') {
+      // A handrail: one tube along the whole run, curved on a spiral.
+      const pts = p.pts.map(([x, y, z]) => new THREE.Vector3(x, z, y));
+      const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', p.smooth ? 0.5 : 0);
+      mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, pts.length * (p.smooth ? 6 : 4), p.r, 8), material);
+      mesh.userData.polys = pts.slice(1).map((b2, k) => { const a2 = pts[k]; return [[a2.x, a2.y - p.r, a2.z], [b2.x, b2.y - p.r, b2.z], [b2.x, b2.y + p.r, b2.z], [a2.x, a2.y + p.r, a2.z]]; });
+      g.add(mesh);
+    } else if (p.s === 'cyl') {
+      mesh = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r, p.h, 28), material);
+      mesh.position.set(p.x, p.z + p.h / 2, p.y);
+      g.add(mesh);
+    } else {
+      mesh = new THREE.Mesh(new THREE.SphereGeometry(p.r, 20, 14), material);
+      mesh.position.set(p.x, p.z + p.r, p.y);
+      g.add(mesh);
+    }
+    if (mesh) { mesh.userData.layer = this.layer; mesh.castShadow = !p.op; mesh.receiveShadow = true; }
+    return mesh;
   }
 
   /** A roof as surfaces: slopes, the triangles closing a gable, and a slab that sits on the walls. */

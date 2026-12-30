@@ -231,6 +231,7 @@ export function normalize(d) {
         ...(def.stair && Number.isFinite(+i.steps) ? { steps: lim(Math.round(+i.steps), 2, 40) } : {}),
         ...(def.stair && ['one', 'both'].includes(i.rail) ? { rail: i.rail } : {}),
         ...(def.stair && i.flip ? { flip: true } : {}),
+        ...(def.stair && i.guard === false ? { guard: false } : {}),
         ...(def.stair && RAIL_MATS[i.railMat] && i.railMat !== 'glass' ? { railMat: i.railMat } : {}),
         ...(def.stair && RAIL_MATS[i.balMat] ? { balMat: i.balMat } : {}),
         ...(def.stair && i.open ? { open: true } : {}),
