@@ -82,7 +82,7 @@ export class Plan2D {
     const m = Math.max(44, Math.min(w, h) * 0.1); // breathing room around the drawing
     // The storey list floats over the left edge of the plan: keep the drawing clear of it.
     const tabs = document.getElementById('levels');
-    const left = tabs && tabs.offsetParent && w > 700 ? Math.max(m, tabs.offsetLeft + tabs.offsetWidth + 14) : m;
+    const left = tabs && tabs.offsetParent && w > 700 ? Math.max(m, tabs.offsetLeft + tabs.offsetWidth + 28) : m;
     this.scale = clamp(Math.min((w - left - m) / Math.max(x1 - x0, 1), (h - 2 * m) / Math.max(y1 - y0, 1)), 4, 160);
     this.ox = left + (w - left - m) / 2 - ((x0 + x1) / 2) * this.scale;
     this.oy = h / 2 - ((y0 + y1) / 2) * this.scale;
@@ -621,9 +621,25 @@ export class Plan2D {
     for (const it of d.items) if (!CATALOG[it.type]?.flat) this.drawItem(it);
     // Zoomed far out, names and dimension figures would pile up: keep the lines, drop the text.
     // Zoomed out, text keeps a readable size on screen; zoomed far out it drops away and the lines stay.
+    // A room name is shrunk to fit its room, or left out when it cannot, and sits on a pale halo.
     const small = (q) => q.t === 'text' && q.layer !== 'SECTIONS';
-    drawPrims(ctx, annotationPrims(d).filter((q) => !small(q) || this.scale >= 12)
-      .map((q) => (small(q) ? { ...q, h: Math.max(q.h, this.px(q.layer === 'DIMENSIONS' ? 9 : 10.5)) } : q)), this.px(1));
+    const fitted = [];
+    for (const q of annotationPrims(d)) {
+      if (!small(q)) { fitted.push(q); continue; }
+      if (this.scale < 9.5) continue;
+      if (q.layer === 'DIMENSIONS') { fitted.push({ ...q, h: Math.max(q.h, this.px(9)), halo: 'rgba(255,255,255,0.8)' }); continue; }
+      let h = Math.max(q.h * this.scale, 10.5);
+      const room = this.app.rooms.find((r) => inPoly(q.p, r.poly));
+      if (room) {
+        ctx.font = `600 ${h}px system-ui, sans-serif`;
+        const xs = room.poly.map((v) => v.x);
+        const k = ((Math.max(...xs) - Math.min(...xs)) * this.scale - 8) / ctx.measureText(q.text).width;
+        if (k < 1) h *= k;
+        if (h < 8) continue;
+      }
+      fitted.push({ ...q, h: h / this.scale, halo: 'rgba(252,249,241,0.85)' });
+    }
+    drawPrims(ctx, fitted, this.px(1));
 
     this.drawSelection();
     this.drawToolPreview();
@@ -910,18 +926,25 @@ export class Plan2D {
     ctx.fillText(text, s.x, s.y + 0.5);
   }
 
-  /** Area of each room, drawn under the furniture so it never hides an object. */
-  /** Room areas, drawn over everything so furniture never cuts them; under the room's name when it has one. */
+  /** Room areas, drawn on top: under the room's name when it has one, otherwise on a clear patch of floor. */
   drawRoomAreas() {
     const d = this.model.data;
     if (this.scale < 14) return;
+    const busy = (q) => d.items.some((it) => !CATALOG[it.type]?.flat && Math.abs(q.x - it.x) < Math.max(it.w, it.d) / 2 + this.px(26) && Math.abs(q.y - it.y) < Math.max(it.w, it.d) / 2 + this.px(10));
     for (const r of this.app.rooms) {
-      const inside = (n) => { let c = false; for (let i = 0, j = r.poly.length - 1; i < r.poly.length; j = i++) { const a = r.poly[i], b = r.poly[j]; if ((a.y > n.y) !== (b.y > n.y) && n.x < ((b.x - a.x) * (n.y - a.y)) / (b.y - a.y) + a.x) c = !c; } return c; };
-      const name = d.notes.find(inside);
+      const name = d.notes.find((n) => inPoly(n, r.poly));
       const xs = r.poly.map((q) => q.x), ys = r.poly.map((q) => q.y);
-      if ((Math.max(...xs) - Math.min(...xs)) * this.scale < 64 || (Math.max(...ys) - Math.min(...ys)) * this.scale < 44) continue;
-      const at = name ? { x: name.x, y: name.y + Math.max(name.size, this.px(10.5)) * 0.6 + this.px(12) } : polygonCentroid(r.poly);
-      if (!inside({ x: at.x, y: at.y + this.px(8) })) continue; // would land on a wall
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      if ((x1 - x0) * this.scale < 64 || (y1 - y0) * this.scale < 44) continue;
+      let at;
+      if (name) at = { x: name.x, y: name.y + Math.max(name.size, this.px(10.5)) * 0.6 + this.px(12) };
+      else {
+        const c = polygonCentroid(r.poly), dx = (x1 - x0) / 4, dy = (y1 - y0) / 4;
+        at = [c, { x: c.x, y: c.y - dy }, { x: c.x, y: c.y + dy }, { x: c.x - dx, y: c.y }, { x: c.x + dx, y: c.y }, { x: c.x - dx, y: c.y - dy }, { x: c.x + dx, y: c.y + dy }]
+          .find((q) => inPoly(q, r.poly) && !busy(q));
+        if (!at) continue; // no clear floor: the area is still in the summary
+      }
+      if (!inPoly({ x: at.x, y: at.y + this.px(8) }, r.poly)) continue; // would land on a wall
       this.pill(r.area.toFixed(1) + ' m²', at, { bg: 'rgba(255,253,247,0.92)', color: '#6b5a36', size: 11 });
     }
   }
@@ -950,4 +973,13 @@ export class Plan2D {
       }
     }
   }
+}
+
+function inPoly(n, poly) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if ((a.y > n.y) !== (b.y > n.y) && n.x < ((b.x - a.x) * (n.y - a.y)) / (b.y - a.y) + a.x) c = !c;
+  }
+  return c;
 }

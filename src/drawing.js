@@ -185,6 +185,7 @@ export function drawPrims(ctx, prims, px) {
       ctx.scale(px, px);
       ctx.font = `${p.bold ? 600 : 400} ${Math.max(9, p.h / px)}px system-ui, sans-serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (p.halo) { ctx.strokeStyle = p.halo; ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.strokeText(p.text, 0, 0); }
       ctx.fillStyle = p.ink ?? '#30343a';
       ctx.fillText(p.text, 0, 0);
       ctx.restore();

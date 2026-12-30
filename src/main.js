@@ -406,7 +406,9 @@ class App {
     const bar = $('#sel-bar');
     const s = this.tool === 'select' && !this.plan.drag ? this.selected() : null;
     if (!s) { bar.hidden = true; return; }
-    if (bar.hidden) this.selBarShown = performance.now();
+    const key = s.kind + ':' + (s.obj.id ?? '');
+    if (bar.hidden || this.selBarKey !== key) this.selBarShown = performance.now();
+    this.selBarKey = key;
     const o = s.obj, plan = this.plan;
     let p, up = 0.5;
     if (s.kind === 'item') { p = o; up = Math.hypot(o.w, o.d) / 2; }
@@ -700,6 +702,7 @@ class App {
       d[list] = d[list].filter((o) => o !== s.obj);
     }
     this.selection = null;
+    if (innerWidth <= 900) document.body.classList.add('hide-props'); // the sheet goes away with the selection
     this.model.commit();
     this.renderProps(true);
     const what = s.kind === 'item' ? CATALOG[s.obj.type].name : s.kind === 'opening' ? s.obj.type : { dim: 'dimension', note: 'text note' }[s.kind] ?? s.kind;

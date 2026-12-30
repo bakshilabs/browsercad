@@ -110,7 +110,7 @@ export function sampleProject() {
 
     // Drawing room, centred on the bay and the fireplace
     I('block', 3, 6.3, 0, { w: 2.0, d: 0.45, h: H, color: STONE }); I('m_s_scopia_fireplace2', 3, 6.78, 0);
-    I('rug', 3, 9.0, 0, { w: 4.4, d: 3.0 });
+    I('rug', 3, 9.25, 0, { w: 4.4, d: 2.9 });
     I('m_sofa_03', 3, 10.4, 180); I('armchair', 1.0, 8.5, 270); I('armchair', 5.0, 8.4, 90); I('armchair', 5.0, 9.6, 90);
     I('coffeeTable', 3, 8.9, 0, { w: 1.4, d: 0.8 });
     I('m_s_cc0_pianoAQueue', 4.5, 12.05, 90); I('m_s_cc0_pianoBench', 3.3, 12.05, 270);
@@ -187,9 +187,9 @@ export function sampleProject() {
       I('m_s_fal_etabli', -9.9, -8.5, 270); I('bookshelf', -6, -10.2, 0, { w: 2.4 });
     }
 
-    note(10, 6.9, 'Hall'); note(3, 7.55, 'Drawing room'); note(2.9, 5.15, 'Dining room'); note(5.0, -5.0, 'Kitchen & family');
-    note(4.4, -1.3, 'Pantry', 0.2); note(1.6, -1.4, 'Utility', 0.2); note(16.3, 7.35, 'Library'); note(18.6, 5.1, 'Snug');
-    note(15.1, 1.3, 'WC', 0.2); note(16.4, -8.6, 'Bedroom 6 (guest)'); note(18, -1.9, 'Shower', 0.2); note(14.5, -2.1, 'Lobby', 0.2);
+    note(10, 6.9, 'Hall'); note(3, 7.3, 'Drawing room'); note(2.9, 5.15, 'Dining room'); note(4.6, -5.0, 'Kitchen');
+    note(4.4, -1.3, 'Pantry', 0.2); note(1.6, -1.4, 'Utility', 0.2); note(16.3, 6.95, 'Library', 0.26); note(18.6, 5.1, 'Snug');
+    note(15.1, 1.3, 'WC', 0.2); note(16.5, -7.9, 'Bedroom 6'); note(18, -1.9, 'Shower', 0.2); note(14.5, -2.1, 'Lobby', 0.2);
     note(10, -7.4, 'Garden court'); note(10, -13.0, 'Terrace'); note(-7.25, -7, 'Garage'); note(-7.25, 12, 'Drive'); note(10, 22.5, 'Entrance path');
     dim(0, 13, 20, 13, 2.2); dim(0, 13, 6, 13, 1.2); dim(14, 13, 20, 13, 1.2);
     dim(20, -9.5, 20, 0, -1.6); dim(20, 0, 20, 13, -1.6); dim(7, -9.5, 13, -9.5, -1.2);
