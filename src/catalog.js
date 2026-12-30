@@ -112,17 +112,20 @@ function stair(w, d, h, it = {}, kind = 'straight') {
   const hand = RAIL_MATS[it.railMat === 'glass' ? 'steel' : it.railMat] ?? RAIL_MATS.steel, bal = RAIL_MATS[it.balMat] ?? RAIL_MATS.steel;
   const glass = it.balMat === 'glass';
   const H = { m: hand[2] }, B = glass ? { op: 0.35 } : { m: bal[2] };
+  // Handrails: one continuous run per side, through a point above each step.
+  const runs = {};
+  const railAt = (key, x, y, z) => (runs[key] ??= []).push([x, y, z]);
   // One step: centre, size, index; `along` is the direction of travel, `sides` the edges that take a rail.
-  const step = (x, y, sw, sd, i, along, sides = []) => {
+  const step = (x, y, sw, sd, i, along, sides = [], keys = ['a', 'b']) => {
     const top = (i + 1) * rise;
     parts.push(open ? box(x, y, top - 0.05, sw, sd, 0.05, tone(i)) : box(x, y, 0, sw, sd, top, tone(i)));
-    for (const s of sides) {
+    sides.forEach((s, k) => {
       const [px, py] = along === 'y' ? [x + s * (sw / 2 - 0.03), y] : [x, y + s * (sd / 2 - 0.03)];
       // Balusters: a post on each step, or a glass panel the length of the tread.
       if (glass) parts.push(along === 'y' ? box(px, py, top + 0.06, 0.02, sd, RAIL - 0.06, bal[1], B) : box(px, py, top + 0.06, sw, 0.02, RAIL - 0.06, bal[1], B));
       else parts.push(box(px, py, top, 0.035, 0.035, RAIL, bal[1], B));
-      parts.push(along === 'y' ? box(px, py, top + RAIL, 0.05, sd, 0.05, hand[1], H) : box(px, py, top + RAIL, sw, 0.05, 0.05, hand[1], H));
-    }
+      railAt(keys[k], px, py, top + RAIL);
+    });
   };
   // Which edges get a rail: [inner (open side), outer (wall side)] as -1/+1 across the flight.
   const pick = (inner, outer) => (rail === 'both' ? [inner, outer] : rail === 'one' ? [inner] : []);
@@ -130,11 +133,17 @@ function stair(w, d, h, it = {}, kind = 'straight') {
     const x1 = -w / 2 + q.fw / 2, yb = -d / 2 + q.fw / 2;
     for (let i = 0; i < q.n1; i++) step(x1, d / 2 - (i + 0.5) * (q.L1 / q.n1), q.fw, q.L1 / q.n1, i, 'y', pick(1, -1));
     step(x1, yb, q.fw, q.fw, q.n1, 'y');
+    const lz = (q.n1 + 1) * rise + RAIL, e = 0.03;
+    if (rail !== 'none') railAt('a', -w / 2 + q.fw - e, -d / 2 + q.fw - e, lz);
+    if (rail === 'both') railAt('b', -w / 2 + e, -d / 2 + e, lz);
     for (let j = 0; j < q.n2; j++) step(-w / 2 + q.fw + (j + 0.5) * (q.L2 / q.n2), yb, q.L2 / q.n2, q.fw, q.n1 + 1 + j, 'x', pick(1, -1));
   } else if (kind === 'u') {
     const x1 = -(q.g / 2 + q.fw / 2);
     for (let i = 0; i < q.n1; i++) step(x1, d / 2 - (i + 0.5) * (q.L / q.n1), q.fw, q.L / q.n1, i, 'y', pick(1, -1));
     step(0, -d / 2 + q.ld / 2, w, q.ld, q.n1, 'y');
+    const lz = (q.n1 + 1) * rise + RAIL, e = 0.03;
+    if (rail !== 'none') { railAt('a', -q.g / 2 - e, -d / 2 + q.ld, lz); railAt('a', q.g / 2 + e, -d / 2 + q.ld, lz); }
+    if (rail === 'both') { railAt('b', -w / 2 + e, -d / 2 + e, lz); railAt('b', w / 2 - e, -d / 2 + e, lz); }
     for (let j = 0; j < q.n2; j++) step(-x1, -d / 2 + q.ld + (j + 0.5) * (q.L / q.n2), q.fw, q.L / q.n2, q.n1 + 1 + j, 'y', pick(-1, 1));
   } else if (kind === 'spiral') {
     const { R, da } = q, len = R - 0.06;
@@ -145,14 +154,22 @@ function stair(w, d, h, it = {}, kind = 'straight') {
       if (rail !== 'none') {
         if (glass) parts.push(box(c * (R - 0.03), sn * (R - 0.03), top + 0.06, 0.02, R * da * 1.04, RAIL - 0.06, bal[1], { a, ...B }));
         else parts.push(box(c * (R - 0.03), sn * (R - 0.03), top, 0.035, 0.035, RAIL, bal[1], B));
-        parts.push(box(c * (R - 0.03), sn * (R - 0.03), top + RAIL, 0.05, R * da * 1.08, 0.05, hand[1], { a, ...H }));
+        railAt('a', c * (R - 0.03), sn * (R - 0.03), top + RAIL);
       }
     }
   } else {
     const tread = d / q.n;
     for (let i = 0; i < q.n; i++) step(0, d / 2 - (i + 0.5) * tread, w, tread, i, 'y', pick(-1, 1));
   }
-  return it.flip ? parts.map((p) => ({ ...p, x: -p.x, ...(p.a != null ? { a: Math.PI - p.a } : {}) })) : parts;
+  for (const pts of Object.values(runs)) {
+    if (pts.length < 2) continue;
+    // Carry each end on by half a step, so the rail covers the first and last tread.
+    const ext = (p, q2) => [p[0] + (p[0] - q2[0]) / 2, p[1] + (p[1] - q2[1]) / 2, p[2] + (p[2] - q2[2]) / 2];
+    const line = [ext(pts[0], pts[1]), ...pts, ext(pts.at(-1), pts.at(-2))];
+    const zs = line.map((p) => p[2]);
+    parts.push({ s: 'rail', pts: line, r: 0.025, c: hand[1], m: hand[2], smooth: kind === 'spiral', x: 0, y: 0, z: Math.min(...zs), h: Math.max(...zs) - Math.min(...zs) });
+  }
+  return it.flip ? parts.map((p) => ({ ...p, x: -p.x, ...(p.a != null ? { a: Math.PI - p.a } : {}), ...(p.pts ? { pts: p.pts.map(([x, y, z]) => [-x, y, z]) } : {}) })) : parts;
 }
 
 /** The walking line of a stair on plan, bottom to top, in its own coordinates. */
@@ -470,6 +487,7 @@ export function drawPartsTopDown(ctx, parts, lineWidth, alpha = 1) {
     ctx.globalAlpha = alpha * (p.op ? 0.45 : 1);
     ctx.fillStyle = p.c;
     ctx.beginPath();
+    if (p.s === 'rail') { p.pts.forEach(([x, y], k) => ctx[k ? 'lineTo' : 'moveTo'](x, y)); ctx.stroke(); continue; }
     if (p.s === 'box' && p.a != null) {
       const c = Math.cos(p.a), sn = Math.sin(p.a), hw = p.w / 2, hd = p.d / 2;
       [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].forEach(([x, y], k) => ctx[k ? 'lineTo' : 'moveTo'](p.x + x * c - y * sn, p.y + x * sn + y * c));

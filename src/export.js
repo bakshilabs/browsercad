@@ -61,7 +61,9 @@ export function planPrimitives(data, rooms, { dims = true, below = null } = {}) 
       continue;
     }
     for (const p of itemParts(it).sort((m, n) => top(m) - top(n))) {
-      if (p.s === 'box') {
+      if (p.s === 'rail') {
+        for (let n = 1; n < p.pts.length; n++) prims.push({ t: 'line', layer, a: P(p.pts[n - 1][0], p.pts[n - 1][1]), b: P(p.pts[n][0], p.pts[n][1]) });
+      } else if (p.s === 'box') {
         const hw = p.w / 2, hd = p.d / 2, c = Math.cos(p.a ?? 0), s = Math.sin(p.a ?? 0);
         prims.push({ t: 'poly', layer, fill: '#ffffff', pts: [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([x, y]) => P(p.x + x * c - y * s, p.y + x * s + y * c)) });
       } else {

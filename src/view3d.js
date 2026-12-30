@@ -305,6 +305,13 @@ export class View3D {
           if (p.s === 'box') {
             mesh = this.box(g, p.w, p.h, p.d, p.x, p.z + p.h / 2, p.y, material, !p.op);
             if (mesh && p.a != null) mesh.rotation.y = -p.a;
+          } else if (p.s === 'rail') {
+            // A handrail: one tube along the whole run, curved on a spiral.
+            const pts = p.pts.map(([x, y, z]) => new THREE.Vector3(x, z, y));
+            const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', p.smooth ? 0.5 : 0);
+            mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, pts.length * (p.smooth ? 6 : 4), p.r, 8), material);
+            mesh.userData.polys = pts.slice(1).map((b2, k) => { const a2 = pts[k]; return [[a2.x, a2.y - p.r, a2.z], [b2.x, b2.y - p.r, b2.z], [b2.x, b2.y + p.r, b2.z], [a2.x, a2.y + p.r, a2.z]]; });
+            g.add(mesh);
           } else if (p.s === 'cyl') {
             mesh = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r, p.h, 28), material);
             mesh.position.set(p.x, p.z + p.h / 2, p.y);
