@@ -172,6 +172,8 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
 - Storey tabs are rebuilt only when their names or the active storey change (`levelSig`), and a
   panel re-render after a field edit waits for the tap in progress (`afterTap`). Rebuilding a
   control between press and release loses the tap; this was the "cannot switch floors" bug.
+  `renderProps` and `renderLevels` themselves now wait while `app.pressed` is set (it lasts 160 ms past
+  release, because on touch the field's `change` and the click both come after `pointerup`).
 - In 3D-only mode, picking a storey opens the building down to it (`pickLevel`, `setAbove`).
 - `#btn-units` in the status bar switches units, as does the Project panel.
 

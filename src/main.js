@@ -511,6 +511,7 @@ class App {
     if (document.body.classList.contains('mode-3d')) {
       const top = i >= this.model.data.levels.length - 1;
       this.setAbove(top);
+      clearToasts();
       toast(top ? 'Showing the whole building' : `Showing up to "${this.model.data.levels[i].name}"`, { ms: 3200, action: top ? undefined : ['Show all storeys', () => this.setAbove(true)] });
     }
     this.setLevel(i);
@@ -620,6 +621,7 @@ class App {
     // Rebuilt only when something changed: replacing a tab between press and release loses the tap.
     const sig = JSON.stringify([levels.map((l) => l.name), this.model.level]);
     if (sig === this.levelSig && host.childElementCount) return;
+    if (this.pressed) { if (!this.levelsLater) { this.levelsLater = true; this.afterTap(() => { this.levelsLater = false; this.renderLevels(); }); } return; }
     this.levelSig = sig;
     host.replaceChildren();
     for (let i = levels.length - 1; i >= 0; i--) {
@@ -1013,6 +1015,14 @@ class App {
   renderProps(force = false) {
     const el = $('#props');
     if (!force && el.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+    // The tap just now landed on a field of the panel: leave the panel alone so the field keeps the cursor.
+    if (Date.now() - (this.fieldTap ?? 0) < 700 && el.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+    // A press is under way (a field's change fires as the next control is pressed): rebuilding the
+    // panel now would take that control away before the tap lands, so wait for the tap.
+    if (this.pressed) {
+      if (!this.propsLater) { this.propsLater = true; this.afterTap(() => { this.propsLater = false; this.renderProps(!(el.contains(document.activeElement) && document.activeElement.tagName === 'INPUT')); }); }
+      return;
+    }
     el.textContent = '';
     const model = this.model;
     const add = (tag, cls, text) => {
@@ -1562,8 +1572,7 @@ class App {
   /** Run something once the tap in progress (if any) has been delivered. */
   afterTap(fn) {
     if (!this.pressed) { fn(); return; }
-    const go = () => { removeEventListener('pointerup', go, true); removeEventListener('pointercancel', go, true); setTimeout(fn, 60); };
-    addEventListener('pointerup', go, true); addEventListener('pointercancel', go, true);
+    const wait = setInterval(() => { if (!this.pressed) { clearInterval(wait); fn(); } }, 40);
   }
 
   /** Type, usual size and glazing bars of the Window tool's next window. */
@@ -1786,8 +1795,9 @@ class App {
     const markPreset = (kind) => presets.forEach((b) => b.classList.toggle('active', b.dataset.view === kind));
     presets.forEach((b) => b.addEventListener('click', () => { this.view.frameView(b.dataset.view); markPreset(b.dataset.view); }));
     this.view.onUserMove = () => markPreset(null); // orbiting leaves the preset
-    addEventListener('pointerdown', () => { this.pressed = true; }, true);
-    for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { this.pressed = false; }, true);
+    // "Pressed" lasts a moment past the release: on a touch screen the field's change and the click both come after it.
+    addEventListener('pointerdown', (e) => { clearTimeout(this.pressTimer); this.pressed = true; if (e.target.closest?.('#props input')) this.fieldTap = Date.now(); }, true);
+    for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { clearTimeout(this.pressTimer); this.pressTimer = setTimeout(() => { this.pressed = false; }, 160); }, true);
     $('#btn-units').addEventListener('click', () => this.setUnits(units.get() === 'ft' ? 'm' : 'ft'));
     $('#btn-above').addEventListener('click', () => {
       this.setAbove(!this.showAbove);
