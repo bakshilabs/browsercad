@@ -139,6 +139,9 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
 
 ### Units, finishes, windows, site (added together)
 
+- Feet and inches is the unit of every project unless `settings.units === 'm'` (the owner asked for this;
+  projects saved before the change had no unit stored and now open in feet). New projects start with 9 ft
+  walls, 6 in thick.
 - `src/units.js`: the model is always metres. `settings.units === 'ft'` only changes display and
   typing (`fmtLen`, `fmtArea`, `parseLen`, `grid()`). A panel field whose label ends in `(m)` is
   shown and read in feet and inches automatically by `num()` in `renderProps`.

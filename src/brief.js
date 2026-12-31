@@ -38,6 +38,8 @@ const count = (items) => { const m = new Map(); for (const k of items) m.set(k, 
  */
 export function renderBrief(data, cam, opts = {}) {
   const out = [];
+  // Heights in the project's unit: metres, or feet.
+  const len = (m, digits) => (opts.feet ? (m / 0.3048).toFixed(digits ? 1 : 0).replace(/\.0$/, '') + ' ft' : m.toFixed(digits) + ' m');
   const fx = cam.target[0] - cam.pos[0], fz = cam.target[2] - cam.pos[2], fl = Math.hypot(fx, fz) || 1, F = [fx / fl, fz / fl], R = [-F[1], F[0]];
   const eye = cam.pos[1], high = eye > 6, inside = false;
   // A storey people live on has rooms and openings (a roof storey may hold a few walls too).
@@ -45,7 +47,7 @@ export function renderBrief(data, cam, opts = {}) {
 
   out.push('Turn the attached image into a photorealistic architectural photograph. The attached image is a plain 3D model view of a building design: treat it as the exact layout to follow.', '');
   out.push('KEEP EXACTLY AS IN THE IMAGE');
-  out.push(`- Camera position, height (${high ? 'an elevated view, about ' + Math.round(eye) + ' m up' : eye > 2.5 ? 'a raised view, about ' + eye.toFixed(0) + ' m up' : 'eye level, about ' + eye.toFixed(1) + ' m'}), framing and perspective.`);
+  out.push(`- Camera position, height (${high ? 'an elevated view, about ' + len(eye, 0) + ' up' : eye > 2.5 ? 'a raised view, about ' + len(eye, 0) + ' up' : 'eye level, about ' + len(eye, 1)}), framing and perspective.`);
   out.push(`- The shape and proportions of the building${storeys.length ? ` (${plural(storeys.length, 'storey')})` : ''}, its roof lines and overhangs.`);
   out.push('- The number, size and position of every window, door, balcony, railing, lamp, plant, tree, hedge, path and piece of furniture. Do not add, remove or move any of them, and do not add decoration that is not in the image.', '');
 
@@ -148,7 +150,7 @@ export function renderBrief(data, cam, opts = {}) {
     if (lively && has('lawn')) spots.push('A child playing on the lawn, well clear of the building');
     if (!spots.length) spots.push('One or two adults standing near the building, in conversation');
     for (const s of spots.slice(0, lively ? 5 : 3)) out.push(`- ${s}.`);
-    out.push(`- Natural, candid and unposed; nobody looks at the camera. Correct scale: an ordinary door is about 2.1 m tall. Place people only on ground, paving or floors that exist in the image, never in front of the main view of the building. No one else${lively ? '' : ', no vehicles, no animals'}.`);
+    out.push(`- Natural, candid and unposed; nobody looks at the camera. Correct scale: an ordinary door is about ${opts.feet ? '7 ft' : '2.1 m'} tall. Place people only on ground, paving or floors that exist in the image, never in front of the main view of the building. No one else${lively ? '' : ', no vehicles, no animals'}.`);
   }
   out.push('');
   out.push('STYLE', '- Looks like a real photograph for an architecture magazine: full-frame camera, ' + (high ? 'aerial drone shot' : eye > 2.5 ? '35 mm lens' : '35 mm lens at standing eye level') + ', everything sharp, natural colour, true vertical lines.', '- No text, labels, watermarks, borders or grid lines.');

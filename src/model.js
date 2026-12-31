@@ -22,7 +22,7 @@ export const emptyLevel = (name = 'Ground floor') => ({
 
 export const emptyProject = () => ({
   version: 2,
-  settings: { name: 'Untitled house', wallHeight: 2.7, wallThickness: 0.2 },
+  settings: { name: 'Untitled house', units: 'ft', wallHeight: 2.7432, wallThickness: 0.1524 },   // 9 ft walls, 6 in thick
   levels: [emptyLevel()],  // storeys, lowest first; a roof is a storey holding roof objects
   sections: [],            // section lines { id, name, a, b } cut through every storey
 });
@@ -194,7 +194,8 @@ export function normalize(d) {
   const lim = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const pt = (p) => ({ x: num(p?.x, 0), y: num(p?.y, 0) });
   if (typeof d.settings?.name === 'string') base.settings.name = d.settings.name.slice(0, 80);
-  if (d.settings?.units === 'ft') base.settings.units = 'ft';
+  // Feet and inches unless the project was switched to metres (older projects never said, and follow).
+  base.settings.units = d.settings?.units === 'm' ? 'm' : 'ft';
   base.settings.wallHeight = num(d.settings?.wallHeight, 2.7);
   base.settings.wallThickness = num(d.settings?.wallThickness, 0.2);
 

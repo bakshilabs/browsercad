@@ -57,7 +57,7 @@ const TOUCH_HINTS = {
 class App {
   constructor() {
     this.model = new Model();
-    units.get = () => this.model.data.settings.units ?? 'm';
+    units.get = () => (this.model.data.settings.units === 'm' ? 'm' : 'ft');
     // A first visit on this device starts from the sample house, unless the account already has projects.
     this.freshStart = !this.model.loadFromStorage();
     if (this.freshStart) {
@@ -542,7 +542,7 @@ class App {
   /** Switch project units: 'm' or 'ft'. Only display and typing change; the model stays in metres. */
   setUnits(u) {
     const st = this.model.data.settings;
-    if (u === 'ft') st.units = 'ft'; else delete st.units;
+    st.units = u === 'm' ? 'm' : 'ft';
     this.model.commit();
     this.renderProps(true);
     this.plan.draw();
@@ -826,7 +826,7 @@ class App {
     const redo = Object.assign(document.createElement('div'), { className: 'brief-edited', hidden: true });
     const write = (force) => {
       if (edited && !force) { redo.hidden = false; return; }
-      edited = false; redo.hidden = true; text.value = renderBrief(this.model.data, cam(), o);
+      edited = false; redo.hidden = true; text.value = renderBrief(this.model.data, cam(), { ...o, feet: units.get() === 'ft' });
     };
     text.addEventListener('input', () => { edited = true; });
     const shoot = () => { this.view.setLight(o.time); img.src = this.view.renderImage(1280, 'image/jpeg'); write(); };
@@ -1427,7 +1427,7 @@ class App {
       name.value = st.name;
       name.addEventListener('change', () => { st.name = name.value.trim() || 'Untitled house'; model.commit(); });
       row.append(l, name);
-      choice('Units', st.units ?? 'm', [['m', 'Metres'], ['ft', 'Feet and inches']], (v) => { if (v === 'ft') st.units = 'ft'; else delete st.units; });
+      choice('Units', units.get(), [['ft', 'Feet and inches'], ['m', 'Metres']], (v) => { st.units = v === 'm' ? 'm' : 'ft'; });
       add('div', 'note', 'The button at the bottom right of the window switches units too.');
       {
         const lv = model.data.levels[model.level];
