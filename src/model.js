@@ -1,5 +1,5 @@
 // Document model: plain JSON data plus undo/redo and change notification.
-import { CATALOG, PITCH, EAVE, COVERINGS, RAIL_MATS, FINISHES, WINDOWS, FLOORS, roofRise, roofThick, userPlaceholder } from './catalog.js';
+import { CATALOG, PITCH, EAVE, COVERINGS, RAIL_MATS, FINISHES, WINDOWS, FLOORS, roofRise, roofThick, roofShape, userPlaceholder } from './catalog.js';
 
 const MIRROR_KEY = 'browsercad.current.v2';
 const LEGACY_KEY = 'browsercad.project.v1';
@@ -56,6 +56,51 @@ export function syncRoof(it) {
   return it;
 }
 
+/**
+ * The roof under the middle of an item, on any storey: the height of its covering there (above the item's
+ * own storey) and how much it rises per metre toward +x and +y on the plan. Null when there is none.
+ */
+export function roofHost(data, li, it) {
+  const elev = levelElevation(data, li);
+  let host = null;
+  data.levels.forEach((l, lj) => {
+    for (const r of l.items) {
+      const kind = CATALOG[r.type]?.roof;
+      if (!kind) continue;
+      const a = (r.rot * Math.PI) / 180, cs = Math.cos(a), sn = Math.sin(a);
+      const lx = (it.x - r.x) * cs + (it.y - r.y) * sn, ly = -(it.x - r.x) * sn + (it.y - r.y) * cs;
+      for (const f of roofShape(kind, r.w, r.d, r.pitch, r.eave ?? EAVE, r.ends).faces) {
+        let inside = false;
+        for (let i = 0, j = f.length - 1; i < f.length; j = i++) if ((f[i][1] > ly) !== (f[j][1] > ly) && lx < ((f[j][0] - f[i][0]) * (ly - f[i][1])) / (f[j][1] - f[i][1]) + f[i][0]) inside = !inside;
+        if (!inside) continue;
+        const u = [f[1][0] - f[0][0], f[1][1] - f[0][1], f[1][2] - f[0][2]], v = [f[2][0] - f[0][0], f[2][1] - f[0][1], f[2][2] - f[0][2]];
+        let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+        if (n[2] < 0) n = n.map((k) => -k);
+        if (n[2] < 1e-6) continue;
+        const z = levelElevation(data, lj) + (r.z || 0) + roofThick(r) + f[0][2] - (n[0] * (lx - f[0][0]) + n[1] * (ly - f[0][1])) / n[2] - elev;
+        const gx = -(n[0] * cs - n[1] * sn) / n[2], gy = -(n[0] * sn + n[1] * cs) / n[2];
+        if (!host || z > host.z) host = { z, gx, gy, roof: r };
+      }
+    }
+  });
+  return host;
+}
+
+/** Rooflights and dormers are turned to the slope they are on, so the plan agrees with the 3D view. */
+export function syncOnRoof(data) {
+  data.levels.forEach((l, li) => {
+    for (const it of l.items) {
+      const what = CATALOG[it.type]?.onRoof;
+      if (!what) continue;
+      const h = roofHost(data, li, it), m = h ? Math.hypot(h.gx, h.gy) : 0;
+      if (m < 0.05) continue;
+      const down = (Math.atan2(h.gx / m, -h.gy / m) * 180) / Math.PI;   // the turn that points the item's front down the slope
+      const rot = what === 'dormer' ? down : down + 90 * Math.round((it.rot - down) / 90);
+      it.rot = +((((rot % 360) + 360) % 360).toFixed(1));
+    }
+  });
+}
+
 export function makeItem(type, x, y, rot = 0, over = {}) {
   const def = CATALOG[type];
   // z is the height of the item's base above the floor (ceiling fittings hang from 2.7 m by default).
@@ -68,7 +113,7 @@ export function makeItem(type, x, y, rot = 0, over = {}) {
 const HEX = /^#[0-9a-f]{6}$/i;
 
 export const OPENING_DEFAULTS = {
-  door: { width: 0.9, height: 2.1, sill: 0, flip: false, swing: true, open: 35 },
+  door: { width: 0.9144, height: 2.032, sill: 0, flip: false, swing: true, open: 35 },
   window: { width: 1.2, height: 1.2, sill: 0.9 },
 };
 
@@ -95,10 +140,11 @@ export class Model {
   emit(kind) { for (const fn of this.listeners) fn(kind); }
 
   /** Notify of an in-progress change (e.g. during a drag) without an undo step. */
-  touch() { this.emit('touch'); }
+  touch() { syncOnRoof(this.data); this.emit('touch'); }
 
   /** Record the current state as an undo step. */
   commit() {
+    syncOnRoof(this.data);
     const s = JSON.stringify(this.data);
     if (s === this.saved) { this.emit('touch'); return; }
     this.undoStack.push(this.saved);

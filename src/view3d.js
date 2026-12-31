@@ -5,7 +5,7 @@ import { wallFrame, wallExtensions, openingSpan, findRooms, projectOnWall, wallS
 import { surface } from './textures.js';
 import { mergeModelRoofs } from './roofmerge.js';
 import { CATALOG, itemParts, roofShape, stairGuard, COVERINGS, FINISHES, FLOORS, BAY, EAVE, roofThick } from './catalog.js';
-import { SLAB, levelElevation } from './model.js';
+import { SLAB, levelElevation, roofHost } from './model.js';
 import { loadModel } from './models3d.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
@@ -459,30 +459,10 @@ export class View3D {
    * when there is no roof there (the object then shows as its plain block).
    */
   buildOnRoof(g, what, it, li, all) {
-    const elev = levelElevation(all, li);
-    let host = null;
-    all.levels.forEach((l, lj) => {
-      for (const r of l.items) {
-        const kind = CATALOG[r.type]?.roof;
-        if (!kind) continue;
-        const a = (r.rot * Math.PI) / 180, cs = Math.cos(a), sn = Math.sin(a);
-        const lx = (it.x - r.x) * cs + (it.y - r.y) * sn, ly = -(it.x - r.x) * sn + (it.y - r.y) * cs;
-        for (const f of roofShape(kind, r.w, r.d, r.pitch, r.eave ?? EAVE, r.ends).faces) {
-          let inside = false;
-          for (let i = 0, j = f.length - 1; i < f.length; j = i++) if ((f[i][1] > ly) !== (f[j][1] > ly) && lx < ((f[j][0] - f[i][0]) * (ly - f[i][1])) / (f[j][1] - f[i][1]) + f[i][0]) inside = !inside;
-          if (!inside) continue;
-          const u = [f[1][0] - f[0][0], f[1][1] - f[0][1], f[1][2] - f[0][2]], v = [f[2][0] - f[0][0], f[2][1] - f[0][1], f[2][2] - f[0][2]];
-          let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-          if (n[2] < 0) n = n.map((k) => -k);
-          if (n[2] < 1e-6) continue;
-          const z = levelElevation(all, lj) + (r.z || 0) + roofThick(r) + f[0][2] - (n[0] * (lx - f[0][0]) + n[1] * (ly - f[0][1])) / n[2] - elev;
-          // The slope in plan: how much the roof rises per metre, toward +x and +y.
-          const gx = -(n[0] * cs - n[1] * sn) / n[2], gy = -(n[0] * sn + n[1] * cs) / n[2];
-          if (!host || z > host.z) host = { z, gx, gy, roof: r };
-        }
-      }
-    });
+    const host = roofHost(all, li, it);
     if (!host) return false;
+    const m = Math.hypot(host.gx, host.gy);
+    if (what === 'dormer' && m < 0.05) return false;   // nothing to stand out of on a flat roof
     g.position.set(0, 0, 0); g.rotation.y = 0;
     this.layer = 'ROOF';
     const at = (x, y) => host.z + host.gx * (x - it.x) + host.gy * (y - it.y);   // the roof's surface, carried on as a plane
@@ -514,8 +494,6 @@ export class View3D {
       return true;
     }
     // A dormer faces down the slope, whichever way the object is turned.
-    const m = Math.hypot(host.gx, host.gy);
-    if (m < 0.05) return false;   // nothing to stand out of on a flat roof
     const f = [-host.gx / m, -host.gy / m], s = [-f[1], f[0]], W = it.w / 2, ov = 0.18, pitch = 0.62;
     const P = (along, across, z) => [it.x + f[0] * along + s[0] * across, it.y + f[1] * along + s[1] * across, z];
     const front = it.d / 2, zF = at(...P(front, 0, 0)), eave = zF + it.h * 0.62, ridge = eave + W * pitch;
@@ -556,8 +534,10 @@ export class View3D {
       // Lay each surface out in metres: across along the eaves, up along the slope.
       const [tw, th] = material.userData.tile ?? [1, 1], uvs = [], up = new THREE.Vector3(0, 1, 0);
       for (const f of polys) {
-        const [p0, p1, p2] = f.map((q) => new THREE.Vector3(...q));
-        const n = p1.clone().sub(p0).cross(p2.clone().sub(p0)).normalize();
+        // The surface's direction from all of its corners: a trimmed piece can start with three in a line.
+        const n = new THREE.Vector3();
+        f.forEach((p, i) => { const q = f[(i + 1) % f.length]; n.x += (p[1] - q[1]) * (p[2] + q[2]); n.y += (p[2] - q[2]) * (p[0] + q[0]); n.z += (p[0] - q[0]) * (p[1] + q[1]); });
+        n.normalize();
         if (n.y < 0) n.negate();
         const u = n.y > 0.999 ? new THREE.Vector3(1, 0, 0) : up.clone().cross(n).normalize(), v = n.clone().cross(u);
         for (let k = 1; k < f.length - 1; k++) for (const q of [f[0], f[k], f[k + 1]]) { const P = new THREE.Vector3(...q); uvs.push(P.dot(u) / tw, P.dot(v) / th); }
@@ -601,31 +581,55 @@ export class View3D {
     const a = it.w / 2 + over, b = it.d / 2 + over;
     // A flat roof's deck is the slab itself, out to the edge. Under a pitched roof the slab stops at the
     // walls, so that the eaves stand clear of them.
-    // A roof is measured to the middle of the walls, so the slab reaches half a wall further: to their outside face.
-    const half = Math.min(over, Math.max(0, ...this.model.data.levels.flatMap((l) => l.walls.map((w) => w.thickness))) / 2 + 0.004);
-    const sa = kind === 'flat' ? a : it.w / 2 + half, sb = kind === 'flat' ? b : it.d / 2 + half;
-    if (cut?.blocked) mesh(slab(-sa, sa, -sb, sb, -SLAB, 0), under.get(col), clear(slab(-sa, sa, -sb, sb, -SLAB, 0)));
-    else this.box(g, 2 * sa, SLAB, 2 * sb, 0, -SLAB / 2, 0, this.mat(col));
-    if (kind !== 'flat' && over > 0) {
+    // The slab reaches the outside face of the walls under the roof, wherever the roof was measured to.
+    let x0 = -it.w / 2, x1 = it.w / 2, y0 = -it.d / 2, y1 = it.d / 2;
+    if (kind === 'flat') [x0, x1, y0, y1] = [-a, a, -b, b];
+    else {
+      const ra = (it.rot * Math.PI) / 180, cs = Math.cos(ra), sn = Math.sin(ra), lim = 0.02;
+      let X0 = Infinity, X1 = -Infinity, Y0 = Infinity, Y1 = -Infinity;
+      for (const l of this.model.data.levels) for (const w of l.walls) for (const p of [w.a, w.b]) {
+        const lx = (p.x - it.x) * cs + (p.y - it.y) * sn, ly = -(p.x - it.x) * sn + (p.y - it.y) * cs, h = w.thickness / 2;
+        if (Math.abs(lx) > it.w / 2 + h + lim || Math.abs(ly) > it.d / 2 + h + lim) continue;
+        X0 = Math.min(X0, lx - h); X1 = Math.max(X1, lx + h); Y0 = Math.min(Y0, ly - h); Y1 = Math.max(Y1, ly + h);
+      }
+      const e = 0.004;
+      if (X0 < X1 && Y0 < Y1) [x0, x1, y0, y1] = [Math.max(-a, X0 - e), Math.min(a, X1 + e), Math.max(-b, Y0 - e), Math.min(b, Y1 + e)];
+    }
+    if (cut?.blocked) mesh(slab(x0, x1, y0, y1, -SLAB, 0), under.get(col), clear(slab(x0, x1, y0, y1, -SLAB, 0)));
+    else this.box(g, x1 - x0, SLAB, y1 - y0, (x0 + x1) / 2, -SLAB / 2, (y0 + y1) / 2, this.mat(col));
+    if (kind !== 'flat' && kind !== 'butterfly') {
       // A level edge at eaves height is an eave: board it in back to the wall. Sloping edges (a gable's
       // verge) are left open, with the roof itself standing out past the wall.
       const seen = new Map(), key = (p) => p.map((n) => n.toFixed(3)).join(',');
       for (const f of shape.faces) f.forEach((p, i) => { const q = f[(i + 1) % f.length], k = [key(p), key(q)].sort().join('|'); seen.set(k, seen.has(k) ? null : [p, q]); });
+      const eaves = [...seen.values()].filter((e) => e && Math.abs(e[0][2]) < 1e-3 && Math.abs(e[1][2]) < 1e-3 && (Math.abs(e[0][0] - e[1][0]) < 1e-6 || Math.abs(e[0][1] - e[1][1]) < 1e-6));
+      const ends = new Map();
+      for (const e of eaves) for (const p of e) ends.set(key(p), (ends.get(key(p)) ?? 0) + 1);
+      const inX = (x) => Math.max(x0, Math.min(x1, x)), inY = (y) => Math.max(y0, Math.min(y1, y));
+      // Where a downpipe would stand inside a lower part of the house, it is put at the other end or left out.
+      const rooms = (this.roomsFor?.id === this.buildId ? this.roomsFor : (this.roomsFor = { id: this.buildId, list: this.model.data.levels.flatMap((l, i) => findRooms(l.walls).map((r) => ({ r, z: levelElevation(this.model.data, i) }))) })).list;
+      const ra = (it.rot * Math.PI) / 180, cs = Math.cos(ra), sn = Math.sin(ra);
+      const indoors = (x, y) => { const P = { x: it.x + x * cs - y * sn, y: it.y + x * sn + y * cs }; return rooms.some(({ r, z }) => z < height - 0.5 && inPoly(P, r.poly)); };
+      const inPoly = (p, poly) => { let on = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) on = !on; } return on; };
       const boards = [], gutters = [];
-      for (const e of seen.values()) {
-        if (!e || Math.abs(e[0][2]) > 1e-3 || Math.abs(e[1][2]) > 1e-3) continue;
-        const [p, q] = e, alongY = Math.abs(p[0] - q[0]) < 1e-6;
-        if (!alongY && Math.abs(p[1] - q[1]) > 1e-6) continue;
-        const inX = (x) => Math.max(-sa, Math.min(sa, x)), inY = (y) => Math.max(-sb, Math.min(sb, y));
+      for (const e of eaves) {
+        const alongY = Math.abs(e[0][0] - e[1][0]) < 1e-6;
+        // An end where the eave meets a verge stops at the wall; at a hip corner it runs on to meet the next eave.
+        const [p, q] = e.map((c) => (ends.get(key(c)) > 1 ? c : alongY ? [c[0], inY(c[1]), 0] : [inX(c[0]), c[1], 0]));
         const back = ([x, y]) => (alongY ? [inX(x), y, 0] : [x, inY(y), 0]);
-        if (Math.hypot(back(p)[0] - p[0], back(p)[1] - p[1]) < 1e-3) continue;   // not out past the wall
-        boards.push(...slabOf([p, q, back(q), back(p)], -0.04, 0));
+        if (Math.hypot(back(p)[0] - p[0], back(p)[1] - p[1]) > 1e-3) boards.push(...slabOf([p, q, back(q), back(p)], -0.04, 0));
         if (it.gutter) {
           // A gutter hung on the fascia, and a downpipe at one end running down the wall to the ground.
-          const G = 0.13, top = Math.max(0.1, t), out = ([x, y]) => (alongY ? [x + Math.sign(x) * G, y] : [x, y + Math.sign(y) * G]);
-          gutters.push(...slabOf([p, q, out(q), out(p)], top - 0.1, top));
-          const w = back(p), s = 0.04, inX2 = alongY ? w[0] + Math.sign(p[0]) * (s + 0.01) : w[0] - Math.sign(w[0] || 1) * 0.25, inY2 = alongY ? w[1] - Math.sign(w[1] || 1) * 0.25 : w[1] + Math.sign(p[1]) * (s + 0.01);
-          gutters.push(...slabOf([[inX2 - s, inY2 - s], [inX2 + s, inY2 - s], [inX2 + s, inY2 + s], [inX2 - s, inY2 + s]], -height, 0));
+          const G = 0.13, [g0, g1] = e, out = ([x, y]) => (alongY ? [x + Math.sign(x) * G, y] : [x, y + Math.sign(y) * G]);
+          gutters.push(...slabOf([g0, g1, out(g1), out(g0)], t - 0.1, t));
+          const s = 0.04, pipe = (c) => { const w = back(c); return alongY ? [w[0] + Math.sign(c[0]) * (s + 0.01), w[1] - Math.sign(w[1] || 1) * 0.25] : [w[0] - Math.sign(w[0] || 1) * 0.25, w[1] + Math.sign(c[1]) * (s + 0.01)]; };
+          const at = [pipe(p), pipe(q)].find(([x, y]) => !indoors(x, y));
+          if (at) {
+            gutters.push(...slabOf([[at[0] - s, at[1] - s], [at[0] + s, at[1] - s], [at[0] + s, at[1] + s], [at[0] - s, at[1] + s]], -height, 0));
+            // From the gutter back to the wall, under the eave.
+            const o = out(alongY ? [e[0][0], at[1]] : [at[0], e[0][1]]), lo = (k) => Math.min(o[k], at[k]) - s, hi = (k) => Math.max(o[k], at[k]) + s;
+            if (Math.hypot(o[0] - at[0], o[1] - at[1]) > 0.2) gutters.push(...slabOf(alongY ? [[lo(0), at[1] - s], [hi(0), at[1] - s], [hi(0), at[1] + s], [lo(0), at[1] + s]] : [[at[0] - s, lo(1)], [at[0] + s, lo(1)], [at[0] + s, hi(1)], [at[0] - s, hi(1)]], -0.12, -0.04));
+          }
         }
       }
       if (boards.length) mesh(boards, under.get(col), clear(boards));

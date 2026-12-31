@@ -192,6 +192,13 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
   finds the roof under the object's middle on any storey and takes height and slope from it; a dormer always
   faces down the slope. With no roof under them they show as their plain block. They are not cut into the roof,
   not in the roof merge, and are drawn in plan as their block; elevations do not outline them.
+- Rooflights and dormers are turned to their slope whenever the model changes (`syncOnRoof` in `model.js`, from
+  `touch` and `commit`; `roofHost` finds the roof), so plan and 3D agree: R cannot turn a dormer.
+- The slab under a pitched roof is fitted to the outside faces of the walls found under it (`buildRoof`), not to the
+  roof's size. Where an eave meets a verge its soffit stops at the wall. A downpipe that would stand inside a lower
+  room moves to the eave's other end or is left out. Butterfly roofs have no gutter choice (their low edge is a valley).
+- In a feet field a bare number too big for the field is read as inches (`read` in `num`): 6 in a thickness is 6".
+- `SLAB` stays 0.3 m: the example house and saved projects are built on it (a 1 ft slab was tried and broke the test).
 - In the brief window a light change must only redraw (`View3D.setLight` calls `draw`): a rebuild drops
   library models from the picture until they load again. Hand-edited instructions are not regenerated.
 - AI render brief (`data-export="brief"`, `App.briefDialog`, `src/brief.js`): the current 3D view plus a prompt
@@ -233,6 +240,9 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
 - In split view a storey pick also opens the building down to it (as in 3D-only mode).
 - View cube: click only (no drag to orbit); elevations there are perspective views.
 - Doors and windows are not resized when a storey is lowered; slab thickness is fixed at 0.3 m.
+- A dormer or rooflight overlapping an eave, ridge or hip is not limited to the slope it is on.
+- In feet, floor to floor reads 9' 11¾" for 9 ft walls (metric slab), and range messages show metric limits in feet.
+- The 3D DXF of the example house is very large (about 340 MB).
 - Catalogue: orientation was fixed by product type, so an odd wall item may still lie flat;
   many near-identical names; some names truncated in the source data.
 - Never verified on a real iPad/Safari or on the live site by a session — only by the owner.

@@ -232,7 +232,7 @@ export const CATEGORIES = ['Imported', 'Structure', 'Sofas & armchairs', 'Chairs
 
 export const CATALOG = {
   // Stairs come from the Stairs tool.
-  stair: { name: 'Straight stairs', cat: 'Structure', w: 1.0, d: 4.05, h: 2.7, stair: 'straight', hidden: true, parts: (w, d, h, it) => stair(w, d, h, it, 'straight') },
+  stair: { name: 'Straight stairs', cat: 'Structure', w: 0.9144, d: 4.05, h: 2.7, stair: 'straight', hidden: true, parts: (w, d, h, it) => stair(w, d, h, it, 'straight') },
   stairL: { name: 'L-shaped stairs', cat: 'Structure', w: 2.6, d: 3.0, h: 2.7, stair: 'l', hidden: true, parts: (w, d, h, it) => stair(w, d, h, it, 'l') },
   stairU: { name: 'U-shaped stairs', cat: 'Structure', w: 2.1, d: 3.2, h: 2.7, stair: 'u', hidden: true, parts: (w, d, h, it) => stair(w, d, h, it, 'u') },
   stairSpiral: { name: 'Spiral stairs', cat: 'Structure', w: 1.8, d: 1.8, h: 2.7, stair: 'spiral', hidden: true, parts: (w, d, h, it) => stair(w, d, h, it, 'spiral') },

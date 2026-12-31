@@ -59,6 +59,7 @@ const number = (s) => {
 export function parseLen(text) {
   let s = String(text).trim().toLowerCase().replace(/[′’]/g, "'").replace(/[″”]|''/g, '"').replace(/,/g, '.');
   if (!s) return NaN;
+  s = s.replace(/[¼½¾]/g, (c) => ` ${{ '¼': '1/4', '½': '1/2', '¾': '3/4' }[c]}`).trim();
   const neg = s.startsWith('-'); if (neg) s = s.slice(1).trim();
   let v;
   const metric = /^([\d.]+)\s*(mm|cm|m)$/.exec(s);

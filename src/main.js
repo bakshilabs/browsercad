@@ -1167,8 +1167,14 @@ class App {
       const input = document.createElement('input');
       if (feet) { input.type = 'text'; input.inputMode = 'text'; input.value = feetInches(+value); input.title = 'For example 12\' 6", 6 3/4", 3/4" or 12.5 (feet)'; }
       else { input.type = 'number'; input.step = step; input.min = min; input.max = max; input.value = +(+value).toFixed(digits); }
+      // In a small field (a thickness, say) a bare number too big to be feet is taken as inches: 6 is 6".
+      const read = () => {
+        if (!feet) return parseFloat(input.value);
+        const v = parseLen(input.value);
+        return /^\s*\d+(\.\d+)?\s*$/.test(input.value) && v > max + 1e-9 && v / 12 <= max && v / 12 >= min ? v / 12 : v;
+      };
       input.addEventListener('input', () => {
-        const v = feet ? parseLen(input.value) : parseFloat(input.value);
+        const v = read();
         if (!Number.isFinite(v)) return;
         set(clamp(v, min, max));
         model.touch();
@@ -1177,7 +1183,8 @@ class App {
       // rebuilding the panel at once would swallow that tap, so it waits for the tap to land.
       input.addEventListener('change', () => {
         // A value outside what the field takes is pulled back, and says so.
-        const v = feet ? parseLen(input.value) : parseFloat(input.value);
+        const v = read();
+        if (!Number.isFinite(v) && input.value.trim()) toast(`“${input.value.trim().slice(0, 20)}” is not a length. ${feet ? 'Try 12\' 6", 6 3/4" or 12.5' : 'Type a number'}`, { ms: 2600 });
         if (Number.isFinite(v) && (v < min - 1e-9 || v > max + 1e-9)) toast(`${label.replace(/ \(m\)$/, '')} is kept between ${label.endsWith('(m)') ? fmtLen(min) : min} and ${label.endsWith('(m)') ? fmtLen(max) : max}`, { ms: 2600 });
         model.commit(); this.afterTap(() => this.renderProps(true));
       });
@@ -1247,7 +1254,7 @@ class App {
           const ends = [...re.ends]; ends[i] = v; r.ends = ends; changed();
         });
       });
-      if (kind !== 'flat') choice('Gutters', r.gutter ? 'yes' : '', [['', 'None'], ['yes', 'Along the eaves, with downpipes']], (v) => { if (v) r.gutter = true; else delete r.gutter; changed(); });
+      if (kind !== 'flat' && kind !== 'butterfly') choice('Gutters', r.gutter ? 'yes' : '', [['', 'None'], ['yes', 'Along the eaves, with downpipes']], (v) => { if (v) r.gutter = true; else delete r.gutter; changed(); });
       choice('Where roofs overlap', r.merge === false ? 'no' : '', [['', 'Merge: trim to each other'], ['no', 'Leave this roof whole']], (v) => { if (v) r.merge = false; else delete r.merge; changed(); });
     };
 
@@ -1908,7 +1915,7 @@ class App {
         const plans = this.storeyPlans();
         const sheets = [
           ...plans.map((s) => ({ title: plans.length > 1 ? `${s.name} — plan` : 'Floor plan', prims: s.prims,
-            info: s.rooms.length ? `${s.rooms.length} rooms, ${fmtArea(s.rooms.reduce((a, r) => a + r.area, 0))} to wall centrelines` : '' })),
+            info: s.rooms.length ? `${s.rooms.length} ${s.rooms.length === 1 ? 'room' : 'rooms'}, ${fmtArea(s.rooms.reduce((a, r) => a + r.area, 0))} to wall centrelines` : '' })),
           ...this.drawingDefs().map((d) => ({ title: d.title, prims: this.drawingPrims(d.key) })),
         ];
         const doc = drawingsPdf(jsPDF, sheets, { name: data.settings.name, image: usable ? shot.url : null, imageAspect: shot.aspect });
