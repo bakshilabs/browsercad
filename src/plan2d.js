@@ -885,7 +885,15 @@ export class Plan2D {
       r.eave.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
       ctx.closePath();
       ctx.fillStyle = 'rgba(138, 81, 64, 0.16)';
-      ctx.fill();
+      if (cut?.merged) {
+        // The wash covers only the part of the roof that shows, so merged roofs read as one.
+        const eave = new Path2D();
+        ctx.save(); ctx.clip();   // seams between the pieces would show as hairlines without a small overlap
+        for (const f of cut.faces) { f.forEach(([x, y], i) => (i ? eave.lineTo(x, y) : eave.moveTo(x, y))); eave.closePath(); }
+        ctx.fill(eave, 'nonzero');
+        ctx.restore();
+        ctx.beginPath();
+      } else ctx.fill();
       ctx.strokeStyle = '#7a4335';
       ctx.lineWidth = this.px(1.6);
       if (!cut?.merged) ctx.stroke();

@@ -92,21 +92,25 @@ function crease(fa, fb, pb) {
     let m = cross(pb.n, sub(e1, e0));
     if (dot(m, sub(c, e0)) < 0) m = m.map((v) => -v);
     const sa = dot(m, sub(a, e0)), sb = dot(m, sub(b, e0));
-    if (sa < -1e-7 && sb < -1e-7) return null;
-    if (sa < 0) t0 = Math.max(t0, sa / (sa - sb));
-    else if (sb < 0) t1 = Math.min(t1, sa / (sa - sb));
+    // An end lying on the edge counts as neither side, so a segment that only touches the edge is outside.
+    if (sa < 1e-7 && sb < 1e-7) return null;
+    if (sa < -1e-7) t0 = Math.max(t0, sa / (sa - sb));
+    else if (sb < -1e-7) t1 = Math.min(t1, sa / (sa - sb));
   }
   if ((t1 - t0) * far < 2 * EPS) return null;
   return [lerp(a, b, t0), lerp(a, b, t1)];
 }
 
 /** A roof in world coordinates (x, y on plan, z up): surfaces, infill walls, its solid and its bounds. */
-function world(it, base) {
+function world(it, base, cuts = []) {
   const kind = CATALOG[it.type].roof, shape = roofShape(kind, it.w, it.d, it.pitch, it.eave ?? EAVE);
   const a = (it.rot * Math.PI) / 180, cs = Math.cos(a), sn = Math.sin(a);
   const W = ([x, y, h]) => [it.x + x * cs - y * sn, it.y + x * sn + y * cs, base + (h ?? 0)];
   const L = ([X, Y, Z]) => [(X - it.x) * cs + (Y - it.y) * sn, -(X - it.x) * sn + (Y - it.y) * cs, Z - base];
-  const faces = shape.faces.map((f) => f.map(W)), walls = shape.walls.map((f) => f.map(W));
+  // `cuts` are upright planes the roof has been cut back to (see `strays`): it ends there.
+  const keep = (polys) => cuts.reduce((ps, c) => ps.map((f) => clip(f, c.n, c.d, -1)).filter((f) => area(f) > 1e-5), polys);
+  const faces = keep(shape.faces.map((f) => f.map(W))), walls = keep(shape.walls.map((f) => f.map(W)));
+  const planes = shape.faces.map((f) => planeOf(f.map(W)));
   const eave = shape.eave.map(([x, y]) => W([x, y, 0]));
   // The sides of the solid stand on the eaves; its underside is the eaves level.
   const mid = [it.x, it.y, base], sides = eave.map((p, i) => {
@@ -117,15 +121,15 @@ function world(it, base) {
     if (dot(n, sub(mid, p)) > 0) n = n.map((v) => -v);
     return { n, d: dot(n, p) };
   });
-  const shell = [...sides, { n: [0, 0, -1], d: -(base - 0.02) }];
+  const shell = [...sides, ...cuts, { n: [0, 0, -1], d: -(base - 0.02) }];
   let solids = [];
   if (kind === 'butterfly') {
     // Two wedges, one each side of the valley.
     const nx = [cs, sn, 0], d = dot(nx, mid);
-    solids = [[planeOf(faces[0]), { n: nx, d }, ...shell], [planeOf(faces[1]), { n: nx.map((v) => -v), d: -d }, ...shell]];
-  } else if (kind !== 'flat') solids = [[...faces.map(planeOf), ...shell]];
+    solids = [[planes[0], { n: nx, d }, ...shell], [planes[1], { n: nx.map((v) => -v), d: -d }, ...shell]];
+  } else if (kind !== 'flat') solids = [[...planes, ...shell]];
   const xs = eave.map((p) => p[0]), ys = eave.map((p) => p[1]);
-  return { it, kind, faces, walls, solids, L, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], top: base + shape.rise };
+  return { it, base, kind, faces, walls, solids, L, axes: [[cs, sn, 0], [-sn, cs, 0]], box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], top: base + shape.rise };
 }
 
 const touching = (a, b) => a.box[0] < b.box[2] && b.box[0] < a.box[2] && a.box[1] < b.box[3] && b.box[1] < a.box[3];
@@ -138,7 +142,56 @@ const touching = (a, b) => a.box[0] < b.box[2] && b.box[0] < a.box[2] && a.box[1
  * A roof with `merge: false` is left alone and does not trim the others.
  */
 export function mergeRoofs(list) {
-  const roofs = list.filter(({ it }) => CATALOG[it.type]?.roof).map(({ it, base }) => world(it, base));
+  list = list.filter(({ it }) => CATALOG[it.type]?.roof);
+  // A roof that crosses another leaves a scrap on the far side. Such a roof is cut back to end
+  // inside the roof it crosses, and the whole set is merged again (a cut can free another scrap).
+  const cuts = new Map();
+  let roofs, out;
+  for (let pass = 0; pass < 4; pass++) {
+    roofs = list.map(({ it, base }) => world(it, base, cuts.get(it.id)));
+    out = merge(roofs);
+    let again = false;
+    for (const r of roofs) {
+      const c = strays(r, out.get(r.it.id).world);
+      if (c) { cuts.set(r.it.id, [...(cuts.get(r.it.id) ?? []), c]); again = true; }
+    }
+    if (!again) break;
+  }
+  for (const v of out.values()) delete v.world;
+  return out;
+}
+
+const near = (p, a, b) => {
+  const ab = sub(b, a), t = Math.max(0, Math.min(1, dot(sub(p, a), ab) / (dot(ab, ab) || 1)));
+  return Math.hypot(...sub(p, lerp(a, b, t))) < 4 * EPS;
+};
+const joined = (f, g) => f.some((p) => g.some((q, i) => near(p, q, g[(i + 1) % g.length]))) || g.some((p) => f.some((q, i) => near(p, q, f[(i + 1) % f.length])));
+
+/**
+ * If the visible surfaces of a roof fall into separate groups and one is a scrap (under a fifth of
+ * the largest), the upright plane, square to the roof, that cuts the scrap off: { n, d }, keeping n·p <= d.
+ */
+function strays(r, pieces) {
+  if (pieces.length < 2) return null;
+  const group = pieces.map((_, i) => i), find = (i) => (group[i] === i ? i : (group[i] = find(group[i])));
+  for (let i = 0; i < pieces.length; i++) for (let j = i + 1; j < pieces.length; j++) if (find(i) !== find(j) && joined(pieces[i], pieces[j])) group[find(i)] = find(j);
+  const sets = new Map();
+  pieces.forEach((f, i) => { const k = find(i); sets.set(k, [...(sets.get(k) ?? []), f]); });
+  if (sets.size < 2) return null;
+  const sized = [...sets.values()].map((fs) => ({ fs, a: fs.reduce((s, f) => s + area(f), 0) })).sort((m, n) => n.a - m.a);
+  const scrap = sized.find((g) => g.a < 0.2 * sized[0].a);
+  if (!scrap) return null;
+  const rest = sized.filter((g) => g !== scrap).flatMap((g) => g.fs), mid = [r.it.x, r.it.y, 0];
+  for (const ax of r.axes) {
+    const span = (fs) => { const v = fs.flat().map((p) => dot(ax, sub(p, mid))); return [Math.min(...v), Math.max(...v)]; };
+    const [s0, s1] = span(scrap.fs), [m0, m1] = span(rest);
+    if (s1 <= m0 + EPS) { const c = (s1 + m0) / 2; return { n: ax.map((v) => -v), d: -(c + dot(ax, mid)) }; }
+    if (s0 >= m1 - EPS) { const c = (s0 + m1) / 2; return { n: ax, d: c + dot(ax, mid) }; }
+  }
+  return null;
+}
+
+function merge(roofs) {
   const out = new Map();
   for (const r of roofs) {
     const others = r.it.merge === false ? [] : roofs.filter((o) => o !== r && o.it.merge !== false && touching(r, o));
@@ -163,9 +216,11 @@ export function mergeRoofs(list) {
         if (seg) lines.push(...rest.reduce((ss, s) => ss.flatMap((g) => segMinus(g, s)), [seg]));
       }
     }
+    const shown = trim(r.faces);
     out.set(r.it.id, {
       merged: others.length > 0,
-      faces: trim(r.faces).map((f) => f.map(r.L)),
+      world: others.length ? shown : [],
+      faces: shown.map((f) => f.map(r.L)),
       walls: trim(r.walls).map((f) => f.map(r.L)),
       lines: lines.map(([p, q]) => [r.L(p).slice(0, 2), r.L(q).slice(0, 2)]),
     });
