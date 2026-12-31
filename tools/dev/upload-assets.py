@@ -15,7 +15,7 @@ def q(sql,params=[]):
         except Exception as e: err=e
     raise SystemExit('FAILED '+str(err)[:300])
 have={r['path']:r['etag'] for r in q('SELECT path, etag FROM assets')}
-files=[(f,os.path.basename(f),'model/gltf-binary') for f in sorted(glob.glob('models/glb/*.glb'))]+[(f,'lib/'+os.path.basename(f),'image/webp') for f in sorted(glob.glob('models/lib/*.webp'))]+[('models/lib/demo.mp4','lib/demo.mp4','video/mp4')]
+files=[(f,os.path.basename(f),'model/gltf-binary') for f in sorted(glob.glob('models/glb/*.glb'))]+[(f,'lib/'+os.path.basename(f),'image/webp') for f in sorted(glob.glob('models/lib/*.webp'))]+[('models/lib/demo.mp4','lib/demo.mp4','video/mp4'),('models/lib/features.mp4','lib/features.mp4','video/mp4')]
 batch=[];size=0;sent=0
 def flush():
     global batch,size,sent

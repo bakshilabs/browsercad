@@ -757,8 +757,11 @@ class App {
     this.showDialog('Help', 'Watch a house being built from an empty project, then the ' + (touch ? 'gestures' : 'keyboard shortcuts') + ' below.');
     const video = Object.assign(document.createElement('video'), { className: 'help-video', controls: true, preload: 'none', playsInline: true, poster: 'lib/demo.poster.webp', src: 'lib/demo.mp4' });
     video.setAttribute('aria-label', 'Demonstration: starting a new project and building a house');
-    $('#dlg-list').append(video);
-    $('#dlg').addEventListener('close', () => video.pause(), { once: true });
+    // A second film for the tools added later: units, finishes, window types, floors, roofs and the site.
+    const more = Object.assign(document.createElement('video'), { className: 'help-video', controls: true, preload: 'none', playsInline: true, poster: 'lib/features.poster.webp', src: 'lib/features.mp4' });
+    more.setAttribute('aria-label', 'Demonstration: units, wall finishes, window types, floors, roofs and the site tools');
+    $('#dlg-list').append(video, Object.assign(document.createElement('div'), { className: 'help-caption', textContent: 'The newer tools: units, wall finishes, window types, floors, roofs over each part of the house, and the site' }), more);
+    $('#dlg').addEventListener('close', () => { video.pause(); more.pause(); }, { once: true });
     if (touch) {
       const tips = Object.assign(document.createElement('div'), { className: 'keys' });
       for (const [a, b] of [['Pan the plan', 'drag with two fingers'], ['Zoom', 'pinch'], ['Select', 'tap'], ['Move', 'drag the selection'], ['Draw a wall', 'Wall tool, then tap each corner'],
