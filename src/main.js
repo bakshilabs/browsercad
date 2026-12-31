@@ -1092,6 +1092,7 @@ class App {
       row.append(Object.assign(document.createElement('label'), { textContent: 'Covering' }), sel);
       colour('Colour', r.color, COVERINGS[r.cover ?? 'tile'][1], (v) => (r.color = v));
       colour('Soffit colour', r.soffit, '#e9e6df', (v) => (r.soffit = v));
+      choice('Where roofs overlap', r.merge === false ? 'no' : '', [['', 'Merge: trim to each other'], ['no', 'Leave this roof whole']], (v) => { if (v) r.merge = false; else delete r.merge; changed(); });
     };
 
     // Shape, handrails and steps of a stair: used by the Stairs tool and for a selected stair.
@@ -1634,6 +1635,7 @@ class App {
     d.levels[target].items.push(it);
     this.model.commit();
     this.plan.draw();
+    clearToasts();
     toast(target === i ? `${CATALOG[it.type].name} added — drag out another, or pick Select to adjust it`
       : `${CATALOG[it.type].name} added on top of these walls, on "${d.levels[target].name}" — drag out another for a different part`,
       { ms: 5200, action: ['Adjust it', () => { this.setLevel(target); this.setTool('select'); this.select({ kind: 'item', id: it.id }); }] });

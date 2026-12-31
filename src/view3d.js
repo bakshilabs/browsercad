@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { wallFrame, wallExtensions, openingSpan, findRooms, projectOnWall, wallSides, roomFloor } from './geometry.js';
 import { surface } from './textures.js';
+import { mergeModelRoofs } from './roofmerge.js';
 import { CATALOG, itemParts, roofShape, stairGuard, COVERINGS, FINISHES, FLOORS, BAY, EAVE } from './catalog.js';
 import { SLAB, levelElevation } from './model.js';
 import { loadModel } from './models3d.js';
@@ -433,9 +434,11 @@ export class View3D {
   buildRoof(g, kind, it) {
     const over = it.eave ?? EAVE;
     const shape = roofShape(kind, it.w, it.d, it.pitch, over);
+    // Where roofs overlap, each shows only the part above the others.
+    const cut = mergeModelRoofs(this.model.data).get(it.id);
     const V = ([x, y, up]) => [x, up, y];
     // Each surface as triangles for the mesh and as an outline for elevation drawings.
-    const mesh = (faces, material) => {
+    const mesh = (whole, material, faces = whole) => {
       if (!faces.length) return;
       const polys = faces.map((f) => f.map(V)), tris = [];
       for (const f of polys) for (let n = 1; n < f.length - 1; n++) tris.push(f[0], f[n], f[n + 1]);
@@ -454,14 +457,14 @@ export class View3D {
       geo.computeVertexNormals();
       const m = new THREE.Mesh(geo, material);
       m.userData.layer = 'ROOF';
-      m.userData.polys = polys;
+      m.userData.polys = whole.map((f) => f.map(V));   // drawings outline the untrimmed surface and hide the rest by depth
       m.castShadow = true; m.receiveShadow = true;
       g.add(m);
     };
     const cover = COVERINGS[it.cover] ?? COVERINGS.tile;
-    mesh(shape.faces, this.surfaceMat(cover[4], it.color ?? cover[1], cover[2], cover[3]));
+    mesh(shape.faces, this.surfaceMat(cover[4], it.color ?? cover[1], cover[2], cover[3]), cut?.merged ? cut.faces : undefined);
     // Gable ends and the like stand on the walls, set back from the edge of the roof.
-    mesh(shape.walls, this.gableMat ??= new THREE.MeshStandardMaterial({ color: '#f1eee8', roughness: 0.8, side: THREE.DoubleSide }));
+    mesh(shape.walls, this.gableMat ??= new THREE.MeshStandardMaterial({ color: '#f1eee8', roughness: 0.8, side: THREE.DoubleSide }), cut?.merged ? cut.walls : undefined);
     // Soffit and fascia: closes the gap above the walls and carries the eaves.
     this.layer = 'ROOF';
     const soffit = this.mat(it.soffit ?? '#e9e6df');

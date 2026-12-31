@@ -8,6 +8,7 @@ import { drawPrims } from './drawing.js';
 import { CATALOG, itemParts, drawPartsTopDown, roofLines, stairPath, SITE, BAY, FLOORS } from './catalog.js';
 import { modelImage, outlinedPicture } from './models3d.js';
 import { grid, fmtLen, fmtArea } from './units.js';
+import { mergeModelRoofs } from './roofmerge.js';
 import { uid, makeItem, OPENING_DEFAULTS, SLAB, storeyWallHeight, syncRoof } from './model.js';
 
 const PAPER = '#f7f5f0';
@@ -877,6 +878,8 @@ export class Plan2D {
     if (def.roof) {
       // Roof plan: eaves, ridge and hips over a light wash so what is underneath stays readable.
       const r = roofLines(def.roof, it.w, it.d, it.eave, it.pitch);
+      // Merged with the roofs it overlaps: only the edges that show, and the valleys between them.
+      const cut = mergeModelRoofs(this.model.data).get(it.id);
       ctx.globalAlpha = alpha;
       ctx.beginPath();
       r.eave.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
@@ -885,9 +888,9 @@ export class Plan2D {
       ctx.fill();
       ctx.strokeStyle = '#7a4335';
       ctx.lineWidth = this.px(1.6);
-      ctx.stroke();
+      if (!cut?.merged) ctx.stroke();
       ctx.beginPath();
-      for (const [p, q] of r.lines) { ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); }
+      for (const [p, q] of cut?.merged ? cut.lines : r.lines) { ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); }
       if (def.roof === 'shed') { // arrow pointing up the slope
         const k = Math.min(it.w, it.d) * 0.12; ctx.moveTo(-it.w / 4, 0); ctx.lineTo(it.w / 4, 0); ctx.moveTo(it.w / 4 - k, -k * 0.6); ctx.lineTo(it.w / 4, 0); ctx.lineTo(it.w / 4 - k, k * 0.6);
       }

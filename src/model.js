@@ -235,6 +235,7 @@ export function normalize(d) {
         w: lim(num(i.w, def.w), 0.05, def.flat ? 200 : 40), d: lim(num(i.d, def.d), 0.05, def.flat ? 200 : 40), h: lim(num(i.h, def.h), 0.005, 12),
         ...(num(i.z, 0) > 0 ? { z: lim(num(i.z, 0), 0, 20) } : {}),
         ...(def.roof ? { pitch: num(i.pitch, PITCH) } : {}),
+        ...(def.roof && i.merge === false ? { merge: false } : {}),
         ...((def.roof || def.tint || def.stair) && HEX.test(i.color) ? { color: i.color } : {}),
         ...(def.stair && Number.isFinite(+i.fw) ? { fw: lim(+i.fw, 0.5, 3) } : {}),
         ...(def.stair && Number.isFinite(+i.steps) ? { steps: lim(Math.round(+i.steps), 2, 40) } : {}),

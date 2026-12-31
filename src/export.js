@@ -8,6 +8,7 @@ import { roofLines, CATALOG, itemParts, stairPath, stairGuard, BAY, SITE } from 
 const PLANTS = new Set(SITE.filter((x) => x[2] === 'point').map((x) => x[0]));
 
 let bayRooms = null;
+import { mergeRoofs } from './roofmerge.js';
 import { projectOnWall as onWall } from './geometry.js';
 
 const LAYERS = {
@@ -58,6 +59,7 @@ export function guardLines(st, level) {
 
 export function planPrimitives(data, rooms, { dims = true, below = null } = {}) {
   bayRooms = null;
+  let roofCuts = null;
   const prims = [];
   // Stairs arriving from the storey below: the stairwell, outlined and crossed.
   for (const it of below?.items ?? []) {
@@ -79,8 +81,9 @@ export function planPrimitives(data, rooms, { dims = true, below = null } = {}) 
     if (CATALOG[it.type]?.roof) {
       // Roof plan: eaves, ridge and hips.
       const r = roofLines(CATALOG[it.type].roof, it.w, it.d, it.eave, it.pitch);
-      prims.push({ t: 'poly', layer, pts: r.eave.map(([x, y]) => P(x, y)) });
-      for (const [p, q] of r.lines) prims.push({ t: 'line', layer, a: P(p[0], p[1]), b: P(q[0], q[1]) });
+      const cut = (roofCuts ??= mergeRoofs(data.items.map((o) => ({ it: o, base: o.z || 0 })))).get(it.id);
+      if (!cut?.merged) prims.push({ t: 'poly', layer, pts: r.eave.map(([x, y]) => P(x, y)) });
+      for (const [p, q] of cut?.merged ? cut.lines : r.lines) prims.push({ t: 'line', layer, a: P(p[0], p[1]), b: P(q[0], q[1]) });
       continue;
     }
     if (PLANTS.has(it.type) || /^m_s_trees_/.test(it.type)) {

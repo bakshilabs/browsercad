@@ -159,6 +159,11 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
 - Roof tool: a click fits one roof to the house or reshapes the roof clicked (`placeRoof`,
   `reshapeRoof`); a drag draws a roof over that rectangle (`roofOver`), on the storey above when
   the current one has walls. Roofs have corner size handles like flat items.
+- `src/roofmerge.js`: overlapping roofs are merged automatically (`merge: false` on a roof opts
+  out). Each roof is the convex solid under its slopes (butterfly = two halves); surfaces are
+  trimmed against the other solids for 3D, and the plan/PDF/DXF draw only visible edges plus the
+  valleys. Elevation outlines (`userData.polys`) stay untrimmed on purpose: trimmed pieces would
+  add stray lines. A roof meeting a taller storey's wall is not trimmed.
 - Storey tabs are rebuilt only when their names or the active storey change (`levelSig`), and a
   panel re-render after a field edit waits for the tap in progress (`afterTap`). Rebuilding a
   control between press and release loses the tap; this was the "cannot switch floors" bug.
@@ -181,7 +186,7 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
 
 - Wall finishes are not shown on the plan or DXF; elevations and sections show the finish as a colour tone only.
 - Plan symbols are the same for every window type except bay.
-- Roofs only fit rectangles; no L/T/U roof outlines, dormers, rooflights or gutters.
+- Each roof is a rectangle; L/T/U roofs are made from several merged rectangles. No dormers, rooflights or gutters.
 - Stair openings are the stair's whole rectangle; L and U handrails turn sharply at landings.
 - Glass balustrade panes are not drawn in elevations or sections.
 - View cube: click only (no drag to orbit); elevations there are perspective views.
