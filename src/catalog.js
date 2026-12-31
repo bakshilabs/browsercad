@@ -252,7 +252,7 @@ export const CATALOG = {
       cyl(-w / 4, 0, h - 0.11, 0.13, 0.36, COL.pot), cyl(w / 4, 0, h - 0.11, 0.13, 0.36, COL.pot)],
   },
   // Site surfaces lie flat on the ground; a lawn is picked by its edge so the plan over it still pans.
-  lawn: { name: 'Lawn', cat: 'Garden & outdoor', w: 10, d: 8, h: 0.02, flat: true, ground: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.grass)] },
+  lawn: { name: 'Lawn', cat: 'Garden & outdoor', w: 10, d: 8, h: 0.02, flat: true, ground: true, tint: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.grass)] },
   paving: { name: 'Paving', cat: 'Garden & outdoor', w: 4, d: 3, h: 0.05, flat: true, tint: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.stone)] },
   driveway: { name: 'Driveway', cat: 'Garden & outdoor', w: 3.5, d: 8, h: 0.045, flat: true, tint: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, '#5c5f63')] },
   path: { name: 'Path', cat: 'Garden & outdoor', w: 1.2, d: 5, h: 0.055, flat: true, tint: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, '#c9c2b4')] },
@@ -589,11 +589,11 @@ export const FINISHES = {
 
 /** Window types common in U.S. houses, with a usual size and sill height in metres. */
 export const WINDOWS = {
-  double: { name: 'Double-hung', width: 0.91, height: 1.52, sill: 0.61 }, single: { name: 'Single-hung', width: 0.91, height: 1.52, sill: 0.61 },
-  casement: { name: 'Casement', width: 0.76, height: 1.22, sill: 0.91 }, awning: { name: 'Awning', width: 0.91, height: 0.61, sill: 1.37 },
-  hopper: { name: 'Hopper', width: 0.81, height: 0.46, sill: 1.6 }, slider: { name: 'Sliding', width: 1.52, height: 0.91, sill: 1.07 },
-  picture: { name: 'Picture', width: 1.52, height: 1.22, sill: 0.76 }, bay: { name: 'Bay', width: 1.83, height: 1.37, sill: 0.61 },
+  double: win('Double-hung', 36, 60, 24), single: win('Single-hung', 36, 60, 24), casement: win('Casement', 30, 48, 36), awning: win('Awning', 36, 24, 54),
+  hopper: win('Hopper', 32, 18, 63), slider: win('Sliding', 60, 36, 42), picture: win('Picture', 60, 48, 30), bay: win('Bay', 72, 54, 24),
 };
+// Sizes are whole inches, as these windows are sold.
+function win(name, w, h, sill) { return { name, width: w * 0.0254, height: h * 0.0254, sill: sill * 0.0254 }; }
 /** How far a bay window stands out from the wall. */
 export const BAY = 0.45;
 

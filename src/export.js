@@ -3,7 +3,9 @@
 // the DXF and PDF writers consume, so the two always show the same drawing.
 import { wallFrame, wallExtensions, openingSpan, polygonCentroid, dimGeometry, sectionView, findRooms, wallSides } from './geometry.js';
 import { units, fmtLen, fmtArea } from './units.js';
-import { roofLines, CATALOG, itemParts, stairPath, stairGuard, BAY } from './catalog.js';
+import { roofLines, CATALOG, itemParts, stairPath, stairGuard, BAY, SITE } from './catalog.js';
+
+const PLANTS = new Set(SITE.filter((x) => x[2] === 'point').map((x) => x[0]));
 
 let bayRooms = null;
 import { projectOnWall as onWall } from './geometry.js';
@@ -79,6 +81,13 @@ export function planPrimitives(data, rooms, { dims = true, below = null } = {}) 
       const r = roofLines(CATALOG[it.type].roof, it.w, it.d, it.eave, it.pitch);
       prims.push({ t: 'poly', layer, pts: r.eave.map(([x, y]) => P(x, y)) });
       for (const [p, q] of r.lines) prims.push({ t: 'line', layer, a: P(p[0], p[1]), b: P(q[0], q[1]) });
+      continue;
+    }
+    if (PLANTS.has(it.type) || /^m_s_trees_/.test(it.type)) {
+      // A tree or shrub is its canopy on plan: a circle with a mark at the trunk.
+      const r = Math.min(it.w, it.d) / 2, c = 0.12;
+      prims.push({ t: 'poly', layer, pts: Array.from({ length: 20 }, (_, n) => P(r * Math.cos((n * Math.PI) / 10), r * Math.sin((n * Math.PI) / 10))) });
+      prims.push({ t: 'line', layer, a: P(-c, 0), b: P(c, 0) }, { t: 'line', layer, a: P(0, -c), b: P(0, c) });
       continue;
     }
     for (const p of itemParts(it).sort((m, n) => top(m) - top(n))) {
@@ -319,14 +328,15 @@ export function drawingsPdf(jsPDF, sheets, { name, image, imageAspect }) {
     doc.setLineDashPattern([], 0);
 
     // Scale bar
-    const barM = [1, 2, 5, 10, 20, 50].find((m) => m * k >= 25) ?? 50;
+    const ft = units.get() === 'ft', U = ft ? 0.3048 : 1;
+    const barN = (ft ? [5, 10, 20, 50, 100, 200] : [1, 2, 5, 10, 20, 50]).find((m) => m * U * k >= 25) ?? (ft ? 200 : 50), barM = barN * U;
     const bx = PW - M - 8 - barM * k, by = PH - M - TB - 7;
     doc.setDrawColor(30); doc.setLineWidth(0.3); doc.setFillColor(30);
     doc.rect(bx, by, barM * k, 1.2);
     doc.rect(bx, by, (barM * k) / 2, 1.2, 'F');
     doc.setFontSize(7); doc.setTextColor(60); doc.setFont('helvetica', 'normal');
     doc.text('0', bx, by - 1.2, { align: 'center' });
-    doc.text(units.get() === 'ft' ? fmtLen(barM) : barM + ' m', bx + barM * k, by - 1.2, { align: 'center' });
+    doc.text(barN + (ft ? ' ft' : ' m'), bx + barM * k, by - 1.2, { align: 'center' });
 
     frame(sheet.title + (sheet.info ? '  -  ' + sheet.info : ''), `Scale 1:${den}  -  A3  -  ${units.get() === 'ft' ? 'feet and inches' : 'metres'}`);
   });

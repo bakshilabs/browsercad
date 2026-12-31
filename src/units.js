@@ -9,8 +9,8 @@ const FRAC = { 1: '¼', 2: '½', 3: '¾' };
 
 /** Feet and inches to the nearest quarter inch: 3.81 → 12' 6". */
 export function feetInches(m) {
-  const sign = m < 0 ? '-' : '';
   let q = Math.round(Math.abs(m) / IN * 4);        // quarter inches
+  const sign = m < 0 && q ? '-' : '';
   const ft = Math.floor(q / 48); q -= ft * 48;
   const inch = Math.floor(q / 4), f = q % 4;
   return `${sign}${ft}' ${inch}${FRAC[f] ?? ''}"`;
@@ -67,8 +67,8 @@ export function parseLen(text) {
     const m = /^(?:(.+?)\s*(?:'|ft|feet))?\s*-?\s*(?:(.+?)\s*(?:"|in|inches)?)?$/.exec(s);
     const ft = m?.[1] != null ? number(m[1]) : 0, inch = m?.[2] ? number(m[2]) : 0;
     v = ft * FT + inch * IN;
-  } else if (imperial() && /^\d+(\.\d+)?\s+[\d\s/.]+$/.test(s)) {
-    const [ft, ...rest] = s.split(/\s+/);
+  } else if (imperial() && /^\d+(\.\d+)?[\s-]+[\d\s/.]+$/.test(s)) {
+    const [ft, ...rest] = s.split(/[\s-]+/);
     v = +ft * FT + number(rest.join(' ')) * IN;
   } else v = parseFloat(s) * (imperial() ? FT : 1);
   return Number.isFinite(v) ? (neg ? -v : v) : NaN;

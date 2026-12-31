@@ -54,6 +54,7 @@ const TOUCH_HINTS = {
 class App {
   constructor() {
     this.model = new Model();
+    units.get = () => this.model.data.settings.units ?? 'm';
     // A first visit on this device starts from the sample house, unless the account already has projects.
     this.freshStart = !this.model.loadFromStorage();
     if (this.freshStart) {
@@ -69,6 +70,9 @@ class App {
     // Rooms must be up to date before the views redraw, so this listener goes first.
     this.model.on((kind) => {
       this.rooms = findRooms(this.model.data.walls);
+      // Library cards show sizes, so they follow the project's units (another project, undo, reload).
+      const u = units.get();
+      if (this.libUnits !== u) { this.libUnits = u; if (this.libReady) this.renderLibrary(); }
       if (kind === 'replace') {
         // Undo/redo or a different project: keep the selection only if it still exists,
         // and drop any half-drawn wall or dimension that referred to the old state.
@@ -98,7 +102,6 @@ class App {
     this.win = { style: 'double' };      // the Window tool's next window
     this.wall = {};                      // the Wall tool's outside finish for new walls
     this.site = { type: 'lawn' };        // the Site tool's current choice
-    units.get = () => this.model.data.settings.units ?? 'm';
     initViewCube(this.view, $('#viewcube'));
     // The full IKEA catalogue's index arrives in the background; saved projects may use models from it.
     startIkea().then((rows) => { if (rows.length) { this.ikeaCount = rows.length; this.renderLibrary(); this.plan?.draw?.(); } });
@@ -799,6 +802,7 @@ class App {
     side.addEventListener('drop', (e) => { const f = [...(e.dataTransfer?.files ?? [])].filter((x) => /\.glb$/i.test(x.name)); if (f.length) { e.preventDefault(); this.importModels(f); } });
     initUserModels(() => { this.renderLibrary(); this.plan.draw(); this.view.dirty = true; });
     $('#lib-search').addEventListener('input', () => { if ($('#lib-search').value.trim()) this.libCat = 'All'; this.renderLibrary(); });
+    this.libReady = true; this.libUnits = units.get();
     this.renderLibrary();
   }
 
@@ -1052,7 +1056,7 @@ class App {
     };
 
     // Usual U.S. wall build-ups, as overall thickness.
-    const THICK = [[0.114, 'Interior partition, 2×4'], [0.165, 'Interior, 2×6 (plumbing)'], [0.165, 'Exterior frame, 2×6'], [0.254, 'Exterior with brick veneer'], [0.203, 'Masonry block, 8 in'], [0.305, 'Solid masonry, 12 in']];
+    const THICK = [[0.114, 'Interior partition, 2×4'], [0.14, 'Exterior frame, 2×4'], [0.165, 'Exterior frame, 2×6'], [0.254, 'Exterior with brick veneer'], [0.203, 'Masonry block, 8 in'], [0.305, 'Solid masonry, 12 in']];
     const thickness = (value, set) => {
       const at = THICK.findIndex(([t]) => Math.abs(t - value) < 0.002);
       choice('Wall type', String(at), [...(at < 0 ? [['-1', 'Custom thickness']] : []), ...THICK.map(([t, name], i) => [String(i), `${name} · ${fmtSmall(t)}`])], (i) => set(THICK[+i][0]));
@@ -1158,7 +1162,7 @@ class App {
       name.value = st.name;
       name.addEventListener('change', () => { st.name = name.value.trim() || 'Untitled house'; model.commit(); });
       row.append(l, name);
-      choice('Units', st.units ?? 'm', [['m', 'Metres'], ['ft', 'Feet and inches']], (v) => { if (v === 'ft') st.units = 'ft'; else delete st.units; this.renderLibrary(); });
+      choice('Units', st.units ?? 'm', [['m', 'Metres'], ['ft', 'Feet and inches']], (v) => { if (v === 'ft') st.units = 'ft'; else delete st.units; });
       {
         const lv = model.data.levels[model.level];
         add('h3', '', 'This storey');
@@ -1298,10 +1302,10 @@ class App {
       num('Rotation (°)', o.rot, (v) => (o.rot = v), { min: 0, max: 360, step: 15, digits: 0 });
       num('Width (m)', o.w, (v) => { o.w = v; syncRoof(o); }, { min: 0.2, max: def.roof ? 40 : 12 });
       num(o.type === 'stair' ? 'Run length (m)' : 'Depth (m)', o.d, (v) => { o.d = v; syncRoof(o); }, { min: 0.2, max: def.roof ? 40 : 12 });
-      if (def.roof) roofFields(o, def.roof, (k) => { o.type = ROOFS[k]; syncRoof(o); model.commit(); this.renderProps(true); }, () => syncRoof(o));
+      if (def.roof) roofFields(o, def.roof, (k) => { const ridged = /gable|gambrel|shed|saltbox|butterfly/; if (ridged.test(k) && !ridged.test(def.roof) && o.w > o.d) Object.assign(o, { w: o.d, d: o.w, rot: (o.rot + 90) % 360 }); o.type = ROOFS[k]; syncRoof(o); model.commit(); this.renderProps(true); }, () => syncRoof(o));
       else if (!def.hole) num(def.stair ? 'Rise (m)' : 'Height (m)', o.h, (v) => (o.h = v), { min: 0.01, max: 6 });
       if (def.stair) stairFields(o, def.stair, (k) => { const nd = CATALOG[STAIRS[k]]; o.type = STAIRS[k]; o.w = nd.w; o.d = nd.d; if (k === 'spiral' && o.rail === 'one') o.rail = 'both'; model.commit(); this.renderProps(true); }, true);
-      if (def.tint) colour('Colour', o.color, '#c9c4b8', (v) => (o.color = v));
+      if (def.tint) colour('Colour', o.color, /^#[0-9a-f]{6}$/i.test(def.parts(1, 1, 1, {})[0]?.c) ? def.parts(1, 1, 1, {})[0].c : '#c9c4b8', (v) => (o.color = v));
       if (!def.hole) num('Above floor (m)', o.z || 0, (v) => { if (v > 0) o.z = v; else delete o.z; }, { min: 0, max: 20 });
       buttons(
         ['Rotate 90°', () => this.rotateSelection(90)],
@@ -1445,7 +1449,7 @@ class App {
     const first = !(d.levels[target]?.items ?? []).some((o) => CATALOG[o.type]?.roof);
     if (first) Object.assign(it, { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: +(x1 - x0 + t).toFixed(2), d: +(y1 - y0 + t).toFixed(2), rot: 0 });
     // A gable's ridge runs along the long side of the house.
-    if (first && /gable|gambrel|shed/.test(CATALOG[it.type].roof) && it.w > it.d) Object.assign(it, { w: it.d, d: it.w, rot: 90 });
+    if (first && /gable|gambrel|shed|saltbox|butterfly/.test(CATALOG[it.type].roof) && it.w > it.d) Object.assign(it, { w: it.d, d: it.w, rot: 90 });
     syncRoof(it);
     if (under === here && d.levels[target]?.walls.length) return false; // another storey stands on these walls: a roof here is a lower roof, placed by hand
     let made = false;
@@ -1622,6 +1626,7 @@ class App {
       else if (mod) return;
       else if (e.key === 'Escape') {
         if (this.tool === 'wall' && (this.plan.wallStart || this.plan.landed)) { this.plan.landed = false; this.plan.endChain(); }
+        else if (this.tool === 'site' && this.plan.pending.length) this.plan.cancel();
         else if (this.tool !== 'select') this.setTool('select');
         else this.select(null);
       }

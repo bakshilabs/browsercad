@@ -611,7 +611,7 @@ export class Plan2D {
     const made = this.siteItems(this.pending[0], q);
     if (!made.length) return;
     // Ground goes underneath furniture and planting, but on top of ground laid earlier (a path over a lawn).
-    if (kind === 'area') { let at = 0; while (at < items.length && CATALOG[items[at].type]?.flat) at++; items.splice(at, 0, ...made); }
+    if (kind === 'area') { let at = 0; items.forEach((it, i) => { if (CATALOG[it.type]?.flat) at = i + 1; }); items.splice(at, 0, ...made); }
     else items.push(...made);
     this.pending = [];
     this.model.commit();

@@ -517,7 +517,9 @@ export class View3D {
       this.box(g, FRAME, ih, depth, x1 - FRAME / 2, bottom + h / 2, 0, frame);
       if (style === 'double' || style === 'single') {
         // Two sashes one above the other; the upper sits outside the lower.
-        sash(g, ix, iy, iw, ih / 2 + 0.02, -s); sash(g, ix, iy + ih / 2 - 0.02, iw, ih / 2 + 0.02, s);
+        sash(g, ix, iy, iw, ih / 2 + 0.02, -s);
+        // A single-hung's upper light is fixed glass in the frame, with only a slim bead round it.
+        sash(g, ix, iy + ih / 2 - 0.02, iw, ih / 2 + 0.02, s, style === 'single' ? 0.014 : 0.04);
       } else if (style === 'slider') {
         const n = iw > 2.4 ? 3 : 2;
         for (let i = 0; i < n; i++) sash(g, ix + (iw * i) / n - (i ? 0.02 : 0), iy, iw / n + (i ? 0.02 : 0), ih, i % 2 ? -s : s);
