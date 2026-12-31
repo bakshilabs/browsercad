@@ -2,6 +2,7 @@
 // fetched up front; a model and its pictures are fetched when it is first used.
 import { CATALOG, registerIkea } from './catalog.js';
 import { forgetModel } from './models3d.js';
+import { fmtDims, fmtLen } from './units.js';
 
 const RECENT = 'browsercad.ikea.recent';
 let loading = null, tries = 0;
@@ -81,7 +82,7 @@ export async function showIkea(pick, query = '') {
   const tally = (items, key) => { const m = new Map(); for (const r of items) m.set(r[key], (m.get(r[key]) ?? 0) + 1); return [...m].sort((a, b) => b[1] - a[1]); };
   const card = (m) => {
     const b = document.createElement('button');
-    b.title = `${m.name} · ${m.no.replace(/^(\d{3})(\d{3})(\d\d)$/, '$1.$2.$3')} · ${m.w} × ${m.d} m, ${m.h} m high`;
+    b.title = `${m.name} · ${m.no.replace(/^(\d{3})(\d{3})(\d\d)$/, '$1.$2.$3')} · ${fmtDims(m.w, m.d)}, ${fmtLen(m.h)} high`;
     const pic = Object.assign(document.createElement('div'), { className: 'pic' });
     const img = Object.assign(document.createElement('img'), { loading: 'lazy', alt: '', draggable: false });
     const src = new URL(`lib/ikea_${m.no}.thumb.webp`, document.baseURI).href;
@@ -90,7 +91,7 @@ export async function showIkea(pick, query = '') {
     img.src = src;
     pic.appendChild(img);
     const cap = Object.assign(document.createElement('div'), { className: 'cap', textContent: m.name.replace(/^IKEA /, '') });
-    cap.appendChild(Object.assign(document.createElement('small'), { textContent: `${m.w.toFixed(2)} × ${m.d.toFixed(2)} m` }));
+    cap.appendChild(Object.assign(document.createElement('small'), { textContent: fmtDims(m.w, m.d) }));
     b.append(pic, cap);
     b.addEventListener('click', () => { useIkea(m.type); dlg.close(); pick(m.type); });
     return b;

@@ -1,8 +1,11 @@
 // Exports: 2D plan and 3D model as DXF, drawings as PDF, 3D model as GLB.
 // The plan is first reduced to simple primitives (in metres, y down) that both
 // the DXF and PDF writers consume, so the two always show the same drawing.
-import { wallFrame, wallExtensions, openingSpan, polygonCentroid, dimGeometry, sectionView } from './geometry.js';
-import { roofLines, CATALOG, itemParts, stairPath, stairGuard } from './catalog.js';
+import { wallFrame, wallExtensions, openingSpan, polygonCentroid, dimGeometry, sectionView, findRooms, wallSides } from './geometry.js';
+import { units, fmtLen, fmtArea } from './units.js';
+import { roofLines, CATALOG, itemParts, stairPath, stairGuard, BAY } from './catalog.js';
+
+let bayRooms = null;
 import { projectOnWall as onWall } from './geometry.js';
 
 const LAYERS = {
@@ -52,6 +55,7 @@ export function guardLines(st, level) {
 }
 
 export function planPrimitives(data, rooms, { dims = true, below = null } = {}) {
+  bayRooms = null;
   const prims = [];
   // Stairs arriving from the storey below: the stairwell, outlined and crossed.
   for (const it of below?.items ?? []) {
@@ -125,17 +129,21 @@ export function planPrimitives(data, rooms, { dims = true, below = null } = {}) 
       } else {
         prims.push({ t: 'poly', layer: 'WINDOWS', fill: '#ffffff', pts: [P(x0, h), P(sp.x1, h), P(sp.x1, -h), P(x0, -h)] });
         prims.push({ t: 'line', layer: 'WINDOWS', a: P(x0, 0), b: P(sp.x1, 0) });
+        if (o.style === 'bay') {
+          const s = wallSides(w, (bayRooms ??= findRooms(data.walls))).out, i = Math.min(BAY, (sp.x1 - x0) / 4), pts = [P(x0, s * h), P(x0 + i, s * (h + BAY)), P(sp.x1 - i, s * (h + BAY)), P(sp.x1, s * h)];
+          for (let k = 0; k < 3; k++) prims.push({ t: 'line', layer: 'WINDOWS', a: pts[k], b: pts[k + 1] });
+        }
       }
     }
     solid(cursor, f.L + eb);
     if (dims && f.L > 0.8) {
       const off = h + 0.22;
-      prims.push({ t: 'text', layer: 'DIMENSIONS', p: P(f.L / 2, -off), text: f.L.toFixed(2), h: 0.14 });
+      prims.push({ t: 'text', layer: 'DIMENSIONS', p: P(f.L / 2, -off), text: fmtLen(f.L, { unit: false }), h: 0.14 });
     }
   }
 
   for (const r of rooms) {
-    prims.push({ t: 'text', layer: 'ROOMS', p: polygonCentroid(r.poly), text: r.area.toFixed(1) + ' m²', h: 0.2 });
+    prims.push({ t: 'text', layer: 'ROOMS', p: polygonCentroid(r.poly), text: fmtArea(r.area), h: 0.2 });
   }
   prims.push(...annotationPrims(data));
   return prims;
@@ -318,9 +326,9 @@ export function drawingsPdf(jsPDF, sheets, { name, image, imageAspect }) {
     doc.rect(bx, by, (barM * k) / 2, 1.2, 'F');
     doc.setFontSize(7); doc.setTextColor(60); doc.setFont('helvetica', 'normal');
     doc.text('0', bx, by - 1.2, { align: 'center' });
-    doc.text(barM + ' m', bx + barM * k, by - 1.2, { align: 'center' });
+    doc.text(units.get() === 'ft' ? fmtLen(barM) : barM + ' m', bx + barM * k, by - 1.2, { align: 'center' });
 
-    frame(sheet.title + (sheet.info ? '  -  ' + sheet.info : ''), `Scale 1:${den}  -  A3  -  metres`);
+    frame(sheet.title + (sheet.info ? '  -  ' + sheet.info : ''), `Scale 1:${den}  -  A3  -  ${units.get() === 'ft' ? 'feet and inches' : 'metres'}`);
   });
 
   if (image) {

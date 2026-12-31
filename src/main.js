@@ -5,11 +5,12 @@ import { Plan2D } from './plan2d.js';
 import { View3D } from './view3d.js';
 import { initViewCube } from './viewcube.js';
 import { startIkea, showIkea } from './ikea.js';
+import { units, fmtLen, fmtDims, fmtArea, fmtSmall, unitLabel, parseLen, feetInches } from './units.js';
 import { sampleProject } from './houses.js';
 import { initUserModels, importModel, renameUserModel, deleteUserModel } from './usermodels.js';
 import { modelImage, forgetModel } from './models3d.js';
-import { CATALOG, CATEGORIES, drawPartsTopDown, ROOFS, COVERINGS, EAVE, PITCH, STAIRS, RAIL_MATS, stairSteps } from './catalog.js';
-import { findRooms, wallFrame, openingSpan, same, clamp, sectionView } from './geometry.js';
+import { CATALOG, CATEGORIES, drawPartsTopDown, ROOFS, COVERINGS, FINISHES, WINDOWS, SITE, EAVE, PITCH, STAIRS, RAIL_MATS, stairSteps } from './catalog.js';
+import { findRooms, wallFrame, openingSpan, same, clamp, sectionView, wallSides } from './geometry.js';
 import { planDxf, modelDxf, drawingsPdf, planPrimitives, shiftPrims, download } from './export.js';
 import { DrawingView, ELEVATIONS, projectScene, primsExtent } from './drawing.js';
 import { ProjectStore } from './storage.js';
@@ -25,7 +26,8 @@ const HINTS = {
   select: 'Click to select · drag to move · drag empty space to pan · scroll to zoom · R rotate · Del delete',
   wall: 'Click to start a wall, click again for each corner · Shift locks 45° · Esc or right-click to finish',
   door: 'Click a wall to place a door — the side you click from sets the swing',
-  window: 'Click a wall to place a window',
+  window: 'Choose the window type on the right, then click a wall to place it',
+  site: 'Choose what to add on the right · drag out lawns and paving, drag a line for hedges and fences, click to plant trees · Esc when done',
   stairs: 'Choose the stair shape on the right, then click where it should go · the floor above opens over it',
   roof: 'Choose the roof shape on the right, then click on the house — the roof is fitted to its walls',
   place: 'Click to place · snaps flush to walls · R rotates · Alt for free positioning · Esc when done',
@@ -39,7 +41,8 @@ const TOUCH_HINTS = {
   select: 'Tap to select · drag to move · one finger on empty space pans · pinch to zoom',
   wall: 'Pencil: press, drag and lift to draw each wall (or tap corner to corner) · finger pans · tap Finish wall when done',
   door: 'Tap a wall to place a door',
-  window: 'Tap a wall to place a window',
+  window: 'Choose the window type in the panel, then tap a wall',
+  site: 'Choose what to add in the panel · Pencil: drag out an area or a line (or tap its two ends) · tap to plant trees',
   roof: 'Choose the roof shape in the panel, then tap on the house',
   stairs: 'Choose the stair shape in the panel, then tap where it should go',
   place: 'Tap to place · snaps flush to walls · tap Done when finished',
@@ -92,6 +95,10 @@ class App {
     this.buildLibrary();
     this.roof = { kind: 'hip', pitch: PITCH, eave: EAVE, cover: 'tile' };
     this.stair = { kind: 'straight', rail: 'both' };
+    this.win = { style: 'double' };      // the Window tool's next window
+    this.wall = {};                      // the Wall tool's outside finish for new walls
+    this.site = { type: 'lawn' };        // the Site tool's current choice
+    units.get = () => this.model.data.settings.units ?? 'm';
     initViewCube(this.view, $('#viewcube'));
     // The full IKEA catalogue's index arrives in the background; saved projects may use models from it.
     startIkea().then((rows) => { if (rows.length) { this.ikeaCount = rows.length; this.renderLibrary(); this.plan?.draw?.(); } });
@@ -357,7 +364,7 @@ class App {
 
   setTool(tool, placeType = null) {
     this.tool = tool;
-    this.placeType = tool === 'roof' ? ROOFS[this.roof.kind] : tool === 'stairs' ? STAIRS[this.stair.kind] : placeType;
+    this.placeType = tool === 'roof' ? ROOFS[this.roof.kind] : tool === 'stairs' ? STAIRS[this.stair.kind] : tool === 'site' ? this.site.type : placeType;
     if (tool !== 'select') this.selection = null;
     this.plan.cancel();
     document.body.className = document.body.className.replace(/\btool-\S+/g, '').trim() + ' tool-' + tool;
@@ -394,7 +401,7 @@ class App {
     const pill = $('#hint-pill');
     pill.hidden = this.tool === 'select';
     if (!pill.hidden) {
-      const name = this.tool === 'place' ? CATALOG[this.placeType]?.name : { wall: 'Wall', door: 'Door', window: 'Window', roof: 'Roof', stairs: 'Stairs', dim: 'Measure', note: 'Text', section: 'Section' }[this.tool];
+      const name = this.tool === 'place' ? CATALOG[this.placeType]?.name : { wall: 'Wall', door: 'Door', window: 'Window', roof: 'Roof', stairs: 'Stairs', site: SITE.find((x) => x[0] === this.site.type)?.[1] ?? 'Site', dim: 'Measure', note: 'Text', section: 'Section' }[this.tool];
       pill.textContent = '';
       pill.append(Object.assign(document.createElement('b'), { textContent: name }), this.hint());
     }
@@ -404,9 +411,10 @@ class App {
   planDrawn() {
     const plan = this.plan;
     $('#zoom-level').textContent = Math.round((plan.scale / 55) * 100) + '%';
-    const nice = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50].find((m) => m * plan.scale >= 56) ?? 50;
-    $('#scalebar i').style.width = nice * plan.scale + 'px';
-    $('#scalebar span').textContent = nice < 1 ? nice * 100 + ' cm' : nice + ' m';
+    const ft = units.get() === 'ft', k = ft ? 0.3048 : 1;
+    const nice = (ft ? [0.5, 1, 2, 5, 10, 20, 50, 100, 200] : [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50]).find((m) => m * k * plan.scale >= 56) ?? (ft ? 200 : 50);
+    $('#scalebar i').style.width = nice * k * plan.scale + 'px';
+    $('#scalebar span').textContent = ft ? (nice < 1 ? '6 in' : nice + ' ft') : nice < 1 ? nice * 100 + ' cm' : nice + ' m';
     const d = this.model.data;
     const empty = d.levels.every((l) => !l.walls.length && !l.items.length) && this.tool === 'select' && !this.plan.drag;
     $('#empty').hidden = !empty;
@@ -715,7 +723,7 @@ class App {
   flash(msg, ms = 3200, opts = {}) { toast(msg, { ms, ...opts }); }
 
   setStatusCoords(p) {
-    $('#coords').textContent = p ? `x ${(p.x + 0).toFixed(2).replace(/^-0\.00$/, '0.00')} m   y ${(p.y + 0).toFixed(2).replace(/^-0\.00$/, '0.00')} m` : '';
+    $('#coords').textContent = !p ? '' : units.get() === 'ft' ? `x ${feetInches(p.x)}   y ${feetInches(p.y)}` : `x ${(p.x + 0).toFixed(2).replace(/^-0\.00$/, '0.00')} m   y ${(p.y + 0).toFixed(2).replace(/^-0\.00$/, '0.00')} m`;
   }
 
   selected() {
@@ -870,7 +878,7 @@ class App {
       for (const [type, def] of entries) {
         const b = document.createElement('button');
         b.dataset.type = type;
-        b.title = `${def.name} — ${def.w} × ${def.d} m, ${def.h} m high`;
+        b.title = `${def.name} — ${fmtDims(def.w, def.d)}, ${fmtLen(def.h)} high`;
         b.classList.toggle('active', this.tool === 'place' && this.placeType === type);
         const pic = document.createElement('div');
         pic.className = 'pic';
@@ -897,7 +905,7 @@ class App {
         cap.className = 'cap';
         cap.textContent = def.name;
         const dims = document.createElement('small');
-        dims.textContent = `${def.w.toFixed(2)} × ${def.d.toFixed(2)} m`;
+        dims.textContent = fmtDims(def.w, def.d);
         cap.appendChild(dims);
         b.append(pic, cap);
         b.addEventListener('pointerdown', (e) => { if (e.button === 0) this.startLibraryDrag(b, type, e); });
@@ -942,19 +950,27 @@ class App {
     const num = (label, value, set, { step = 0.05, min = 0, max = 1000, digits = 2 } = {}) => {
       const row = add('div', 'field');
       const l = document.createElement('label');
-      l.textContent = label;
+      // Lengths are labelled "(m)"; in a feet-and-inches project they are typed as 12' 6".
+      const feet = units.get() === 'ft' && label.endsWith('(m)');
+      l.textContent = feet ? label.replace('(m)', `(${unitLabel()})`) : label;
       const input = document.createElement('input');
-      input.type = 'number';
-      input.step = step; input.min = min; input.max = max;
-      input.value = +(+value).toFixed(digits);
+      if (feet) { input.type = 'text'; input.inputMode = 'text'; input.value = feetInches(+value); input.title = 'For example 12\' 6" or 12.5 (feet)'; }
+      else { input.type = 'number'; input.step = step; input.min = min; input.max = max; input.value = +(+value).toFixed(digits); }
       input.addEventListener('input', () => {
-        const v = parseFloat(input.value);
+        const v = feet ? parseLen(input.value) : parseFloat(input.value);
         if (!Number.isFinite(v)) return;
         set(clamp(v, min, max));
         model.touch();
       });
       input.addEventListener('change', () => { model.commit(); this.renderProps(true); });
       row.append(l, input);
+    };
+    const choice = (label, value, options, set) => {
+      const row = add('div', 'field sel');
+      const sel = document.createElement('select');
+      for (const [v, text] of options) sel.append(Object.assign(document.createElement('option'), { value: v, textContent: text, selected: v === value }));
+      sel.addEventListener('change', () => { set(sel.value); model.commit(); this.plan.draw(); this.renderProps(true); });
+      row.append(Object.assign(document.createElement('label'), { textContent: label }), sel);
     };
     const colour = (label, value, fallback, set) => {
       const row = add('div', 'field');
@@ -979,9 +995,9 @@ class App {
     };
 
     // Shape, slope, overhang and covering of a roof: used by the Roof tool and for a selected roof.
-    const ICON = { hip: 'M2 17 7 8h10l5 9z', gable: 'M3 17l9-10 9 10z', shed: 'M3 17 21 8v9z', flat: 'M3 13h18v4H3z', mansard: 'M2 17l3-7 4-2h6l4 2 3 7z', gambrel: 'M3 17l3-6 6-4 6 4 3 6z' };
+    const ICON = { hip: 'M2 17 7 8h10l5 9z', gable: 'M3 17l9-10 9 10z', shed: 'M3 17 21 8v9z', flat: 'M3 13h18v4H3z', mansard: 'M2 17l3-7 4-2h6l4 2 3 7z', gambrel: 'M3 17l3-6 6-4 6 4 3 6z', saltbox: 'M3 17l5-10 13 10z', pyramid: 'M3 17l9-11 9 11zM12 6v11', butterfly: 'M3 7l9 7 9-7v10H3z' };
     // A single slope is shallow; the other shapes start at the usual pitch.
-    const usualPitch = (r, k) => { if (k === 'shed' && (r.pitch ?? PITCH) === PITCH) r.pitch = 12; else if (k !== 'shed' && r.pitch === 12) r.pitch = PITCH; };
+    const usualPitch = (r, k) => { const low = k === 'shed' || k === 'butterfly'; if (low && (r.pitch ?? PITCH) === PITCH) r.pitch = 12; else if (!low && r.pitch === 12) r.pitch = PITCH; };
     const roofFields = (r, kind, pick, changed) => {
       const grid = add('div', 'roof-kinds');
       for (const [k, type] of Object.entries(ROOFS)) {
@@ -1017,13 +1033,6 @@ class App {
         b.addEventListener('click', () => pick(k));
         grid.appendChild(b);
       }
-      const choice = (label, value, options, set) => {
-        const row = add('div', 'field sel');
-        const sel = document.createElement('select');
-        for (const [v, text] of options) sel.append(Object.assign(document.createElement('option'), { value: v, textContent: text, selected: v === value }));
-        sel.addEventListener('change', () => { set(sel.value); model.commit(); this.plan.draw(); this.renderProps(true); });
-        row.append(Object.assign(document.createElement('label'), { textContent: label }), sel);
-      };
       if (kind === 'l') num('Flight width (m)', r.fw ?? 1, (v) => (r.fw = v), { min: 0.6, max: 2, step: 0.05 });
       choice('Handrails', r.rail ?? 'none', kind === 'spiral' ? [['none', 'None'], ['both', 'Outer rail']] : [['none', 'None'], ['one', 'One side'], ['both', 'Both sides']], (v) => { if (v === 'none') delete r.rail; else r.rail = v; });
       if ((r.rail ?? 'none') !== 'none') {
@@ -1037,12 +1046,93 @@ class App {
       if (placed) {
         const q = stairSteps(r);
         num('Steps', q.n, (v) => (r.steps = Math.round(v)), { min: 2, max: 40, step: 1, digits: 0 });
-        add('div', 'note', `${q.n} steps of ${(q.rise * 100).toFixed(1)} cm each. A comfortable step is 15–19 cm.`);
+        add('div', 'note', `${q.n} steps of ${fmtSmall(q.rise)} each. A comfortable step is ${units.get() === 'ft' ? '6–7½ in' : '15–19 cm'}.`);
         colour('Tread colour', r.color, '#c79a6b', (v) => (r.color = v));
       }
     };
 
+    // Usual U.S. wall build-ups, as overall thickness.
+    const THICK = [[0.114, 'Interior partition, 2×4'], [0.165, 'Interior, 2×6 (plumbing)'], [0.165, 'Exterior frame, 2×6'], [0.254, 'Exterior with brick veneer'], [0.203, 'Masonry block, 8 in'], [0.305, 'Solid masonry, 12 in']];
+    const thickness = (value, set) => {
+      const at = THICK.findIndex(([t]) => Math.abs(t - value) < 0.002);
+      choice('Wall type', String(at), [...(at < 0 ? [['-1', 'Custom thickness']] : []), ...THICK.map(([t, name], i) => [String(i), `${name} · ${fmtSmall(t)}`])], (i) => set(THICK[+i][0]));
+      num('Thickness (m)', value, set, { min: 0.05, max: 1, step: 0.005, digits: 3 });
+    };
+    // Outside finish of a wall: used by the Wall tool and for a selected wall.
+    const finishFields = (r, all) => {
+      choice('Outside finish', r.finish ?? '', [['', 'Plain (painted)'], ...Object.entries(FINISHES).map(([k, f]) => [k, f[0]])], (v) => { if (v) r.finish = v; else delete r.finish; delete r.outColor; });
+      colour('Outside colour', r.outColor, r.finish ? FINISHES[r.finish][1] : r.color ?? '#f1eee8', (v) => (r.outColor = v));
+      if (all) buttons(['Use on all outside walls', () => this.finishOutside(r.finish, r.outColor)]);
+    };
+    const windowKinds = (style, pick) => {
+      const WICON = { double: 'M5 3h14v18H5zM5 12h14', single: 'M5 3h14v18H5zM5 12h14M9 16h6', casement: 'M5 3h14v18H5zM5 3l14 9-14 9', awning: 'M4 6h16v12H4zM4 18l8-12 8 12', hopper: 'M4 6h16v12H4zM4 6l8 12 8-12',
+        slider: 'M3 6h18v12H3zM12 6v12M6 12h3M15 12h3', picture: 'M3 5h18v14H3z', bay: 'M2 9l5-3h10l5 3M2 9v9l5 2h10l5-2V9M7 6v14M17 6v14' };
+      const grid = add('div', 'roof-kinds stair-kinds');
+      for (const [k, w] of Object.entries(WINDOWS)) {
+        const b = document.createElement('button');
+        b.className = k === style ? 'active' : '';
+        b.setAttribute('aria-pressed', k === style);
+        b.title = `${w.name} window, usually about ${fmtLen(w.width)} wide by ${fmtLen(w.height)} high`;
+        b.innerHTML = `<svg viewBox="0 0 24 24" width="30" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${WICON[k]}"/></svg>`;
+        b.append(Object.assign(document.createElement('span'), { textContent: w.name }));
+        b.addEventListener('click', () => pick(k));
+        grid.appendChild(b);
+      }
+    };
+    const WINDOW_NOTE = { double: 'Two sashes that both slide up and down. The most common window in U.S. houses.', single: 'Looks like a double-hung, but only the lower sash moves.',
+      casement: 'Hinged at the side and cranked outwards. Wide ones are split into several sashes.', awning: 'Hinged at the top and opens outwards; often set high, or above another window.',
+      hopper: 'Hinged at the bottom and tips inwards; usual in basements and bathrooms.', slider: 'Sashes slide sideways. Wider than it is tall.',
+      picture: 'A large fixed pane that does not open.', bay: 'Stands out from the wall: a centre window with an angled one each side, on a seat.' };
+
     const s = this.selected();
+    if (!s && this.tool === 'wall') {
+      const st = model.data.settings;
+      add('div', 'title', 'Wall');
+      add('div', 'note', 'Click corner to corner on the plan. These settings are used for the walls you draw next.');
+      thickness(st.wallThickness, (v) => (st.wallThickness = v));
+      finishFields(this.wall, false);
+      add('div', 'note', 'The finish shows on the side of a wall that faces outdoors, once its rooms are closed. Select a wall afterwards to change its thickness or finish.');
+      return;
+    }
+    if (!s && this.tool === 'window') {
+      add('div', 'title', 'Window');
+      windowKinds(this.win.style, (k) => { this.win.style = k; this.renderProps(true); this.plan.draw(); });
+      add('div', 'note', WINDOW_NOTE[this.win.style]);
+      const w = WINDOWS[this.win.style], stats = add('div', 'stats');
+      stats.append(Object.assign(document.createElement('span'), { textContent: 'Usual size' }), Object.assign(document.createElement('span'), { textContent: `${fmtLen(w.width)} × ${fmtLen(w.height)}` }));
+      choice('Glazing bars', this.win.grille ? '1' : '', [['', 'None'], ['1', 'Colonial grid']], (v) => { this.win.grille = !!v; });
+      add('div', 'note', 'Click a wall to place it. Select a window afterwards to change its type, size or sill height.');
+      return;
+    }
+    if (!s && this.tool === 'site') {
+      add('div', 'title', 'Land and landscape');
+      const HOW = { area: 'Drag out a rectangle on the plan (or click its two opposite corners).', line: 'Drag a line on the plan (or click its two ends): it is filled from end to end.', point: 'Click to plant. Keep clicking for more.' };
+      for (const [title, kind] of [['Ground', 'area'], ['Hedges and fences', 'line'], ['Trees and plants', 'point']]) {
+        add('h3', '', title);
+        const grid = add('div', 'roof-kinds site-kinds');
+        for (const [type, name, k] of SITE) {
+          const def = CATALOG[type];
+          if (k !== kind || !def) continue;
+          const b = document.createElement('button');
+          b.className = type === this.site.type ? 'active' : '';
+          b.setAttribute('aria-pressed', type === this.site.type);
+          if (def.model) {
+            const img = Object.assign(document.createElement('img'), { alt: '', loading: 'lazy', width: 44, height: 44 });
+            img.src = new URL(`lib/${def.model}.thumb.webp`, document.baseURI).href;
+            b.append(img);
+          } else {
+            const sw = document.createElement('i');
+            sw.style.background = def.parts(1, 1, 0.1)[0].c;
+            b.append(sw);
+          }
+          b.append(Object.assign(document.createElement('span'), { textContent: name }));
+          b.addEventListener('click', () => { this.site.type = type; this.setTool('site'); });
+          grid.appendChild(b);
+        }
+      }
+      add('div', 'note', HOW[SITE.find((x) => x[0] === this.site.type)?.[2] ?? 'area'] + ' Select anything afterwards to resize, recolour or delete it.');
+      return;
+    }
     if (!s && this.tool === 'stairs') {
       add('div', 'title', 'Stairs');
       add('div', 'note', 'Pick a shape and click on the plan. The stair is made tall enough to reach the storey above, and that floor is opened over it.');
@@ -1068,6 +1158,7 @@ class App {
       name.value = st.name;
       name.addEventListener('change', () => { st.name = name.value.trim() || 'Untitled house'; model.commit(); });
       row.append(l, name);
+      choice('Units', st.units ?? 'm', [['m', 'Metres'], ['ft', 'Feet and inches']], (v) => { if (v === 'ft') st.units = 'ft'; else delete st.units; this.renderLibrary(); });
       {
         const lv = model.data.levels[model.level];
         add('h3', '', 'This storey');
@@ -1091,13 +1182,13 @@ class App {
           };
           const ff = levelHeight(model.data, model.level);
           num('Floor to floor (m)', ff, setHeight, { min: 2.1, max: 6.3, step: 0.05 });
-          add('div', 'note', `Walls ${(ff - SLAB).toFixed(2)} m high, plus a ${SLAB.toFixed(2)} m floor. Storeys above move with it, and stairs on this storey reach the next floor.`);
+          add('div', 'note', `Walls ${fmtLen(ff - SLAB)} high, plus a ${fmtLen(SLAB)} floor. Storeys above move with it, and stairs on this storey reach the next floor.`);
         }
         if (model.data.levels.length > 1) buttons(['Delete this storey', () => this.deleteLevel(), 'danger']);
       }
       add('h3', '', 'New walls');
       num('Height (m)', st.wallHeight, (v) => (st.wallHeight = v), { min: 1.8, max: 6, step: 0.1 });
-      num('Thickness (m)', st.wallThickness, (v) => (st.wallThickness = v), { min: 0.05, max: 0.6, step: 0.01 });
+      thickness(st.wallThickness, (v) => (st.wallThickness = v));
       buttons(['Apply to all walls', () => {
         for (const w of model.data.walls) { w.height = st.wallHeight; w.thickness = st.wallThickness; }
         for (const it of model.data.items) if (CATALOG[it.type]?.stair && !it.z) it.h = st.wallHeight + SLAB;
@@ -1109,7 +1200,7 @@ class App {
       const d = model.data;
       const area = this.rooms.reduce((a, r) => a + r.area, 0);
       const pairs = [
-        ['Rooms', this.rooms.length], ['Floor area', area.toFixed(1) + ' m²'], ['Walls', d.walls.length],
+        ['Rooms', this.rooms.length], ['Floor area', fmtArea(area)], ['Walls', d.walls.length],
         ['Doors', d.openings.filter((o) => o.type === 'door').length],
         ['Windows', d.openings.filter((o) => o.type === 'window').length], ['Objects', d.items.length],
       ];
@@ -1129,15 +1220,25 @@ class App {
         const old = { ...o.b };
         for (const w of model.data.walls) for (const e of [w.a, w.b]) if (same(e, old)) { e.x = nb.x; e.y = nb.y; }
       }, { min: 0.1, max: 200 });
-      num('Thickness (m)', o.thickness, (v) => (o.thickness = v), { min: 0.05, max: 0.6, step: 0.01 });
+      thickness(o.thickness, (v) => (o.thickness = v));
       num('Height (m)', o.height, (v) => (o.height = v), { min: 0.3, max: 6, step: 0.1 });
-      colour('Finish colour', o.color, '#f1eee8', (v) => (o.color = v));
+      colour('Inside colour', o.color, '#f1eee8', (v) => (o.color = v));
+      finishFields(o, true);
       buttons(['Delete', () => this.deleteSelection(), 'danger']);
       add('div', 'note', 'Drag the wall to move it, or drag an end handle to reshape. Joined corners move together.');
     } else if (s.kind === 'opening') {
       const wall = model.wall(o.wall);
       const door = o.type === 'door';
       add('div', 'title', door ? 'Door' : 'Window');
+      if (!door) {
+        windowKinds(o.style, (k) => { o.style = k; model.commit(); this.renderProps(true); });
+        if (o.style) {
+          add('div', 'note', WINDOW_NOTE[o.style]);
+          const u = WINDOWS[o.style];
+          buttons([`Usual size (${fmtLen(u.width)} × ${fmtLen(u.height)})`, () => { o.width = u.width; o.height = u.height; o.sill = u.sill; model.commit(); this.renderProps(true); }]);
+          choice('Glazing bars', o.grille ? '1' : '', [['', 'None'], ['1', 'Colonial grid']], (v) => { if (v) o.grille = true; else delete o.grille; });
+        }
+      }
       num('Width (m)', o.width, (v) => (o.width = v), { min: 0.3, max: 6 });
       num('Height (m)', o.height, (v) => (o.height = v), { min: 0.3, max: 4 });
       if (!door) num('Sill height (m)', o.sill, (v) => (o.sill = v), { min: 0, max: 3 });
@@ -1155,7 +1256,7 @@ class App {
     } else if (s.kind === 'dim') {
       add('div', 'title', 'Dimension');
       const stats = add('div', 'stats');
-      stats.append(Object.assign(document.createElement('span'), { textContent: 'Measured length' }), Object.assign(document.createElement('span'), { textContent: wallFrame(o).L.toFixed(2) + ' m' }));
+      stats.append(Object.assign(document.createElement('span'), { textContent: 'Measured length' }), Object.assign(document.createElement('span'), { textContent: fmtLen(wallFrame(o).L) }));
       num('Offset (m)', o.offset, (v) => (o.offset = v), { min: -20, max: 20 });
       buttons(['Flip side', () => { o.offset = -o.offset; model.commit(); this.renderProps(true); }], ['Delete', () => this.deleteSelection(), 'danger']);
       add('div', 'note', 'Drag the dimension line to move it nearer or further from the measured points.');
@@ -1293,6 +1394,31 @@ class App {
 
   roofOptions() { const { kind, ...rest } = this.roof; return structuredClone(rest); }
 
+  /** Type, usual size and glazing bars of the Window tool's next window. */
+  windowOptions() {
+    const { name, ...size } = WINDOWS[this.win.style];
+    return { ...size, style: this.win.style, ...(this.win.grille ? { grille: true } : {}) };
+  }
+
+  wallOptions() { return structuredClone(this.wall); }
+
+  /** Give every outside wall of the house (a room on one side only) this finish and colour. */
+  finishOutside(finish, outColor) {
+    let n = 0;
+    for (const lv of this.model.data.levels) {
+      const rooms = findRooms(lv.walls);
+      for (const w of lv.walls) {
+        const s = wallSides(w, rooms);
+        if (s.plus === s.minus) continue;
+        if (finish) w.finish = finish; else delete w.finish;
+        if (outColor) w.outColor = outColor; else delete w.outColor;
+        n++;
+      }
+    }
+    this.model.commit();
+    toast(n ? `Finish applied to ${n} outside wall${n === 1 ? '' : 's'}` : 'No outside walls found: close the rooms first');
+  }
+
   /** Plan drawing of every storey that has something on it. */
   storeyPlans() {
     const data = this.model.data;
@@ -1379,7 +1505,7 @@ class App {
         const plans = this.storeyPlans();
         const sheets = [
           ...plans.map((s) => ({ title: plans.length > 1 ? `${s.name} — plan` : 'Floor plan', prims: s.prims,
-            info: s.rooms.length ? `${s.rooms.length} rooms, ${s.rooms.reduce((a, r) => a + r.area, 0).toFixed(1)} m² to wall centrelines` : '' })),
+            info: s.rooms.length ? `${s.rooms.length} rooms, ${fmtArea(s.rooms.reduce((a, r) => a + r.area, 0))} to wall centrelines` : '' })),
           ...this.drawingDefs().map((d) => ({ title: d.title, prims: this.drawingPrims(d.key) })),
         ];
         const doc = drawingsPdf(jsPDF, sheets, { name: data.settings.name, image: usable ? shot.url : null, imageAspect: shot.aspect });
@@ -1511,6 +1637,7 @@ class App {
       else if (k === 'n') this.setTool('window');
       else if (k === 'o') this.setTool('roof');
       else if (k === 'u') this.setTool('stairs');
+      else if (k === 'l') this.setTool('site');
       else if (k === 'm') this.setTool('dim');
       else if (k === 't') this.setTool('note');
       else if (k === 's') this.setTool('section');

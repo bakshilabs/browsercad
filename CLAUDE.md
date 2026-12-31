@@ -110,7 +110,7 @@ Built-in objects are lists of parts: `box(x,y,z,w,d,h,c,opts)`, `cyl`, `sph`, pl
   This is the closest thing to testing the live catalogue.
 - Useful hooks: `app.action('new'|'sample'|'help')`, `app.setTool(name)`, `app.model.data`,
   `app.plan.scale`, `app.view`. Selectors: `#view-modes [data-mode="2d"|"split"|"3d"]`,
-  `#levels button`, `[data-tool="select|wall|door|window|roof|stairs|dim|note|section"]`,
+  `#levels button`, `[data-tool="select|wall|door|window|roof|stairs|site|dim|note|section"]`,
   `#lib-cats button`, `.ikea-all`, `#ikea-dlg`, `#viewcube`, `#btn-export`, `#btn-help`.
 - A vite **dev** server reloads pages when `src/` changes, which kills any rendering job using it.
   Do not edit `src/` while `tools/ikea/*.cjs` is running.
@@ -132,6 +132,19 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
   has been deleted. To add more, repeat that pattern: a short-lived token-protected Worker with
   an R2 binding, removed afterwards.
 
+### Units, finishes, windows, site (added together)
+
+- `src/units.js`: the model is always metres. `settings.units === 'ft'` only changes display and
+  typing (`fmtLen`, `fmtArea`, `parseLen`, `grid()`). A panel field whose label ends in `(m)` is
+  shown and read in feet and inches automatically by `num()` in `renderProps`.
+- `FINISHES` (wall `finish`, `outColor`), `COVERINGS` (roof `cover`), `WINDOWS` (window `style`,
+  `grille`), `SITE` (the Site tool's choices) and `BAY` are in `catalog.js`. `src/textures.js`
+  draws the repeating surface patterns; `View3D.surfaceMat` / `tileUV` apply them in metres.
+- A finish shows only on wall faces that look outdoors: `wallSides(w, rooms)` in `geometry.js`.
+- Windows without a `style` are older plain windows and still draw the old way.
+- Site tool (`[data-tool="site"]`, key L): `Plan2D.siteClick` / `siteItems`. Areas are dragged
+  rectangles of flat items, lines are runs of hedge/fence models, points are single plants.
+
 ## Things that have bitten before
 
 - Two wrangler configs (above).
@@ -146,6 +159,7 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
 
 ## Known gaps (not yet done)
 
+- Wall finishes are not shown on the plan, PDF or DXF; elevations show window types only as far as the 3D geometry does.
 - Roofs only fit rectangles; no L/T/U roof outlines, dormers, rooflights or gutters.
 - Stair openings are the stair's whole rectangle; L and U handrails turn sharply at landings.
 - Glass balustrade panes are not drawn in elevations or sections.

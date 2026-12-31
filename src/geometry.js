@@ -1,3 +1,4 @@
+import { fmtLen } from './units.js';
 // Plan geometry helpers. All coordinates are metres; plan space is x right, y down.
 
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -196,7 +197,7 @@ export function dimGeometry(dm) {
     A, B,
     lines: [[at(dm.a, s * 0.06), at(A, s * 0.1)], [at(dm.b, s * 0.06), at(B, s * 0.1)], [A, B]],
     ticks: [tick(A), tick(B)],
-    text: { p: mid, rot, text: f.L.toFixed(2) },
+    text: { p: mid, rot, text: fmtLen(f.L, { unit: false }) },
   };
 }
 
@@ -208,4 +209,25 @@ export function sectionView(sec) {
 
 export function distToSegment(p, a, b) {
   return projectOnWall(p, { a, b }).dist;
+}
+
+export function pointInPoly(p, poly) {
+  let on = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if ((a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) on = !on;
+  }
+  return on;
+}
+
+/**
+ * Which faces of a wall look outdoors, given the rooms of its storey: `plus` is the face on the
+ * side of the wall's normal, `minus` the other. `out` is +1 or -1 for the outdoor side of a wall
+ * with a room on exactly one side (+1 when it cannot be told).
+ */
+export function wallSides(w, rooms) {
+  const f = wallFrame(w), m = { x: (w.a.x + w.b.x) / 2, y: (w.a.y + w.b.y) / 2 }, k = w.thickness / 2 + 0.12;
+  const room = (s) => rooms.some((r) => pointInPoly({ x: m.x + f.n.x * k * s, y: m.y + f.n.y * k * s }, r.poly));
+  const plus = !room(1), minus = !room(-1);
+  return { plus, minus, out: minus && !plus ? -1 : 1 };
 }

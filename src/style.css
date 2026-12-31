@@ -158,7 +158,7 @@ h3:first-child { margin-top: 0; }
 #drawing { z-index: 1; cursor: grab; background: #fff; }
 #drawing[hidden] { display: none; }
 .tool-select #plan { cursor: default; }
-.tool-wall #plan, .tool-door #plan, .tool-window #plan, .tool-place #plan, .tool-dim #plan, .tool-note #plan, .tool-section #plan { cursor: crosshair; }
+.tool-site #plan, .tool-wall #plan, .tool-door #plan, .tool-window #plan, .tool-place #plan, .tool-dim #plan, .tool-note #plan, .tool-section #plan { cursor: crosshair; }
 
 .overlay { position: absolute; top: 12px; right: 12px; left: 12px; z-index: 2; display: flex; gap: 6px; flex-wrap: nowrap; justify-content: flex-end; pointer-events: none; }
 .overlay > * { pointer-events: auto; white-space: nowrap; }
@@ -273,6 +273,9 @@ dialog.confirm { width: min(400px, 92vw); padding: 20px; }
 .roof-kinds button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px 6px; font-size: 11.5px; }
 .roof-kinds button.active { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
 .stair-kinds { grid-template-columns: repeat(4, 1fr); }
+.site-kinds button { min-height: 62px; justify-content: flex-end; line-height: 1.15; }
+.site-kinds img { width: 44px; height: 44px; object-fit: contain; }
+.site-kinds i { width: 36px; height: 24px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, 0.15); margin-bottom: 4px; }
 .field.sel { grid-template-columns: 1fr 150px; }
 .field select { width: 100%; padding: 6px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); color: var(--text); font: inherit; }
 .help-video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; background: #111; margin: 4px 0 6px; }

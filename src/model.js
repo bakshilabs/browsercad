@@ -1,5 +1,5 @@
 // Document model: plain JSON data plus undo/redo and change notification.
-import { CATALOG, PITCH, EAVE, COVERINGS, RAIL_MATS, roofRise, userPlaceholder } from './catalog.js';
+import { CATALOG, PITCH, EAVE, COVERINGS, RAIL_MATS, FINISHES, WINDOWS, roofRise, userPlaceholder } from './catalog.js';
 
 const MIRROR_KEY = 'browsercad.current.v2';
 const LEGACY_KEY = 'browsercad.project.v1';
@@ -194,6 +194,7 @@ export function normalize(d) {
   const lim = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const pt = (p) => ({ x: num(p?.x, 0), y: num(p?.y, 0) });
   if (typeof d.settings?.name === 'string') base.settings.name = d.settings.name.slice(0, 80);
+  if (d.settings?.units === 'ft') base.settings.units = 'ft';
   base.settings.wallHeight = num(d.settings?.wallHeight, 2.7);
   base.settings.wallThickness = num(d.settings?.wallThickness, 0.2);
 
@@ -209,6 +210,8 @@ export function normalize(d) {
         thickness: lim(num(w.thickness, base.settings.wallThickness), 0.03, 1),
         height: lim(num(w.height, base.settings.wallHeight), 0.3, 10),
         ...(HEX.test(w.color) ? { color: w.color } : {}),
+        ...(FINISHES[w.finish] ? { finish: w.finish } : {}),
+        ...(HEX.test(w.outColor) ? { outColor: w.outColor } : {}),
       });
     }
     const wallIds = new Set(out.walls.map((w) => w.id));
@@ -220,6 +223,8 @@ export function normalize(d) {
         width: lim(num(o.width, def.width), 0.2, 10), height: lim(num(o.height, def.height), 0.2, 6), sill: lim(num(o.sill, def.sill), 0, 5),
         ...(o.type === 'door' ? { flip: !!o.flip, swing: !!o.swing, open: num(o.open, def.open), ...(o.glazed ? { glazed: true } : {}) } : {}),
         ...(HEX.test(o.color) ? { color: o.color } : {}),
+        ...(o.type === 'window' && WINDOWS[o.style] ? { style: o.style } : {}),
+        ...(o.type === 'window' && o.grille ? { grille: true } : {}),
       });
     }
     for (const i of src.items ?? []) {

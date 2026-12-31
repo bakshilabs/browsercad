@@ -1,8 +1,9 @@
 // 3D view: rebuilds a three.js scene from the plan whenever the model changes.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { wallFrame, wallExtensions, openingSpan, findRooms, projectOnWall } from './geometry.js';
-import { CATALOG, itemParts, roofShape, stairGuard, COVERINGS, EAVE } from './catalog.js';
+import { wallFrame, wallExtensions, openingSpan, findRooms, projectOnWall, wallSides } from './geometry.js';
+import { surface } from './textures.js';
+import { CATALOG, itemParts, roofShape, stairGuard, COVERINGS, FINISHES, BAY, EAVE } from './catalog.js';
 import { SLAB, levelElevation } from './model.js';
 import { loadModel } from './models3d.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -182,6 +183,26 @@ export class View3D {
     return this.materials.get(key);
   }
 
+  /** A material showing a surface pattern in a colour; its texture repeats every `userData.tile` metres. */
+  surfaceMat(pattern, colour, rough = 0.9, metal = 0) {
+    const key = 's' + pattern + colour + rough + metal;
+    if (!this.materials.has(key)) {
+      const s = surface(pattern, colour);
+      const m = new THREE.MeshStandardMaterial({ color: s ? '#ffffff' : colour, map: s?.map ?? null, roughness: rough, metalness: metal, side: THREE.DoubleSide });
+      m.userData.tile = s?.size ?? [1, 1];
+      this.materials.set(key, m);
+    }
+    return this.materials.get(key);
+  }
+
+  /** Lay a box's side faces out in metres, so a pattern keeps its real size whatever the box's. */
+  tileUV(mesh, [tw, th]) {
+    const pos = mesh.geometry.attributes.position, uv = mesh.geometry.attributes.uv;
+    for (let i = 0; i < 8; i++) uv.setXY(i, pos.getZ(i) / tw, (pos.getY(i) + mesh.position.y) / th);                                   // the two ends
+    for (let i = 16; i < 24; i++) uv.setXY(i, (pos.getX(i) + mesh.position.x) / tw, (pos.getY(i) + mesh.position.y) / th);          // the two long faces
+    uv.needsUpdate = true;
+  }
+
   box(parent, w, h, d, x, y, z, material, shadow = true) {
     if (w < 1e-4 || h < 1e-4 || d < 1e-4) return null;
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
@@ -227,7 +248,8 @@ export class View3D {
       const stairs = (li ? all.levels[li - 1].items.filter((it) => CATALOG[it.type]?.stair && !it.z) : []).map(rect)
         .filter((q) => !voids.some((v) => q.some((pt) => inside(pt, v))));
       const cuts = [...voids, ...stairs];
-      for (const r of findRooms(d.walls)) {
+      const rooms = findRooms(d.walls);
+      for (const r of rooms) {
         const shape = new THREE.Shape(r.poly.map((p) => new THREE.Vector2(p.x, p.y)));
         for (const corners of cuts) if (corners.every((q) => inside(q, r.poly))) shape.holes.push(new THREE.Path(corners));
         const geo = li
@@ -272,11 +294,18 @@ export class View3D {
         const H = w.height, T = w.thickness;
         const wallMat = this.mat(w.color ?? '#f1eee8');
         const cap = w.color || H < 2 ? wallMat : this.capMat; // low and finished walls are capped in their own colour
+        // A finish covers the faces that look outdoors (and the wall's ends, which show at corners).
+        const sides = wallSides(w, rooms);
+        const fin = FINISHES[w.finish] && (sides.plus || sides.minus) ? this.surfaceMat(FINISHES[w.finish][2], w.outColor ?? FINISHES[w.finish][1]) : null;
+        const plain = !fin && w.outColor && (sides.plus || sides.minus) ? this.mat(w.outColor) : null;
+        const outer = fin ?? plain;
+        const faceMats = (top) => [outer ?? wallMat, outer ?? wallMat, top ? cap : wallMat, wallMat, outer && sides.plus ? outer : wallMat, outer && sides.minus ? outer : wallMat];
         const piece = (x0, x1, y0, y1) => {
           const m = this.box(g, x1 - x0, y1 - y0, T, (x0 + x1) / 2, (y0 + y1) / 2, 0, wallMat);
           if (m) {
             m.userData.wallPiece = true;
-            if (y1 >= H - 1e-6) m.material = [wallMat, wallMat, cap, wallMat, wallMat, wallMat]; // +y face is the cut top
+            if (outer || y1 >= H - 1e-6) m.material = faceMats(y1 >= H - 1e-6); // +y face is the cut top
+            if (fin) this.tileUV(m, fin.userData.tile);
           }
         };
         const holes = [];
@@ -296,12 +325,12 @@ export class View3D {
           holes.push({ x0, x1: sp.x1, y0: bottom, y1: top });
           this.layer = o.type === 'door' ? 'DOORS' : 'WINDOWS';
           if (o.type === 'door') this.buildDoor(g, o, x0, sp.x1, top, T);
-          else this.buildWindow(g, x0, sp.x1, bottom, top, T, o.color);
+          else this.buildWindow(g, x0, sp.x1, bottom, top, T, o, sides.out);
           this.layer = 'WALLS';
           cursor = sp.x1;
         }
         piece(cursor, f.L + eb, 0, H);
-        if (li) this.box(g, f.L + ea + eb, SLAB, T, (f.L + eb - ea) / 2, -SLAB / 2, 0, wallMat); // faces the edge of the floor slab
+        if (li) { const m = this.box(g, f.L + ea + eb, SLAB, T, (f.L + eb - ea) / 2, -SLAB / 2, 0, wallMat); if (m && outer) { m.material = faceMats(false); if (fin) this.tileUV(m, fin.userData.tile); } } // faces the edge of the floor slab
         // Used by the elevation/section generator to draw each wall side as one face.
         g.userData.wallFaces = { x0: -ea, x1: f.L + eb, H, T, holes };
       }
@@ -392,6 +421,16 @@ export class View3D {
       for (const f of polys) for (let n = 1; n < f.length - 1; n++) tris.push(f[0], f[n], f[n + 1]);
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(tris.flat(), 3));
+      // Lay each surface out in metres: across along the eaves, up along the slope.
+      const [tw, th] = material.userData.tile ?? [1, 1], uvs = [], up = new THREE.Vector3(0, 1, 0);
+      for (const f of polys) {
+        const [p0, p1, p2] = f.map((q) => new THREE.Vector3(...q));
+        const n = p1.clone().sub(p0).cross(p2.clone().sub(p0)).normalize();
+        if (n.y < 0) n.negate();
+        const u = n.y > 0.999 ? new THREE.Vector3(1, 0, 0) : up.clone().cross(n).normalize(), v = n.clone().cross(u);
+        for (let k = 1; k < f.length - 1; k++) for (const q of [f[0], f[k], f[k + 1]]) { const P = new THREE.Vector3(...q); uvs.push(P.dot(u) / tw, P.dot(v) / th); }
+      }
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
       geo.computeVertexNormals();
       const m = new THREE.Mesh(geo, material);
       m.userData.layer = 'ROOF';
@@ -400,9 +439,7 @@ export class View3D {
       g.add(m);
     };
     const cover = COVERINGS[it.cover] ?? COVERINGS.tile;
-    const tile = it.color ?? cover[1], key = tile + cover[2] + cover[3];
-    this.roofMats ??= {};
-    mesh(shape.faces, this.roofMats[key] ??= new THREE.MeshStandardMaterial({ color: tile, roughness: cover[2], metalness: cover[3], side: THREE.DoubleSide }));
+    mesh(shape.faces, this.surfaceMat(cover[4], it.color ?? cover[1], cover[2], cover[3]));
     // Gable ends and the like stand on the walls, set back from the edge of the roof.
     mesh(shape.walls, this.gableMat ??= new THREE.MeshStandardMaterial({ color: '#f1eee8', roughness: 0.8, side: THREE.DoubleSide }));
     // Soffit and fascia: closes the gap above the walls and carries the eaves.
@@ -453,10 +490,46 @@ export class View3D {
     }
   }
 
-  buildWindow(g, x0, x1, bottom, top, T, color) {
+  buildWindow(g, x0, x1, bottom, top, T, o, out = 1) {
+    const color = o.color, style = o.style;
     const frame = this.mat(color ?? '#fafafa');
     const depth = Math.min(T, 0.1);
     const w = x1 - x0, h = top - bottom, cx = (x0 + x1) / 2;
+    // A sash: its own frame round a pane, optionally divided by glazing bars. z sets it in or out.
+    const sash = (parent, sx, sy, sw, sh, z = 0, rail = 0.04) => {
+      this.box(parent, sw, rail, 0.04, sx + sw / 2, sy + rail / 2, z, frame);
+      this.box(parent, sw, rail, 0.04, sx + sw / 2, sy + sh - rail / 2, z, frame);
+      this.box(parent, rail, sh - 2 * rail, 0.04, sx + rail / 2, sy + sh / 2, z, frame);
+      this.box(parent, rail, sh - 2 * rail, 0.04, sx + sw - rail / 2, sy + sh / 2, z, frame);
+      this.box(parent, sw - 2 * rail, sh - 2 * rail, 0.012, sx + sw / 2, sy + sh / 2, z, this.glassMat, false);
+      if (o.grille) {
+        const gw = sw - 2 * rail, gh = sh - 2 * rail, nx = Math.max(1, Math.round(gw / 0.3)), ny = Math.max(1, Math.round(gh / 0.36));
+        for (let i = 1; i < nx; i++) this.box(parent, 0.016, gh, 0.02, sx + rail + (gw * i) / nx, sy + sh / 2, z, frame);
+        for (let i = 1; i < ny; i++) this.box(parent, gw, 0.016, 0.02, sx + sw / 2, sy + rail + (gh * i) / ny, z, frame);
+      }
+    };
+    if (style === 'bay') return this.buildBay(g, x0, x1, bottom, top, T, frame, sash, out);
+    if (style) {
+      const ix = x0 + FRAME, iy = bottom + FRAME, iw = w - 2 * FRAME, ih = h - 2 * FRAME, s = 0.018 * out;
+      this.box(g, w, FRAME, depth, cx, bottom + FRAME / 2, 0, frame);
+      this.box(g, w, FRAME, depth, cx, top - FRAME / 2, 0, frame);
+      this.box(g, FRAME, ih, depth, x0 + FRAME / 2, bottom + h / 2, 0, frame);
+      this.box(g, FRAME, ih, depth, x1 - FRAME / 2, bottom + h / 2, 0, frame);
+      if (style === 'double' || style === 'single') {
+        // Two sashes one above the other; the upper sits outside the lower.
+        sash(g, ix, iy, iw, ih / 2 + 0.02, -s); sash(g, ix, iy + ih / 2 - 0.02, iw, ih / 2 + 0.02, s);
+      } else if (style === 'slider') {
+        const n = iw > 2.4 ? 3 : 2;
+        for (let i = 0; i < n; i++) sash(g, ix + (iw * i) / n - (i ? 0.02 : 0), iy, iw / n + (i ? 0.02 : 0), ih, i % 2 ? -s : s);
+      } else if (style === 'picture') sash(g, ix, iy, iw, ih, 0, 0.012);
+      else {
+        // Casement, awning, hopper: hinged sashes side by side, a little proud of the frame.
+        const n = Math.max(1, Math.round(iw / (style === 'casement' ? 0.75 : 1.1)));
+        for (let i = 0; i < n; i++) sash(g, ix + (iw * i) / n, iy, iw / n, ih, s, 0.05);
+      }
+      if (bottom > 0.2) this.box(g, w + 0.08, 0.03, T + 0.08, cx, bottom - 0.015, 0, frame); // sill board
+      return;
+    }
     this.box(g, w, FRAME, depth, cx, bottom + FRAME / 2, 0, frame);
     this.box(g, w, FRAME, depth, cx, top - FRAME / 2, 0, frame);
     this.box(g, FRAME, h - 2 * FRAME, depth, x0 + FRAME / 2, bottom + h / 2, 0, frame);
@@ -467,6 +540,36 @@ export class View3D {
     }
     this.box(g, w - 2 * FRAME, h - 2 * FRAME, 0.012, cx, bottom + h / 2, 0, this.glassMat, false);
     if (bottom > 0.2) this.box(g, w + 0.08, 0.03, T + 0.08, cx, bottom - 0.015, 0, frame); // sill board
+  }
+
+  /** A bay window: a centre light parallel to the wall and two angled side lights, on a seat with a small roof. */
+  buildBay(g, x0, x1, bottom, top, T, frame, sash, out) {
+    const w = x1 - x0, h = top - bottom, i = Math.min(BAY, w / 4), zw = (T / 2) * out, zo = zw + BAY * out;
+    // Seat and head, the shape of the bay on plan.
+    const slab = (y, th, grow) => {
+      const s = new THREE.Shape([[x0 - grow, zw], [x1 + grow, zw], [x1 - i + grow, zo + grow * out], [x0 + i - grow, zo + grow * out]].map(([x, z]) => new THREE.Vector2(x, z)));
+      const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: th, bevelEnabled: false }).rotateX(Math.PI / 2), frame);
+      m.position.y = y + th;
+      m.userData.layer = this.layer; m.castShadow = true; m.receiveShadow = true;
+      g.add(m);
+    };
+    slab(bottom - 0.07, 0.07, 0.03); slab(top, 0.1, 0.06);
+    // Lining through the wall, so the opening reads as part of the bay.
+    this.box(g, FRAME, h, T, x0 + FRAME / 2, bottom + h / 2, 0, frame);
+    this.box(g, FRAME, h, T, x1 - FRAME / 2, bottom + h / 2, 0, frame);
+    const light = (px, pz, ang, len) => {
+      const p = new THREE.Group();
+      p.position.set(px, 0, pz);
+      p.rotation.y = ang;
+      g.add(p);
+      this.box(p, 0.05, h, 0.06, 0, bottom + h / 2, 0, frame);
+      this.box(p, 0.05, h, 0.06, len, bottom + h / 2, 0, frame);
+      sash(p, 0.025, bottom, len - 0.05, h, 0, 0.045);
+    };
+    const side = Math.hypot(i, BAY);
+    light(x0, zw, -Math.atan2(BAY * out, i), side);                 // left light, running out from the wall
+    light(x0 + i, zo, 0, w - 2 * i);                                // centre light
+    light(x1 - i, zo, Math.atan2(BAY * out, i), side);              // right light, running back to the wall
   }
 
   bounds() {

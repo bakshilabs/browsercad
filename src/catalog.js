@@ -254,6 +254,10 @@ export const CATALOG = {
   // Site surfaces lie flat on the ground; a lawn is picked by its edge so the plan over it still pans.
   lawn: { name: 'Lawn', cat: 'Garden & outdoor', w: 10, d: 8, h: 0.02, flat: true, ground: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.grass)] },
   paving: { name: 'Paving', cat: 'Garden & outdoor', w: 4, d: 3, h: 0.05, flat: true, tint: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.stone)] },
+  driveway: { name: 'Driveway', cat: 'Garden & outdoor', w: 3.5, d: 8, h: 0.045, flat: true, tint: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, '#5c5f63')] },
+  path: { name: 'Path', cat: 'Garden & outdoor', w: 1.2, d: 5, h: 0.055, flat: true, tint: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, '#c9c2b4')] },
+  patio: { name: 'Patio', cat: 'Garden & outdoor', w: 4, d: 3, h: 0.06, flat: true, tint: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, '#b9a995')] },
+  flowerBed: { name: 'Planting bed', cat: 'Garden & outdoor', w: 3, d: 1, h: 0.08, flat: true, tint: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, '#5d4a3a')] },
   gravel: { name: 'Gravel', cat: 'Garden & outdoor', w: 6, d: 4, h: 0.04, flat: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.gravel)] },
   pool: {
     name: 'Swimming pool', cat: 'Garden & outdoor', w: 10, d: 4.5, h: 0.09, flat: true,
@@ -264,6 +268,9 @@ export const CATALOG = {
   roofShed: { name: 'Shed roof', cat: 'Structure', w: 8, d: 6, h: 2.2, roof: 'shed', hidden: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.roof)] },
   roofFlat: { name: 'Flat roof', cat: 'Structure', w: 8, d: 6, h: 2.2, roof: 'flat', hidden: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.roof)] },
   roofMansard: { name: 'Mansard roof', cat: 'Structure', w: 8, d: 6, h: 2.2, roof: 'mansard', hidden: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.roof)] },
+  roofSaltbox: { name: 'Saltbox roof', cat: 'Structure', w: 6, d: 8, h: 2.2, roof: 'saltbox', hidden: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.roof)] },
+  roofPyramid: { name: 'Pyramid roof', cat: 'Structure', w: 6, d: 6, h: 2.2, roof: 'pyramid', hidden: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.roof)] },
+  roofButterfly: { name: 'Butterfly roof', cat: 'Structure', w: 6, d: 8, h: 2.2, roof: 'butterfly', hidden: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.roof)] },
   roofGambrel: { name: 'Gambrel roof', cat: 'Structure', w: 8, d: 6, h: 2.2, roof: 'gambrel', hidden: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.roof)] },
 
   sofa: { name: 'Sofa', cat: 'Equipment & leisure', w: 2.2, d: 0.95, h: 0.82, parts: sofa },
@@ -563,12 +570,45 @@ export function drawPartsTopDown(ctx, parts, lineWidth, alpha = 1) {
 export const PITCH = 35;
 
 /** Roof shapes offered by the Roof tool, each a catalogue type. */
-export const ROOFS = { hip: 'roofHip', gable: 'roofGable', shed: 'roofShed', flat: 'roofFlat', mansard: 'roofMansard', gambrel: 'roofGambrel' };
+export const ROOFS = { hip: 'roofHip', gable: 'roofGable', shed: 'roofShed', flat: 'roofFlat', mansard: 'roofMansard', gambrel: 'roofGambrel', saltbox: 'roofSaltbox', pyramid: 'roofPyramid', butterfly: 'roofButterfly' };
 /** Roof coverings: name, colour, and how the surface catches light. */
 export const COVERINGS = {
-  tile: ['Clay tile', '#8a5140', 0.85, 0], slate: ['Slate', '#4b5058', 0.7, 0], metal: ['Standing-seam metal', '#7b868f', 0.42, 0.55],
-  shingle: ['Shingle', '#5e544b', 0.95, 0], green: ['Green roof', '#6f8f55', 1, 0], membrane: ['Membrane', '#a5a59f', 0.9, 0],
+  shingle: ['Asphalt shingle', '#5e544b', 0.95, 0, 'shingle'], tile: ['Clay tile', '#8a5140', 0.85, 0, 'tile'], concrete: ['Concrete tile', '#7d7570', 0.9, 0, 'tile'],
+  slate: ['Slate', '#4b5058', 0.7, 0, 'slate'], shake: ['Wood shake', '#8a6b4a', 0.95, 0, 'shingle'],
+  metal: ['Standing-seam metal', '#7b868f', 0.42, 0.55, 'seam'], corrugated: ['Corrugated metal', '#9aa3a8', 0.45, 0.5, 'ribs'], copper: ['Copper', '#b06f45', 0.4, 0.6, 'seam'],
+  membrane: ['Flat-roof membrane', '#a5a59f', 0.9, 0, 'none'], green: ['Green roof', '#6f8f55', 1, 0, 'stucco'],
 };
+
+/** Finishes for the outside face of a wall: name, colour and surface pattern. */
+export const FINISHES = {
+  stucco: ['Stucco', '#e6dfd0', 'stucco'], vinyl: ['Vinyl siding', '#dfe3e3', 'lap'], fibre: ['Fiber cement siding', '#9aa7ad', 'lap'],
+  wood: ['Wood clapboard', '#b98b5e', 'lap'], batten: ['Board and batten', '#e9e7e1', 'batten'], shake: ['Cedar shingles', '#9b7652', 'shingle'],
+  brick: ['Brick', '#a4553f', 'brick'], brickPaint: ['Painted brick', '#f0ede6', 'brick'], stone: ['Stone veneer', '#b3aa9a', 'stone'],
+  concrete: ['Concrete', '#b9b9b5', 'stucco'], metal: ['Metal panel', '#6f7880', 'batten'],
+};
+
+/** Window types common in U.S. houses, with a usual size and sill height in metres. */
+export const WINDOWS = {
+  double: { name: 'Double-hung', width: 0.91, height: 1.52, sill: 0.61 }, single: { name: 'Single-hung', width: 0.91, height: 1.52, sill: 0.61 },
+  casement: { name: 'Casement', width: 0.76, height: 1.22, sill: 0.91 }, awning: { name: 'Awning', width: 0.91, height: 0.61, sill: 1.37 },
+  hopper: { name: 'Hopper', width: 0.81, height: 0.46, sill: 1.6 }, slider: { name: 'Sliding', width: 1.52, height: 0.91, sill: 1.07 },
+  picture: { name: 'Picture', width: 1.52, height: 1.22, sill: 0.76 }, bay: { name: 'Bay', width: 1.83, height: 1.37, sill: 0.61 },
+};
+/** How far a bay window stands out from the wall. */
+export const BAY = 0.45;
+
+/**
+ * The Site tool's choices: catalogue type, name, and how it is drawn. An 'area' is dragged out as
+ * a rectangle, a 'line' is dragged from end to end and filled with pieces, a 'point' is clicked.
+ */
+export const SITE = [
+  ['lawn', 'Lawn', 'area'], ['driveway', 'Driveway', 'area'], ['path', 'Path', 'area'], ['patio', 'Patio', 'area'],
+  ['gravel', 'Gravel', 'area'], ['flowerBed', 'Planting bed', 'area'], ['pool', 'Pool', 'area'],
+  ['m_s_scopia_hedgeTextured', 'Hedge', 'line'], ['m_s_scopia_high_hedge', 'Tall hedge', 'line'], ['m_s_fal_fence_picket', 'Picket fence', 'line'], ['m_s_fal_privacyFence', 'Privacy fence', 'line'],
+  ['m_s_trees_tree', 'Tree', 'point'], ['m_s_scopia_sycamoreMaple', 'Maple', 'point'], ['m_s_trees_birch', 'Birch', 'point'], ['m_s_trees_quakingAspen', 'Aspen', 'point'],
+  ['m_s_trees_pine', 'Pine', 'point'], ['m_s_scopia_cypress', 'Cypress', 'point'], ['m_s_scopia_japaneseMaple', 'Japanese maple', 'point'], ['m_s_trees_palm', 'Palm', 'point'],
+  ['m_s_scopia_bush', 'Bush', 'point'], ['m_s_scopia_lavender_bush', 'Lavender', 'point'], ['m_s_scopia_roses_bush', 'Roses', 'point'],
+];
 
 /**
  * The whole shape of a roof in its own coordinates (x across, y along the depth, heights from the eaves):
@@ -610,6 +650,25 @@ export function roofShape(kind, w, d, pitch = PITCH, over = EAVE) {
     return { eave, rise: h, lines: [[[0, -b], [0, b]]],
       faces: [[[-a, -b, 0], [0, -b, h], [0, b, h], [-a, b, 0]], [[a, -b, 0], [a, b, 0], [0, b, h], [0, -b, h]]],
       walls: [-hd, hd].map((y) => [[-hw, y, 0], [hw, y, 0], [0, y, h * k]]) };
+  }
+  if (kind === 'saltbox') {
+    // A gable with its ridge off centre: a short steep side and a long shallow one at the chosen pitch.
+    const xr = -a / 3, h = t * (a - xr), prof = (x) => (x < xr ? (h * (x + a)) / (xr + a) : (h * (a - x)) / (a - xr));
+    return { eave, rise: h, lines: [[[xr, -b], [xr, b]]],
+      faces: [[[-a, -b, 0], [xr, -b, h], [xr, b, h], [-a, b, 0]], [[a, -b, 0], [a, b, 0], [xr, b, h], [xr, -b, h]]],
+      walls: [-hd, hd].map((y) => [[-hw, y, 0], [hw, y, 0], [hw, y, prof(hw)], [xr, y, h], [-hw, y, prof(-hw)]]) };
+  }
+  if (kind === 'pyramid') {
+    const h = t * Math.min(a, b), top = [0, 0, h], c = eave.map(([x, y]) => [x, y, 0]);
+    return { eave, rise: h, walls: [], lines: eave.map((q) => [q, [0, 0]]), faces: [0, 1, 2, 3].map((n) => [c[n], c[(n + 1) % 4], top]) };
+  }
+  if (kind === 'butterfly') {
+    // Two slopes falling to a valley along the middle.
+    const h = t * a, hh = t * hw;
+    const side = (s) => [[s * hw, -hd, 0], [s * hw, hd, 0], [s * hw, hd, hh], [s * hw, -hd, hh]];
+    return { eave, rise: h, lines: [[[0, -b], [0, b]]],
+      faces: [[[-a, -b, h], [0, -b, 0], [0, b, 0], [-a, b, h]], [[a, -b, h], [a, b, h], [0, b, 0], [0, -b, 0]]],
+      walls: [side(-1), side(1), ...[-hd, hd].flatMap((y) => [[[0, y, 0], [hw, y, 0], [hw, y, hh]], [[0, y, 0], [-hw, y, hh], [-hw, y, 0]]])] };
   }
   if (kind === 'gambrel') {
     // Two slopes each side: a steep lower one, then the chosen pitch up to the ridge.

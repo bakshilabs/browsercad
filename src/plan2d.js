@@ -1,18 +1,18 @@
 // 2D floor plan editor on a canvas: drawing, snapping, selection and dragging.
 import {
   wallFrame, projectOnWall, wallPolygon, openingSpan, polygonCentroid, same, snapTo, clamp,
-  dimGeometry, distToSegment,
+  dimGeometry, distToSegment, wallSides,
 } from './geometry.js';
 import { annotationPrims, guardLines } from './export.js';
 import { drawPrims } from './drawing.js';
-import { CATALOG, itemParts, drawPartsTopDown, roofLines, stairPath } from './catalog.js';
+import { CATALOG, itemParts, drawPartsTopDown, roofLines, stairPath, SITE, BAY } from './catalog.js';
 import { modelImage, outlinedPicture } from './models3d.js';
+import { grid, fmtLen, fmtArea } from './units.js';
 import { uid, makeItem, OPENING_DEFAULTS, SLAB, storeyWallHeight } from './model.js';
 
 const PAPER = '#f7f5f0';
 const WALL = '#3b4048';
 const ACCENT = '#00a0d1';
-const GRID = 0.1;
 
 export class Plan2D {
   constructor(canvas, app) {
@@ -139,13 +139,13 @@ export class Plan2D {
       const pr = projectOnWall(p, w);
       if (pr.dist < tol && pr.s > 0 && pr.s < pr.L && (!best || pr.dist < best.d)) {
         const f = wallFrame(w);
-        const s = free ? pr.s : clamp(snapTo(pr.s, GRID / 2), 0, pr.L);
+        const s = free ? pr.s : clamp(snapTo(pr.s, grid() / 2), 0, pr.L);
         best = { d: pr.dist, x: w.a.x + f.u.x * s, y: w.a.y + f.u.y * s, kind: 'wall' };
       }
     }
     if (best) return best;
     if (free) return { x: p.x, y: p.y, kind: 'free' };
-    return { x: snapTo(p.x, GRID), y: snapTo(p.y, GRID), kind: 'grid' };
+    return { x: snapTo(p.x, grid()), y: snapTo(p.y, grid()), kind: 'grid' };
   }
 
   nearestWall(p, maxDist) {
@@ -235,6 +235,7 @@ export class Plan2D {
     else if (t === 'dim') this.dimClick(p, e);
     else if (t === 'section') this.sectionClick(p, e);
     else if (t === 'note') this.noteClick(p);
+    else if (t === 'site') this.siteClick(p, e);
   }
 
   startPinch() {
@@ -350,7 +351,7 @@ export class Plan2D {
     }
     this.mouse = m;
     const p = this.toWorld(m.x, m.y);
-    const g = e.altKey ? 0.001 : GRID / 2;
+    const g = e.altKey ? 0.001 : grid() / 2;
     const dr = this.drag;
 
     if (dr?.type === 'pan') {
@@ -416,7 +417,7 @@ export class Plan2D {
       if (d.tap) { if (moved < 10) this.toolClick(p, e); }
       else if (d.finishDim) this.dimClick(p, e);
       // Press-drag-release draws a segment in one stroke (natural with the Pencil).
-      else if (moved > 14 && inProgress && ['wall', 'dim', 'section'].includes(d.tool)) this.toolClick(p, e);
+      else if (moved > 14 && inProgress && ['wall', 'dim', 'section', 'site'].includes(d.tool)) this.toolClick(p, e);
     }
     if (e.pointerType !== 'mouse') this.cursor = null; // no hover, so drop the ghost
     this.draw();
@@ -431,7 +432,7 @@ export class Plan2D {
     const a = this.wallStart;
     if (a && e.shiftKey) {
       const ang = snapTo(Math.atan2(p.y - a.y, p.x - a.x), Math.PI / 4);
-      const len = snapTo(Math.hypot(p.x - a.x, p.y - a.y), GRID);
+      const len = snapTo(Math.hypot(p.x - a.x, p.y - a.y), grid());
       return { x: a.x + Math.cos(ang) * len, y: a.y + Math.sin(ang) * len, kind: 'grid' };
     }
     return s;
@@ -446,7 +447,7 @@ export class Plan2D {
     const st = this.model.data.settings;
     // Landing on an existing wall closes the run; otherwise keep chaining.
     const lands = this.model.data.walls.some((w) => projectOnWall(s, w).dist < 1e-3);
-    this.model.data.walls.push({ id: uid(), a: { x: a.x, y: a.y }, b: { x: s.x, y: s.y }, thickness: st.wallThickness, height: storeyWallHeight(this.model.data, this.model.level) });
+    this.model.data.walls.push({ id: uid(), a: { x: a.x, y: a.y }, b: { x: s.x, y: s.y }, thickness: st.wallThickness, height: storeyWallHeight(this.model.data, this.model.level), ...this.app.wallOptions() });
     this.wallStart = lands ? null : { x: s.x, y: s.y };
     this.landed = lands; // the run just closed itself: the next Esc should not also leave the tool
     this.model.commit();
@@ -459,7 +460,7 @@ export class Plan2D {
   // Dimension tool: two measured points, then a third click sets how far the line sits from them.
   dimOffset(a, b, p) {
     const f = wallFrame({ a, b });
-    const off = snapTo((p.x - a.x) * f.n.x + (p.y - a.y) * f.n.y, GRID / 2);
+    const off = snapTo((p.x - a.x) * f.n.x + (p.y - a.y) * f.n.y, grid() / 2);
     return Math.abs(off) < 0.15 ? (off < 0 ? -0.15 : 0.15) : off;
   }
 
@@ -481,10 +482,10 @@ export class Plan2D {
     const a = this.pending[0];
     if (a && e.shiftKey) {
       const ang = snapTo(Math.atan2(p.y - a.y, p.x - a.x), Math.PI / 4);
-      const len = snapTo(Math.hypot(p.x - a.x, p.y - a.y), GRID);
+      const len = snapTo(Math.hypot(p.x - a.x, p.y - a.y), grid());
       return { x: a.x + Math.cos(ang) * len, y: a.y + Math.sin(ang) * len };
     }
-    return { x: snapTo(p.x, GRID), y: snapTo(p.y, GRID) };
+    return { x: snapTo(p.x, grid()), y: snapTo(p.y, grid()) };
   }
 
   sectionClick(p, e) {
@@ -504,7 +505,7 @@ export class Plan2D {
   }
 
   noteClick(p) {
-    const note = { id: uid(), x: snapTo(p.x, GRID / 2), y: snapTo(p.y, GRID / 2), text: 'Note', size: 0.25 };
+    const note = { id: uid(), x: snapTo(p.x, grid() / 2), y: snapTo(p.y, grid() / 2), text: 'Note', size: 0.25 };
     this.model.data.notes.push(note);
     this.model.commit();
     this.app.setTool('select');
@@ -524,8 +525,8 @@ export class Plan2D {
     const near = this.nearestWall(p, 0.8);
     if (!near) return null;
     return {
-      id: 'ghost', type, wall: near.wall.id, ...OPENING_DEFAULTS[type],
-      t: clamp(snapTo(near.pr.sc, GRID / 2), 0, near.pr.L) / near.pr.L,
+      id: 'ghost', type, wall: near.wall.id, ...OPENING_DEFAULTS[type], ...(type === 'window' ? this.app.windowOptions() : {}),
+      t: clamp(snapTo(near.pr.sc, grid() / 2), 0, near.pr.L) / near.pr.L,
       ...(type === 'door' ? { swing: near.pr.off >= 0 } : {}),
     };
   }
@@ -577,8 +578,47 @@ export class Plan2D {
     it.rot = (Math.round(best.rot * 100) / 100 + 360) % 360;
   }
 
+  /** What the Site tool would make between two points: one rectangle, or a run of hedge or fence pieces. */
+  siteItems(a, b) {
+    const type = this.app.site.type, kind = SITE.find((x) => x[0] === type)?.[2], def = CATALOG[type];
+    if (!def) return [];
+    if (kind === 'area') {
+      const w = Math.abs(b.x - a.x), d = Math.abs(b.y - a.y);
+      return w < 0.3 || d < 0.3 ? [] : [makeItem(type, (a.x + b.x) / 2, (a.y + b.y) / 2, 0, { w, d })];
+    }
+    const L = Math.hypot(b.x - a.x, b.y - a.y);
+    if (L < 0.3) return [];
+    const n = Math.max(1, Math.round(L / def.w)), len = L / n, rot = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+    return Array.from({ length: n }, (_, i) => makeItem(type, a.x + ((b.x - a.x) * (i + 0.5)) / n, a.y + ((b.y - a.y) * (i + 0.5)) / n, rot, { w: len }));
+  }
+
+  sitePoint(p, e) {
+    const g = e?.altKey ? 0.001 : grid() / 2;
+    return { x: snapTo(p.x, g), y: snapTo(p.y, g) };
+  }
+
+  siteClick(p, e) {
+    const type = this.app.site.type, kind = SITE.find((x) => x[0] === type)?.[2];
+    if (!CATALOG[type]) return;
+    const q = this.sitePoint(p, e), items = this.model.data.items;
+    if (kind === 'point') {
+      // Each plant is turned a different way, so a row of the same tree does not look stamped.
+      items.push(makeItem(type, q.x, q.y, Math.floor(Math.random() * 24) * 15));
+      this.model.commit();
+      return;
+    }
+    if (!this.pending.length) { this.pending = [q]; this.draw(); return; }
+    const made = this.siteItems(this.pending[0], q);
+    if (!made.length) return;
+    // Ground goes underneath furniture and planting, but on top of ground laid earlier (a path over a lawn).
+    if (kind === 'area') { let at = 0; while (at < items.length && CATALOG[items[at].type]?.flat) at++; items.splice(at, 0, ...made); }
+    else items.push(...made);
+    this.pending = [];
+    this.model.commit();
+  }
+
   placeItem(p, e) {
-    const g = e.altKey ? 0.001 : GRID / 2;
+    const g = e.altKey ? 0.001 : grid() / 2;
     const roof = this.app.tool === 'roof', stairs = this.app.tool === 'stairs';
     const it = makeItem(this.app.placeType, snapTo(p.x, g), snapTo(p.y, g), roof ? 0 : this.app.placeRot, roof ? this.app.roofOptions() : stairs ? this.app.stairOptions() : {});
     if (!e.altKey) this.wallSnap(it);
@@ -710,7 +750,9 @@ export class Plan2D {
 
   drawGrid(W, H) {
     const ctx = this.ctx;
-    const steps = this.scale > 110 ? [0.1, 1] : this.scale > 28 ? [0.5, 1] : this.scale > 11 ? [1, 5] : [5, 10];
+    const ft = grid() !== 0.1, F = 0.3048; // feet-and-inches projects get a grid in feet
+    const steps = ft ? (this.scale > 110 ? [F / 2, 5 * F] : this.scale > 28 ? [F, 5 * F] : this.scale > 11 ? [5 * F, 10 * F] : [10 * F, 50 * F])
+      : this.scale > 110 ? [0.1, 1] : this.scale > 28 ? [0.5, 1] : this.scale > 11 ? [1, 5] : [5, 10];
     steps.forEach((step, i) => {
       ctx.strokeStyle = i ? 'rgba(60,70,90,0.16)' : 'rgba(60,70,90,0.07)';
       ctx.lineWidth = 1;
@@ -763,6 +805,13 @@ export class Plan2D {
       ctx.stroke();
       ctx.setLineDash([]);
     } else {
+      if (op.style === 'bay') {
+        // The bay stands out from the wall on its outdoor side.
+        const o = wallSides(w, this.app.rooms).out, i = Math.min(BAY, sp.width / 4), y0 = (o * t) / 2, y1 = o * (t / 2 + BAY);
+        ctx.beginPath();
+        ctx.moveTo(sp.x0, y0); ctx.lineTo(sp.x0 + i, y1); ctx.lineTo(sp.x1 - i, y1); ctx.lineTo(sp.x1, y0);
+        ctx.fillStyle = '#d8ecf5'; ctx.fill(); ctx.stroke();
+      }
       ctx.fillStyle = '#d8ecf5';
       ctx.fillRect(sp.x0, -t / 2, sp.width, t);
       ctx.strokeRect(sp.x0, -t / 2, sp.width, t);
@@ -961,9 +1010,19 @@ export class Plan2D {
         ctx.fill();
       }
     } else if (app.tool === 'place' || app.tool === 'roof' || app.tool === 'stairs') {
-      const it = makeItem(app.placeType, snapTo(c.x, GRID / 2), snapTo(c.y, GRID / 2), app.tool === 'roof' ? 0 : app.placeRot, app.tool === 'roof' ? app.roofOptions() : app.tool === 'stairs' ? app.stairOptions() : {});
+      const it = makeItem(app.placeType, snapTo(c.x, grid() / 2), snapTo(c.y, grid() / 2), app.tool === 'roof' ? 0 : app.placeRot, app.tool === 'roof' ? app.roofOptions() : app.tool === 'stairs' ? app.stairOptions() : {});
       this.wallSnap(it);
       this.drawItem(it, 0.6);
+    } else if (app.tool === 'site' && CATALOG[app.site.type]) {
+      const q = this.sitePoint(c), from = this.pending[0];
+      if (from) {
+        const made = this.siteItems(from, q);
+        for (const it of made) this.drawItem(it, 0.6);
+        const kind = SITE.find((x) => x[0] === app.site.type)?.[2];
+        if (made.length) this.pill(kind === 'area' ? `${fmtLen(Math.abs(q.x - from.x))} × ${fmtLen(Math.abs(q.y - from.y))}` : fmtLen(Math.hypot(q.x - from.x, q.y - from.y)), { x: q.x, y: q.y - this.px(22) });
+      } else if (SITE.find((x) => x[0] === app.site.type)?.[2] === 'point') this.drawItem(makeItem(app.site.type, q.x, q.y, 0), 0.6);
+      ctx.beginPath(); ctx.arc(q.x, q.y, this.px(4), 0, Math.PI * 2);
+      ctx.fillStyle = ACCENT; ctx.fill();
     }
   }
 
@@ -1001,7 +1060,7 @@ export class Plan2D {
         if (!at) continue; // no clear floor: the area is still in the summary
       }
       if (!inPoly({ x: at.x, y: at.y + this.px(8) }, r.poly)) continue; // would land on a wall
-      this.pill(r.area.toFixed(1) + ' m²', at, { bg: 'rgba(255,253,247,0.92)', color: '#6b5a36', size: 11 });
+      this.pill(fmtArea(r.area), at, { bg: 'rgba(255,253,247,0.92)', color: '#6b5a36', size: 11 });
     }
   }
 
@@ -1017,7 +1076,7 @@ export class Plan2D {
       if (f.L * this.scale < 46) continue;
       const off = w.thickness / 2 + this.px(13);
       const mid = { x: (w.a.x + w.b.x) / 2 - f.n.x * off, y: (w.a.y + w.b.y) / 2 - f.n.y * off };
-      this.pill(f.L.toFixed(2) + ' m', mid, selected ? { bg: ACCENT } : { bg: 'rgba(247,245,240,0.85)', color: '#5b6370', size: 10 });
+      this.pill(fmtLen(f.L), mid, selected ? { bg: ACCENT } : { bg: 'rgba(247,245,240,0.85)', color: '#5b6370', size: 10 });
     }
     // Live length while drawing
     if (this.app.tool === 'wall' && this.wallStart && this.cursor) {
@@ -1025,7 +1084,7 @@ export class Plan2D {
       const L = Math.hypot(c.x - a.x, c.y - a.y);
       if (L > 0.01) {
         const deg = Math.round((Math.atan2(-(c.y - a.y), c.x - a.x) * 180) / Math.PI);
-        this.pill(`${L.toFixed(2)} m  ·  ${((deg % 360) + 360) % 360}°`, { x: (a.x + c.x) / 2, y: (a.y + c.y) / 2 - this.px(18) }, { bg: ACCENT });
+        this.pill(`${fmtLen(L)}  ·  ${((deg % 360) + 360) % 360}°`, { x: (a.x + c.x) / 2, y: (a.y + c.y) / 2 - this.px(18) }, { bg: ACCENT });
       }
     }
   }
