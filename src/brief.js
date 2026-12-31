@@ -43,7 +43,7 @@ export function renderBrief(data, cam, opts = {}) {
   const fx = cam.target[0] - cam.pos[0], fz = cam.target[2] - cam.pos[2], fl = Math.hypot(fx, fz) || 1, F = [fx / fl, fz / fl], R = [-F[1], F[0]];
   const eye = cam.pos[1], high = eye > 6, inside = false;
   // A storey people live on has rooms and openings (a roof storey may hold a few walls too).
-  const storeys = data.levels.filter((l, i) => l.walls.length && (i === 0 || l.openings.length || findRooms(l.walls).length));
+  const storeys = data.levels.filter((l, i) => l.walls.length && (i === 0 || l.openings.length || (Math.max(...l.walls.map((w) => w.height)) >= 1.8 && findRooms(l.walls).length)));
 
   out.push('Turn the attached image into a photorealistic architectural photograph. The attached image is a plain 3D model view of a building design: treat it as the exact layout to follow.', '');
   out.push('KEEP EXACTLY AS IN THE IMAGE');
@@ -145,7 +145,7 @@ export function renderBrief(data, cam, opts = {}) {
     });
     if (entry) spots.push('One adult standing at the door nearest the camera, relaxed, looking out');
     if (has('path') || has('paving') || has('driveway')) spots.push(`One adult walking along the ${has('path') ? 'path' : has('paving') ? 'paving' : 'driveway'} toward the ${entry ? 'entrance' : 'building'}, seen from behind or from the side`);
-    if (storeys.length > 1) spots.push('One person at an upper-floor balcony or window, looking out at the view');
+    if (data.levels.some((l, i) => i > 0 && l.openings.length)) spots.push('One person at an upper-floor balcony or window, looking out at the view');
     if (lively && (has('patio') || has('pool'))) spots.push(`Two people seated ${has('pool') ? 'beside the pool' : 'on the patio'}, talking`);
     if (lively && has('lawn')) spots.push('A child playing on the lawn, well clear of the building');
     if (!spots.length) spots.push('One or two adults standing near the building, in conversation');

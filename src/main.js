@@ -798,7 +798,8 @@ class App {
   standAt(cx, cz, dx, dz, wx, wy, top) {
     const v = this.view, L = Math.hypot(dx, dz) || 1, c = Math.abs(dz / L), s = Math.abs(dx / L);
     const vf = (v.camera.fov * Math.PI) / 360, hf = Math.atan((Math.tan(vf) * 16) / 9);   // the saved picture is 16:9 whatever the pane's shape
-    const halfW = (c * wx + s * wy) / 2, halfD = (s * wx + c * wy) / 2;
+    const eaves = 0.7;   // the roof stands out past the walls
+    const halfW = (c * wx + s * wy) / 2 + eaves, halfD = (s * wx + c * wy) / 2;
     // Far enough back for the width, and for both the roof and the foot of the wall to be in the picture.
     let gap = Math.max((halfW / Math.tan(hf)) * 1.04, 3);
     const up = () => Math.atan((top - 1.7) / gap), down = () => Math.atan(1.7 / gap);
@@ -831,7 +832,7 @@ class App {
     text.addEventListener('input', () => { edited = true; });
     const shoot = () => { this.view.setLight(o.time); img.src = this.view.renderImage(1280, 'image/jpeg'); write(); };
     // The picture is lit for the chosen time only while this window is open.
-    this.briefClose ??= ($('#dlg').addEventListener('close', () => this.view.setLight(null)), true);
+    this.briefClose ??= ($('#dlg').addEventListener('close', () => { this.view.setLight(null); if (this.briefBack) this.setMode(this.briefBack); this.briefBack = null; }), true);
     const row = (label, el) => { const r = Object.assign(document.createElement('label'), { className: 'brief-row' }); r.append(Object.assign(document.createElement('span'), { textContent: label }), el); return r; };
     const pick = (opts, key) => { const s = document.createElement('select'); for (const [k, v] of Object.entries(opts)) s.append(Object.assign(document.createElement('option'), { value: k, textContent: Array.isArray(v) ? v[0] : v, selected: o[key] === k })); s.addEventListener('change', () => { o[key] = s.value; key === 'time' ? shoot() : write(); }); return s; };
     const btn = (label, fn, cls = '') => { const b = Object.assign(document.createElement('button'), { textContent: label, className: cls, type: 'button' }); b.addEventListener('click', fn); return b; };
@@ -859,12 +860,18 @@ class App {
     wrap.append(img, views, row('Time of day', pick(TIMES, 'time')), row('People', pick(PEOPLE, 'people')), row('Anything else', notes), text, redo, actions);
     host.append(wrap);
     // The picture is of the 3D view, so that has to be on screen (and sized) first.
-    if (document.body.classList.contains('mode-2d')) { this.setMode('3d'); setTimeout(shoot, 250); } else shoot();
+    // The picture is of the whole building, with nothing picked out.
+    this.select(null);
+    if (!this.showAbove) this.setAbove(true);
+    const first = () => { if (!this.view.userMoved) this.eyeLevelView(); shoot(); };   // the opening bird's-eye view is too far off to be of use
+    if (document.body.classList.contains('mode-2d')) { this.briefBack = '2d'; this.setMode('3d'); setTimeout(first, 250); } else first();
   }
 
   /** Turn the 3D camera about the point it looks at, or move it nearer or further. */
   orbitBy(angle) {
     const v = this.view, t = v.controls.target, p = v.camera.position, dx = p.x - t.x, dz = p.z - t.z, c = Math.cos(angle), s = Math.sin(angle);
+    // From the eye-level view a turn stays at eye level and is fitted again, so no end is cut off.
+    if (this.stand && Math.abs(p.y - 1.7) < 0.01) { const d = this.stand; this.standAt(d.cx, d.cz, dx * c - dz * s, dx * s + dz * c, d.wx, d.wy, d.top); return; }
     v.userMoved = true; p.set(t.x + dx * c - dz * s, p.y, t.z + dx * s + dz * c); v.controls.update();
   }
 
