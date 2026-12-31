@@ -184,6 +184,9 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
   the shape's surfaces, which become the underside; rim edges get a fascia (`buildRoof`). Roofs are merged at
   their top surfaces (`base + roofThick(it)`), `it.h` includes the thickness, and where a taller storey's
   rooms block a roof its rim, soffit and parapet are cut with `cut.trim` (local polygons, lifted frame).
+- Eaves: under a pitched roof the slab on the walls stops at their outside face, and each level rim edge at
+  eaves height gets a thin soffit board back to the wall (`buildRoof`); gable verges are left open. A flat
+  roof's slab runs to the edge. (A slab out to the edge on every side hid the eave overhang.)
 - In the brief window a light change must only redraw (`View3D.setLight` calls `draw`): a rebuild drops
   library models from the picture until they load again. Hand-edited instructions are not regenerated.
 - AI render brief (`data-export="brief"`, `App.briefDialog`, `src/brief.js`): the current 3D view plus a prompt

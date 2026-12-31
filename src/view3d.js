@@ -494,6 +494,8 @@ export class View3D {
       [[x0, y0, h0], [x1, y0, h0], [x1, y0, h1], [x0, y0, h1]], [[x0, y1, h0], [x1, y1, h0], [x1, y1, h1], [x0, y1, h1]],
       [[x0, y0, h0], [x0, y1, h0], [x0, y1, h1], [x0, y0, h1]], [[x1, y0, h0], [x1, y1, h0], [x1, y1, h1], [x1, y0, h1]],
     ];
+    // A flat four-cornered plate with thickness: top, bottom and sides.
+    const slabOf = (pts, h0, h1) => [pts.map(([x, y]) => [x, y, h1]), pts.map(([x, y]) => [x, y, h0]), ...pts.map(([x, y], i) => { const [u, v] = pts[(i + 1) % pts.length]; return [[x, y, h0], [u, v, h0], [u, v, h1], [x, y, h1]]; })];
     mesh(lift(shape.faces), this.surfaceMat(cover[4], it.color ?? cover[1], cover[2], cover[3]), lift(shown));
     const under = this.roofUnder ??= new Map(), col = it.soffit ?? '#e9e6df';
     if (!under.has(col)) under.set(col, new THREE.MeshStandardMaterial({ color: col, roughness: 0.85, side: THREE.DoubleSide }));
@@ -507,11 +509,33 @@ export class View3D {
     }
     // Gable ends and the like stand on the walls, set back from the edge of the roof.
     mesh(shape.walls, this.gableMat ??= new THREE.MeshStandardMaterial({ color: '#f1eee8', roughness: 0.8, side: THREE.DoubleSide }), cut?.merged ? cut.walls : undefined);
-    // Soffit and fascia: closes the gap above the walls and carries the eaves.
+    // Under the roof: the slab on top of the walls, and a soffit board under each eave.
     this.layer = 'ROOF';
     const a = it.w / 2 + over, b = it.d / 2 + over;
-    if (cut?.blocked) mesh(slab(-a, a, -b, b, -SLAB, 0), under.get(col), clear(slab(-a, a, -b, b, -SLAB, 0)));
-    else this.box(g, 2 * a, SLAB, 2 * b, 0, -SLAB / 2, 0, this.mat(col));
+    // A flat roof's deck is the slab itself, out to the edge. Under a pitched roof the slab stops at the
+    // walls, so that the eaves stand clear of them.
+    // A roof is measured to the middle of the walls, so the slab reaches half a wall further: to their outside face.
+    const half = Math.min(over, Math.max(0, ...this.model.data.levels.flatMap((l) => l.walls.map((w) => w.thickness))) / 2 + 0.004);
+    const sa = kind === 'flat' ? a : it.w / 2 + half, sb = kind === 'flat' ? b : it.d / 2 + half;
+    if (cut?.blocked) mesh(slab(-sa, sa, -sb, sb, -SLAB, 0), under.get(col), clear(slab(-sa, sa, -sb, sb, -SLAB, 0)));
+    else this.box(g, 2 * sa, SLAB, 2 * sb, 0, -SLAB / 2, 0, this.mat(col));
+    if (kind !== 'flat' && over > 0) {
+      // A level edge at eaves height is an eave: board it in back to the wall. Sloping edges (a gable's
+      // verge) are left open, with the roof itself standing out past the wall.
+      const seen = new Map(), key = (p) => p.map((n) => n.toFixed(3)).join(',');
+      for (const f of shape.faces) f.forEach((p, i) => { const q = f[(i + 1) % f.length], k = [key(p), key(q)].sort().join('|'); seen.set(k, seen.has(k) ? null : [p, q]); });
+      const boards = [];
+      for (const e of seen.values()) {
+        if (!e || Math.abs(e[0][2]) > 1e-3 || Math.abs(e[1][2]) > 1e-3) continue;
+        const [p, q] = e, alongY = Math.abs(p[0] - q[0]) < 1e-6;
+        if (!alongY && Math.abs(p[1] - q[1]) > 1e-6) continue;
+        const inX = (x) => Math.max(-sa, Math.min(sa, x)), inY = (y) => Math.max(-sb, Math.min(sb, y));
+        const back = ([x, y]) => (alongY ? [inX(x), y, 0] : [x, inY(y), 0]);
+        if (Math.hypot(back(p)[0] - p[0], back(p)[1] - p[1]) < 1e-3) continue;   // not out past the wall
+        boards.push(...slabOf([p, q, back(q), back(p)], -0.04, 0));
+      }
+      if (boards.length) mesh(boards, under.get(col), clear(boards));
+    }
     if (kind === 'flat') {
       // A parapet round the edge of the deck, standing above the covering.
       const T = 0.2, H = t + 0.4;
