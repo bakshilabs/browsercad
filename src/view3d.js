@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { wallFrame, wallExtensions, openingSpan, findRooms, projectOnWall, wallSides, roomFloor } from './geometry.js';
 import { surface } from './textures.js';
 import { mergeModelRoofs } from './roofmerge.js';
-import { CATALOG, itemParts, roofShape, stairGuard, COVERINGS, FINISHES, FLOORS, BAY, EAVE, ROOF_THICK } from './catalog.js';
+import { CATALOG, itemParts, roofShape, stairGuard, COVERINGS, FINISHES, FLOORS, BAY, EAVE, roofThick } from './catalog.js';
 import { SLAB, levelElevation } from './model.js';
 import { loadModel } from './models3d.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -485,31 +485,38 @@ export class View3D {
     };
     const cover = COVERINGS[it.cover] ?? COVERINGS.tile;
     // The roof has thickness: the covering sits that much above the underside, with a fascia round the edge.
-    const t = Math.max(0, it.thick ?? (kind === 'flat' ? 0 : ROOF_THICK)), lift = (fs) => fs.map((f) => f.map(([x, y, h]) => [x, y, h + t]));
+    const t = roofThick(it), lift = (fs) => fs.map((f) => f.map(([x, y, h]) => [x, y, h + t]));
     const shown = cut?.merged ? cut.faces : shape.faces;
+    // Where the rooms of a taller storey stand in the way, every part of the roof stops at their walls.
+    const clear = cut?.blocked ? (ps) => lift(cut.trim(ps.map((f) => f.map(([x, y, h]) => [x, y, h - t])))) : (ps) => ps;
+    const slab = (x0, x1, y0, y1, h0, h1) => [
+      [[x0, y0, h1], [x1, y0, h1], [x1, y1, h1], [x0, y1, h1]], [[x0, y0, h0], [x1, y0, h0], [x1, y1, h0], [x0, y1, h0]],
+      [[x0, y0, h0], [x1, y0, h0], [x1, y0, h1], [x0, y0, h1]], [[x0, y1, h0], [x1, y1, h0], [x1, y1, h1], [x0, y1, h1]],
+      [[x0, y0, h0], [x0, y1, h0], [x0, y1, h1], [x0, y0, h1]], [[x1, y0, h0], [x1, y1, h0], [x1, y1, h1], [x1, y0, h1]],
+    ];
     mesh(lift(shape.faces), this.surfaceMat(cover[4], it.color ?? cover[1], cover[2], cover[3]), lift(shown));
-    if (t > 0) {
-      const under = this.roofUnder ??= new Map(), col = it.soffit ?? '#e9e6df';
-      if (!under.has(col)) under.set(col, new THREE.MeshStandardMaterial({ color: col, roughness: 0.85, side: THREE.DoubleSide }));
+    const under = this.roofUnder ??= new Map(), col = it.soffit ?? '#e9e6df';
+    if (!under.has(col)) under.set(col, new THREE.MeshStandardMaterial({ color: col, roughness: 0.85, side: THREE.DoubleSide }));
+    if (t > 0 && kind !== 'flat') {
       // Edges that belong to one surface only are the rim of the roof.
       const seen = new Map(), key = (p) => p.map((n) => n.toFixed(3)).join(',');
       for (const f of shape.faces) f.forEach((p, i) => { const q = f[(i + 1) % f.length], k = [key(p), key(q)].sort().join('|'); seen.set(k, seen.has(k) ? null : [p, q]); });
       const rim = [...seen.values()].filter(Boolean).map(([p, q]) => [p, q, [q[0], q[1], q[2] + t], [p[0], p[1], p[2] + t]]);
-      mesh([...shape.faces, ...rim], under.get(col), [...shown, ...rim]);
+      // The underside is cut where the covering is (other roofs, taller rooms); the rim only by rooms.
+      mesh([...shape.faces, ...rim], under.get(col), [...shown, ...clear(rim)]);
     }
     // Gable ends and the like stand on the walls, set back from the edge of the roof.
     mesh(shape.walls, this.gableMat ??= new THREE.MeshStandardMaterial({ color: '#f1eee8', roughness: 0.8, side: THREE.DoubleSide }), cut?.merged ? cut.walls : undefined);
     // Soffit and fascia: closes the gap above the walls and carries the eaves.
     this.layer = 'ROOF';
-    const soffit = this.mat(it.soffit ?? '#e9e6df');
-    this.box(g, it.w + 2 * over, SLAB, it.d + 2 * over, 0, -SLAB / 2, 0, soffit);
+    const a = it.w / 2 + over, b = it.d / 2 + over;
+    if (cut?.blocked) mesh(slab(-a, a, -b, b, -SLAB, 0), under.get(col), clear(slab(-a, a, -b, b, -SLAB, 0)));
+    else this.box(g, 2 * a, SLAB, 2 * b, 0, -SLAB / 2, 0, this.mat(col));
     if (kind === 'flat') {
-      // A parapet round the edge of the deck.
-      const a = it.w / 2 + over, b = it.d / 2 + over, T = 0.2, H = 0.4;
-      for (const s of [-1, 1]) {
-        this.box(g, 2 * a, H, T, 0, H / 2, s * (b - T / 2), soffit);
-        this.box(g, T, H, 2 * b - 2 * T, s * (a - T / 2), H / 2, 0, soffit);
-      }
+      // A parapet round the edge of the deck, standing above the covering.
+      const T = 0.2, H = t + 0.4;
+      const sides = [-1, 1].flatMap((s) => [slab(-a, a, s * b - (s > 0 ? T : 0), s * b + (s < 0 ? T : 0), 0, H), slab(s * a - (s > 0 ? T : 0), s * a + (s < 0 ? T : 0), -b + T, b - T, 0, H)]).flat();
+      mesh(sides, under.get(col), clear(sides));
     }
   }
 
@@ -663,7 +670,7 @@ export class View3D {
     this.hemi.intensity = d.fill; this.hemi.color.set(d.tint ?? '#ffffff');
     this.paintSky(...d.sky);
     this.updateSun();
-    this.dirty = true;
+    this.draw();
   }
 
   updateSun() {

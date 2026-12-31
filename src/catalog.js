@@ -757,6 +757,11 @@ export function roofEnds(kind, w, d, ends) {
 /** How thick a pitched roof is drawn when it has not been given a thickness. */
 export const ROOF_THICK = 0.2;
 
+/** A roof's thickness: its own, or the usual one for its kind (a flat roof has none unless given). */
+export function roofThick(it) {
+  return Math.max(0, it.thick ?? (CATALOG[it.type]?.roof === 'flat' ? 0 : ROOF_THICK));
+}
+
 /** Outline and plan lines of a roof: { eave, lines }. */
 export function roofLines(kind, w, d, over = EAVE, pitch = PITCH, ends = null) {
   const r = roofShape(kind, w, d, pitch, over, ends);

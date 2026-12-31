@@ -800,7 +800,7 @@ class App {
     const vf = (v.camera.fov * Math.PI) / 360, hf = Math.atan((Math.tan(vf) * 16) / 9);   // the saved picture is 16:9 whatever the pane's shape
     const halfW = (c * wx + s * wy) / 2, halfD = (s * wx + c * wy) / 2;
     // Far enough back for the width, and for both the roof and the foot of the wall to be in the picture.
-    let gap = Math.max((halfW / Math.tan(hf)) * 0.72, 3);
+    let gap = Math.max((halfW / Math.tan(hf)) * 1.04, 3);
     const up = () => Math.atan((top - 1.7) / gap), down = () => Math.atan(1.7 / gap);
     while (up() + down() > 2 * vf * 0.86 && gap < 200) gap *= 1.05;
     const dist = halfD + gap;
@@ -821,7 +821,14 @@ class App {
     const text = Object.assign(document.createElement('textarea'), { className: 'brief-text', rows: 14, spellcheck: false });
     text.setAttribute('aria-label', 'Instructions for the image generator');
     const cam = () => ({ pos: this.view.camera.position.toArray(), target: this.view.controls.target.toArray() });
-    const write = () => { text.value = renderBrief(this.model.data, cam(), o); };
+    // Once the text has been edited by hand it is left alone; a button rewrites it from the project.
+    let edited = false;
+    const redo = Object.assign(document.createElement('div'), { className: 'brief-edited', hidden: true });
+    const write = (force) => {
+      if (edited && !force) { redo.hidden = false; return; }
+      edited = false; redo.hidden = true; text.value = renderBrief(this.model.data, cam(), o);
+    };
+    text.addEventListener('input', () => { edited = true; });
     const shoot = () => { this.view.setLight(o.time); img.src = this.view.renderImage(1280, 'image/jpeg'); write(); };
     // The picture is lit for the chosen time only while this window is open.
     this.briefClose ??= ($('#dlg').addEventListener('close', () => this.view.setLight(null)), true);
@@ -848,7 +855,8 @@ class App {
       copy,
       btn('Save instructions (.txt)', () => download(`${this.fileBase()}-render-brief.txt`, text.value, 'text/plain')),
     );
-    wrap.append(img, views, row('Time of day', pick(TIMES, 'time')), row('People', pick(PEOPLE, 'people')), row('Anything else', notes), text, actions);
+    redo.append('You have edited the instructions, so they were not rewritten for that change. ', btn('Rewrite from the project', () => write(true)));
+    wrap.append(img, views, row('Time of day', pick(TIMES, 'time')), row('People', pick(PEOPLE, 'people')), row('Anything else', notes), text, redo, actions);
     host.append(wrap);
     // The picture is of the 3D view, so that has to be on screen (and sized) first.
     if (document.body.classList.contains('mode-2d')) { this.setMode('3d'); setTimeout(shoot, 250); } else shoot();
@@ -1872,6 +1880,7 @@ class App {
         await this.photoRender();
       } else if (kind === 'brief') {
         this.briefDialog();
+        return;   // nothing is saved until a button in that window is pressed
       } else if (kind.startsWith('render-')) {
         const width = +kind.slice(7);
         const blob = await (await fetch(this.view.renderImage(width))).blob();

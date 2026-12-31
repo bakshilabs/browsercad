@@ -178,7 +178,11 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
 - With the Roof tool a single finger drags out a roof (two fingers pan); hovering outlines the roof a
   click would reshape. Roofs export on the DXF layer `ROOF`.
 - Roof thickness: `thick` on a roof (default `ROOF_THICK` 0.2 m, 0 for flat). The covering is lifted by it above
-  the shape's surfaces, which become the underside; rim edges get a fascia (`buildRoof`).
+  the shape's surfaces, which become the underside; rim edges get a fascia (`buildRoof`). Roofs are merged at
+  their top surfaces (`base + roofThick(it)`), `it.h` includes the thickness, and where a taller storey's
+  rooms block a roof its rim, soffit and parapet are cut with `cut.trim` (local polygons, lifted frame).
+- In the brief window a light change must only redraw (`View3D.setLight` calls `draw`): a rebuild drops
+  library models from the picture until they load again. Hand-edited instructions are not regenerated.
 - AI render brief (`data-export="brief"`, `App.briefDialog`, `src/brief.js`): the current 3D view plus a prompt
   built from the project (wall finishes by storey and by side relative to the camera, roofs, windows, site,
   light for a time of day, people). `eyeLevelView`/`standAt` put the camera at 1.7 m; they raise

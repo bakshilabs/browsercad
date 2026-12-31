@@ -1,7 +1,7 @@
 // Merging roofs: where roofs overlap, each is trimmed to the part that lies above the others, and
 // the lines where they meet (the valleys) are found. A roof is treated as the solid under its
 // slopes, which is convex for every shape here except the butterfly (handled as two halves).
-import { CATALOG, roofShape, EAVE } from './catalog.js';
+import { CATALOG, roofShape, EAVE, roofThick } from './catalog.js';
 import { levelElevation } from './model.js';
 import { findRooms } from './geometry.js';
 
@@ -130,7 +130,7 @@ function world(it, base, cuts = []) {
     solids = [[planes[0], { n: nx, d }, ...shell], [planes[1], { n: nx.map((v) => -v), d: -d }, ...shell]];
   } else if (kind !== 'flat') solids = [[...planes, ...shell]];
   const xs = eave.map((p) => p[0]), ys = eave.map((p) => p[1]);
-  return { it, base, kind, faces, walls, solids, L, axes: [[cs, sn, 0], [-sn, cs, 0]], box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], top: base + shape.rise };
+  return { it, base, kind, faces, walls, solids, L, W, axes: [[cs, sn, 0], [-sn, cs, 0]], box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], top: base + shape.rise };
 }
 
 const touching = (a, b) => a.box[0] < b.box[2] && b.box[0] < a.box[2] && a.box[1] < b.box[3] && b.box[1] < a.box[3];
@@ -226,6 +226,9 @@ function merge(roofs, blocks) {
     const shown = trim(r.faces);
     out.set(r.it.id, {
       merged: others.length > 0 || walls.length > 0,
+      // Other parts of the roof (its edge, its soffit) are cut by the rooms in its way, in the roof's own frame.
+      blocked: walls.length > 0,
+      trim: (polys) => walls.reduce((ps, b) => ps.flatMap((p) => polyMinus(p, b.planes)), polys.map((f) => f.map(r.W))).map((f) => f.map(r.L)),
       world: others.length ? shown : [],
       faces: shown.map((f) => f.map(r.L)),
       walls: trim(r.walls).map((f) => f.map(r.L)),
@@ -286,9 +289,10 @@ export function mergeModelRoofs(data) {
   const list = [];
   data.levels.forEach((l, li) => {
     const z = levelElevation(data, li);
-    for (const it of l.items) if (CATALOG[it.type]?.roof) list.push({ it, base: z + (it.z || 0) });
+    // Roofs meet at their top surfaces, so each is merged where its covering is: lifted by its thickness.
+    for (const it of l.items) if (CATALOG[it.type]?.roof) list.push({ it, base: z + (it.z || 0) + roofThick(it) });
   });
-  const key = JSON.stringify([list.map(({ it, base }) => [it.id, it.type, it.x, it.y, it.w, it.d, it.rot, it.pitch, it.eave, it.merge, it.ends, base]), data.levels.map((l) => l.walls.map((w) => [w.a.x, w.a.y, w.b.x, w.b.y, w.height]))]);
+  const key = JSON.stringify([list.map(({ it, base }) => [it.id, it.type, it.x, it.y, it.w, it.d, it.rot, it.pitch, it.eave, it.merge, it.ends, it.thick, base]), data.levels.map((l) => l.walls.map((w) => [w.a.x, w.a.y, w.b.x, w.b.y, w.height]))]);
   if (key !== memo.key) memo = { key, value: mergeRoofs(list, list.length ? storeyBlocks(data) : []) };
   return memo.value;
 }

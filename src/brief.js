@@ -41,7 +41,7 @@ export function renderBrief(data, cam, opts = {}) {
   const fx = cam.target[0] - cam.pos[0], fz = cam.target[2] - cam.pos[2], fl = Math.hypot(fx, fz) || 1, F = [fx / fl, fz / fl], R = [-F[1], F[0]];
   const eye = cam.pos[1], high = eye > 6, inside = false;
   // A storey people live on has rooms and openings (a roof storey may hold a few walls too).
-  const storeys = data.levels.filter((l, i) => l.walls.length && (i === 0 || l.openings.length));
+  const storeys = data.levels.filter((l, i) => l.walls.length && (i === 0 || l.openings.length || findRooms(l.walls).length));
 
   out.push('Turn the attached image into a photorealistic architectural photograph. The attached image is a plain 3D model view of a building design: treat it as the exact layout to follow.', '');
   out.push('KEEP EXACTLY AS IN THE IMAGE');
@@ -58,6 +58,8 @@ export function renderBrief(data, cam, opts = {}) {
       const s = wallSides(w, rooms);
       if (!s.plus && !s.minus) continue;   // a wall between two rooms
       const n = wallFrame(w).n, o = [n.x * s.out, n.y * s.out];
+      // A face is seen only from in front of it.
+      if (o[0] * (cam.pos[0] - (w.a.x + w.b.x) / 2) + o[1] * (cam.pos[2] - (w.a.y + w.b.y) / 2) <= 0.05) continue;
       const toward = -(o[0] * F[0] + o[1] * F[1]), side = o[0] * R[0] + o[1] * R[1];
       const where = toward > 0.5 ? 'facing the camera' : toward < -0.5 ? null : side > 0 ? 'on the right-hand side' : 'on the left-hand side';
       if (!where) continue;   // the far side cannot be seen
@@ -136,7 +138,8 @@ export function renderBrief(data, cam, opts = {}) {
     const has = (t) => (g0?.items ?? []).some((i) => {
       if (i.type !== t) return false;
       const c = Math.cos(((i.rot || 0) * Math.PI) / 180), n = Math.sin(((i.rot || 0) * Math.PI) / 180);
-      return [[0, 0], [-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]].some(([a, b]) => clear(i.x + a * i.w * c - b * i.d * n, i.y + a * i.w * n + b * i.d * c));
+      const at = [-0.45, -0.3, -0.15, 0, 0.15, 0.3, 0.45];
+      return at.flatMap((a) => at.map((b) => [a, b])).some(([a, b]) => clear(i.x + a * i.w * c - b * i.d * n, i.y + a * i.w * n + b * i.d * c));
     });
     if (entry) spots.push('One adult standing at the door nearest the camera, relaxed, looking out');
     if (has('path') || has('paving') || has('driveway')) spots.push(`One adult walking along the ${has('path') ? 'path' : has('paving') ? 'paving' : 'driveway'} toward the ${entry ? 'entrance' : 'building'}, seen from behind or from the side`);
