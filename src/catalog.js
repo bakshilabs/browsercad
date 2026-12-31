@@ -755,7 +755,7 @@ export function roofEnds(kind, w, d, ends) {
 }
 
 /** How thick a pitched roof is drawn when it has not been given a thickness. */
-export const ROOF_THICK = 0.2;
+export const ROOF_THICK = 0.254;   // 10 in: rafters, sheathing and covering
 
 /** A roof's thickness: its own, or the usual one for its kind (a flat roof has none unless given). */
 export function roofThick(it) {

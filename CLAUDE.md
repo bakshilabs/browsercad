@@ -180,7 +180,7 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
   The Floors tool also lays a floor from a click in 3D (`pick3d` uses `view.lastHit`).
 - With the Roof tool a single finger drags out a roof (two fingers pan); hovering outlines the roof a
   click would reshape. Roofs export on the DXF layer `ROOF`.
-- Roof thickness: `thick` on a roof (default `ROOF_THICK` 0.2 m, 0 for flat). The covering is lifted by it above
+- Roof thickness: `thick` on a roof (default `ROOF_THICK` 10 in, 0 for flat). The covering is lifted by it above
   the shape's surfaces, which become the underside; rim edges get a fascia (`buildRoof`). Roofs are merged at
   their top surfaces (`base + roofThick(it)`), `it.h` includes the thickness, and where a taller storey's
   rooms block a roof its rim, soffit and parapet are cut with `cut.trim` (local polygons, lifted frame).
