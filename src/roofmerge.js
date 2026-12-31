@@ -103,7 +103,7 @@ function crease(fa, fb, pb) {
 
 /** A roof in world coordinates (x, y on plan, z up): surfaces, infill walls, its solid and its bounds. */
 function world(it, base, cuts = []) {
-  const kind = CATALOG[it.type].roof, shape = roofShape(kind, it.w, it.d, it.pitch, it.eave ?? EAVE);
+  const kind = CATALOG[it.type].roof, shape = roofShape(kind, it.w, it.d, it.pitch, it.eave ?? EAVE, it.ends);
   const a = (it.rot * Math.PI) / 180, cs = Math.cos(a), sn = Math.sin(a);
   const W = ([x, y, h]) => [it.x + x * cs - y * sn, it.y + x * sn + y * cs, base + (h ?? 0)];
   const L = ([X, Y, Z]) => [(X - it.x) * cs + (Y - it.y) * sn, -(X - it.x) * sn + (Y - it.y) * cs, Z - base];
@@ -237,7 +237,7 @@ export function mergeModelRoofs(data) {
     const z = levelElevation(data, li);
     for (const it of l.items) if (CATALOG[it.type]?.roof) list.push({ it, base: z + (it.z || 0) });
   });
-  const key = JSON.stringify(list.map(({ it, base }) => [it.id, it.type, it.x, it.y, it.w, it.d, it.rot, it.pitch, it.eave, it.merge, base]));
+  const key = JSON.stringify(list.map(({ it, base }) => [it.id, it.type, it.x, it.y, it.w, it.d, it.rot, it.pitch, it.eave, it.merge, it.ends, base]));
   if (key !== memo.key) memo = { key, value: mergeRoofs(list) };
   return memo.value;
 }

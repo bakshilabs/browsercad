@@ -629,10 +629,25 @@ export const SITE = [
  * A gable or gambrel ridge runs front to back; a hip roof's runs along its longer side;
  * a shed roof is low on the left and high on the right.
  */
-export function roofShape(kind, w, d, pitch = PITCH, over = EAVE) {
+export function roofShape(kind, w, d, pitch = PITCH, over = EAVE, ends = null) {
   const t = Math.tan((Math.min(Math.max(pitch, 5), 70) * Math.PI) / 180);
   const a = w / 2 + over, b = d / 2 + over, hw = w / 2, hd = d / 2;
   const eave = [[-a, -b], [a, -b], [a, b], [-a, b]];
+  const re = roofEnds(kind, w, d, ends);
+  if (re && re.ends.join() !== (kind === 'gable' ? 'gable,gable' : 'hip,hip')) {
+    // A ridge with each end its own way: worked out with the ridge along y, then turned if it runs along x.
+    const X = re.along === 'x', A = X ? b : a, B = X ? a : b, HW = X ? hd : hw, HD = X ? hw : hd, h = t * A;
+    const hips = re.ends.filter((e) => e === 'hip').length, inset = Math.min(A, (2 * B) / (hips || 1));
+    const y = [-1, 1].map((s, i) => s * (B - (re.ends[i] === 'hip' ? inset : 0)));
+    const faces = [[[-A, -B, 0], [0, y[0], h], [0, y[1], h], [-A, B, 0]], [[A, -B, 0], [A, B, 0], [0, y[1], h], [0, y[0], h]]];
+    const walls = [], lines = [[[0, y[0]], [0, y[1]]]];
+    [-1, 1].forEach((s, i) => {
+      if (re.ends[i] === 'hip') { faces.push([[-A, s * B, 0], [A, s * B, 0], [0, y[i], h]]); lines.push([[-A, s * B], [0, y[i]]], [[A, s * B], [0, y[i]]]); }
+      else walls.push([[-HW, s * HD, 0], [HW, s * HD, 0], [0, s * HD, (h * HW) / A]]);
+    });
+    const turn = (p) => (X ? [p[1], p[0], ...p.slice(2)] : p);
+    return { eave, rise: h, faces: faces.map((f) => f.map(turn)), walls: walls.map((f) => f.map(turn)), lines: lines.map((l) => l.map(turn)) };
+  }
   const flat2 = (l) => l.map(([p, q]) => [[p[0], p[1]], [q[0], q[1]]]);
   // A hip roof over the rectangle ±A, ±B, standing at height z0.
   const hip = (A, B, z0) => {
@@ -702,13 +717,24 @@ export function roofShape(kind, w, d, pitch = PITCH, over = EAVE) {
   return { eave, rise: r.rise, faces: r.faces, walls: [], lines: flat2(r.lines) };
 }
 
+/**
+ * For a roof with a ridge whose ends can each be a hip or a gable (gable and hip roofs):
+ * { along: 'x' | 'y' (the way the ridge runs), ends: ['hip' | 'gable', same] } for the low and
+ * high end of that axis. `ends` is the roof's own choice, where it has made one. Null for other roofs.
+ */
+export function roofEnds(kind, w, d, ends) {
+  if (kind !== 'gable' && kind !== 'hip') return null;
+  const usual = kind === 'gable' ? 'gable' : 'hip';
+  return { along: kind === 'gable' || d >= w ? 'y' : 'x', ends: [0, 1].map((i) => (ends?.[i] === 'hip' || ends?.[i] === 'gable' ? ends[i] : usual)) };
+}
+
 /** Outline and plan lines of a roof: { eave, lines }. */
-export function roofLines(kind, w, d, over = EAVE, pitch = PITCH) {
-  const r = roofShape(kind, w, d, pitch, over);
+export function roofLines(kind, w, d, over = EAVE, pitch = PITCH, ends = null) {
+  const r = roofShape(kind, w, d, pitch, over, ends);
   return { eave: r.eave, lines: r.lines };
 }
 
 /** Rise from the eaves to the highest point. */
-export function roofRise(kind, w, d, pitch = PITCH, over = EAVE) {
-  return roofShape(kind, w, d, pitch, over).rise;
+export function roofRise(kind, w, d, pitch = PITCH, over = EAVE, ends = null) {
+  return roofShape(kind, w, d, pitch, over, ends).rise;
 }

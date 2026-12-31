@@ -52,7 +52,7 @@ export function syncRoof(it) {
   const kind = CATALOG[it.type]?.roof;
   if (!kind) return it;
   it.pitch = Math.min(70, Math.max(5, Number.isFinite(+it.pitch) ? +it.pitch : PITCH));
-  it.h = +roofRise(kind, it.w, it.d, it.pitch, it.eave ?? EAVE).toFixed(3);
+  it.h = +roofRise(kind, it.w, it.d, it.pitch, it.eave ?? EAVE, it.ends).toFixed(3);
   return it;
 }
 
@@ -236,6 +236,7 @@ export function normalize(d) {
         ...(num(i.z, 0) > 0 ? { z: lim(num(i.z, 0), 0, 20) } : {}),
         ...(def.roof ? { pitch: num(i.pitch, PITCH) } : {}),
         ...(def.roof && i.merge === false ? { merge: false } : {}),
+        ...(/^roof(Gable|Hip)$/.test(i.type) && Array.isArray(i.ends) && i.ends.some((e) => e === 'hip' || e === 'gable') ? { ends: [0, 1].map((n) => (i.ends[n] === 'hip' || i.ends[n] === 'gable' ? i.ends[n] : null)) } : {}),
         ...((def.roof || def.tint || def.stair) && HEX.test(i.color) ? { color: i.color } : {}),
         ...(def.stair && Number.isFinite(+i.fw) ? { fw: lim(+i.fw, 0.5, 3) } : {}),
         ...(def.stair && Number.isFinite(+i.steps) ? { steps: lim(Math.round(+i.steps), 2, 40) } : {}),

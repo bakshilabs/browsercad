@@ -877,7 +877,7 @@ export class Plan2D {
     const def = CATALOG[it.type];
     if (def.roof) {
       // Roof plan: eaves, ridge and hips over a light wash so what is underneath stays readable.
-      const r = roofLines(def.roof, it.w, it.d, it.eave, it.pitch);
+      const r = roofLines(def.roof, it.w, it.d, it.eave, it.pitch, it.ends);
       // Merged with the roofs it overlaps: only the edges that show, and the valleys between them.
       const cut = mergeModelRoofs(this.model.data).get(it.id);
       ctx.globalAlpha = alpha;

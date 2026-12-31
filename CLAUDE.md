@@ -164,6 +164,9 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
   trimmed against the other solids for 3D, and the plan/PDF/DXF draw only visible edges plus the
   valleys. Elevation outlines (`userData.polys`) stay untrimmed on purpose: trimmed pieces would
   add stray lines. A roof meeting a taller storey's wall is not trimmed.
+- Hip and gable roofs can have each ridge end set to hip or gable: `ends: [low, high]` on the roof
+  (`roofEnds` in `catalog.js`; cleared when the roof's shape is changed). The panel names the ends by
+  where they are on the plan (Left/Right/Top/Bottom end).
 - Storey tabs are rebuilt only when their names or the active storey change (`levelSig`), and a
   panel re-render after a field edit waits for the tap in progress (`afterTap`). Rebuilding a
   control between press and release loses the tap; this was the "cannot switch floors" bug.

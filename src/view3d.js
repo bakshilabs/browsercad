@@ -433,7 +433,7 @@ export class View3D {
   /** A roof as surfaces: slopes, the triangles closing a gable, and a slab that sits on the walls. */
   buildRoof(g, kind, it) {
     const over = it.eave ?? EAVE;
-    const shape = roofShape(kind, it.w, it.d, it.pitch, over);
+    const shape = roofShape(kind, it.w, it.d, it.pitch, over, it.ends);
     // Where roofs overlap, each shows only the part above the others.
     const cut = mergeModelRoofs(this.model.data).get(it.id);
     const V = ([x, y, up]) => [x, up, y];

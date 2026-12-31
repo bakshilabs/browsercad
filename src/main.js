@@ -9,7 +9,7 @@ import { units, fmtLen, fmtDims, fmtArea, fmtSmall, unitLabel, parseLen, feetInc
 import { sampleProject } from './houses.js';
 import { initUserModels, importModel, renameUserModel, deleteUserModel } from './usermodels.js';
 import { modelImage, forgetModel } from './models3d.js';
-import { CATALOG, CATEGORIES, drawPartsTopDown, ROOFS, COVERINGS, FINISHES, WINDOWS, SITE, FLOORS, EAVE, PITCH, STAIRS, RAIL_MATS, stairSteps } from './catalog.js';
+import { CATALOG, CATEGORIES, drawPartsTopDown, ROOFS, roofEnds, COVERINGS, FINISHES, WINDOWS, SITE, FLOORS, EAVE, PITCH, STAIRS, RAIL_MATS, stairSteps } from './catalog.js';
 import { findRooms, wallFrame, openingSpan, same, clamp, sectionView, wallSides, pointInside } from './geometry.js';
 import { planDxf, modelDxf, drawingsPdf, planPrimitives, shiftPrims, download } from './export.js';
 import { DrawingView, ELEVATIONS, projectScene, primsExtent } from './drawing.js';
@@ -1092,6 +1092,16 @@ class App {
       row.append(Object.assign(document.createElement('label'), { textContent: 'Covering' }), sel);
       colour('Colour', r.color, COVERINGS[r.cover ?? 'tile'][1], (v) => (r.color = v));
       colour('Soffit colour', r.soffit, '#e9e6df', (v) => (r.soffit = v));
+      // Each end of the ridge can be a hip (sloping) or a gable (a wall up to the ridge), named by where it is on the plan.
+      const re = r.id ? roofEnds(kind, r.w, r.d, r.ends) : null;
+      if (re) re.ends.forEach((e, i) => {
+        const g = ((r.rot || 0) * Math.PI) / 180, s = i ? 1 : -1;
+        const [dx, dy] = re.along === 'y' ? [-s * Math.sin(g), s * Math.cos(g)] : [s * Math.cos(g), s * Math.sin(g)];
+        const where = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'Right' : 'Left') : dy > 0 ? 'Bottom' : 'Top';
+        choice(`${where} end`, e, [['hip', 'Hip (sloping end)'], ['gable', 'Gable (wall to the ridge)']], (v) => {
+          const ends = [...re.ends]; ends[i] = v; r.ends = ends; changed();
+        });
+      });
       choice('Where roofs overlap', r.merge === false ? 'no' : '', [['', 'Merge: trim to each other'], ['no', 'Leave this roof whole']], (v) => { if (v) r.merge = false; else delete r.merge; changed(); });
     };
 
@@ -1612,6 +1622,7 @@ class App {
     if (ridged.test(k) && !ridged.test(was) && o.w > o.d) Object.assign(o, { w: o.d, d: o.w, rot: (o.rot + 90) % 360 });
     if (low.test(k) && (o.pitch ?? PITCH) === PITCH) o.pitch = 12; else if (!low.test(k) && o.pitch === 12) o.pitch = PITCH;
     o.type = ROOFS[k];
+    delete o.ends;
     syncRoof(o);
   }
 
