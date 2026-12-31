@@ -648,7 +648,7 @@ export class Plan2D {
     if (!e.altKey) this.wallSnap(it);
     if (CATALOG[it.type].stair) it.h = storeyWallHeight(this.model.data, this.model.level) + SLAB; // reach the floor above
     if (CATALOG[it.type].ceiling) it.z = Math.max(0, +(storeyWallHeight(this.model.data, this.model.level) - it.h).toFixed(2));
-    if (CATALOG[it.type].roof && this.app.placeRoof(it)) return it;
+    if (CATALOG[it.type].roof && this.app.placeRoof(it, e)) return it;
     this.model.data.items.push(it);
     this.model.commit();
     if (roof || stairs) { this.app.setTool('select'); this.app.select({ kind: 'item', id: it.id }); }

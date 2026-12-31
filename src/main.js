@@ -29,7 +29,7 @@ const HINTS = {
   window: 'Choose the window type on the right, then click a wall to place it',
   site: 'Choose what to add on the right · drag out lawns and paving, drag a line for hedges and fences, click to plant trees · Esc when done',
   stairs: 'Choose the stair shape on the right, then click where it should go · the floor above opens over it',
-  roof: 'Choose the roof shape on the right, then click on the house — the roof is fitted to its walls',
+  roof: 'Choose the roof shape on the right, then click on the house — a new roof is fitted to its walls, an existing one changes shape',
   place: 'Click to place · snaps flush to walls · R rotates · Alt for free positioning · Esc when done',
   dim: 'Click the two points to measure, then click again to position the dimension line · Esc when done',
   note: 'Click where the text should go, then type it in the panel on the right',
@@ -43,7 +43,7 @@ const TOUCH_HINTS = {
   door: 'Tap a wall to place a door',
   window: 'Choose the window type in the panel, then tap a wall',
   site: 'Choose what to add in the panel · Pencil: drag out an area or a line (or tap its two ends) · tap to plant trees',
-  roof: 'Choose the roof shape in the panel, then tap on the house',
+  roof: 'Choose the roof shape in the panel, then tap on the house (tap an existing roof to change its shape)',
   stairs: 'Choose the stair shape in the panel, then tap where it should go',
   place: 'Tap to place · snaps flush to walls · tap Done when finished',
   dim: 'Drag between the two points to measure, then drag out to position the line',
@@ -1146,7 +1146,9 @@ class App {
     }
     if (!s && this.tool === 'roof') {
       add('div', 'title', 'Roof');
-      add('div', 'note', 'Pick a shape and click on the house. The roof goes on top of the walls, on its own storey, sized to fit.');
+      add('div', 'note', this.model.data.levels.some((l) => l.items.some((o) => CATALOG[o.type]?.roof))
+        ? 'This house has a roof already. Pick a shape and click the roof to change it. Clicking a part of the house with no roof over it adds another.'
+        : 'Pick a shape and click on the house. The roof goes on top of the walls, on its own storey, sized to fit.');
       roofFields(this.roof, this.roof.kind, (k) => { this.roof.kind = k; this.setTool('roof'); }, () => this.plan.draw());
       add('div', 'note', 'For an L- or T-shaped house, add one roof per wing and let them overlap: roofs with the same pitch meet cleanly. Select a roof afterwards to change any of this.');
       return;
@@ -1310,7 +1312,7 @@ class App {
       const most = def.roof ? 40 : def.flat ? 200 : 12; // a lawn or a drive can be far bigger than furniture
       num('Width (m)', o.w, (v) => { o.w = v; syncRoof(o); }, { min: 0.2, max: most });
       num(o.type === 'stair' ? 'Run length (m)' : 'Depth (m)', o.d, (v) => { o.d = v; syncRoof(o); }, { min: 0.2, max: most });
-      if (def.roof) roofFields(o, def.roof, (k) => { const ridged = /gable|gambrel|shed|saltbox|butterfly/; if (ridged.test(k) && !ridged.test(def.roof) && o.w > o.d) Object.assign(o, { w: o.d, d: o.w, rot: (o.rot + 90) % 360 }); o.type = ROOFS[k]; syncRoof(o); model.commit(); this.renderProps(true); }, () => syncRoof(o));
+      if (def.roof) roofFields(o, def.roof, (k) => { this.reshapeRoof(o, k); model.commit(); this.renderProps(true); }, () => syncRoof(o));
       else if (!def.hole) num(def.stair ? 'Rise (m)' : def.flat ? 'Thickness (m)' : 'Height (m)', o.h, (v) => { for (const q of row) q.h = v; }, { min: 0.01, max: 6 });
       if (def.stair) stairFields(o, def.stair, (k) => { const nd = CATALOG[STAIRS[k]]; o.type = STAIRS[k]; o.w = nd.w; o.d = nd.d; if (k === 'spiral' && o.rail === 'one') o.rail = 'both'; model.commit(); this.renderProps(true); }, true);
       if (def.tint) colour('Colour', o.color, /^#[0-9a-f]{6}$/i.test(def.parts(1, 1, 1, {})[0]?.c) ? def.parts(1, 1, 1, {})[0].c : '#c9c4b8', (v) => (o.color = v));
@@ -1476,8 +1478,43 @@ class App {
    * A roof dropped on a storey that has walls belongs above them: put it on the storey over
    * this one (adding a "Roof" storey if there is none) and size it to the walls it covers.
    */
-  placeRoof(it) {
+  /** The roof whose outline on plan holds this point, on this storey or any above (the topmost, then the smallest). */
+  roofAt(p) {
+    const d = this.model.data;
+    for (let l = d.levels.length - 1; l >= this.model.level; l--) {
+      const hit = d.levels[l].items.filter((o) => {
+        if (!CATALOG[o.type]?.roof) return false;
+        const a = (-o.rot * Math.PI) / 180, dx = p.x - o.x, dy = p.y - o.y;
+        return Math.abs(dx * Math.cos(a) - dy * Math.sin(a)) <= o.w / 2 && Math.abs(dx * Math.sin(a) + dy * Math.cos(a)) <= o.d / 2;
+      }).sort((m, n) => m.w * m.d - n.w * n.d)[0];
+      if (hit) return { roof: hit, level: l };
+    }
+    return null;
+  }
+
+  /** Give a roof another shape, keeping its place, size and covering. */
+  reshapeRoof(o, k) {
+    const ridged = /gable|gambrel|shed|saltbox|butterfly/, was = CATALOG[o.type].roof, low = /shed|butterfly/;
+    // A ridge runs along the long side; single slopes and butterflies are shallow.
+    if (ridged.test(k) && !ridged.test(was) && o.w > o.d) Object.assign(o, { w: o.d, d: o.w, rot: (o.rot + 90) % 360 });
+    if (low.test(k) && (o.pitch ?? PITCH) === PITCH) o.pitch = 12; else if (!low.test(k) && o.pitch === 12) o.pitch = PITCH;
+    o.type = ROOFS[k];
+    syncRoof(o);
+  }
+
+  placeRoof(it, e) {
     const d = this.model.data, i = this.model.level;
+    // Clicking a roof that is already there changes its shape; Alt adds another on top of it instead.
+    const at = e?.altKey ? null : this.roofAt(it);
+    if (at) {
+      const k = this.roof.kind, same = CATALOG[at.roof.type].roof === k;
+      if (!same) { this.reshapeRoof(at.roof, k); this.model.commit(); }
+      if (at.level !== i) this.setLevel(at.level);
+      this.setTool('select');
+      this.select({ kind: 'item', id: at.roof.id });
+      toast(same ? `This roof is already a ${CATALOG[at.roof.type].name.toLowerCase()} — change its shape in the panel` : `Roof changed to a ${CATALOG[at.roof.type].name.toLowerCase()}`, same ? { ms: 3600 } : { action: ['Undo', () => this.model.undo()] });
+      return true;
+    }
     const here = d.levels[i], under = here.walls.length ? here : d.levels[i - 1];
     if (!under?.walls.length) return false;
     const xs = under.walls.flatMap((w) => [w.a.x, w.b.x]), ys = under.walls.flatMap((w) => [w.a.y, w.b.y]);
