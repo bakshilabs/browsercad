@@ -780,8 +780,10 @@ export class Plan2D {
     drawPrims(ctx, fitted, this.px(1));
 
     this.drawSelection();
+    this.pills = [];   // size labels of the preview are in screen pixels, so they are drawn after the plan's own scale is undone
     this.drawToolPreview();
     ctx.restore();
+    for (const q of this.pills) this.pill(...q);
 
     this.drawRoomAreas();
     this.drawLabels();
@@ -1080,7 +1082,7 @@ export class Plan2D {
     } else if (app.tool === 'roof' && this.down?.roofStart && this.mouse && Math.hypot(this.mouse.x - this.down.x, this.mouse.y - this.down.y) > 14) {
       // Dragging out a roof over part of the plan.
       const a = this.down.roofStart, q = this.sitePoint(c), it = app.roofFor(a, q);
-      if (it) { this.drawItem(it, 0.6); this.pill(`${fmtLen(Math.abs(q.x - a.x))} × ${fmtLen(Math.abs(q.y - a.y))}`, { x: q.x, y: q.y - this.px(22) }); }
+      if (it) { this.drawItem(it, 0.6); this.pills.push([`${fmtLen(Math.abs(q.x - a.x))} × ${fmtLen(Math.abs(q.y - a.y))}`, { x: q.x, y: q.y - this.px(22) }]); }
     } else if (app.tool === 'place' || app.tool === 'roof' || app.tool === 'stairs') {
       const it = makeItem(app.placeType, snapTo(c.x, grid() / 2), snapTo(c.y, grid() / 2), app.tool === 'roof' ? 0 : app.placeRot, app.tool === 'roof' ? app.roofOptions() : app.tool === 'stairs' ? app.stairOptions() : {});
       this.wallSnap(it);
@@ -1098,7 +1100,7 @@ export class Plan2D {
         const made = this.siteItems(from, q);
         for (const it of made) this.drawItem(it, 0.6);
         const kind = SITE.find((x) => x[0] === app.site.type)?.[2];
-        if (made.length) this.pill(kind === 'area' ? `${fmtLen(Math.abs(q.x - from.x))} × ${fmtLen(Math.abs(q.y - from.y))}` : fmtLen(Math.hypot(q.x - from.x, q.y - from.y)), { x: q.x, y: q.y - this.px(22) });
+        if (made.length) this.pills.push([kind === 'area' ? `${fmtLen(Math.abs(q.x - from.x))} × ${fmtLen(Math.abs(q.y - from.y))}` : fmtLen(Math.hypot(q.x - from.x, q.y - from.y)), { x: q.x, y: q.y - this.px(22) }]);
       } else if (SITE.find((x) => x[0] === app.site.type)?.[2] === 'point') this.drawItem(makeItem(app.site.type, q.x, q.y, 0), 0.6);
       ctx.beginPath(); ctx.arc(q.x, q.y, this.px(4), 0, Math.PI * 2);
       ctx.fillStyle = ACCENT; ctx.fill();

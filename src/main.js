@@ -10,7 +10,7 @@ import { sampleProject } from './houses.js';
 import { initUserModels, importModel, renameUserModel, deleteUserModel } from './usermodels.js';
 import { modelImage, forgetModel } from './models3d.js';
 import { CATALOG, CATEGORIES, drawPartsTopDown, ROOFS, roofEnds, COVERINGS, FINISHES, WINDOWS, SITE, FLOORS, EAVE, PITCH, STAIRS, RAIL_MATS, stairSteps } from './catalog.js';
-import { findRooms, wallFrame, openingSpan, same, clamp, sectionView, wallSides, pointInside } from './geometry.js';
+import { findRooms, wallFrame, openingSpan, same, clamp, sectionView, wallSides, pointInside, pointInPoly } from './geometry.js';
 import { planDxf, modelDxf, drawingsPdf, planPrimitives, shiftPrims, download } from './export.js';
 import { DrawingView, ELEVATIONS, projectScene, primsExtent } from './drawing.js';
 import { ProjectStore } from './storage.js';
@@ -1604,7 +1604,7 @@ class App {
   /** The roof whose outline on plan holds this point, on this storey or any above (the topmost, then the smallest). */
   roofAt(p) {
     const d = this.model.data;
-    for (let l = d.levels.length - 1; l >= this.model.level; l--) {
+    for (let l = d.levels.length - 1; l >= 0; l--) {
       const hit = d.levels[l].items.filter((o) => {
         if (!CATALOG[o.type]?.roof) return false;
         const a = (-o.rot * Math.PI) / 180, dx = p.x - o.x, dy = p.y - o.y;
@@ -1638,10 +1638,25 @@ class App {
   }
 
   /** Put a roof over a dragged-out part of the plan: on the storey above when this one has walls, otherwise here. */
+  /** The highest storey that has a room under a plan rectangle (its middle or the middle of any quarter), or -1. */
+  wallsUnder(x0, y0, x1, y1) {
+    const d = this.model.data, at = (u, v) => ({ x: x0 + (x1 - x0) * u, y: y0 + (y1 - y0) * v });
+    const pts = [at(0.5, 0.5), at(0.25, 0.25), at(0.75, 0.25), at(0.75, 0.75), at(0.25, 0.75)];
+    for (let l = d.levels.length - 1; l >= 0; l--) {
+      if (!d.levels[l].walls.length) continue;
+      const rooms = findRooms(d.levels[l].walls);
+      if (pts.some((q) => rooms.some((r) => pointInPoly(q, r.poly)))) return l;
+    }
+    return -1;
+  }
+
   roofOver(a, b) {
     const it = this.roofFor(a, b), d = this.model.data, i = this.model.level;
-    if (!it) { this.flash('Drag out a larger area for the roof (at least 1 m each way)'); return; }
-    const target = d.levels[i].walls.length ? i + 1 : i;
+    if (!it) { this.flash(`Drag out a larger area for the roof (at least ${fmtLen(1)} each way)`); return; }
+    // The roof goes on top of the highest walls standing under it, whichever storey is being looked at.
+    const hw = (it.rot % 180 ? it.d : it.w) / 2, hd = (it.rot % 180 ? it.w : it.d) / 2;
+    const top = this.wallsUnder(it.x - hw, it.y - hd, it.x + hw, it.y + hd);
+    const target = top < 0 ? i : top + 1;
     if (!d.levels[target]) d.levels.push(emptyLevel('Roof'));
     d.levels[target].items.push(it);
     this.model.commit();
@@ -1665,30 +1680,38 @@ class App {
       toast(same ? `This roof is already a ${CATALOG[at.roof.type].name.toLowerCase()} — change its shape in the panel` : `Roof changed to a ${CATALOG[at.roof.type].name.toLowerCase()}`, same ? { ms: 3600 } : { action: ['Undo', () => this.model.undo()] });
       return true;
     }
-    const here = d.levels[i], under = here.walls.length ? here : d.levels[i - 1];
-    if (!under?.walls.length) return false;
+    // The roof belongs on the highest walls at the place clicked, whichever storey is being looked at.
+    const box = (l) => { const xs = l.walls.flatMap((w) => [w.a.x, w.b.x]), ys = l.walls.flatMap((w) => [w.a.y, w.b.y]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+    // Under the point clicked; a click just outside the walls counts for the lowest storey reaching there.
+    let ui = this.wallsUnder(it.x, it.y, it.x, it.y);
+    for (let l = 0; l < d.levels.length && ui < 0; l++) if (d.levels[l].walls.length) { const [bx0, by0, bx1, by1] = box(d.levels[l]); if (it.x >= bx0 - 1 && it.x <= bx1 + 1 && it.y >= by0 - 1 && it.y <= by1 + 1) ui = l; }
+    if (ui < 0) {
+      if (!d.levels.some((l) => l.walls.length)) return false;   // nothing built yet: set it down like any object
+      this.flash('Click on the house to roof it, or drag out a rectangle for the roof');
+      return true;
+    }
+    const under = d.levels[ui], here = under;
     const xs = under.walls.flatMap((w) => [w.a.x, w.b.x]), ys = under.walls.flatMap((w) => [w.a.y, w.b.y]);
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     const t = Math.max(...under.walls.map((w) => w.thickness));
-    if (it.x < x0 - 1 || it.x > x1 + 1 || it.y < y0 - 1 || it.y > y1 + 1) return false; // set down away from the house: leave it alone
     // Fit only when this is the first roof over these walls; a second one is the user composing a roof.
-    const target = under === here ? i + 1 : i;
+    const target = ui + 1;
     const first = !(d.levels[target]?.items ?? []).some((o) => CATALOG[o.type]?.roof);
     if (first) Object.assign(it, { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: +(x1 - x0 + t).toFixed(2), d: +(y1 - y0 + t).toFixed(2), rot: 0 });
     // A gable's ridge runs along the long side of the house.
     if (first && /gable|gambrel|shed|saltbox|butterfly/.test(CATALOG[it.type].roof) && it.w > it.d) Object.assign(it, { w: it.d, d: it.w, rot: 90 });
     syncRoof(it);
-    if (under === here && d.levels[target]?.walls.length) return false; // another storey stands on these walls: a roof here is a lower roof, placed by hand
+    if (d.levels[target]?.walls.length) { this.flash('Another storey stands on part of these walls — drag out a rectangle over the part to roof'); return true; }
     let made = false;
     if (!d.levels[target]) { d.levels.push(emptyLevel('Roof')); made = true; }
     d.levels[target].items.push(it);
     this.model.commit();
-    if (under === here) this.setLevel(target);
+    if (target !== i) this.setLevel(target);
     this.setTool('select');
     this.select({ kind: 'item', id: it.id });
     this.plan.fit(); this.plan.draw();
-    toast(!first ? `Added as a second roof on "${d.levels[target].name}" — set its size in the panel, or delete the other roof first to have it fitted`
-      : under === here ? `The roof sits on top of the walls, on ${made ? 'a new ' : 'the '}"${d.levels[target].name}" storey, sized to the house` : 'Roof sized to the walls below', { ms: 5200 });
+    toast(!first ? `Added as a second roof on "${d.levels[target].name}" — drag its corners to size it, or next time drag out a rectangle with the Roof tool`
+      : target !== i ? `The roof sits on top of the walls, on ${made ? 'a new ' : 'the '}"${d.levels[target].name}" storey, sized to the house` : 'Roof sized to the walls below', { ms: 5200 });
     return true;
   }
 
