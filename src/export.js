@@ -3,16 +3,16 @@
 // the DXF and PDF writers consume, so the two always show the same drawing.
 import { wallFrame, wallExtensions, openingSpan, polygonCentroid, dimGeometry, sectionView, findRooms, wallSides } from './geometry.js';
 import { units, fmtLen, fmtArea } from './units.js';
-import { roofLines, CATALOG, itemParts, stairPath, stairGuard, BAY, SITE } from './catalog.js';
+import { roofLines, CATALOG, itemParts, stairPath, stairGuard, BAY, SITE, FINISHES, windowMarks } from './catalog.js';
 
 const PLANTS = new Set(SITE.filter((x) => x[2] === 'point').map((x) => x[0]));
 
 let bayRooms = null;
-import { mergeRoofs } from './roofmerge.js';
+import { mergeRoofs, levelBlocks } from './roofmerge.js';
 import { projectOnWall as onWall } from './geometry.js';
 
 const LAYERS = {
-  WALLS: 7, DOORS: 30, WINDOWS: 4, FURNITURE: 8, STAIRS: 3, ROOF: 34, DIMENSIONS: 1, ROOMS: 5, FLOORS: 42, ANNOTATIONS: 2, SECTIONS: 6,
+  WALLS: 7, DOORS: 30, WINDOWS: 4, FURNITURE: 8, STAIRS: 3, ROOF: 34, DIMENSIONS: 1, ROOMS: 5, FLOORS: 42, FINISHES: 40, ANNOTATIONS: 2, SECTIONS: 6,
 };
 
 /** User-placed dimensions, text notes and section lines (shared by the plan view and exports). */
@@ -81,7 +81,7 @@ export function planPrimitives(data, rooms, { dims = true, below = null } = {}) 
     if (CATALOG[it.type]?.roof) {
       // Roof plan: eaves, ridge and hips.
       const r = roofLines(CATALOG[it.type].roof, it.w, it.d, it.eave, it.pitch, it.ends);
-      const cut = (roofCuts ??= mergeRoofs(data.items.map((o) => ({ it: o, base: o.z || 0 })))).get(it.id);
+      const cut = (roofCuts ??= mergeRoofs(data.items.map((o) => ({ it: o, base: o.z || 0 })), levelBlocks(data.walls, 0))).get(it.id);
       if (!cut?.merged) prims.push({ t: 'poly', layer, pts: r.eave.map(([x, y]) => P(x, y)) });
       for (const [p, q] of cut?.merged ? cut.lines : r.lines) prims.push({ t: 'line', layer, a: P(p[0], p[1]), b: P(q[0], q[1]) });
       continue;
@@ -140,14 +140,20 @@ export function planPrimitives(data, rooms, { dims = true, below = null } = {}) 
         prims.push({ t: 'arc', layer: 'DOORS', c: P(hx, 0), r: width, a0: closed, a1: open });
       } else {
         prims.push({ t: 'poly', layer: 'WINDOWS', fill: '#ffffff', pts: [P(x0, h), P(sp.x1, h), P(sp.x1, -h), P(x0, -h)] });
-        prims.push({ t: 'line', layer: 'WINDOWS', a: P(x0, 0), b: P(sp.x1, 0) });
+        const side = o.style ? wallSides(w, (bayRooms ??= findRooms(data.walls))).out : 1;
+        for (const [a, b] of windowMarks(o.style, x0, sp.x1, w.thickness, side)) prims.push({ t: 'line', layer: 'WINDOWS', a: P(...a), b: P(...b) });
         if (o.style === 'bay') {
-          const s = wallSides(w, (bayRooms ??= findRooms(data.walls))).out, i = Math.min(BAY, (sp.x1 - x0) / 4), pts = [P(x0, s * h), P(x0 + i, s * (h + BAY)), P(sp.x1 - i, s * (h + BAY)), P(sp.x1, s * h)];
+          const s = side, i = Math.min(BAY, (sp.x1 - x0) / 4), pts = [P(x0, s * h), P(x0 + i, s * (h + BAY)), P(sp.x1 - i, s * (h + BAY)), P(sp.x1, s * h)];
           for (let k = 0; k < 3; k++) prims.push({ t: 'line', layer: 'WINDOWS', a: pts[k], b: pts[k + 1] });
         }
       }
     }
     solid(cursor, f.L + eb);
+    // An outside finish: a line just off each face that looks outdoors, on its own layer.
+    if (FINISHES[w.finish] || w.outColor) {
+      const s = wallSides(w, (bayRooms ??= findRooms(data.walls)));
+      for (const k of [s.plus ? 1 : 0, s.minus ? -1 : 0]) if (k) prims.push({ t: 'line', layer: 'FINISHES', a: P(-ea, k * (h + 0.05)), b: P(f.L + eb, k * (h + 0.05)) });
+    }
     if (dims && f.L > 0.8) {
       const off = h + 0.22;
       prims.push({ t: 'text', layer: 'DIMENSIONS', p: P(f.L / 2, -off), text: fmtLen(f.L, { unit: false }), h: 0.14 });

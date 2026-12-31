@@ -168,7 +168,8 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
   out). Each roof is the convex solid under its slopes (butterfly = two halves); surfaces are
   trimmed against the other solids for 3D, and the plan/PDF/DXF draw only visible edges plus the
   valleys. Elevation outlines (`userData.polys`) stay untrimmed on purpose: trimmed pieces would
-  add stray lines. A roof meeting a taller storey's wall is not trimmed.
+  add stray lines. Rooms of any storey that stand in a roof's way cut it too (`levelBlocks`), unless that
+  would leave under 15% of it (a roof standing inside the rooms is left alone).
 - Hip and gable roofs can have each ridge end set to hip or gable: `ends: [low, high]` on the roof
   (`roofEnds` in `catalog.js`; cleared when the roof's shape is changed). The panel names the ends by
   where they are on the plan (Left/Right/Top/Bottom end).
@@ -181,7 +182,12 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
 - AI render brief (`data-export="brief"`, `App.briefDialog`, `src/brief.js`): the current 3D view plus a prompt
   built from the project (wall finishes by storey and by side relative to the camera, roofs, windows, site,
   light for a time of day, people). `eyeLevelView`/`standAt` put the camera at 1.7 m; they raise
-  `controls.maxPolarAngle`, which the controls' `start` event puts back.
+  `controls.maxPolarAngle`, which the controls' `start` event puts back. While the window is open the scene is
+  lit for the chosen time (`View3D.setLight`, `LIGHTS`); closing `#dlg` puts daylight back. People are named
+  only for doors and areas the camera can see (`clear` in `brief.js`).
+- Plan symbols differ by window type (`windowMarks` in `catalog.js`, used by the plan and by PDF/DXF). An outside
+  finish is a coloured band along outdoor wall faces on the plan and a line on DXF layer `FINISHES`.
+- A number field that is typed outside its range says so in a toast (`num` in `renderProps`).
 - Storey tabs are rebuilt only when their names or the active storey change (`levelSig`), and a
   panel re-render after a field edit waits for the tap in progress (`afterTap`). Rebuilding a
   control between press and release loses the tap; this was the "cannot switch floors" bug.
@@ -204,11 +210,12 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
 
 ## Known gaps (not yet done)
 
-- Wall finishes are not shown on the plan or DXF; elevations and sections show the finish as a colour tone only.
-- Plan symbols are the same for every window type except bay.
+- Wall finishes are a coloured band on the plan and a line in DXF, not a hatch; elevations and sections show a colour tone only.
+- Only hip and gable roofs have the per-end choice.
 - Each roof is a rectangle; L/T/U roofs are made from several merged rectangles. No dormers, rooflights or gutters.
 - Stair openings are the stair's whole rectangle; L and U handrails turn sharply at landings.
 - Glass balustrade panes are not drawn in elevations or sections.
+- In split view a storey pick also opens the building down to it (as in 3D-only mode).
 - View cube: click only (no drag to orbit); elevations there are perspective views.
 - Doors and windows are not resized when a storey is lowered; slab thickness is fixed at 0.3 m.
 - Catalogue: orientation was fixed by product type, so an odd wall item may still lie flat;

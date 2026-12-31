@@ -602,6 +602,32 @@ export const WINDOWS = {
 };
 // Sizes are whole inches, as these windows are sold.
 function win(name, w, h, sill) { return { name, width: w * 0.0254, height: h * 0.0254, sill: sill * 0.0254 }; }
+/**
+ * The plan symbol of a window: lines in the wall's own frame (x along the wall from x0 to x1,
+ * y across it, `out` = +1 or -1 for the outdoor side, t the wall's thickness).
+ */
+export function windowMarks(style, x0, x1, t, out = 1) {
+  const W = x1 - x0, m = (x0 + x1) / 2, q = t / 5, face = (out * t) / 2, lines = [];
+  if (style === 'double' || style === 'single') {
+    // Two sashes, one behind the other.
+    lines.push([[x0, -q], [x1, -q]], [[x0, q], [x1, q]]);
+  } else if (style === 'slider') {
+    // Two panels that pass each other.
+    const lap = Math.min(0.08, W / 8);
+    lines.push([[x0, -q], [m + lap, -q]], [[m - lap, q], [x1, q]]);
+  } else if (style === 'casement') {
+    // Each leaf shown part open, hinged at the jamb and swinging outdoors.
+    const n = W > 1 ? 2 : 1, leaf = W / n, c = Math.cos(Math.PI / 6), s = Math.sin(Math.PI / 6);
+    lines.push([[x0, 0], [x1, 0]], [[x0, face], [x0 + leaf * c, face + out * leaf * s]]);
+    if (n === 2) lines.push([[x1, face], [x1 - leaf * c, face + out * leaf * s]]);
+  } else if (style === 'awning' || style === 'hopper') {
+    // Hinged along its length: an awning tips outdoors, a hopper indoors.
+    const y = style === 'awning' ? face + out * 0.12 : -face - out * 0.12, y0 = style === 'awning' ? face : -face;
+    lines.push([[x0, 0], [x1, 0]], [[x0, y0], [x0, y]], [[x0, y], [x1, y]], [[x1, y], [x1, y0]]);
+  } else lines.push([[x0, 0], [x1, 0]]);
+  return lines;
+}
+
 /** How far a bay window stands out from the wall. */
 export const BAY = 0.45;
 

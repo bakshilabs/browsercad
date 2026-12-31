@@ -519,7 +519,8 @@ class App {
 
   /** A storey chosen by hand. With only the 3D view open, the building is opened down to it so the change can be seen. */
   pickLevel(i) {
-    if (document.body.classList.contains('mode-3d')) {
+    // Where the 3D view is on screen, picking a storey opens the building down to it.
+    if (!document.body.classList.contains('mode-2d')) {
       const top = i >= this.model.data.levels.length - 1;
       this.setAbove(top);
       clearToasts();
@@ -796,13 +797,17 @@ class App {
   /** Put the camera at eye level, looking at the building's middle from the direction (dx, dz). */
   standAt(cx, cz, dx, dz, wx, wy, top) {
     const v = this.view, L = Math.hypot(dx, dz) || 1, c = Math.abs(dz / L), s = Math.abs(dx / L);
-    const vf = (v.camera.fov * Math.PI) / 360, hf = Math.atan(Math.tan(vf) * v.camera.aspect);
+    const vf = (v.camera.fov * Math.PI) / 360, hf = Math.atan((Math.tan(vf) * 16) / 9);   // the saved picture is 16:9 whatever the pane's shape
     const halfW = (c * wx + s * wy) / 2, halfD = (s * wx + c * wy) / 2;
-    const dist = halfD + Math.max((top * 0.5) / Math.tan(vf), (halfW / Math.tan(hf)) * 0.72);
+    // Far enough back for the width, and for both the roof and the foot of the wall to be in the picture.
+    let gap = Math.max((halfW / Math.tan(hf)) * 0.72, 3);
+    const up = () => Math.atan((top - 1.7) / gap), down = () => Math.atan(1.7 / gap);
+    while (up() + down() > 2 * vf * 0.86 && gap < 200) gap *= 1.05;
+    const dist = halfD + gap;
     this.stand = { cx, cz, wx, wy, top };
     v.userMoved = true;
     v.controls.maxPolarAngle = Math.PI / 2 + 0.3;   // it aims a little above the eye, at the middle of the building
-    v.controls.target.set(cx, top * 0.6, cz);
+    v.controls.target.set(cx, 1.7 + dist * Math.tan((up() - down()) / 2), cz);
     v.camera.position.set(cx + (dx / L) * dist, 1.7, cz + (dz / L) * dist);
     v.controls.update();
   }
@@ -817,9 +822,11 @@ class App {
     text.setAttribute('aria-label', 'Instructions for the image generator');
     const cam = () => ({ pos: this.view.camera.position.toArray(), target: this.view.controls.target.toArray() });
     const write = () => { text.value = renderBrief(this.model.data, cam(), o); };
-    const shoot = () => { img.src = this.view.renderImage(1280, 'image/jpeg'); write(); };
+    const shoot = () => { this.view.setLight(o.time); img.src = this.view.renderImage(1280, 'image/jpeg'); write(); };
+    // The picture is lit for the chosen time only while this window is open.
+    this.briefClose ??= ($('#dlg').addEventListener('close', () => this.view.setLight(null)), true);
     const row = (label, el) => { const r = Object.assign(document.createElement('label'), { className: 'brief-row' }); r.append(Object.assign(document.createElement('span'), { textContent: label }), el); return r; };
-    const pick = (opts, key) => { const s = document.createElement('select'); for (const [k, v] of Object.entries(opts)) s.append(Object.assign(document.createElement('option'), { value: k, textContent: Array.isArray(v) ? v[0] : v, selected: o[key] === k })); s.addEventListener('change', () => { o[key] = s.value; write(); }); return s; };
+    const pick = (opts, key) => { const s = document.createElement('select'); for (const [k, v] of Object.entries(opts)) s.append(Object.assign(document.createElement('option'), { value: k, textContent: Array.isArray(v) ? v[0] : v, selected: o[key] === k })); s.addEventListener('change', () => { o[key] = s.value; key === 'time' ? shoot() : write(); }); return s; };
     const btn = (label, fn, cls = '') => { const b = Object.assign(document.createElement('button'), { textContent: label, className: cls, type: 'button' }); b.addEventListener('click', fn); return b; };
     const views = Object.assign(document.createElement('div'), { className: 'brief-buttons' });
     views.append(
@@ -843,7 +850,8 @@ class App {
     );
     wrap.append(img, views, row('Time of day', pick(TIMES, 'time')), row('People', pick(PEOPLE, 'people')), row('Anything else', notes), text, actions);
     host.append(wrap);
-    shoot();
+    // The picture is of the 3D view, so that has to be on screen (and sized) first.
+    if (document.body.classList.contains('mode-2d')) { this.setMode('3d'); setTimeout(shoot, 250); } else shoot();
   }
 
   /** Turn the 3D camera about the point it looks at, or move it nearer or further. */
@@ -1152,7 +1160,12 @@ class App {
       });
       // Leaving a field by tapping another control fires this between press and release:
       // rebuilding the panel at once would swallow that tap, so it waits for the tap to land.
-      input.addEventListener('change', () => { model.commit(); this.afterTap(() => this.renderProps(true)); });
+      input.addEventListener('change', () => {
+        // A value outside what the field takes is pulled back, and says so.
+        const v = feet ? parseLen(input.value) : parseFloat(input.value);
+        if (Number.isFinite(v) && (v < min - 1e-9 || v > max + 1e-9)) toast(`${label.replace(/ \(m\)$/, '')} is kept between ${label.endsWith('(m)') ? fmtLen(min) : min} and ${label.endsWith('(m)') ? fmtLen(max) : max}`, { ms: 2600 });
+        model.commit(); this.afterTap(() => this.renderProps(true));
+      });
       row.append(l, input);
     };
     const choice = (label, value, options, set) => {

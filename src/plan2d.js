@@ -5,7 +5,7 @@ import {
 } from './geometry.js';
 import { annotationPrims, guardLines } from './export.js';
 import { drawPrims } from './drawing.js';
-import { CATALOG, itemParts, drawPartsTopDown, roofLines, stairPath, SITE, BAY, FLOORS } from './catalog.js';
+import { CATALOG, itemParts, drawPartsTopDown, roofLines, stairPath, SITE, BAY, FLOORS, FINISHES, windowMarks } from './catalog.js';
 import { modelImage, outlinedPicture } from './models3d.js';
 import { grid, fmtLen, fmtArea } from './units.js';
 import { mergeModelRoofs } from './roofmerge.js';
@@ -747,6 +747,20 @@ export class Plan2D {
     // Walls
     ctx.fillStyle = WALL;
     for (const w of d.walls) this.pathPoly(wallPolygon(w, d.walls)), ctx.fill();
+    // An outside finish shows as a band of its colour along the faces that look outdoors.
+    for (const w of d.walls) {
+      const col = FINISHES[w.finish] ? w.outColor ?? FINISHES[w.finish][1] : w.outColor;
+      if (!col) continue;
+      const f = wallFrame(w), s = wallSides(w, this.app.rooms), off = w.thickness / 2 + this.px(2.5);
+      for (const k of [s.plus ? 1 : 0, s.minus ? -1 : 0]) {
+        if (!k) continue;
+        ctx.beginPath();
+        ctx.moveTo(w.a.x + f.n.x * off * k, w.a.y + f.n.y * off * k); ctx.lineTo(w.b.x + f.n.x * off * k, w.b.y + f.n.y * off * k);
+        ctx.lineCap = 'round'; ctx.lineWidth = this.px(5); ctx.strokeStyle = '#7d8590'; ctx.stroke();
+        ctx.lineWidth = this.px(3.4); ctx.strokeStyle = col; ctx.stroke();
+      }
+    }
+    ctx.lineCap = 'butt';
 
     for (const op of d.openings) this.drawOpening(op);
     for (const it of d.items) if (!CATALOG[it.type]?.flat) this.drawItem(it);
@@ -867,7 +881,8 @@ export class Plan2D {
       ctx.fillRect(sp.x0, -t / 2, sp.width, t);
       ctx.strokeRect(sp.x0, -t / 2, sp.width, t);
       ctx.beginPath();
-      ctx.moveTo(sp.x0, 0); ctx.lineTo(sp.x1, 0);
+      const marks = windowMarks(op.style, sp.x0, sp.x1, t, op.style && op.style !== 'bay' && op.style !== 'picture' ? wallSides(w, this.app.rooms).out : 1);
+      for (const [p, q] of marks) { ctx.moveTo(...p); ctx.lineTo(...q); }
       ctx.stroke();
     }
     ctx.restore();

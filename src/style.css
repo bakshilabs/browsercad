@@ -257,7 +257,7 @@ body:not(.tool-select) .zoom { bottom: 64px; }
 .toast { pointer-events: auto; display: flex; align-items: center; gap: 12px; max-width: min(92vw, 560px); padding: 10px 14px; border-radius: 11px; background: #1b2230; color: #fff; font-size: 13px; box-shadow: 0 10px 30px rgba(20, 28, 45, 0.35); animation: toast-in 0.18s ease-out; }
 .toast.out { opacity: 0; transform: translateY(6px); transition: opacity 0.18s, transform 0.18s; }
 .toast.warn { background: #8a4b00; }
-.toast button { border: 0; background: rgba(255, 255, 255, 0.16); color: #fff; padding: 4px 10px; min-height: 0; border-radius: 7px; font-weight: 600; }
+.toast button { white-space: nowrap; flex: none; border: 0; background: rgba(255, 255, 255, 0.16); color: #fff; padding: 4px 10px; min-height: 0; border-radius: 7px; font-weight: 600; }
 .toast button:hover { background: rgba(255, 255, 255, 0.28); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
 .tooltip { position: fixed; z-index: 70; display: flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 7px; background: #1b2230; color: #fff; font-size: 12px; white-space: nowrap; pointer-events: none; box-shadow: 0 6px 18px rgba(20, 28, 45, 0.3); }

@@ -3,6 +3,7 @@
 // slopes, which is convex for every shape here except the butterfly (handled as two halves).
 import { CATALOG, roofShape, EAVE } from './catalog.js';
 import { levelElevation } from './model.js';
+import { findRooms } from './geometry.js';
 
 const EPS = 1e-3;
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -141,7 +142,7 @@ const touching = (a, b) => a.box[0] < b.box[2] && b.box[0] < a.box[2] && a.box[1
  * ([[x, y], [x, y]]): edges that show, plus the valleys where it meets another roof.
  * A roof with `merge: false` is left alone and does not trim the others.
  */
-export function mergeRoofs(list) {
+export function mergeRoofs(list, blocks = []) {
   list = list.filter(({ it }) => CATALOG[it.type]?.roof);
   // A roof that crosses another leaves a scrap on the far side. Such a roof is cut back to end
   // inside the roof it crosses, and the whole set is merged again (a cut can free another scrap).
@@ -149,7 +150,7 @@ export function mergeRoofs(list) {
   let roofs, out;
   for (let pass = 0; pass < 4; pass++) {
     roofs = list.map(({ it, base }) => world(it, base, cuts.get(it.id)));
-    out = merge(roofs);
+    out = merge(roofs, blocks);
     let again = false;
     for (const r of roofs) {
       const c = strays(r, out.get(r.it.id).world);
@@ -191,11 +192,17 @@ function strays(r, pieces) {
   return null;
 }
 
-function merge(roofs) {
+function merge(roofs, blocks) {
   const out = new Map();
   for (const r of roofs) {
     const others = r.it.merge === false ? [] : roofs.filter((o) => o !== r && o.it.merge !== false && touching(r, o));
-    const solids = others.flatMap((o) => o.solids);
+    // Rooms of a storey that stands beside or through the roof cut it too: the roof stops at their walls.
+    let walls = r.it.merge === false ? [] : blocks.filter((b) => touching(r, b) && b.z1 > r.base + 0.05 && b.z0 < r.top + 1);
+    if (walls.length) {
+      const whole = r.faces.reduce((a, f) => a + area(f), 0), left = walls.reduce((ps, b) => ps.flatMap((p) => polyMinus(p, b.planes)), r.faces).reduce((a, f) => a + area(f), 0);
+      if (left < 0.15 * whole) walls = [];   // it would all but vanish: this roof stands inside the rooms, so leave it
+    }
+    const solids = [...others.flatMap((o) => o.solids), ...walls.map((b) => b.planes)];
     const trim = (polys) => solids.reduce((ps, s) => ps.flatMap((p) => polyMinus(p, s)), polys);
     const cut = (segs) => solids.reduce((ss, s) => ss.flatMap((g) => segMinus(g, s)), segs);
     // Every edge of every surface, once.
@@ -218,7 +225,7 @@ function merge(roofs) {
     }
     const shown = trim(r.faces);
     out.set(r.it.id, {
-      merged: others.length > 0,
+      merged: others.length > 0 || walls.length > 0,
       world: others.length ? shown : [],
       faces: shown.map((f) => f.map(r.L)),
       walls: trim(r.walls).map((f) => f.map(r.L)),
@@ -226,6 +233,50 @@ function merge(roofs) {
     });
   }
   return out;
+}
+
+/** A plan polygon ({x, y} points) as convex pieces: itself if it is convex, otherwise triangles. */
+function convexPieces(poly) {
+  let pts = poly.map((p) => [p.x, p.y]);
+  const turn = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  if (pts.reduce((s, p, i) => s + turn([0, 0], p, pts[(i + 1) % pts.length]), 0) < 0) pts.reverse();
+  if (pts.every((p, i) => turn(p, pts[(i + 1) % pts.length], pts[(i + 2) % pts.length]) >= -1e-9)) return [pts];
+  const out = [];
+  for (let guard = 0; pts.length > 3 && guard < 2000; guard++) {
+    const n = pts.length;
+    let cut = -1;
+    for (let i = 0; i < n && cut < 0; i++) {
+      const a = pts[(i + n - 1) % n], b = pts[i], c = pts[(i + 1) % n];
+      if (turn(a, b, c) <= 1e-9) continue;
+      if (!pts.some((q) => q !== a && q !== b && q !== c && turn(a, b, q) > 1e-9 && turn(b, c, q) > 1e-9 && turn(c, a, q) > 1e-9)) cut = i;
+    }
+    if (cut < 0) break;
+    out.push([pts[(cut + n - 1) % n], pts[cut], pts[(cut + 1) % n]]);
+    pts.splice(cut, 1);
+  }
+  if (pts.length === 3) out.push(pts);
+  return out;
+}
+
+/** The rooms of every storey as upright convex solids, for cutting roofs that run into them. */
+function storeyBlocks(data) {
+  return data.levels.flatMap((l, li) => levelBlocks(l.walls, levelElevation(data, li)));
+}
+
+/** The rooms of one storey, whose floor is at height z0, as upright convex solids. */
+export function levelBlocks(walls, z0) {
+  const blocks = [];
+  {
+    if (!walls.length) return blocks;
+    const z1 = z0 + Math.max(...walls.map((w) => w.height));
+    for (const room of findRooms(walls)) for (const piece of convexPieces(room.poly)) {
+      const planes = piece.map((p, i) => { const q = piece[(i + 1) % piece.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, n = [(q[1] - p[1]) / len, (p[0] - q[0]) / len, 0]; return { n, d: n[0] * p[0] + n[1] * p[1] }; });
+      planes.push({ n: [0, 0, 1], d: z1 }, { n: [0, 0, -1], d: -(z0 - 0.02) });
+      const xs = piece.map((p) => p[0]), ys = piece.map((p) => p[1]);
+      blocks.push({ planes, z0, z1, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] });
+    }
+  }
+  return blocks;
 }
 
 let memo = { key: '', value: new Map() };
@@ -237,7 +288,7 @@ export function mergeModelRoofs(data) {
     const z = levelElevation(data, li);
     for (const it of l.items) if (CATALOG[it.type]?.roof) list.push({ it, base: z + (it.z || 0) });
   });
-  const key = JSON.stringify(list.map(({ it, base }) => [it.id, it.type, it.x, it.y, it.w, it.d, it.rot, it.pitch, it.eave, it.merge, it.ends, base]));
-  if (key !== memo.key) memo = { key, value: mergeRoofs(list) };
+  const key = JSON.stringify([list.map(({ it, base }) => [it.id, it.type, it.x, it.y, it.w, it.d, it.rot, it.pitch, it.eave, it.merge, it.ends, base]), data.levels.map((l) => l.walls.map((w) => [w.a.x, w.a.y, w.b.x, w.b.y, w.height]))]);
+  if (key !== memo.key) memo = { key, value: mergeRoofs(list, list.length ? storeyBlocks(data) : []) };
   return memo.value;
 }

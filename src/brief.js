@@ -2,7 +2,7 @@
 // generator which material goes where, what light to use and where to put people. Everything
 // that can be is read from the project, so the picture that comes back matches the design.
 import { CATALOG, FINISHES, COVERINGS, FLOORS, WINDOWS, SITE } from './catalog.js';
-import { findRooms, wallFrame, wallSides } from './geometry.js';
+import { findRooms, wallFrame, wallSides, pointInPoly } from './geometry.js';
 
 export const TIMES = {
   sunrise: ['Sunrise', 'Sunrise, a few minutes after the sun clears the horizon. Warm golden light raking low across the building, long soft shadows, cool blue tones in the shade. Sky graded from warm peach at the horizon to pale blue above, with a few thin high clouds catching pink light, and a trace of mist low over the ground in the distance. Outside lamps still on; warm light in two or three rooms.'],
@@ -117,9 +117,29 @@ export function renderBrief(data, cam, opts = {}) {
   if ((opts.people ?? 'few') === 'none') out.push('- No people, no animals, no vehicles.');
   else {
     const lively = opts.people === 'lively', spots = [];
-    const entry = doors.length && data.levels[0]?.openings.some((o) => o.type === 'door');
-    if (entry) spots.push('One adult standing at the main entrance door nearest the camera, relaxed, looking out');
-    if (has('path') || has('paving') || has('driveway')) spots.push(`One adult walking along the ${has('path') ? 'path' : has('paving') ? 'paving' : 'driveway'} toward the entrance, seen from behind or from the side`);
+    // People go only where the camera can see: in its field of view, and for a door on a wall that faces it.
+    const [px, , pz] = cam.pos, vx = cam.target[0] - px, vz = cam.target[2] - pz, vl = Math.hypot(vx, vz) || 1;
+    const inView = (x, y) => { const ax = x - px, ay = y - pz, al = Math.hypot(ax, ay) || 1; return (ax * vx + ay * vz) / (al * vl) > Math.cos(0.6); };
+    const g0 = data.levels[0], rooms0 = g0 ? findRooms(g0.walls) : [];
+    // In view, out of doors, and with no wall of the ground storey between it and the camera.
+    const cross = (a, b, c, d) => { const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; };
+    const clear = (x, y) => inView(x, y) && !rooms0.some((r) => pointInPoly({ x, y }, r.poly)) && !(g0?.walls ?? []).some((w) => cross([px, pz], [x, y], [w.a.x, w.a.y], [w.b.x, w.b.y]));
+    const entry = (g0?.openings ?? []).some((o) => {
+      const w = o.type === 'door' && g0.walls.find((x) => x.id === o.wall);
+      if (!w) return false;
+      const f = wallFrame(w), s = wallSides(w, rooms0);
+      if (s.plus === s.minus) return false;   // an inside door, or a wall standing alone
+      const k = s.plus ? 1 : -1, x = w.a.x + f.u.x * o.t * f.L + f.n.x * k * (w.thickness / 2 + 0.4), y = w.a.y + f.u.y * o.t * f.L + f.n.y * k * (w.thickness / 2 + 0.4);
+      return clear(x, y) && (f.n.x * k * (px - x) + f.n.y * k * (pz - y)) > 0;
+    });
+    // A flat area counts when some part of it can be seen.
+    const has = (t) => (g0?.items ?? []).some((i) => {
+      if (i.type !== t) return false;
+      const c = Math.cos(((i.rot || 0) * Math.PI) / 180), n = Math.sin(((i.rot || 0) * Math.PI) / 180);
+      return [[0, 0], [-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]].some(([a, b]) => clear(i.x + a * i.w * c - b * i.d * n, i.y + a * i.w * n + b * i.d * c));
+    });
+    if (entry) spots.push('One adult standing at the door nearest the camera, relaxed, looking out');
+    if (has('path') || has('paving') || has('driveway')) spots.push(`One adult walking along the ${has('path') ? 'path' : has('paving') ? 'paving' : 'driveway'} toward the ${entry ? 'entrance' : 'building'}, seen from behind or from the side`);
     if (storeys.length > 1) spots.push('One person at an upper-floor balcony or window, looking out at the view');
     if (lively && (has('patio') || has('pool'))) spots.push(`Two people seated ${has('pool') ? 'beside the pool' : 'on the patio'}, talking`);
     if (lively && has('lawn')) spots.push('A child playing on the lawn, well clear of the building');

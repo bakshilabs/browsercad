@@ -11,6 +11,18 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const FRAME = 0.05; // door / window frame section
 
+// The usual daylight, and the light for each time of day the render brief offers.
+const DAY = { sun: '#fff4e0', power: 2.6, fill: 1.0, sky: ['#d5e3f3', '#eceff2', '#eceeed'] };
+const LIGHTS = {
+  sunrise: { alt: 9, sun: '#ffbf80', power: 2.6, fill: 0.7, tint: '#dfe6ff', sky: ['#a9c3e6', '#f6d9bf', '#f3dccb'] },
+  morning: { alt: 30, sun: '#fff0d6', power: 2.7, fill: 0.9, sky: ['#c3d9f2', '#e9eef3', '#e9ecec'] },
+  midday: { alt: 62, sun: '#ffffff', power: 2.9, fill: 1.0, sky: ['#bcd6f5', '#e6eef6', '#e8ebeb'] },
+  golden: { alt: 8, sun: '#ffa95e', power: 2.6, fill: 0.65, tint: '#ffe9d6', sky: ['#9fb9dc', '#f7cfa4', '#f0d3b8'] },
+  dusk: { alt: 14, sun: '#8ea0cf', power: 0.7, fill: 0.5, tint: '#b9c6ee', sky: ['#243357', '#8a7fa3', '#c9a08e'] },
+  night: { alt: 40, sun: '#9db2e3', power: 0.35, fill: 0.22, tint: '#aebcf0', sky: ['#070c1c', '#141d36', '#1d2740'] },
+  overcast: { alt: 65, sun: '#ffffff', power: 0.9, fill: 1.35, sky: ['#c6cbd1', '#dcdfe2', '#dddfe0'] },
+};
+
 export class View3D {
   constructor(container, app) {
     this.container = container;
@@ -34,9 +46,14 @@ export class View3D {
     const sky = document.createElement('canvas');
     sky.width = 4; sky.height = 256;
     const sg = sky.getContext('2d');
-    const grad = sg.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0, '#d5e3f3'); grad.addColorStop(0.5, '#eceff2'); grad.addColorStop(1, '#eceeed');
-    sg.fillStyle = grad; sg.fillRect(0, 0, 4, 256);
+    this.paintSky = (top, mid, low) => {
+      const grad = sg.createLinearGradient(0, 0, 0, 256);
+      grad.addColorStop(0, top); grad.addColorStop(0.5, mid); grad.addColorStop(1, low);
+      sg.fillStyle = grad; sg.fillRect(0, 0, 4, 256);
+      if (scene.background) scene.background.needsUpdate = true;
+      scene.fog?.color.set(low);
+    };
+    this.paintSky(...DAY.sky);
     scene.background = new THREE.CanvasTexture(sky);
     scene.background.colorSpace = THREE.SRGBColorSpace;
     scene.fog = new THREE.Fog('#eceeed', 30, 95);
@@ -59,7 +76,8 @@ export class View3D {
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environmentIntensity = 0.12;
     pmrem.dispose();
-    scene.add(new THREE.HemisphereLight("#ffffff", "#8a8f80", 1.0));
+    this.hemi = new THREE.HemisphereLight("#ffffff", "#8a8f80", 1.0);
+    scene.add(this.hemi);
     const sun = new THREE.DirectionalLight('#fff4e0', 2.6);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -633,11 +651,28 @@ export class View3D {
     return b;
   }
 
+  /**
+   * Light the scene for a time of day (a key of LIGHTS), or put the usual daylight back with null.
+   * The sun stands to one side of the camera so that the faces it looks at are lit at a slant.
+   */
+  setLight(time) {
+    const l = LIGHTS[time] ?? null, d = l ?? DAY;
+    const dx = this.camera.position.x - this.controls.target.x, dz = this.camera.position.z - this.controls.target.z;
+    this.light = l ? { alt: (l.alt * Math.PI) / 180, az: Math.atan2(dx, dz) + 0.95 } : null;
+    this.sun.color.set(d.sun); this.sun.intensity = d.power;
+    this.hemi.intensity = d.fill; this.hemi.color.set(d.tint ?? '#ffffff');
+    this.paintSky(...d.sky);
+    this.updateSun();
+    this.dirty = true;
+  }
+
   updateSun() {
     const b = this.bounds();
     const c = b.getCenter(new THREE.Vector3());
     const r = Math.max(8, b.getSize(new THREE.Vector3()).length() * 0.6);
-    this.sun.position.set(c.x - r * 0.7, r * 1.5, c.z + r * 0.9);
+    const L = this.light;
+    if (L) this.sun.position.set(c.x + Math.cos(L.alt) * Math.sin(L.az) * r * 2, Math.sin(L.alt) * r * 2, c.z + Math.cos(L.alt) * Math.cos(L.az) * r * 2);
+    else this.sun.position.set(c.x - r * 0.7, r * 1.5, c.z + r * 0.9);
     this.sun.target.position.set(c.x, 0, c.z);
     const cam = this.sun.shadow.camera;
     cam.left = -r; cam.right = r; cam.top = r; cam.bottom = -r;
