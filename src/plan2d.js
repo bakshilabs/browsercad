@@ -16,7 +16,7 @@ const WALL = '#3b4048';
 const ACCENT = '#00a0d1';
 
 // A colour washed out towards white, for filling a room without drowning what stands in it.
-const tint = (hex) => { const n = parseInt(hex.slice(1), 16); return 'rgb(' + [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (255 - v) * 0.55)).join(',') + ')'; };
+const tint = (hex) => { const n = parseInt(hex.slice(1), 16); return 'rgb(' + [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (255 - v) * 0.38)).join(',') + ')'; };
 
 export class Plan2D {
   constructor(canvas, app) {
@@ -253,7 +253,7 @@ export class Plan2D {
   startPinch() {
     const [a, b] = [...this.touches.values()];
     this.drag = null;
-    if (this.down) this.down.cancelled = true;
+    if (this.down) { this.down.cancelled = true; this.down.roofStart = null; }
     this.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, scale: this.scale, ox: this.ox, oy: this.oy };
   }
 
@@ -282,7 +282,8 @@ export class Plan2D {
 
     if (app.tool !== 'select') {
       // A finger pans; lifting it without moving counts as a tap and places a point (see onUp).
-      if (e.pointerType === 'touch') { this.down.tap = true; this.startPan(m); return; }
+      // (With the Roof tool a finger drags out a roof like the Pencil does; two fingers still pan and zoom.)
+      if (e.pointerType === 'touch' && app.tool !== 'roof') { this.down.tap = true; this.startPan(m); return; }
       // The third dimension click is committed on release, so the line can be dragged into place.
       if (app.tool === 'dim' && this.pending.length === 2) { this.down.finishDim = true; this.cursor = p; this.draw(); return; }
       this.cursor = app.tool === 'wall' ? this.wallCursor(p, e) : p;
@@ -433,7 +434,7 @@ export class Plan2D {
     const d = this.down;
     this.drag = null;
     this.down = null;
-    if (dr?.moved) this.model.commit();
+    if (dr?.moved) { this.app.anchorFloors?.(); this.model.commit(); }
     if (d && !cancelled && !d.cancelled && d.tool === this.app.tool) {
       const m = this.eventPos(e);
       const p = this.toWorld(m.x, m.y);
@@ -706,12 +707,13 @@ export class Plan2D {
     }
 
     // Roofs on the storey above: a dashed outline, so the parts already roofed can be seen from here.
-    for (const it of d.levels[this.model.level + 1]?.items ?? []) {
+    for (const it of d.levels.slice(this.model.level + 1).flatMap((l) => l.items)) {
       if (!CATALOG[it.type]?.roof) continue;
+      const e = it.eave ?? 0.45;
       ctx.save();
       ctx.translate(it.x, it.y); ctx.rotate((it.rot * Math.PI) / 180);
       ctx.setLineDash([this.px(7), this.px(5)]); ctx.lineWidth = this.px(1.3); ctx.strokeStyle = '#9a6b52';
-      ctx.strokeRect(-it.w / 2, -it.d / 2, it.w, it.d);
+      ctx.strokeRect(-it.w / 2 - e, -it.d / 2 - e, it.w + 2 * e, it.d + 2 * e);
       ctx.restore();
     }
 
@@ -1083,6 +1085,16 @@ export class Plan2D {
       // Dragging out a roof over part of the plan.
       const a = this.down.roofStart, q = this.sitePoint(c), it = app.roofFor(a, q);
       if (it) { this.drawItem(it, 0.6); this.pills.push([`${fmtLen(Math.abs(q.x - a.x))} × ${fmtLen(Math.abs(q.y - a.y))}`, { x: q.x, y: q.y - this.px(22) }]); }
+    } else if (app.tool === 'roof' && app.model.data.levels.some((l) => l.walls.length)) {
+      // What a click here would do: the roof under the cursor is outlined (it would change shape).
+      const at = app.roofAt(c);
+      if (at) {
+        const o = at.roof, e = o.eave ?? 0.45;
+        ctx.save(); ctx.translate(o.x, o.y); ctx.rotate((o.rot * Math.PI) / 180);
+        ctx.fillStyle = 'rgba(0,160,209,0.12)'; ctx.strokeStyle = ACCENT; ctx.lineWidth = this.px(2);
+        ctx.fillRect(-o.w / 2 - e, -o.d / 2 - e, o.w + 2 * e, o.d + 2 * e); ctx.strokeRect(-o.w / 2 - e, -o.d / 2 - e, o.w + 2 * e, o.d + 2 * e);
+        ctx.restore();
+      }
     } else if (app.tool === 'place' || app.tool === 'roof' || app.tool === 'stairs') {
       const it = makeItem(app.placeType, snapTo(c.x, grid() / 2), snapTo(c.y, grid() / 2), app.tool === 'roof' ? 0 : app.placeRot, app.tool === 'roof' ? app.roofOptions() : app.tool === 'stairs' ? app.stairOptions() : {});
       this.wallSnap(it);

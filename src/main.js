@@ -45,7 +45,7 @@ const TOUCH_HINTS = {
   window: 'Choose the window type in the panel, then tap a wall',
   floor: 'Choose a floor finish in the panel, then tap a room',
   site: 'Choose what to add in the panel · Pencil: drag out an area or a line (or tap its two ends) · tap to plant trees',
-  roof: 'Choose a roof shape in the panel · Pencil: drag out the part to roof · tap the house to fit one roof, tap a roof to change its shape',
+  roof: 'Choose a roof shape in the panel · drag out the part to roof (two fingers move the plan) · tap the house to fit one roof, tap a roof to change its shape',
   stairs: 'Choose the stair shape in the panel, then tap where it should go',
   place: 'Tap to place · snaps flush to walls · tap Done when finished',
   dim: 'Drag between the two points to measure, then drag out to position the line',
@@ -374,6 +374,9 @@ class App {
     this.placeType = tool === 'roof' ? ROOFS[this.roof.kind] : tool === 'stairs' ? STAIRS[this.stair.kind] : tool === 'site' ? this.site.type : placeType;
     if (tool !== 'select') this.selection = null;
     this.plan.cancel();
+    // On a narrow screen the panel is a drawer; these tools keep all their choices there, so it opens with them.
+    if (innerWidth <= 900 && ['floor', 'site', 'roof'].includes(tool) && tool !== this.lastTool) document.body.classList.remove('hide-props');
+    this.lastTool = tool;
     document.body.className = document.body.className.replace(/\btool-\S+/g, '').trim() + ' tool-' + tool;
     document.querySelectorAll('.tools button').forEach((b) => { b.classList.toggle('active', b.dataset.tool === tool); b.setAttribute('aria-pressed', b.dataset.tool === tool); });
     clearToasts();
@@ -489,6 +492,13 @@ class App {
 
   /** A click on something in the 3D view selects it, exactly as a click in the plan would. */
   pick3d(sel) {
+    if (this.tool === 'floor') {
+      // The Floors tool lays its finish in the room clicked, in 3D as on the plan.
+      const h = this.view.lastHit, p = h && { x: h.x, y: h.z };
+      if (p && this.plan.roomAt(p)) this.layFloor(p);
+      else this.flash('Click a room of the storey being edited to lay the floor');
+      return;
+    }
     if (this.tool !== 'select') { if (!sel) return; this.setTool('select'); }
     if (sel && sel.level !== this.model.level) this.setLevel(sel.level);
     this.select(sel && { kind: sel.kind, id: sel.id });
@@ -548,8 +558,21 @@ class App {
   setRoomFloor(lv, room, p) {
     const inRoom = (q) => { let c = false; for (let i = 0, j = room.poly.length - 1; i < room.poly.length; j = i++) { const a = room.poly[i], b = room.poly[j]; if ((a.y > q.y) !== (b.y > q.y) && q.x < ((b.x - a.x) * (q.y - a.y)) / (b.y - a.y) + a.x) c = !c; } return c; };
     lv.floors = (lv.floors ?? []).filter((f) => !inRoom(f));
+    // The mark sits in the middle of the room, where moving a wall is least likely to leave it outside.
+    p = pointInside(room.poly) ?? p;
     if (this.floor.finish) lv.floors.push({ x: +p.x.toFixed(3), y: +p.y.toFixed(3), finish: this.floor.finish, ...(this.floor.color ? { color: this.floor.color } : {}) });
     if (!lv.floors.length) delete lv.floors;
+  }
+
+  /** After walls move: put each floor mark back in the middle of its room, so the finish stays with the room. */
+  anchorFloors() {
+    const lv = this.model.data.levels[this.model.level];
+    if (!lv.floors?.length) return;
+    const rooms = findRooms(lv.walls);
+    for (const f of lv.floors) {
+      const r = rooms.find((q) => pointInPoly(f, q.poly)), c = r && pointInside(r.poly);
+      if (c) { f.x = +c.x.toFixed(3); f.y = +c.y.toFixed(3); }
+    }
   }
 
   /** Set the active storey's floor-to-floor height: its walls, stairs and ceiling fittings follow. */
@@ -1448,7 +1471,7 @@ class App {
       if (!def.hole) num('Above floor (m)', o.z || 0, (v) => { if (v > 0) o.z = v; else delete o.z; }, { min: 0, max: 20 });
       buttons(
         ['Rotate 90°', () => this.rotateSelection(90)],
-        ['Reset size', () => { o.w = def.w; o.d = def.d; o.h = def.h; syncRoof(o); model.commit(); this.renderProps(true); }],
+        ...(def.roof ? [] : [['Reset size', () => { o.w = def.w; o.d = def.d; o.h = def.h; model.commit(); this.renderProps(true); }]]),
       );
       buttons(['Duplicate', () => this.duplicateSelection()], ['Delete', () => this.deleteSelection(), 'danger']);
       if (row.length > 1) {
@@ -1632,7 +1655,8 @@ class App {
     const ridged = /gable|gambrel|shed|saltbox|butterfly/, was = CATALOG[o.type].roof, low = /shed|butterfly/;
     // A ridge runs along the long side; single slopes and butterflies are shallow.
     if (ridged.test(k) && !ridged.test(was) && o.w > o.d) Object.assign(o, { w: o.d, d: o.w, rot: (o.rot + 90) % 360 });
-    if (low.test(k) && (o.pitch ?? PITCH) === PITCH) o.pitch = 12; else if (!low.test(k) && o.pitch === 12) o.pitch = PITCH;
+    // Only when going between a shallow kind and a pitched one, and only from the usual pitch: a pitch that was typed in is kept.
+    if (low.test(k) && !low.test(was) && (o.pitch ?? PITCH) === PITCH) o.pitch = 12; else if (!low.test(k) && low.test(was) && o.pitch === 12) o.pitch = PITCH;
     o.type = ROOFS[k];
     delete o.ends;
     syncRoof(o);
@@ -1642,7 +1666,7 @@ class App {
   roofFor(a, b) {
     const w = Math.abs(b.x - a.x), d = Math.abs(b.y - a.y);
     if (w < 1 || d < 1) return null;
-    const it = makeItem(ROOFS[this.roof.kind], (a.x + b.x) / 2, (a.y + b.y) / 2, 0, { ...this.roofOptions(), w: +w.toFixed(2), d: +d.toFixed(2) });
+    const it = makeItem(ROOFS[this.roof.kind], +((a.x + b.x) / 2).toFixed(3), +((a.y + b.y) / 2).toFixed(3), 0, { ...this.roofOptions(), w: +w.toFixed(2), d: +d.toFixed(2) });
     // The ridge runs along the long side.
     if (/gable|gambrel|shed|saltbox|butterfly/.test(this.roof.kind) && it.w > it.d) Object.assign(it, { w: it.d, d: it.w, rot: 90 });
     syncRoof(it);
@@ -1890,6 +1914,7 @@ class App {
       else if (e.key === 'Escape') {
         if (this.tool === 'wall' && (this.plan.wallStart || this.plan.landed)) { this.plan.landed = false; this.plan.endChain(); }
         else if (this.tool === 'site' && this.plan.pending.length) this.plan.cancel();
+        else if (this.tool === 'roof' && this.plan.down?.roofStart) { this.plan.down.cancelled = true; this.plan.down.roofStart = null; this.plan.draw(); }
         else if (this.tool !== 'select') this.setTool('select');
         else this.select(null);
       }

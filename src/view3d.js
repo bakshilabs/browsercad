@@ -109,12 +109,14 @@ export class View3D {
 
   /** What is under a point of the 3D view: { kind, id } of a wall or object, or null. */
   pick(clientX, clientY) {
+    this.lastHit = null;
     const r = this.renderer.domElement.getBoundingClientRect();
     const ray = new THREE.Raycaster();
     ray.setFromCamera(new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1), this.camera);
     for (const hit of ray.intersectObject(this.root, true)) {
       let sel = null, shown = true;
       for (let o = hit.object; o && o !== this.root; o = o.parent) { shown &&= o.visible; sel ??= o.userData.sel; }
+      if (shown) this.lastHit = hit.point;   // where the click landed, for tools that work on a place rather than a thing
       if (shown && sel) return sel;
       if (shown) return null; // a floor or other fixed surface is in front
     }

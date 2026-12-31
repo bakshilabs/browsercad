@@ -12,7 +12,7 @@ import { mergeRoofs } from './roofmerge.js';
 import { projectOnWall as onWall } from './geometry.js';
 
 const LAYERS = {
-  WALLS: 7, DOORS: 30, WINDOWS: 4, FURNITURE: 8, STAIRS: 3, DIMENSIONS: 1, ROOMS: 5, FLOORS: 42, ANNOTATIONS: 2, SECTIONS: 6,
+  WALLS: 7, DOORS: 30, WINDOWS: 4, FURNITURE: 8, STAIRS: 3, ROOF: 34, DIMENSIONS: 1, ROOMS: 5, FLOORS: 42, ANNOTATIONS: 2, SECTIONS: 6,
 };
 
 /** User-placed dimensions, text notes and section lines (shared by the plan view and exports). */
@@ -74,7 +74,7 @@ export function planPrimitives(data, rooms, { dims = true, below = null } = {}) 
   // Rugs go underneath everything.
   const flatFirst = [...data.items].sort((a, b) => (CATALOG[b.type]?.flat ? 1 : 0) - (CATALOG[a.type]?.flat ? 1 : 0));
   for (const it of flatFirst) {
-    const layer = CATALOG[it.type]?.stair ? 'STAIRS' : 'FURNITURE';
+    const layer = CATALOG[it.type]?.stair ? 'STAIRS' : CATALOG[it.type]?.roof ? 'ROOF' : 'FURNITURE';
     const a = (it.rot * Math.PI) / 180, cs = Math.cos(a), sn = Math.sin(a);
     const P = (x, y) => ({ x: it.x + x * cs - y * sn, y: it.y + x * sn + y * cs });
     const top = (p) => p.z + (p.s === 'sph' ? p.r * 2 : p.h);

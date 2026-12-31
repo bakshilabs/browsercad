@@ -158,7 +158,7 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
 - Floors tool (`[data-tool="floor"]`, key G): storey list plus floor finishes. A finish is a mark
   `{x, y, finish, color?}` in `level.floors`; the room holding the point takes it (`roomFloor`).
   `FLOORS` is in `catalog.js`. `level.floors` is not proxied on `model.data`: read it from the level.
-- Roof tool: a click fits one roof to the house or reshapes the roof clicked (`placeRoof`,
+- Roof tool: roofs go on the highest rooms under them, whichever storey is active (`wallsUnder`). A click fits one roof to the house or reshapes the roof clicked (`placeRoof`,
   `reshapeRoof`); a drag draws a roof over that rectangle (`roofOver`), on the storey above when
   the current one has walls. Roofs have corner size handles like flat items.
 - `src/roofmerge.js`: overlapping roofs are merged automatically (`merge: false` on a roof opts
@@ -169,6 +169,10 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
 - Hip and gable roofs can have each ridge end set to hip or gable: `ends: [low, high]` on the roof
   (`roofEnds` in `catalog.js`; cleared when the roof's shape is changed). The panel names the ends by
   where they are on the plan (Left/Right/Top/Bottom end).
+- A floor mark is stored at the middle of its room and re-centred after a wall drag (`anchorFloors`).
+  The Floors tool also lays a floor from a click in 3D (`pick3d` uses `view.lastHit`).
+- With the Roof tool a single finger drags out a roof (two fingers pan); hovering outlines the roof a
+  click would reshape. Roofs export on the DXF layer `ROOF`.
 - Storey tabs are rebuilt only when their names or the active storey change (`levelSig`), and a
   panel re-render after a field edit waits for the tap in progress (`afterTap`). Rebuilding a
   control between press and release loses the tap; this was the "cannot switch floors" bug.
