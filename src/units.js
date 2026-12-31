@@ -46,14 +46,14 @@ export const grid = () => (imperial() ? FT / 2 : 0.1);
 const number = (s) => {
   // "6 1/2", "1/2", "6.5", "6½"
   s = s.trim().replace(/¼/, ' 1/4').replace(/½/, ' 1/2').replace(/¾/, ' 3/4').trim();
-  const m = /^(\d+(?:\.\d+)?)?\s*(?:(\d+)\s*\/\s*(\d+))?$/.exec(s);
+  const m = /^(\d+(?:\.\d+)?|\.\d+)?\s*(?:(\d+)\s*\/\s*(\d+))?$/.exec(s);
   if (!m || (m[1] == null && m[2] == null)) return NaN;
   return (m[1] ? +m[1] : 0) + (m[2] ? +m[2] / +m[3] : 0);
 };
 
 /**
  * Read what a person typed as a length, in metres; NaN if it cannot be read.
- * Accepts 3.5, 3.5m, 350cm, 12' 6", 12'6 1/2", 12 6 (feet then inches), 150", 12.5ft.
+ * Accepts 3.5, 3.5m, 350cm, 12' 6", 12'6 1/2", 12 6 (feet then inches), 150", 12.5ft, 3/4 (inches).
  * A bare number is metres or feet according to the project's unit.
  */
 export function parseLen(text) {
@@ -70,6 +70,7 @@ export function parseLen(text) {
   } else if (imperial() && /^\d+(\.\d+)?[\s-]+[\d\s/.]+$/.test(s)) {
     const [ft, ...rest] = s.split(/[\s-]+/);
     v = +ft * FT + number(rest.join(' ')) * IN;
-  } else v = parseFloat(s) * (imperial() ? FT : 1);
+  } else if (imperial() && /^\d+\s*\/\s*\d+$/.test(s)) v = number(s) * IN;   // a bare fraction is inches: 3/4
+  else v = parseFloat(s) * (imperial() ? FT : 1);
   return Number.isFinite(v) ? (neg ? -v : v) : NaN;
 }

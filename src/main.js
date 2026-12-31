@@ -1158,7 +1158,7 @@ class App {
       const feet = units.get() === 'ft' && label.endsWith('(m)');
       l.textContent = feet ? label.replace('(m)', `(${unitLabel()})`) : label;
       const input = document.createElement('input');
-      if (feet) { input.type = 'text'; input.inputMode = 'text'; input.value = feetInches(+value); input.title = 'For example 12\' 6" or 12.5 (feet)'; }
+      if (feet) { input.type = 'text'; input.inputMode = 'text'; input.value = feetInches(+value); input.title = 'For example 12\' 6", 6 3/4", 3/4" or 12.5 (feet)'; }
       else { input.type = 'number'; input.step = step; input.min = min; input.max = max; input.value = +(+value).toFixed(digits); }
       input.addEventListener('input', () => {
         const v = feet ? parseLen(input.value) : parseFloat(input.value);
