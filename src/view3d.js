@@ -299,12 +299,16 @@ export class View3D {
         const fin = FINISHES[w.finish] && (sides.plus || sides.minus) ? this.surfaceMat(FINISHES[w.finish][2], w.outColor ?? FINISHES[w.finish][1]) : null;
         const plain = !fin && w.outColor && (sides.plus || sides.minus) ? this.mat(w.outColor) : null;
         const outer = fin ?? plain;
-        const faceMats = (top) => [outer ?? wallMat, outer ?? wallMat, top ? cap : wallMat, wallMat, outer && sides.plus ? outer : wallMat, outer && sides.minus ? outer : wallMat];
+        // At a corner one wall's end lies in the plane of the other's face: the end is drawn a hair behind, so the two patterns do not flicker.
+        const endMat = outer ? (outer.userData.behind ??= Object.assign(outer.clone(), { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 })) : wallMat;
+        const faceMats = (top, endA = true, endB = true) => [endB ? endMat : this.noMat, endA ? endMat : this.noMat, top ? cap : wallMat, wallMat, outer && sides.plus ? outer : wallMat, outer && sides.minus ? outer : wallMat];
         const piece = (x0, x1, y0, y1) => {
           const m = this.box(g, x1 - x0, y1 - y0, T, (x0 + x1) / 2, (y0 + y1) / 2, 0, wallMat);
           if (m) {
             m.userData.wallPiece = true;
-            if (outer || y1 >= H - 1e-6) m.material = faceMats(y1 >= H - 1e-6); // +y face is the cut top
+            // +y face is the cut top. On a finished wall only the wall's real ends are drawn: the ends of
+            // pieces beside an opening would flicker against their neighbours (the jambs are lined below).
+            if (outer || y1 >= H - 1e-6) m.material = faceMats(y1 >= H - 1e-6, !outer || x0 <= -ea + 1e-6, !outer || x1 >= f.L + eb - 1e-6);
             if (fin) this.tileUV(m, fin.userData.tile);
           }
         };
@@ -314,15 +318,26 @@ export class View3D {
           .map((o) => ({ o, sp: openingSpan(o, w) }))
           .sort((a, b) => a.sp.x0 - b.sp.x0);
         let cursor = -ea;
-        for (const { o, sp } of ops) {
+        // The side of the wall that faces a room, when the other faces outdoors.
+        const inner = outer && sides.plus !== sides.minus ? (sides.plus ? -1 : 1) : 0;
+        this.noMat ??= new THREE.MeshBasicMaterial({ visible: false });
+        for (const [k, { o, sp }] of ops.entries()) {
           const x0 = Math.max(sp.x0, cursor);
           if (sp.x1 <= x0) continue; // fully overlapped by the previous opening
           const bottom = o.type === 'window' ? Math.min(o.sill, H - 0.1) : 0;
           const top = Math.min(bottom + o.height, H);
           piece(cursor, x0, 0, H);
-          piece(x0, sp.x1, 0, bottom);
-          piece(x0, sp.x1, top, H);
+          // The pieces under and over the opening lap a little into the solid wall beside them:
+          // pieces that only touch leave hairline cracks along the jambs.
+          const la = x0 - cursor > 0.01 ? 0.004 : 0, lb = (ops[k + 1] ? Math.max(ops[k + 1].sp.x0, sp.x1) : f.L + eb) - sp.x1 > 0.01 ? 0.004 : 0;
+          piece(x0 - la, sp.x1 + lb, 0, bottom);
+          piece(x0 - la, sp.x1 + lb, top, H);
           holes.push({ x0, x1: sp.x1, y0: bottom, y1: top });
+          // The jambs of a finished wall: the finish returns on the outdoor half, the room's half keeps the inside colour.
+          if (outer) for (const [x, s] of [[x0, 1], [sp.x1, -1]]) for (const z of inner ? [-1, 1] : [0]) {
+            const m = this.box(g, 0.004, top - bottom, z ? T / 2 : T, x + s * 0.002, (bottom + top) / 2, (z * T) / 4, z === inner && z ? wallMat : outer, false);
+            if (m) { m.userData.lining = true; if (fin && m.material === fin) this.tileUV(m, fin.userData.tile); }
+          }
           this.layer = o.type === 'door' ? 'DOORS' : 'WINDOWS';
           if (o.type === 'door') this.buildDoor(g, o, x0, sp.x1, top, T);
           else this.buildWindow(g, x0, sp.x1, bottom, top, T, o, sides.out);
@@ -332,7 +347,8 @@ export class View3D {
         piece(cursor, f.L + eb, 0, H);
         if (li) { const m = this.box(g, f.L + ea + eb, SLAB, T, (f.L + eb - ea) / 2, -SLAB / 2, 0, wallMat); if (m && outer) { m.material = faceMats(false); if (fin) this.tileUV(m, fin.userData.tile); } } // faces the edge of the floor slab
         // Used by the elevation/section generator to draw each wall side as one face.
-        g.userData.wallFaces = { x0: -ea, x1: f.L + eb, H, T, holes };
+        const tone = outer ? w.outColor ?? FINISHES[w.finish]?.[1] : null; // what the outdoor faces are finished in
+        g.userData.wallFaces = { x0: -ea, x1: f.L + eb, H, T, holes, tone: { 1: sides.plus ? tone : null, [-1]: sides.minus ? tone : null } };
       }
 
       for (const it of d.items) {

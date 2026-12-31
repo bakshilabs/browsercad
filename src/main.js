@@ -1134,7 +1134,7 @@ class App {
           grid.appendChild(b);
         }
       }
-      add('div', 'note', HOW[SITE.find((x) => x[0] === this.site.type)?.[2] ?? 'area'] + ' Select anything afterwards to resize, recolour or delete it.');
+      add('div', 'note', HOW[SITE.find((x) => x[0] === this.site.type)?.[2] ?? 'area'] + ' Afterwards, click a lawn or paving on its edge to select it, then drag a corner to resize it.');
       return;
     }
     if (!s && this.tool === 'stairs') {
@@ -1235,7 +1235,11 @@ class App {
       const door = o.type === 'door';
       add('div', 'title', door ? 'Door' : 'Window');
       if (!door) {
-        windowKinds(o.style, (k) => { o.style = k; model.commit(); this.renderProps(true); });
+        windowKinds(o.style, (k) => {
+          const side = wallSides(wall, this.rooms);
+          if (k === 'bay' && !side.plus && !side.minus) { this.flash('A bay window stands out of the house: it needs an outside wall'); return; }
+          o.style = k; model.commit(); this.renderProps(true);
+        });
         if (o.style) {
           add('div', 'note', WINDOW_NOTE[o.style]);
           const u = WINDOWS[o.style];
@@ -1244,8 +1248,9 @@ class App {
         }
       }
       num('Width (m)', o.width, (v) => (o.width = v), { min: 0.3, max: 6 });
-      num('Height (m)', o.height, (v) => (o.height = v), { min: 0.3, max: 4 });
-      if (!door) num('Sill height (m)', o.sill, (v) => (o.sill = v), { min: 0, max: 3 });
+      // Kept under the top of the wall, which is where the 3D view would cut it off anyway.
+      num('Height (m)', o.height, (v) => (o.height = v), { min: 0.3, max: Math.max(0.3, wall.height - (door ? 0 : o.sill)) });
+      if (!door) num('Sill height (m)', o.sill, (v) => (o.sill = v), { min: 0, max: Math.max(0, wall.height - o.height) });
       num('Position (m)', openingSpan(o, wall).c, (v) => (o.t = clamp(v / wallFrame(wall).L, 0, 1)), { min: 0, max: 200 });
       colour(door ? 'Door colour' : 'Frame colour', o.color, door ? '#c79a6b' : '#fafafa', (v) => (o.color = v));
       if (door) {
@@ -1295,15 +1300,18 @@ class App {
       buttons(['Delete', () => this.deleteSelection(), 'danger']);
       add('div', 'note', 'The arrows show which way the section looks. Drag the line or its ends to move the cut.');
     } else {
-      const def = CATALOG[o.type];
-      add('div', 'title', def.name);
+      const def = CATALOG[o.type], site = SITE.find((x) => x[0] === o.type);
+      // A hedge or fence is a run of pieces: its type and height are set for the whole run at once.
+      const row = site?.[2] === 'line' ? this.siteRow(o) : [o];
+      add('div', 'title', site?.[1] ?? def.name);
       num('X (m)', o.x, (v) => (o.x = v), { min: -500, max: 500 });
       num('Y (m)', o.y, (v) => (o.y = v), { min: -500, max: 500 });
       num('Rotation (°)', o.rot, (v) => (o.rot = v), { min: 0, max: 360, step: 15, digits: 0 });
-      num('Width (m)', o.w, (v) => { o.w = v; syncRoof(o); }, { min: 0.2, max: def.roof ? 40 : 12 });
-      num(o.type === 'stair' ? 'Run length (m)' : 'Depth (m)', o.d, (v) => { o.d = v; syncRoof(o); }, { min: 0.2, max: def.roof ? 40 : 12 });
+      const most = def.roof ? 40 : def.flat ? 200 : 12; // a lawn or a drive can be far bigger than furniture
+      num('Width (m)', o.w, (v) => { o.w = v; syncRoof(o); }, { min: 0.2, max: most });
+      num(o.type === 'stair' ? 'Run length (m)' : 'Depth (m)', o.d, (v) => { o.d = v; syncRoof(o); }, { min: 0.2, max: most });
       if (def.roof) roofFields(o, def.roof, (k) => { const ridged = /gable|gambrel|shed|saltbox|butterfly/; if (ridged.test(k) && !ridged.test(def.roof) && o.w > o.d) Object.assign(o, { w: o.d, d: o.w, rot: (o.rot + 90) % 360 }); o.type = ROOFS[k]; syncRoof(o); model.commit(); this.renderProps(true); }, () => syncRoof(o));
-      else if (!def.hole) num(def.stair ? 'Rise (m)' : 'Height (m)', o.h, (v) => (o.h = v), { min: 0.01, max: 6 });
+      else if (!def.hole) num(def.stair ? 'Rise (m)' : def.flat ? 'Thickness (m)' : 'Height (m)', o.h, (v) => { for (const q of row) q.h = v; }, { min: 0.01, max: 6 });
       if (def.stair) stairFields(o, def.stair, (k) => { const nd = CATALOG[STAIRS[k]]; o.type = STAIRS[k]; o.w = nd.w; o.d = nd.d; if (k === 'spiral' && o.rail === 'one') o.rail = 'both'; model.commit(); this.renderProps(true); }, true);
       if (def.tint) colour('Colour', o.color, /^#[0-9a-f]{6}$/i.test(def.parts(1, 1, 1, {})[0]?.c) ? def.parts(1, 1, 1, {})[0].c : '#c9c4b8', (v) => (o.color = v));
       if (!def.hole) num('Above floor (m)', o.z || 0, (v) => { if (v > 0) o.z = v; else delete o.z; }, { min: 0, max: 20 });
@@ -1312,7 +1320,39 @@ class App {
         ['Reset size', () => { o.w = def.w; o.d = def.d; o.h = def.h; syncRoof(o); model.commit(); this.renderProps(true); }],
       );
       buttons(['Duplicate', () => this.duplicateSelection()], ['Delete', () => this.deleteSelection(), 'danger']);
+      if (row.length > 1) {
+        add('h3', '', `Whole run · ${row.length} pieces`);
+        choice('Kind', o.type, SITE.filter((x) => x[2] === 'line' && CATALOG[x[0]]).map((x) => [x[0], x[1]]), (v) => this.siteRowType(row, v));
+        buttons(['Delete the run', () => { model.data.items = model.data.items.filter((q) => !row.includes(q)); this.selection = null; model.commit(); }, 'danger']);
+        add('div', 'note', 'Height also applies to the whole run. Width, position and Delete change this piece only.');
+      } else if (def.flat) add('div', 'note', 'Drag a corner on the plan to resize it.');
     }
+  }
+
+  /** The pieces of hedge or fence laid end to end with this one: same kind, same direction, touching. */
+  siteRow(it) {
+    const row = [it], turn = (a, b) => Math.abs((((a.rot - b.rot) % 180) + 270) % 180 - 90) < 1;
+    for (let i = 0; i < row.length; i++) {
+      const p = row[i], a = (p.rot * Math.PI) / 180, ux = Math.cos(a), uy = Math.sin(a);
+      for (const q of this.model.data.items) {
+        if (q.type !== it.type || row.includes(q) || !turn(p, q)) continue;
+        const along = (q.x - p.x) * ux + (q.y - p.y) * uy, off = (q.y - p.y) * ux - (q.x - p.x) * uy;
+        if (Math.abs(off) < 0.05 && Math.abs(Math.abs(along) - (p.w + q.w) / 2) < 0.05) row.push(q);
+      }
+    }
+    return row;
+  }
+
+  /** Lay a run of hedge or fence again as another kind, between the same two ends. */
+  siteRowType(row, type) {
+    const p = row[0], a = (p.rot * Math.PI) / 180, ux = Math.cos(a), uy = Math.sin(a), items = this.model.data.items;
+    const at = (q) => (q.x - p.x) * ux + (q.y - p.y) * uy;
+    const t0 = Math.min(...row.map((q) => at(q) - q.w / 2)), t1 = Math.max(...row.map((q) => at(q) + q.w / 2));
+    const made = this.plan.siteItems({ x: p.x + ux * t0, y: p.y + uy * t0 }, { x: p.x + ux * t1, y: p.y + uy * t1 }, type);
+    if (!made.length) return;
+    items.splice(items.indexOf(p), 0, ...made);
+    this.model.data.items = items.filter((q) => !row.includes(q));
+    this.selection = { kind: 'item', id: made[0].id };
   }
 
   focusProp() {

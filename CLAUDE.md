@@ -145,6 +145,14 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
 - Site tool (`[data-tool="site"]`, key L): `Plan2D.siteClick` / `siteItems`. Areas are dragged
   rectangles of flat items, lines are runs of hedge/fence models, points are single plants.
 
+- `SITE` rows may carry a fourth entry, the height the piece is made at. A hedge or fence run is
+  found by geometry (`App.siteRow`), not by a saved field.
+- Flat items (lawns, paving, rugs) have corner size handles: `Plan2D.sizeHandles`, drag type `size`.
+- Finished walls: jambs are lined with boxes marked `userData.lining` (skipped in drawings), and
+  wall ends use a polygon-offset clone (`material.userData.behind`) so corners do not flicker.
+- Openings are checked for overlap (and bays for an outside wall) only when placed or retyped,
+  not when dragged.
+
 ## Things that have bitten before
 
 - Two wrangler configs (above).
@@ -159,7 +167,8 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
 
 ## Known gaps (not yet done)
 
-- Wall finishes are not shown on the plan, PDF or DXF; elevations show window types only as far as the 3D geometry does.
+- Wall finishes are not shown on the plan or DXF; elevations and sections show the finish as a colour tone only.
+- Plan symbols are the same for every window type except bay.
 - Roofs only fit rectangles; no L/T/U roof outlines, dormers, rooflights or gutters.
 - Stair openings are the stair's whole rectangle; L and U handrails turn sharply at landings.
 - Glass balustrade panes are not drawn in elevations or sections.

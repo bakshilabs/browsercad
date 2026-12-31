@@ -169,6 +169,13 @@ export class Plan2D {
     return { x: it.x + Math.sin(a) * r, y: it.y - Math.cos(a) * r };
   }
 
+  /** Corner handles of ground and other flat things (lawns, paving, rugs), which are sized by dragging. */
+  sizeHandles(it) {
+    if (!CATALOG[it.type]?.flat) return [];
+    const a = (it.rot * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+    return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => ({ x: it.x + (sx * it.w * c - sy * it.d * s) / 2, y: it.y + (sx * it.w * s + sy * it.d * c) / 2 }));
+  }
+
   noteBox(n) { return { hw: Math.max(2, n.text.length) * Math.max(n.size, this.px(9)) * 0.3, hh: Math.max(n.size, this.px(9)) * 0.7 }; }
 
   hitTest(p) {
@@ -284,6 +291,9 @@ export class Plan2D {
       const it = this.model.item(sel.id);
       const h = it && this.rotateHandle(it);
       if (h && Math.hypot(p.x - h.x, p.y - h.y) < this.tol(9)) { this.drag = { type: 'rotate', it }; return; }
+      // A corner handle resizes; the opposite corner stays where it is.
+      const corners = it ? this.sizeHandles(it) : [], at = corners.findIndex((q) => Math.hypot(p.x - q.x, p.y - q.y) < this.tol(9));
+      if (at >= 0) { this.drag = { type: 'size', it, fixed: corners[(at + 2) % 4] }; return; }
     }
     if (sel?.kind === 'wall') {
       const w = this.model.wall(sel.id);
@@ -361,6 +371,13 @@ export class Plan2D {
       dr.it.x = snapTo(p.x - dr.dx, g);
       dr.it.y = snapTo(p.y - dr.dy, g);
       if (!e.altKey) this.wallSnap(dr.it);
+      dr.moved = true;
+    } else if (dr?.type === 'size') {
+      const it = dr.it, a = (it.rot * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+      const q = { x: snapTo(p.x, g), y: snapTo(p.y, g) }, dx = q.x - dr.fixed.x, dy = q.y - dr.fixed.y;
+      const lx = dx * c + dy * s, ly = -dx * s + dy * c;   // the drag in the item's own directions
+      const w = Math.max(0.3, Math.abs(lx)), d = Math.max(0.3, Math.abs(ly)), kx = (lx < 0 ? -w : w) / 2, ky = (ly < 0 ? -d : d) / 2;
+      Object.assign(it, { w: +w.toFixed(3), d: +d.toFixed(3), x: +(dr.fixed.x + kx * c - ky * s).toFixed(3), y: +(dr.fixed.y + kx * s + ky * c).toFixed(3) });
       dr.moved = true;
     } else if (dr?.type === 'rotate') {
       let deg = (Math.atan2(p.y - dr.it.y, p.x - dr.it.x) * 180) / Math.PI + 90;
@@ -534,7 +551,14 @@ export class Plan2D {
   placeOpening(p) {
     const g = this.openingGhost(p);
     if (!g) { this.app.flash('Click on a wall to place a ' + this.app.tool); return; }
-    const op = { ...g, id: uid() };
+    const op = { ...g, id: uid() }, wall = this.model.wall(op.wall), sp = openingSpan(op, wall);
+    // Two openings in the same piece of wall, or a bay facing into another room, cannot be built.
+    if (this.model.data.openings.some((o) => { const q = o.wall === wall.id && openingSpan(o, wall); return q && q.x0 < sp.x1 - 0.01 && q.x1 > sp.x0 + 0.01; })) { this.app.flash('There is already a door or window here'); return; }
+    const side = wallSides(wall, this.app.rooms);
+    if (op.style === 'bay' && !side.plus && !side.minus) { this.app.flash('A bay window stands out of the house: put it on an outside wall'); return; }
+    // Kept under the top of the wall, so the sizes in the panel are the ones that are built.
+    if (op.type === 'window') { op.sill = Math.min(op.sill, Math.max(0, wall.height - 0.5)); op.height = Math.max(0.2, Math.min(op.height, wall.height - op.sill - 0.1)); }
+    else op.height = Math.min(op.height, wall.height);
     this.model.data.openings.push(op);
     this.model.commit();
   }
@@ -579,8 +603,8 @@ export class Plan2D {
   }
 
   /** What the Site tool would make between two points: one rectangle, or a run of hedge or fence pieces. */
-  siteItems(a, b) {
-    const type = this.app.site.type, kind = SITE.find((x) => x[0] === type)?.[2], def = CATALOG[type];
+  siteItems(a, b, type = this.app.site.type) {
+    const [, , kind, h] = SITE.find((x) => x[0] === type) ?? [], def = CATALOG[type];
     if (!def) return [];
     if (kind === 'area') {
       const w = Math.abs(b.x - a.x), d = Math.abs(b.y - a.y);
@@ -589,7 +613,7 @@ export class Plan2D {
     const L = Math.hypot(b.x - a.x, b.y - a.y);
     if (L < 0.3) return [];
     const n = Math.max(1, Math.round(L / def.w)), len = L / n, rot = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
-    return Array.from({ length: n }, (_, i) => makeItem(type, a.x + ((b.x - a.x) * (i + 0.5)) / n, a.y + ((b.y - a.y) * (i + 0.5)) / n, rot, { w: len }));
+    return Array.from({ length: n }, (_, i) => makeItem(type, a.x + ((b.x - a.x) * (i + 0.5)) / n, a.y + ((b.y - a.y) * (i + 0.5)) / n, rot, { w: len, ...(h ? { h } : {}) }));
   }
 
   sitePoint(p, e) {
@@ -874,6 +898,16 @@ export class Plan2D {
       ctx.drawImage(def.outline ? outlinedPicture(img) : img, -it.w / 2, -it.d / 2, it.w, it.d);
       ctx.globalAlpha = 1;
     } else drawPartsTopDown(ctx, itemParts(it), this.px(1), alpha);
+    if (/fence/i.test(it.type) && SITE.some((x) => x[0] === it.type)) {
+      // A fence seen from above is a hair's breadth: drawn as a line with its posts, so it reads on the plan.
+      const hw = it.w / 2, k = Math.max(this.px(2), 0.05);
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = ctx.fillStyle = '#6b6f76';
+      ctx.lineWidth = this.px(1.6);
+      ctx.beginPath(); ctx.moveTo(-hw, 0); ctx.lineTo(hw, 0); ctx.stroke();
+      for (const x of [-hw, hw]) ctx.fillRect(x - k, -k, 2 * k, 2 * k);
+      ctx.globalAlpha = 1;
+    }
     if (def.stair) {
       // Walking line with an arrow at the top.
       const path = stairPath(it), [e, f] = path.slice(-2), k = 0.18, u = Math.hypot(e[0] - f[0], e[1] - f[1]) || 1;
@@ -960,6 +994,7 @@ export class Plan2D {
       ctx.stroke();
       ctx.restore();
       handle(this.rotateHandle(it));
+      for (const q of this.sizeHandles(it)) handle(q);
     }
   }
 

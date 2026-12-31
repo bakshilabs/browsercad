@@ -73,7 +73,7 @@ export function projectScene(root, { origin, v, cut = false }) {
   root.updateMatrixWorld(true);
   const onSite = (o) => { for (; o; o = o.parent) if (o.userData.site) return true; return false; };
   root.traverse((mesh) => {
-    if (!mesh.isMesh || onSite(mesh)) return;
+    if (!mesh.isMesh || mesh.userData.lining || onSite(mesh)) return; // a jamb lining is paint, not a thing to draw
     const g = mesh.geometry, par = g.parameters;
     const wallish = mesh.userData.layer === 'WALLS';
     const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
@@ -143,7 +143,9 @@ export function projectScene(root, { origin, v, cut = false }) {
       if (n.x * v.x + n.z * v.y > -1e-6) continue;
       const z = (sz * wf.T) / 2;
       const rect = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => P(tmp.set(x, y, z).applyMatrix4(g.matrixWorld)));
-      addFace(rect(wf.x0, wf.x1, 0, wf.H), { fill: '#f6f3ec', lw: 1.3, layer: 'WALLS' }, wf.holes.map((h) => rect(h.x0, h.x1, h.y0, h.y1)));
+      // A finished outside face is toned with its colour (brick reads as brick-coloured, not as bare wall).
+      const tone = wf.tone?.[sz];
+      addFace(rect(wf.x0, wf.x1, 0, wf.H), { fill: tone ? '#' + new THREE.Color(tone).lerp(WHITE, 0.55).getHexString() : '#f6f3ec', lw: 1.3, layer: 'WALLS' }, wf.holes.map((h) => rect(h.x0, h.x1, h.y0, h.y1)));
     }
   }
 

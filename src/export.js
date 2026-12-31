@@ -214,7 +214,8 @@ export function planDxf(data, rooms, opts) {
       if ((b1 - b0 + 360) % 360 > 180) [b0, b1] = [b1, b0];
       e.push('0', 'ARC', '8', p.layer, ...xy(p.c), '40', n6(p.r), '50', n6(b0), '51', n6(b1));
     } else if (p.t === 'text') {
-      const text = p.text.replace('²', '2');
+      // Plain ASCII, which every CAD program reads: m2, and 6 1/4" for 6¼".
+      const text = p.text.replace('²', '2').replace(/[¼½¾]/g, (c) => ' ' + { '¼': '1/4', '½': '1/2', '¾': '3/4' }[c]);
       e.push('0', 'TEXT', '8', p.layer, ...xy(p.p), '40', n6(p.h), '1', text, '50', n6((-(p.rot ?? 0) * 180) / Math.PI), '72', '1', '73', '2', ...xy(p.p, 1));
     }
   }

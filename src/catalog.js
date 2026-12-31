@@ -600,11 +600,12 @@ export const BAY = 0.45;
 /**
  * The Site tool's choices: catalogue type, name, and how it is drawn. An 'area' is dragged out as
  * a rectangle, a 'line' is dragged from end to end and filled with pieces, a 'point' is clicked.
+ * A fourth entry is the height it is made at, where the model's own is not the usual one.
  */
 export const SITE = [
   ['lawn', 'Lawn', 'area'], ['driveway', 'Driveway', 'area'], ['path', 'Path', 'area'], ['patio', 'Patio', 'area'],
   ['gravel', 'Gravel', 'area'], ['flowerBed', 'Planting bed', 'area'], ['pool', 'Pool', 'area'],
-  ['m_s_scopia_hedgeTextured', 'Hedge', 'line'], ['m_s_scopia_high_hedge', 'Tall hedge', 'line'], ['m_s_fal_fence_picket', 'Picket fence', 'line'], ['m_s_fal_privacyFence', 'Privacy fence', 'line'],
+  ['m_s_scopia_hedgeTextured', 'Hedge', 'line'], ['m_s_scopia_high_hedge', 'Tall hedge', 'line'], ['m_s_fal_fence_picket', 'Picket fence', 'line'], ['m_s_fal_privacyFence', 'Privacy fence', 'line', 1.83],
   ['m_s_trees_tree', 'Tree', 'point'], ['m_s_scopia_sycamoreMaple', 'Maple', 'point'], ['m_s_trees_birch', 'Birch', 'point'], ['m_s_trees_quakingAspen', 'Aspen', 'point'],
   ['m_s_trees_pine', 'Pine', 'point'], ['m_s_scopia_cypress', 'Cypress', 'point'], ['m_s_scopia_japaneseMaple', 'Japanese maple', 'point'], ['m_s_trees_palm', 'Palm', 'point'],
   ['m_s_scopia_bush', 'Bush', 'point'], ['m_s_scopia_lavender_bush', 'Lavender', 'point'], ['m_s_scopia_roses_bush', 'Roses', 'point'],
