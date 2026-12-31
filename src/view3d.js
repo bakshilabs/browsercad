@@ -1,9 +1,9 @@
 // 3D view: rebuilds a three.js scene from the plan whenever the model changes.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { wallFrame, wallExtensions, openingSpan, findRooms, projectOnWall, wallSides } from './geometry.js';
+import { wallFrame, wallExtensions, openingSpan, findRooms, projectOnWall, wallSides, roomFloor } from './geometry.js';
 import { surface } from './textures.js';
-import { CATALOG, itemParts, roofShape, stairGuard, COVERINGS, FINISHES, BAY, EAVE } from './catalog.js';
+import { CATALOG, itemParts, roofShape, stairGuard, COVERINGS, FINISHES, FLOORS, BAY, EAVE } from './catalog.js';
 import { SLAB, levelElevation } from './model.js';
 import { loadModel } from './models3d.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -255,7 +255,11 @@ export class View3D {
         const geo = li
           ? new THREE.ExtrudeGeometry(shape, { depth: SLAB, bevelEnabled: false }).rotateX(Math.PI / 2)
           : new THREE.ShapeGeometry(shape).rotateX(Math.PI / 2);
-        const floor = new THREE.Mesh(geo, this.floorMat);
+        // A room with a floor finish is laid out in metres, like the wall finishes.
+        const fin = roomFloor(r, d.floors), F = fin && FLOORS[fin.finish];
+        const mat = F ? this.surfaceMat(F[2], fin.color ?? F[1], F[3]) : this.floorMat;
+        if (F) { const uv = geo.attributes.uv, [tw, th] = mat.userData.tile; for (let n = 0; n < uv.count; n++) uv.setXY(n, uv.getX(n) / tw, uv.getY(n) / th); }
+        const floor = new THREE.Mesh(geo, mat);
         floor.castShadow = li > 0;
         floor.position.y = 0.012;
         floor.userData.layer = 'FLOORS';

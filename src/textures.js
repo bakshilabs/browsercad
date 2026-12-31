@@ -34,6 +34,25 @@ export function surface(pattern, colour) {
     size = [0.4, 1.2];
     g.fillStyle = shade(colour, 0.12); g.fillRect(N / 2 - 18, 0, 36, N);
     line(N / 2 - 18, 0, N / 2 - 18, N, shade(colour, -0.3), 3); line(N / 2 + 18, 0, N / 2 + 18, N, shade(colour, -0.3), 3);
+  } else if (pattern === 'plank') {
+    // Floorboards: four across, with butt joints staggered from board to board.
+    size = [0.56, 2.4];
+    const n = 4, bw = N / n;
+    for (let i = 0; i < n; i++) {
+      const cut = r() * N;
+      for (const [y0, y1] of [[0, cut], [cut, N]]) { g.fillStyle = shade(colour, (r() - 0.5) * 0.22); g.fillRect(i * bw, y0, bw, y1 - y0); }
+      for (let k = 0; k < 14; k++) line(i * bw + r() * bw, 0, i * bw + r() * bw, N, shade(colour, (r() - 0.5) * 0.12), 1);   // grain
+      line(i * bw, cut, (i + 1) * bw, cut, shade(colour, -0.4), 1.5);
+      line(i * bw, 0, i * bw, N, shade(colour, -0.4), 1.5);
+    }
+  } else if (pattern === 'square' || pattern === 'slab') {
+    // Tiles with a grout line; a slab is a large format with a faint joint.
+    const big = pattern === 'slab';
+    size = big ? [1.2, 1.2] : [0.6, 0.6];
+    speckle(big ? 500 : 250, 0.06);
+    if (big) for (let k = 0; k < 5; k++) line(r() * N, r() * N, r() * N, r() * N, shade(colour, -0.1), 1);   // veining
+    const grout = shade(colour, colour.toLowerCase() > '#9' ? -0.22 : 0.3), w = big ? 1.5 : 4;
+    line(0, w / 2, N, w / 2, grout, w); line(w / 2, 0, w / 2, N, grout, w);
   } else if (pattern === 'seam' || pattern === 'ribs') {
     size = pattern === 'seam' ? [0.45, 1] : [0.2, 1];
     const n = pattern === 'seam' ? 1 : 2;

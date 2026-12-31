@@ -110,7 +110,7 @@ Built-in objects are lists of parts: `box(x,y,z,w,d,h,c,opts)`, `cyl`, `sph`, pl
   This is the closest thing to testing the live catalogue.
 - Useful hooks: `app.action('new'|'sample'|'help')`, `app.setTool(name)`, `app.model.data`,
   `app.plan.scale`, `app.view`. Selectors: `#view-modes [data-mode="2d"|"split"|"3d"]`,
-  `#levels button`, `[data-tool="select|wall|door|window|roof|stairs|site|dim|note|section"]`,
+  `#levels button`, `[data-tool="select|wall|door|window|roof|stairs|floor|site|dim|note|section"]`,
   `#lib-cats button`, `.ikea-all`, `#ikea-dlg`, `#viewcube`, `#btn-export`, `#btn-help`.
 - A vite **dev** server reloads pages when `src/` changes, which kills any rendering job using it.
   Do not edit `src/` while `tools/ikea/*.cjs` is running.
@@ -152,6 +152,18 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
   wall ends use a polygon-offset clone (`material.userData.behind`) so corners do not flicker.
 - Openings are checked for overlap (and bays for an outside wall) only when placed or retyped,
   not when dragged.
+
+- Floors tool (`[data-tool="floor"]`, key G): storey list plus floor finishes. A finish is a mark
+  `{x, y, finish, color?}` in `level.floors`; the room holding the point takes it (`roomFloor`).
+  `FLOORS` is in `catalog.js`. `level.floors` is not proxied on `model.data`: read it from the level.
+- Roof tool: a click fits one roof to the house or reshapes the roof clicked (`placeRoof`,
+  `reshapeRoof`); a drag draws a roof over that rectangle (`roofOver`), on the storey above when
+  the current one has walls. Roofs have corner size handles like flat items.
+- Storey tabs are rebuilt only when their names or the active storey change (`levelSig`), and a
+  panel re-render after a field edit waits for the tap in progress (`afterTap`). Rebuilding a
+  control between press and release loses the tap; this was the "cannot switch floors" bug.
+- In 3D-only mode, picking a storey opens the building down to it (`pickLevel`, `setAbove`).
+- `#btn-units` in the status bar switches units, as does the Project panel.
 
 ## Things that have bitten before
 

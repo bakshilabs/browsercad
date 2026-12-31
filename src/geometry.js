@@ -231,3 +231,19 @@ export function wallSides(w, rooms) {
   const plus = !room(1), minus = !room(-1);
   return { plus, minus, out: minus && !plus ? -1 : 1 };
 }
+
+/** The floor finish mark that lies in a room, if any (the last one laid wins). */
+export function roomFloor(room, floors) {
+  return (floors ?? []).findLast((f) => pointInPoly(f, room.poly)) ?? null;
+}
+
+/** A point that is certainly inside a polygon: its centroid, or failing that (an L-shaped room) the middle of one of its corners. */
+export function pointInside(poly) {
+  const c = polygonCentroid(poly);
+  if (pointInPoly(c, poly)) return c;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length], d = poly[(i + 2) % poly.length], q = { x: (a.x + b.x + d.x) / 3, y: (a.y + b.y + d.y) / 3 };
+    if (pointInPoly(q, poly)) return q;
+  }
+  return c;
+}

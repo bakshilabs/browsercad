@@ -1,6 +1,6 @@
 // Application shell: toolbars, object library, properties panel, shortcuts, exports.
 import * as THREE from 'three';
-import { Model, emptyProject, uid, emptyLevel, SLAB, syncRoof, levelHeight } from './model.js';
+import { Model, emptyProject, uid, emptyLevel, SLAB, syncRoof, levelHeight, levelElevation, makeItem } from './model.js';
 import { Plan2D } from './plan2d.js';
 import { View3D } from './view3d.js';
 import { initViewCube } from './viewcube.js';
@@ -9,8 +9,8 @@ import { units, fmtLen, fmtDims, fmtArea, fmtSmall, unitLabel, parseLen, feetInc
 import { sampleProject } from './houses.js';
 import { initUserModels, importModel, renameUserModel, deleteUserModel } from './usermodels.js';
 import { modelImage, forgetModel } from './models3d.js';
-import { CATALOG, CATEGORIES, drawPartsTopDown, ROOFS, COVERINGS, FINISHES, WINDOWS, SITE, EAVE, PITCH, STAIRS, RAIL_MATS, stairSteps } from './catalog.js';
-import { findRooms, wallFrame, openingSpan, same, clamp, sectionView, wallSides } from './geometry.js';
+import { CATALOG, CATEGORIES, drawPartsTopDown, ROOFS, COVERINGS, FINISHES, WINDOWS, SITE, FLOORS, EAVE, PITCH, STAIRS, RAIL_MATS, stairSteps } from './catalog.js';
+import { findRooms, wallFrame, openingSpan, same, clamp, sectionView, wallSides, pointInside } from './geometry.js';
 import { planDxf, modelDxf, drawingsPdf, planPrimitives, shiftPrims, download } from './export.js';
 import { DrawingView, ELEVATIONS, projectScene, primsExtent } from './drawing.js';
 import { ProjectStore } from './storage.js';
@@ -27,9 +27,10 @@ const HINTS = {
   wall: 'Click to start a wall, click again for each corner · Shift locks 45° · Esc or right-click to finish',
   door: 'Click a wall to place a door — the side you click from sets the swing',
   window: 'Choose the window type on the right, then click a wall to place it',
+  floor: 'Choose a floor finish on the right, then click a room to lay it · switch storeys in the panel',
   site: 'Choose what to add on the right · drag out lawns and paving, drag a line for hedges and fences, click to plant trees · Esc when done',
   stairs: 'Choose the stair shape on the right, then click where it should go · the floor above opens over it',
-  roof: 'Choose the roof shape on the right, then click on the house — a new roof is fitted to its walls, an existing one changes shape',
+  roof: 'Choose a roof shape on the right · click the house to fit one roof to it, or drag out a rectangle to roof one part · click an existing roof to change its shape',
   place: 'Click to place · snaps flush to walls · R rotates · Alt for free positioning · Esc when done',
   dim: 'Click the two points to measure, then click again to position the dimension line · Esc when done',
   note: 'Click where the text should go, then type it in the panel on the right',
@@ -42,8 +43,9 @@ const TOUCH_HINTS = {
   wall: 'Pencil: press, drag and lift to draw each wall (or tap corner to corner) · finger pans · tap Finish wall when done',
   door: 'Tap a wall to place a door',
   window: 'Choose the window type in the panel, then tap a wall',
+  floor: 'Choose a floor finish in the panel, then tap a room',
   site: 'Choose what to add in the panel · Pencil: drag out an area or a line (or tap its two ends) · tap to plant trees',
-  roof: 'Choose the roof shape in the panel, then tap on the house (tap an existing roof to change its shape)',
+  roof: 'Choose a roof shape in the panel · Pencil: drag out the part to roof · tap the house to fit one roof, tap a roof to change its shape',
   stairs: 'Choose the stair shape in the panel, then tap where it should go',
   place: 'Tap to place · snaps flush to walls · tap Done when finished',
   dim: 'Drag between the two points to measure, then drag out to position the line',
@@ -73,6 +75,7 @@ class App {
       // Library cards show sizes, so they follow the project's units (another project, undo, reload).
       const u = units.get();
       if (this.libUnits !== u) { this.libUnits = u; if (this.libReady) this.renderLibrary(); }
+      $('#btn-units').textContent = u === 'ft' ? 'ft-in' : 'm';
       if (kind === 'replace') {
         // Undo/redo or a different project: keep the selection only if it still exists,
         // and drop any half-drawn wall or dimension that referred to the old state.
@@ -102,6 +105,7 @@ class App {
     this.win = { style: 'double' };      // the Window tool's next window
     this.wall = {};                      // the Wall tool's outside finish for new walls
     this.site = { type: 'lawn' };        // the Site tool's current choice
+    this.floor = { finish: 'oak' };      // the Floors tool's finish for the next room
     initViewCube(this.view, $('#viewcube'));
     // The full IKEA catalogue's index arrives in the background; saved projects may use models from it.
     startIkea().then((rows) => { if (rows.length) { this.ikeaCount = rows.length; this.renderLibrary(); this.plan?.draw?.(); } });
@@ -404,7 +408,7 @@ class App {
     const pill = $('#hint-pill');
     pill.hidden = this.tool === 'select';
     if (!pill.hidden) {
-      const name = this.tool === 'place' ? CATALOG[this.placeType]?.name : { wall: 'Wall', door: 'Door', window: 'Window', roof: 'Roof', stairs: 'Stairs', site: SITE.find((x) => x[0] === this.site.type)?.[1] ?? 'Site', dim: 'Measure', note: 'Text', section: 'Section' }[this.tool];
+      const name = this.tool === 'place' ? CATALOG[this.placeType]?.name : { wall: 'Wall', door: 'Door', window: 'Window', roof: 'Roof', stairs: 'Stairs', floor: 'Floors', site: SITE.find((x) => x[0] === this.site.type)?.[1] ?? 'Site', dim: 'Measure', note: 'Text', section: 'Section' }[this.tool];
       pill.textContent = '';
       pill.append(Object.assign(document.createElement('b'), { textContent: name }), this.hint());
     }
@@ -502,6 +506,65 @@ class App {
     if (sheet.height && y > limit) { this.plan.oy -= y - limit; this.plan.draw(); }
   }
 
+  /** A storey chosen by hand. With only the 3D view open, the building is opened down to it so the change can be seen. */
+  pickLevel(i) {
+    if (document.body.classList.contains('mode-3d')) {
+      const top = i >= this.model.data.levels.length - 1;
+      this.setAbove(top);
+      toast(top ? 'Showing the whole building' : `Showing up to "${this.model.data.levels[i].name}"`, { ms: 3200, action: top ? undefined : ['Show all storeys', () => this.setAbove(true)] });
+    }
+    this.setLevel(i);
+  }
+
+  /** Whether the 3D view shows the storeys above the one being edited. */
+  setAbove(on) {
+    this.showAbove = on;
+    const b = $('#btn-above');
+    b.setAttribute('aria-pressed', on);
+    b.querySelector('span').textContent = on ? 'All storeys' : 'Up to this storey';
+    this.view.dirty = true;
+    if (this.tool === 'floor' && !this.selection) this.renderProps(true);
+  }
+
+  /** Switch project units: 'm' or 'ft'. Only display and typing change; the model stays in metres. */
+  setUnits(u) {
+    const st = this.model.data.settings;
+    if (u === 'ft') st.units = 'ft'; else delete st.units;
+    this.model.commit();
+    this.renderProps(true);
+    this.plan.draw();
+    toast(u === 'ft' ? 'Sizes are now in feet and inches' : 'Sizes are now in metres', { ms: 2200 });
+  }
+
+  /** Lay the Floors tool's finish in the room at a point of the plan. */
+  layFloor(p) {
+    const room = this.plan.roomAt(p), lv = this.model.data.levels[this.model.level];
+    if (!room) { this.flash('Click inside a room: a floor needs walls all the way round'); return; }
+    this.setRoomFloor(lv, room, p);
+    this.model.commit();
+  }
+
+  setRoomFloor(lv, room, p) {
+    const inRoom = (q) => { let c = false; for (let i = 0, j = room.poly.length - 1; i < room.poly.length; j = i++) { const a = room.poly[i], b = room.poly[j]; if ((a.y > q.y) !== (b.y > q.y) && q.x < ((b.x - a.x) * (q.y - a.y)) / (b.y - a.y) + a.x) c = !c; } return c; };
+    lv.floors = (lv.floors ?? []).filter((f) => !inRoom(f));
+    if (this.floor.finish) lv.floors.push({ x: +p.x.toFixed(3), y: +p.y.toFixed(3), finish: this.floor.finish, ...(this.floor.color ? { color: this.floor.color } : {}) });
+    if (!lv.floors.length) delete lv.floors;
+  }
+
+  /** Set the active storey's floor-to-floor height: its walls, stairs and ceiling fittings follow. */
+  setStoreyHeight(v) {
+    const model = this.model, lv = model.data.levels[model.level];
+    // Stairs keep their share of the climb: a half flight to a landing stays a half flight.
+    const k = v / levelHeight(model.data, model.level);
+    lv.height = +v.toFixed(3);
+    for (const w of lv.walls) w.height = +(v - SLAB).toFixed(3);
+    for (const it of lv.items) {
+      const def = CATALOG[it.type];
+      if (def?.stair) { it.h = +(it.h * k).toFixed(3); if (it.z) it.z = +(it.z * k).toFixed(3); }
+      else if (def?.ceiling) it.z = Math.max(0, +(v - SLAB - it.h).toFixed(2));
+    }
+  }
+
   /** Switch the storey being edited. */
   setLevel(i) {
     const n = this.model.data.levels.length;
@@ -554,6 +617,10 @@ class App {
     const host = $('#levels');
     if (!host) return;
     const levels = this.model.data.levels;
+    // Rebuilt only when something changed: replacing a tab between press and release loses the tap.
+    const sig = JSON.stringify([levels.map((l) => l.name), this.model.level]);
+    if (sig === this.levelSig && host.childElementCount) return;
+    this.levelSig = sig;
     host.replaceChildren();
     for (let i = levels.length - 1; i >= 0; i--) {
       const b = document.createElement('button');
@@ -561,7 +628,7 @@ class App {
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', i === this.model.level);
       b.classList.toggle('active', i === this.model.level);
-      b.addEventListener('click', () => this.setLevel(i));
+      b.addEventListener('click', () => this.pickLevel(i));
       host.append(b);
     }
     const add = document.createElement('button');
@@ -803,6 +870,7 @@ class App {
     initUserModels(() => { this.renderLibrary(); this.plan.draw(); this.view.dirty = true; });
     $('#lib-search').addEventListener('input', () => { if ($('#lib-search').value.trim()) this.libCat = 'All'; this.renderLibrary(); });
     this.libReady = true; this.libUnits = units.get();
+    $('#btn-units').textContent = units.get() === 'ft' ? 'ft-in' : 'm';
     this.renderLibrary();
   }
 
@@ -966,7 +1034,9 @@ class App {
         set(clamp(v, min, max));
         model.touch();
       });
-      input.addEventListener('change', () => { model.commit(); this.renderProps(true); });
+      // Leaving a field by tapping another control fires this between press and release:
+      // rebuilding the panel at once would swallow that tap, so it waits for the tap to land.
+      input.addEventListener('change', () => { model.commit(); this.afterTap(() => this.renderProps(true)); });
       row.append(l, input);
     };
     const choice = (label, value, options, set) => {
@@ -1108,6 +1178,50 @@ class App {
       add('div', 'note', 'Click a wall to place it. Select a window afterwards to change its type, size or sill height.');
       return;
     }
+    if (!s && this.tool === 'floor') {
+      const d = model.data, lv = d.levels[model.level];
+      add('div', 'title', 'Floors');
+      add('h3', '', 'Storeys');
+      const list = add('div', 'storey-list');
+      for (let i = d.levels.length - 1; i >= 0; i--) {
+        const b = document.createElement('button');
+        b.className = i === model.level ? 'active' : '';
+        b.setAttribute('aria-pressed', i === model.level);
+        b.append(Object.assign(document.createElement('span'), { textContent: d.levels[i].name }), Object.assign(document.createElement('small'), { textContent: `floor at ${fmtLen(levelElevation(d, i))}` }));
+        b.addEventListener('click', () => this.pickLevel(i));
+        list.appendChild(b);
+      }
+      buttons(['+ Add a storey', () => this.addLevel()], [this.showAbove ? '3D: all storeys' : '3D: up to this storey', () => this.setAbove(!this.showAbove)]);
+      {
+        const row = add('div', 'field');
+        const name = Object.assign(document.createElement('input'), { type: 'text', value: lv.name, maxLength: 40 });
+        name.addEventListener('change', () => { lv.name = name.value.trim() || lv.name; model.commit(); this.afterTap(() => this.renderProps(true)); });
+        row.append(Object.assign(document.createElement('label'), { textContent: 'Name' }), name);
+      }
+      if (lv.walls.length) num('Floor to floor (m)', levelHeight(d, model.level), (v) => this.setStoreyHeight(v), { min: 2.1, max: 6.3, step: 0.05 });
+      if (d.levels.length > 1) buttons(['Delete this storey', () => this.deleteLevel(), 'danger']);
+      add('h3', '', 'Floor finish');
+      add('div', 'note', this.rooms.length ? 'Pick a finish, then click a room on the plan to lay it.' : 'This storey has no closed rooms yet. Draw walls all the way round a room first.');
+      const grid = add('div', 'roof-kinds site-kinds');
+      const pickFinish = (k) => { this.floor = k ? { finish: k } : { finish: '' }; this.renderProps(true); };
+      for (const [k, f] of [['', ['Default boards', '#d9b98c']], ...Object.entries(FLOORS)]) {
+        const b = document.createElement('button');
+        b.className = k === this.floor.finish ? 'active' : '';
+        b.setAttribute('aria-pressed', k === this.floor.finish);
+        const sw = document.createElement('i');
+        sw.style.background = f[1];
+        b.append(sw, Object.assign(document.createElement('span'), { textContent: f[0] }));
+        b.addEventListener('click', () => pickFinish(k));
+        grid.appendChild(b);
+      }
+      if (this.floor.finish) colour('Colour', this.floor.color, FLOORS[this.floor.finish][1], (v) => (this.floor.color = v));
+      if (this.rooms.length) buttons(['Use in every room of this storey', () => {
+        for (const r of this.rooms) this.setRoomFloor(lv, r, pointInside(r.poly));
+        model.commit();
+        toast(`Floor laid in ${this.rooms.length} room${this.rooms.length === 1 ? '' : 's'}`, { action: ['Undo', () => model.undo()] });
+      }]);
+      return;
+    }
     if (!s && this.tool === 'site') {
       add('div', 'title', 'Land and landscape');
       const HOW = { area: 'Drag out a rectangle on the plan (or click its two opposite corners).', line: 'Drag a line on the plan (or click its two ends): it is filled from end to end.', point: 'Click to plant. Keep clicking for more.' };
@@ -1147,10 +1261,10 @@ class App {
     if (!s && this.tool === 'roof') {
       add('div', 'title', 'Roof');
       add('div', 'note', this.model.data.levels.some((l) => l.items.some((o) => CATALOG[o.type]?.roof))
-        ? 'This house has a roof already. Pick a shape and click the roof to change it. Clicking a part of the house with no roof over it adds another.'
-        : 'Pick a shape and click on the house. The roof goes on top of the walls, on its own storey, sized to fit.');
+        ? 'Drag out a rectangle over any part of the plan to give that part its own roof. Click an existing roof to change it to the shape picked here.'
+        : 'Click on the house for one roof fitted to all of it, or drag out a rectangle to roof just one part. Each part can have its own shape.');
       roofFields(this.roof, this.roof.kind, (k) => { this.roof.kind = k; this.setTool('roof'); }, () => this.plan.draw());
-      add('div', 'note', 'For an L- or T-shaped house, add one roof per wing and let them overlap: roofs with the same pitch meet cleanly. Select a roof afterwards to change any of this.');
+      add('div', 'note', 'Drawn on a storey with walls, the roof sits on top of those walls, so a single-storey wing gets a lower roof. Let roofs overlap where wings meet: with the same pitch they join cleanly. Select a roof to drag its corners or change it.');
       return;
     }
     if (!s) {
@@ -1165,6 +1279,7 @@ class App {
       name.addEventListener('change', () => { st.name = name.value.trim() || 'Untitled house'; model.commit(); });
       row.append(l, name);
       choice('Units', st.units ?? 'm', [['m', 'Metres'], ['ft', 'Feet and inches']], (v) => { if (v === 'ft') st.units = 'ft'; else delete st.units; });
+      add('div', 'note', 'The button at the bottom right of the window switches units too.');
       {
         const lv = model.data.levels[model.level];
         add('h3', '', 'This storey');
@@ -1175,17 +1290,7 @@ class App {
         r.append(l, inp);
         // Floor-to-floor height: the storey's walls, its stairs and its ceiling fittings follow it.
         if (lv.walls.length || !lv.items.some((it) => CATALOG[it.type]?.roof)) {
-          const setHeight = (v) => {
-            // Stairs keep their share of the climb: a half flight to a landing stays a half flight.
-            const k = v / levelHeight(model.data, model.level);
-            lv.height = +v.toFixed(3);
-            for (const w of lv.walls) w.height = +(v - SLAB).toFixed(3);
-            for (const it of lv.items) {
-              const def = CATALOG[it.type];
-              if (def?.stair) { it.h = +(it.h * k).toFixed(3); if (it.z) it.z = +(it.z * k).toFixed(3); }
-              else if (def?.ceiling) it.z = Math.max(0, +(v - SLAB - it.h).toFixed(2));
-            }
-          };
+          const setHeight = (v) => this.setStoreyHeight(v);
           const ff = levelHeight(model.data, model.level);
           num('Floor to floor (m)', ff, setHeight, { min: 2.1, max: 6.3, step: 0.05 });
           add('div', 'note', `Walls ${fmtLen(ff - SLAB)} high, plus a ${fmtLen(SLAB)} floor. Storeys above move with it, and stairs on this storey reach the next floor.`);
@@ -1440,6 +1545,13 @@ class App {
 
   roofOptions() { const { kind, ...rest } = this.roof; return structuredClone(rest); }
 
+  /** Run something once the tap in progress (if any) has been delivered. */
+  afterTap(fn) {
+    if (!this.pressed) { fn(); return; }
+    const go = () => { removeEventListener('pointerup', go, true); removeEventListener('pointercancel', go, true); setTimeout(fn, 60); };
+    addEventListener('pointerup', go, true); addEventListener('pointercancel', go, true);
+  }
+
   /** Type, usual size and glazing bars of the Window tool's next window. */
   windowOptions() {
     const { name, ...size } = WINDOWS[this.win.style];
@@ -1500,6 +1612,31 @@ class App {
     if (low.test(k) && (o.pitch ?? PITCH) === PITCH) o.pitch = 12; else if (!low.test(k) && o.pitch === 12) o.pitch = PITCH;
     o.type = ROOFS[k];
     syncRoof(o);
+  }
+
+  /** A roof of the Roof tool's shape over the rectangle between two plan points (null if too small). */
+  roofFor(a, b) {
+    const w = Math.abs(b.x - a.x), d = Math.abs(b.y - a.y);
+    if (w < 1 || d < 1) return null;
+    const it = makeItem(ROOFS[this.roof.kind], (a.x + b.x) / 2, (a.y + b.y) / 2, 0, { ...this.roofOptions(), w: +w.toFixed(2), d: +d.toFixed(2) });
+    // The ridge runs along the long side.
+    if (/gable|gambrel|shed|saltbox|butterfly/.test(this.roof.kind) && it.w > it.d) Object.assign(it, { w: it.d, d: it.w, rot: 90 });
+    syncRoof(it);
+    return it;
+  }
+
+  /** Put a roof over a dragged-out part of the plan: on the storey above when this one has walls, otherwise here. */
+  roofOver(a, b) {
+    const it = this.roofFor(a, b), d = this.model.data, i = this.model.level;
+    if (!it) { this.flash('Drag out a larger area for the roof (at least 1 m each way)'); return; }
+    const target = d.levels[i].walls.length ? i + 1 : i;
+    if (!d.levels[target]) d.levels.push(emptyLevel('Roof'));
+    d.levels[target].items.push(it);
+    this.model.commit();
+    this.plan.draw();
+    toast(target === i ? `${CATALOG[it.type].name} added — drag out another, or pick Select to adjust it`
+      : `${CATALOG[it.type].name} added on top of these walls, on "${d.levels[target].name}" — drag out another for a different part`,
+      { ms: 5200, action: ['Adjust it', () => { this.setLevel(target); this.setTool('select'); this.select({ kind: 'item', id: it.id }); }] });
   }
 
   placeRoof(it, e) {
@@ -1610,11 +1747,11 @@ class App {
     const markPreset = (kind) => presets.forEach((b) => b.classList.toggle('active', b.dataset.view === kind));
     presets.forEach((b) => b.addEventListener('click', () => { this.view.frameView(b.dataset.view); markPreset(b.dataset.view); }));
     this.view.onUserMove = () => markPreset(null); // orbiting leaves the preset
-    $('#btn-above').addEventListener('click', (e) => {
-      this.showAbove = !this.showAbove;
-      e.currentTarget.setAttribute('aria-pressed', this.showAbove);
-      e.currentTarget.querySelector('span').textContent = this.showAbove ? 'All storeys' : 'Up to this storey';
-      this.view.dirty = true;
+    addEventListener('pointerdown', () => { this.pressed = true; }, true);
+    for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { this.pressed = false; }, true);
+    $('#btn-units').addEventListener('click', () => this.setUnits(units.get() === 'ft' ? 'm' : 'ft'));
+    $('#btn-above').addEventListener('click', () => {
+      this.setAbove(!this.showAbove);
       toast(this.showAbove ? 'Showing the whole building' : `Showing up to "${this.model.data.levels[this.model.level].name}"`, { ms: 1800 });
     });
     this.renderLevels();
@@ -1720,6 +1857,7 @@ class App {
       else if (k === 'o') this.setTool('roof');
       else if (k === 'u') this.setTool('stairs');
       else if (k === 'l') this.setTool('site');
+      else if (k === 'g') this.setTool('floor');
       else if (k === 'm') this.setTool('dim');
       else if (k === 't') this.setTool('note');
       else if (k === 's') this.setTool('section');

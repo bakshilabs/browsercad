@@ -1,18 +1,21 @@
 // 2D floor plan editor on a canvas: drawing, snapping, selection and dragging.
 import {
   wallFrame, projectOnWall, wallPolygon, openingSpan, polygonCentroid, same, snapTo, clamp,
-  dimGeometry, distToSegment, wallSides,
+  dimGeometry, distToSegment, wallSides, roomFloor, pointInPoly,
 } from './geometry.js';
 import { annotationPrims, guardLines } from './export.js';
 import { drawPrims } from './drawing.js';
-import { CATALOG, itemParts, drawPartsTopDown, roofLines, stairPath, SITE, BAY } from './catalog.js';
+import { CATALOG, itemParts, drawPartsTopDown, roofLines, stairPath, SITE, BAY, FLOORS } from './catalog.js';
 import { modelImage, outlinedPicture } from './models3d.js';
 import { grid, fmtLen, fmtArea } from './units.js';
-import { uid, makeItem, OPENING_DEFAULTS, SLAB, storeyWallHeight } from './model.js';
+import { uid, makeItem, OPENING_DEFAULTS, SLAB, storeyWallHeight, syncRoof } from './model.js';
 
 const PAPER = '#f7f5f0';
 const WALL = '#3b4048';
 const ACCENT = '#00a0d1';
+
+// A colour washed out towards white, for filling a room without drowning what stands in it.
+const tint = (hex) => { const n = parseInt(hex.slice(1), 16); return 'rgb(' + [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (255 - v) * 0.55)).join(',') + ')'; };
 
 export class Plan2D {
   constructor(canvas, app) {
@@ -171,7 +174,7 @@ export class Plan2D {
 
   /** Corner handles of ground and other flat things (lawns, paving, rugs), which are sized by dragging. */
   sizeHandles(it) {
-    if (!CATALOG[it.type]?.flat) return [];
+    if (!CATALOG[it.type]?.flat && !CATALOG[it.type]?.roof) return [];
     const a = (it.rot * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
     return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => ({ x: it.x + (sx * it.w * c - sy * it.d * s) / 2, y: it.y + (sx * it.w * s + sy * it.d * c) / 2 }));
   }
@@ -243,6 +246,7 @@ export class Plan2D {
     else if (t === 'section') this.sectionClick(p, e);
     else if (t === 'note') this.noteClick(p);
     else if (t === 'site') this.siteClick(p, e);
+    else if (t === 'floor') this.app.layFloor(p);
   }
 
   startPinch() {
@@ -281,6 +285,8 @@ export class Plan2D {
       // The third dimension click is committed on release, so the line can be dragged into place.
       if (app.tool === 'dim' && this.pending.length === 2) { this.down.finishDim = true; this.cursor = p; this.draw(); return; }
       this.cursor = app.tool === 'wall' ? this.wallCursor(p, e) : p;
+      // A roof is decided on release: a click fits or reshapes one, a drag draws one over part of the plan.
+      if (app.tool === 'roof') { this.down.roofStart = this.sitePoint(p, e); this.draw(); return; }
       this.toolClick(p, e);
       return;
     }
@@ -378,6 +384,7 @@ export class Plan2D {
       const lx = dx * c + dy * s, ly = -dx * s + dy * c;   // the drag in the item's own directions
       const w = Math.max(0.3, Math.abs(lx)), d = Math.max(0.3, Math.abs(ly)), kx = (lx < 0 ? -w : w) / 2, ky = (ly < 0 ? -d : d) / 2;
       Object.assign(it, { w: +w.toFixed(3), d: +d.toFixed(3), x: +(dr.fixed.x + kx * c - ky * s).toFixed(3), y: +(dr.fixed.y + kx * s + ky * c).toFixed(3) });
+      if (CATALOG[it.type]?.roof) syncRoof(it);
       dr.moved = true;
     } else if (dr?.type === 'rotate') {
       let deg = (Math.atan2(p.y - dr.it.y, p.x - dr.it.x) * 180) / Math.PI + 90;
@@ -431,7 +438,8 @@ export class Plan2D {
       const p = this.toWorld(m.x, m.y);
       const moved = Math.hypot(m.x - d.x, m.y - d.y);
       const inProgress = this.wallStart || this.pending.length;
-      if (d.tap) { if (moved < 10) this.toolClick(p, e); }
+      if (d.roofStart) { if (moved > 14) this.app.roofOver(d.roofStart, this.sitePoint(p, e)); else this.toolClick(p, e); }
+      else if (d.tap) { if (moved < 10) this.toolClick(p, e); }
       else if (d.finishDim) this.dimClick(p, e);
       // Press-drag-release draws a segment in one stroke (natural with the Pencil).
       else if (moved > 14 && inProgress && ['wall', 'dim', 'section', 'site'].includes(d.tool)) this.toolClick(p, e);
@@ -602,6 +610,8 @@ export class Plan2D {
     it.rot = (Math.round(best.rot * 100) / 100 + 360) % 360;
   }
 
+  roomAt(p) { return this.app.rooms.find((r) => pointInPoly(p, r.poly)) ?? null; }
+
   /** What the Site tool would make between two points: one rectangle, or a run of hedge or fence pieces. */
   siteItems(a, b, type = this.app.site.type) {
     const [, , kind, h] = SITE.find((x) => x[0] === type) ?? [], def = CATALOG[type];
@@ -688,8 +698,20 @@ export class Plan2D {
       ctx.beginPath();
       r.poly.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
       ctx.closePath();
-      ctx.fillStyle = '#efe7d6';
+      // A floor finish tints its room, so it can be told apart on the plan.
+      const fin = roomFloor(r, this.model.data.levels[this.model.level].floors);
+      ctx.fillStyle = fin ? tint(fin.color ?? FLOORS[fin.finish][1]) : '#efe7d6';
       ctx.fill();
+    }
+
+    // Roofs on the storey above: a dashed outline, so the parts already roofed can be seen from here.
+    for (const it of d.levels[this.model.level + 1]?.items ?? []) {
+      if (!CATALOG[it.type]?.roof) continue;
+      ctx.save();
+      ctx.translate(it.x, it.y); ctx.rotate((it.rot * Math.PI) / 180);
+      ctx.setLineDash([this.px(7), this.px(5)]); ctx.lineWidth = this.px(1.3); ctx.strokeStyle = '#9a6b52';
+      ctx.strokeRect(-it.w / 2, -it.d / 2, it.w, it.d);
+      ctx.restore();
     }
 
     // Stairs coming up from the storey below: dashed, so the stairwell is planned around.
@@ -1044,10 +1066,21 @@ export class Plan2D {
         ctx.fillStyle = c.kind === 'end' || c.kind === 'wall' ? '#f08a24' : ACCENT;
         ctx.fill();
       }
+    } else if (app.tool === 'roof' && this.down?.roofStart && this.mouse && Math.hypot(this.mouse.x - this.down.x, this.mouse.y - this.down.y) > 14) {
+      // Dragging out a roof over part of the plan.
+      const a = this.down.roofStart, q = this.sitePoint(c), it = app.roofFor(a, q);
+      if (it) { this.drawItem(it, 0.6); this.pill(`${fmtLen(Math.abs(q.x - a.x))} × ${fmtLen(Math.abs(q.y - a.y))}`, { x: q.x, y: q.y - this.px(22) }); }
     } else if (app.tool === 'place' || app.tool === 'roof' || app.tool === 'stairs') {
       const it = makeItem(app.placeType, snapTo(c.x, grid() / 2), snapTo(c.y, grid() / 2), app.tool === 'roof' ? 0 : app.placeRot, app.tool === 'roof' ? app.roofOptions() : app.tool === 'stairs' ? app.stairOptions() : {});
       this.wallSnap(it);
       this.drawItem(it, 0.6);
+    } else if (app.tool === 'floor') {
+      // The room under the cursor previews the finish it would take.
+      const r = this.roomAt(c), F = FLOORS[app.floor.finish];
+      if (r && F) {
+        ctx.beginPath(); r.poly.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath();
+        ctx.globalAlpha = 0.55; ctx.fillStyle = app.floor.color ?? F[1]; ctx.fill(); ctx.globalAlpha = 1;
+      }
     } else if (app.tool === 'site' && CATALOG[app.site.type]) {
       const q = this.sitePoint(c), from = this.pending[0];
       if (from) {

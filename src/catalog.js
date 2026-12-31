@@ -587,6 +587,14 @@ export const FINISHES = {
   concrete: ['Concrete', '#b9b9b5', 'stucco'], metal: ['Metal panel', '#6f7880', 'batten'],
 };
 
+/** Floor finishes for rooms: name, colour, pattern, roughness. */
+export const FLOORS = {
+  oak: ['Oak planks', '#c79a63', 'plank', 0.6], maple: ['Maple planks', '#e0c097', 'plank', 0.55], walnut: ['Walnut planks', '#6b4a33', 'plank', 0.55],
+  lvp: ['Vinyl plank, grey', '#a39a8f', 'plank', 0.7], tile: ['Ceramic tile', '#dcd8cf', 'square', 0.4], slate: ['Slate tile', '#565c63', 'square', 0.6],
+  terracotta: ['Terracotta tile', '#b4654a', 'square', 0.75], marble: ['Marble', '#eeebe6', 'slab', 0.2], carpet: ['Carpet, beige', '#c2b7a3', 'stucco', 1],
+  carpetGrey: ['Carpet, grey', '#8f9296', 'stucco', 1], concrete: ['Polished concrete', '#a8a8a4', 'slab', 0.35], brick: ['Brick pavers', '#a4553f', 'brick', 0.85],
+};
+
 /** Window types common in U.S. houses, with a usual size and sill height in metres. */
 export const WINDOWS = {
   double: win('Double-hung', 36, 60, 24), single: win('Single-hung', 36, 60, 24), casement: win('Casement', 30, 48, 36), awning: win('Awning', 36, 24, 54),

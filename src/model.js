@@ -1,5 +1,5 @@
 // Document model: plain JSON data plus undo/redo and change notification.
-import { CATALOG, PITCH, EAVE, COVERINGS, RAIL_MATS, FINISHES, WINDOWS, roofRise, userPlaceholder } from './catalog.js';
+import { CATALOG, PITCH, EAVE, COVERINGS, RAIL_MATS, FINISHES, WINDOWS, FLOORS, roofRise, userPlaceholder } from './catalog.js';
 
 const MIRROR_KEY = 'browsercad.current.v2';
 const LEGACY_KEY = 'browsercad.project.v1';
@@ -250,6 +250,9 @@ export function normalize(d) {
       });
       syncRoof(out.items.at(-1));
     }
+    // Floor finishes are marks: the room that holds the point takes the finish.
+    const floors = (src.floors ?? []).filter((f) => f && FLOORS[f.finish]).map((f) => ({ x: num(f.x, 0), y: num(f.y, 0), finish: f.finish, ...(HEX.test(f.color) ? { color: f.color } : {}) }));
+    if (floors.length) out.floors = floors;
     for (const m of src.dims ?? []) if (m?.a && m?.b) out.dims.push({ id: String(m.id ?? uid()), a: pt(m.a), b: pt(m.b), offset: num(m.offset, 0.6) });
     for (const n of src.notes ?? []) if (n) out.notes.push({ id: String(n.id ?? uid()), x: num(n.x, 0), y: num(n.y, 0), text: String(n.text ?? '').slice(0, 200), size: num(n.size, 0.25) });
     return out;
