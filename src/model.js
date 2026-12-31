@@ -236,6 +236,7 @@ export function normalize(d) {
         ...(num(i.z, 0) > 0 ? { z: lim(num(i.z, 0), 0, 20) } : {}),
         ...(def.roof ? { pitch: num(i.pitch, PITCH) } : {}),
         ...(def.roof && i.merge === false ? { merge: false } : {}),
+        ...(def.roof && Number.isFinite(+i.thick) && i.thick !== null && i.thick !== '' ? { thick: lim(+i.thick, 0, 0.8) } : {}),
         ...(/^roof(Gable|Hip)$/.test(i.type) && Array.isArray(i.ends) && i.ends.some((e) => e === 'hip' || e === 'gable') ? { ends: [0, 1].map((n) => (i.ends[n] === 'hip' || i.ends[n] === 'gable' ? i.ends[n] : null)) } : {}),
         ...((def.roof || def.tint || def.stair) && HEX.test(i.color) ? { color: i.color } : {}),
         ...(def.stair && Number.isFinite(+i.fw) ? { fw: lim(+i.fw, 0.5, 3) } : {}),

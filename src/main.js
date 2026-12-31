@@ -5,11 +5,12 @@ import { Plan2D } from './plan2d.js';
 import { View3D } from './view3d.js';
 import { initViewCube } from './viewcube.js';
 import { startIkea, showIkea } from './ikea.js';
+import { renderBrief, TIMES, PEOPLE } from './brief.js';
 import { units, fmtLen, fmtDims, fmtArea, fmtSmall, unitLabel, parseLen, feetInches } from './units.js';
 import { sampleProject } from './houses.js';
 import { initUserModels, importModel, renameUserModel, deleteUserModel } from './usermodels.js';
 import { modelImage, forgetModel } from './models3d.js';
-import { CATALOG, CATEGORIES, drawPartsTopDown, ROOFS, roofEnds, COVERINGS, FINISHES, WINDOWS, SITE, FLOORS, EAVE, PITCH, STAIRS, RAIL_MATS, stairSteps } from './catalog.js';
+import { CATALOG, CATEGORIES, drawPartsTopDown, ROOFS, roofEnds, ROOF_THICK, COVERINGS, FINISHES, WINDOWS, SITE, FLOORS, EAVE, PITCH, STAIRS, RAIL_MATS, stairSteps } from './catalog.js';
 import { findRooms, wallFrame, openingSpan, same, clamp, sectionView, wallSides, pointInside, pointInPoly } from './geometry.js';
 import { planDxf, modelDxf, drawingsPdf, planPrimitives, shiftPrims, download } from './export.js';
 import { DrawingView, ELEVATIONS, projectScene, primsExtent } from './drawing.js';
@@ -777,6 +778,85 @@ class App {
     run('good');
   }
 
+  /** Stand the 3D camera at eye level in front of the building, keeping the side it is looking from. */
+  eyeLevelView() {
+    const v = this.view, walls = this.model.data.levels.flatMap((l) => l.walls);
+    if (!walls.length) return;
+    const xs = walls.flatMap((w) => [w.a.x, w.b.x]), ys = walls.flatMap((w) => [w.a.y, w.b.y]);
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...ys) + Math.max(...ys)) / 2;
+    // From standing height, square on to the nearest side (the front when in doubt), far enough back
+    // for the roof and both ends of the building to be in the picture.
+    const wx = Math.max(...xs) - Math.min(...xs), wy = Math.max(...ys) - Math.min(...ys);
+    const top = Math.max(...this.model.data.levels.map((l, i) => (l.walls.length ? levelElevation(this.model.data, i) + Math.max(...l.walls.map((w) => w.height)) : 0))) + 2;
+    let dx = v.camera.position.x - v.controls.target.x, dz = v.camera.position.z - v.controls.target.z;
+    if (Math.abs(dz) >= Math.abs(dx) * 0.99) { dx = 0; dz = dz < 0 ? -1 : 1; } else { dz = 0; dx = Math.sign(dx); }
+    this.standAt(cx, cz, dx, dz, wx, wy, top);
+  }
+
+  /** Put the camera at eye level, looking at the building's middle from the direction (dx, dz). */
+  standAt(cx, cz, dx, dz, wx, wy, top) {
+    const v = this.view, L = Math.hypot(dx, dz) || 1, c = Math.abs(dz / L), s = Math.abs(dx / L);
+    const vf = (v.camera.fov * Math.PI) / 360, hf = Math.atan(Math.tan(vf) * v.camera.aspect);
+    const halfW = (c * wx + s * wy) / 2, halfD = (s * wx + c * wy) / 2;
+    const dist = halfD + Math.max((top * 0.5) / Math.tan(vf), (halfW / Math.tan(hf)) * 0.72);
+    this.stand = { cx, cz, wx, wy, top };
+    v.userMoved = true;
+    v.controls.maxPolarAngle = Math.PI / 2 + 0.3;   // it aims a little above the eye, at the middle of the building
+    v.controls.target.set(cx, top * 0.6, cz);
+    v.camera.position.set(cx + (dx / L) * dist, 1.7, cz + (dz / L) * dist);
+    v.controls.update();
+  }
+
+  /** Export → AI render brief: the current 3D view as a picture, with instructions written from the project. */
+  briefDialog() {
+    this.showDialog('AI render brief', 'Save the picture, then give it to an AI image generator (such as ChatGPT) together with the instructions below. The materials are read from this project.');
+    const host = $('#dlg-list'), o = (this.brief ??= { time: 'sunrise', people: 'few', notes: '' });
+    const wrap = Object.assign(document.createElement('div'), { className: 'brief' });
+    const img = Object.assign(document.createElement('img'), { className: 'brief-view', alt: 'The view that will be saved' });
+    const text = Object.assign(document.createElement('textarea'), { className: 'brief-text', rows: 14, spellcheck: false });
+    text.setAttribute('aria-label', 'Instructions for the image generator');
+    const cam = () => ({ pos: this.view.camera.position.toArray(), target: this.view.controls.target.toArray() });
+    const write = () => { text.value = renderBrief(this.model.data, cam(), o); };
+    const shoot = () => { img.src = this.view.renderImage(1280, 'image/jpeg'); write(); };
+    const row = (label, el) => { const r = Object.assign(document.createElement('label'), { className: 'brief-row' }); r.append(Object.assign(document.createElement('span'), { textContent: label }), el); return r; };
+    const pick = (opts, key) => { const s = document.createElement('select'); for (const [k, v] of Object.entries(opts)) s.append(Object.assign(document.createElement('option'), { value: k, textContent: Array.isArray(v) ? v[0] : v, selected: o[key] === k })); s.addEventListener('change', () => { o[key] = s.value; write(); }); return s; };
+    const btn = (label, fn, cls = '') => { const b = Object.assign(document.createElement('button'), { textContent: label, className: cls, type: 'button' }); b.addEventListener('click', fn); return b; };
+    const views = Object.assign(document.createElement('div'), { className: 'brief-buttons' });
+    views.append(
+      btn('Eye level', () => { this.eyeLevelView(); shoot(); }),
+      btn('Turn left', () => { this.orbitBy(-Math.PI / 8); shoot(); }),
+      btn('Turn right', () => { this.orbitBy(Math.PI / 8); shoot(); }),
+      btn('Closer', () => { this.dollyBy(0.85); shoot(); }),
+      btn('Further', () => { this.dollyBy(1.18); shoot(); }),
+    );
+    const notes = Object.assign(document.createElement('input'), { type: 'text', value: o.notes, placeholder: 'for example: autumn, wet paving after rain' });
+    notes.addEventListener('input', () => { o.notes = notes.value; write(); });
+    const actions = Object.assign(document.createElement('div'), { className: 'brief-buttons' });
+    const copy = btn('Copy instructions', async () => {
+      try { await navigator.clipboard.writeText(text.value); } catch { text.select(); document.execCommand('copy'); }
+      copy.textContent = 'Copied'; setTimeout(() => { copy.textContent = 'Copy instructions'; }, 1600);
+    }, 'primary');
+    actions.append(
+      btn('Save picture (PNG)', async () => download(`${this.fileBase()}-view.png`, await (await fetch(this.view.renderImage(2560))).blob()), 'primary'),
+      copy,
+      btn('Save instructions (.txt)', () => download(`${this.fileBase()}-render-brief.txt`, text.value, 'text/plain')),
+    );
+    wrap.append(img, views, row('Time of day', pick(TIMES, 'time')), row('People', pick(PEOPLE, 'people')), row('Anything else', notes), text, actions);
+    host.append(wrap);
+    shoot();
+  }
+
+  /** Turn the 3D camera about the point it looks at, or move it nearer or further. */
+  orbitBy(angle) {
+    const v = this.view, t = v.controls.target, p = v.camera.position, dx = p.x - t.x, dz = p.z - t.z, c = Math.cos(angle), s = Math.sin(angle);
+    v.userMoved = true; p.set(t.x + dx * c - dz * s, p.y, t.z + dx * s + dz * c); v.controls.update();
+  }
+
+  dollyBy(k) {
+    const v = this.view, t = v.controls.target, p = v.camera.position;
+    v.userMoved = true; p.set(t.x + (p.x - t.x) * k, p.y, t.z + (p.z - t.z) * k); v.controls.update();
+  }
+
   showShortcuts() {
     const touch = matchMedia('(pointer: coarse)').matches;
     this.showDialog('Help', 'Watch a house being built from an empty project, then the ' + (touch ? 'gestures' : 'keyboard shortcuts') + ' below.');
@@ -1121,6 +1201,7 @@ class App {
       }
       if (kind !== 'flat') num(kind === 'mansard' || kind === 'gambrel' ? 'Upper pitch (°)' : 'Pitch (°)', r.pitch ?? PITCH, (v) => { r.pitch = v; changed(); }, { min: 5, max: 70, step: 1, digits: 0 });
       num('Overhang (m)', r.eave ?? EAVE, (v) => { r.eave = v; changed(); }, { min: 0, max: 1.5, step: 0.05 });
+      num('Thickness (m)', r.thick ?? (kind === 'flat' ? 0 : ROOF_THICK), (v) => { r.thick = v; changed(); }, { min: 0, max: 0.8, step: 0.05 });
       const row = add('div', 'field sel');
       const sel = document.createElement('select');
       for (const [k, c] of Object.entries(COVERINGS)) sel.append(Object.assign(document.createElement('option'), { value: k, textContent: c[0], selected: k === (r.cover ?? 'tile') }));
@@ -1776,6 +1857,8 @@ class App {
         download(base + '.glb', new Blob([buf], { type: 'model/gltf-binary' }));
       } else if (kind === 'photo') {
         await this.photoRender();
+      } else if (kind === 'brief') {
+        this.briefDialog();
       } else if (kind.startsWith('render-')) {
         const width = +kind.slice(7);
         const blob = await (await fetch(this.view.renderImage(width))).blob();

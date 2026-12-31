@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { wallFrame, wallExtensions, openingSpan, findRooms, projectOnWall, wallSides, roomFloor } from './geometry.js';
 import { surface } from './textures.js';
 import { mergeModelRoofs } from './roofmerge.js';
-import { CATALOG, itemParts, roofShape, stairGuard, COVERINGS, FINISHES, FLOORS, BAY, EAVE } from './catalog.js';
+import { CATALOG, itemParts, roofShape, stairGuard, COVERINGS, FINISHES, FLOORS, BAY, EAVE, ROOF_THICK } from './catalog.js';
 import { SLAB, levelElevation } from './model.js';
 import { loadModel } from './models3d.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -48,6 +48,8 @@ export class View3D {
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.1;
     this.controls.maxPolarAngle = Math.PI / 2 - 0.03;
+    // The eye-level view looks up a little, past that limit; orbiting by hand puts the limit back.
+    this.controls.addEventListener('start', () => { this.controls.maxPolarAngle = Math.PI / 2 - 0.03; });
     this.controls.minDistance = 1.5;
     this.controls.maxDistance = 120;
 
@@ -464,7 +466,19 @@ export class View3D {
       g.add(m);
     };
     const cover = COVERINGS[it.cover] ?? COVERINGS.tile;
-    mesh(shape.faces, this.surfaceMat(cover[4], it.color ?? cover[1], cover[2], cover[3]), cut?.merged ? cut.faces : undefined);
+    // The roof has thickness: the covering sits that much above the underside, with a fascia round the edge.
+    const t = Math.max(0, it.thick ?? (kind === 'flat' ? 0 : ROOF_THICK)), lift = (fs) => fs.map((f) => f.map(([x, y, h]) => [x, y, h + t]));
+    const shown = cut?.merged ? cut.faces : shape.faces;
+    mesh(lift(shape.faces), this.surfaceMat(cover[4], it.color ?? cover[1], cover[2], cover[3]), lift(shown));
+    if (t > 0) {
+      const under = this.roofUnder ??= new Map(), col = it.soffit ?? '#e9e6df';
+      if (!under.has(col)) under.set(col, new THREE.MeshStandardMaterial({ color: col, roughness: 0.85, side: THREE.DoubleSide }));
+      // Edges that belong to one surface only are the rim of the roof.
+      const seen = new Map(), key = (p) => p.map((n) => n.toFixed(3)).join(',');
+      for (const f of shape.faces) f.forEach((p, i) => { const q = f[(i + 1) % f.length], k = [key(p), key(q)].sort().join('|'); seen.set(k, seen.has(k) ? null : [p, q]); });
+      const rim = [...seen.values()].filter(Boolean).map(([p, q]) => [p, q, [q[0], q[1], q[2] + t], [p[0], p[1], p[2] + t]]);
+      mesh([...shape.faces, ...rim], under.get(col), [...shown, ...rim]);
+    }
     // Gable ends and the like stand on the walls, set back from the edge of the roof.
     mesh(shape.walls, this.gableMat ??= new THREE.MeshStandardMaterial({ color: '#f1eee8', roughness: 0.8, side: THREE.DoubleSide }), cut?.merged ? cut.walls : undefined);
     // Soffit and fascia: closes the gap above the walls and carries the eaves.

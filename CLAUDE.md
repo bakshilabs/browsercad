@@ -176,6 +176,12 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
   The Floors tool also lays a floor from a click in 3D (`pick3d` uses `view.lastHit`).
 - With the Roof tool a single finger drags out a roof (two fingers pan); hovering outlines the roof a
   click would reshape. Roofs export on the DXF layer `ROOF`.
+- Roof thickness: `thick` on a roof (default `ROOF_THICK` 0.2 m, 0 for flat). The covering is lifted by it above
+  the shape's surfaces, which become the underside; rim edges get a fascia (`buildRoof`).
+- AI render brief (`data-export="brief"`, `App.briefDialog`, `src/brief.js`): the current 3D view plus a prompt
+  built from the project (wall finishes by storey and by side relative to the camera, roofs, windows, site,
+  light for a time of day, people). `eyeLevelView`/`standAt` put the camera at 1.7 m; they raise
+  `controls.maxPolarAngle`, which the controls' `start` event puts back.
 - Storey tabs are rebuilt only when their names or the active storey change (`levelSig`), and a
   panel re-render after a field edit waits for the tap in progress (`afterTap`). Rebuilding a
   control between press and release loses the tap; this was the "cannot switch floors" bug.
