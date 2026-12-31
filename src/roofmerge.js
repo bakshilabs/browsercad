@@ -103,7 +103,7 @@ function crease(fa, fb, pb) {
 }
 
 /** A roof in world coordinates (x, y on plan, z up): surfaces, infill walls, its solid and its bounds. */
-function world(it, base, cuts = []) {
+function world(it, base, cuts = [], thick = 0) {
   const kind = CATALOG[it.type].roof, shape = roofShape(kind, it.w, it.d, it.pitch, it.eave ?? EAVE, it.ends);
   const a = (it.rot * Math.PI) / 180, cs = Math.cos(a), sn = Math.sin(a);
   const W = ([x, y, h]) => [it.x + x * cs - y * sn, it.y + x * sn + y * cs, base + (h ?? 0)];
@@ -122,7 +122,9 @@ function world(it, base, cuts = []) {
     if (dot(n, sub(mid, p)) > 0) n = n.map((v) => -v);
     return { n, d: dot(n, p) };
   });
-  const shell = [...sides, ...cuts, { n: [0, 0, -1], d: -(base - 0.02) }];
+  // `base` is where the covering starts; the solid reaches down through the roof's thickness, so a thinner
+  // roof beside it does not show through underneath.
+  const shell = [...sides, ...cuts, { n: [0, 0, -1], d: -(base - (thick ?? 0) - 0.02) }];
   let solids = [];
   if (kind === 'butterfly') {
     // Two wedges, one each side of the valley.
@@ -149,7 +151,7 @@ export function mergeRoofs(list, blocks = []) {
   const cuts = new Map();
   let roofs, out;
   for (let pass = 0; pass < 4; pass++) {
-    roofs = list.map(({ it, base }) => world(it, base, cuts.get(it.id)));
+    roofs = list.map(({ it, base, thick }) => world(it, base, cuts.get(it.id), thick));
     out = merge(roofs, blocks);
     let again = false;
     for (const r of roofs) {
@@ -232,7 +234,8 @@ function merge(roofs, blocks) {
       world: others.length ? shown : [],
       faces: shown.map((f) => f.map(r.L)),
       walls: trim(r.walls).map((f) => f.map(r.L)),
-      lines: lines.map(([p, q]) => [r.L(p).slice(0, 2), r.L(q).slice(0, 2)]),
+      // Scraps a few centimetres long are left where three surfaces nearly meet; they are not edges.
+      lines: lines.map(([p, q]) => [r.L(p).slice(0, 2), r.L(q).slice(0, 2)]).filter(([p, q]) => Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.04),
     });
   }
   return out;
@@ -290,7 +293,7 @@ export function mergeModelRoofs(data) {
   data.levels.forEach((l, li) => {
     const z = levelElevation(data, li);
     // Roofs meet at their top surfaces, so each is merged where its covering is: lifted by its thickness.
-    for (const it of l.items) if (CATALOG[it.type]?.roof) list.push({ it, base: z + (it.z || 0) + roofThick(it) });
+    for (const it of l.items) if (CATALOG[it.type]?.roof) list.push({ it, base: z + (it.z || 0) + roofThick(it), thick: roofThick(it) });
   });
   const key = JSON.stringify([list.map(({ it, base }) => [it.id, it.type, it.x, it.y, it.w, it.d, it.rot, it.pitch, it.eave, it.merge, it.ends, it.thick, base]), data.levels.map((l) => l.walls.map((w) => [w.a.x, w.a.y, w.b.x, w.b.y, w.height]))]);
   if (key !== memo.key) memo = { key, value: mergeRoofs(list, list.length ? storeyBlocks(data) : []) };

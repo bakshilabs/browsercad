@@ -81,7 +81,7 @@ export function planPrimitives(data, rooms, { dims = true, below = null } = {}) 
     if (CATALOG[it.type]?.roof) {
       // Roof plan: eaves, ridge and hips.
       const r = roofLines(CATALOG[it.type].roof, it.w, it.d, it.eave, it.pitch, it.ends);
-      const cut = (roofCuts ??= mergeRoofs(data.items.map((o) => ({ it: o, base: (o.z || 0) + roofThick(o) })), levelBlocks(data.walls, 0))).get(it.id);
+      const cut = (roofCuts ??= mergeRoofs(data.items.map((o) => ({ it: o, base: (o.z || 0) + roofThick(o), thick: roofThick(o) })), levelBlocks(data.walls, 0))).get(it.id);
       if (!cut?.merged) prims.push({ t: 'poly', layer, pts: r.eave.map(([x, y]) => P(x, y)) });
       for (const [p, q] of cut?.merged ? cut.lines : r.lines) prims.push({ t: 'line', layer, a: P(p[0], p[1]), b: P(q[0], q[1]) });
       continue;

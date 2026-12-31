@@ -456,3 +456,5 @@ body:not(.tool-select) #hint { visibility: hidden; }
 .brief-text { width: 100%; box-sizing: border-box; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 10px; border: 1px solid #d5dae1; border-radius: 10px; resize: vertical; }
 .brief-edited { font-size: 12.5px; color: #6a5a1f; background: #fff6d6; border-radius: 8px; padding: 8px 10px; }
 .brief-edited button { margin-left: 6px; padding: 4px 9px; border-radius: 7px; border: 1px solid #d9c98a; background: #fff; font: inherit; cursor: pointer; }
+/* In 3D-only mode the storey list shares the top edge with the view's controls: they start beside it and wrap. */
+.mode-3d #pane-3d .overlay { left: 176px; flex-wrap: wrap; }

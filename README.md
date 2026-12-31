@@ -144,3 +144,7 @@ DWG is a proprietary binary format and is not written directly. The DXF files op
 ## AI render brief
 
 Export → AI render brief saves the 3D view as a picture and writes instructions for an AI image generator: which material goes where (read from the project), the light for a chosen time of day, and where to place people. An Eye level button stands the camera at 1.7 m, square on to the building.
+
+## Roof details
+
+A pitched roof can have gutters with downpipes (roof panel). Rooflights and dormers are in the library under Structure: place one over a roof and it sits on the slope; a dormer faces down the slope.

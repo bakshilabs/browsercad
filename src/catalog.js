@@ -244,6 +244,9 @@ export const CATALOG = {
   },
   // A plain coloured block: lintels, canopies, cladding panels, plinths, steps.
   block: { name: 'Block', cat: 'Structure', w: 1.2, d: 0.3, h: 0.4, tint: true, parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.stone)] },
+  // These two sit on whatever roof is under them (`View3D.buildOnRoof`); the block is their plan shape.
+  rooflight: { name: 'Rooflight', cat: 'Structure', w: 0.8, d: 1.2, h: 0.1, onRoof: 'light', parts: (w, d, h) => [box(0, 0, 0, w, d, h, '#a9cfe2'), box(0, 0, h, w * 0.04, d, 0.001, '#5d646c'), box(0, 0, h, w, d * 0.03, 0.001, '#5d646c')] },
+  dormer: { name: 'Dormer', cat: 'Structure', w: 1.8, d: 2.2, h: 1.8, onRoof: 'dormer', parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.stone), box(0, 0, h, w * 0.03, d, 0.001, '#7a4b3a')] },
   // Cuts the floor of its storey: double-height rooms and stairwells.
   void: { name: 'Floor opening', cat: 'Structure', w: 3, d: 3, h: 0.02, flat: true, hole: true, parts: (w, d) => [box(0, 0, 0, w, d, 0.001, '#ffffff'), box(0, 0, 0.001, w * 0.06, d * 0.9, 0.001, '#9aa1ac'), box(0, 0, 0.001, w * 0.9, d * 0.06, 0.001, '#9aa1ac')] },
   chimney: {

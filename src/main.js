@@ -1247,6 +1247,7 @@ class App {
           const ends = [...re.ends]; ends[i] = v; r.ends = ends; changed();
         });
       });
+      if (kind !== 'flat') choice('Gutters', r.gutter ? 'yes' : '', [['', 'None'], ['yes', 'Along the eaves, with downpipes']], (v) => { if (v) r.gutter = true; else delete r.gutter; changed(); });
       choice('Where roofs overlap', r.merge === false ? 'no' : '', [['', 'Merge: trim to each other'], ['no', 'Leave this roof whole']], (v) => { if (v) r.merge = false; else delete r.merge; changed(); });
     };
 

@@ -713,7 +713,10 @@ export class Plan2D {
       ctx.save();
       ctx.translate(it.x, it.y); ctx.rotate((it.rot * Math.PI) / 180);
       ctx.setLineDash([this.px(7), this.px(5)]); ctx.lineWidth = this.px(1.3); ctx.strokeStyle = '#9a6b52';
-      ctx.strokeRect(-it.w / 2 - e, -it.d / 2 - e, it.w + 2 * e, it.d + 2 * e);
+      // Where a taller storey stands in the roof's way, the outline stops at its walls, as the roof does.
+      const cut = mergeModelRoofs(d).get(it.id), a = it.w / 2 + e, b = it.d / 2 + e;
+      const pieces = cut?.blocked ? cut.trim([[[-a, -b, 0.1], [a, -b, 0.1], [a, b, 0.1], [-a, b, 0.1]]]) : [[[-a, -b], [a, -b], [a, b], [-a, b]]];
+      for (const f of pieces) { ctx.beginPath(); f.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.stroke(); }
       ctx.restore();
     }
 

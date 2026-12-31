@@ -187,6 +187,11 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
 - Eaves: under a pitched roof the slab on the walls stops at their outside face, and each level rim edge at
   eaves height gets a thin soffit board back to the wall (`buildRoof`); gable verges are left open. A flat
   roof's slab runs to the edge. (A slab out to the edge on every side hid the eave overhang.)
+- Gutters: `gutter: true` on a pitched roof hangs a gutter on each eave with a downpipe to the ground (`buildRoof`).
+- Rooflights and dormers are catalogue objects with `onRoof` (`rooflight`, `dormer`, in Structure). `View3D.buildOnRoof`
+  finds the roof under the object's middle on any storey and takes height and slope from it; a dormer always
+  faces down the slope. With no roof under them they show as their plain block. They are not cut into the roof,
+  not in the roof merge, and are drawn in plan as their block; elevations do not outline them.
 - In the brief window a light change must only redraw (`View3D.setLight` calls `draw`): a rebuild drops
   library models from the picture until they load again. Hand-edited instructions are not regenerated.
 - AI render brief (`data-export="brief"`, `App.briefDialog`, `src/brief.js`): the current 3D view plus a prompt
@@ -222,7 +227,7 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
 
 - Wall finishes are a coloured band on the plan and a line in DXF, not a hatch; elevations and sections show a colour tone only.
 - Only hip and gable roofs have the per-end choice.
-- Each roof is a rectangle; L/T/U roofs are made from several merged rectangles. No dormers, rooflights or gutters.
+- Each roof is a rectangle; L/T/U roofs are made from several merged rectangles. Dormers and rooflights sit on the roof without cutting it.
 - Stair openings are the stair's whole rectangle; L and U handrails turn sharply at landings.
 - Glass balustrade panes are not drawn in elevations or sections.
 - In split view a storey pick also opens the building down to it (as in 3D-only mode).

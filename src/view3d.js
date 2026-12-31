@@ -388,7 +388,8 @@ export class View3D {
         const proxies = [];
         g.rotation.y = (-it.rot * Math.PI) / 180;
         this.layer = def?.stair ? 'STAIRS' : 'FURNITURE';
-        if (def?.roof) { this.buildRoof(g, def.roof, it); root.add(g); continue; }
+        if (def?.onRoof && this.buildOnRoof(g, def.onRoof, it, li, all)) { root.add(g); continue; }
+        if (def?.roof) { this.buildRoof(g, def.roof, it, levelElevation(all, li) + (it.z || 0)); root.add(g); continue; }
         if (def?.hole) continue; // an opening has nothing to show in 3D
         for (const p of itemParts(it)) {
           const mesh = this.addPart(g, p);
@@ -453,7 +454,93 @@ export class View3D {
   }
 
   /** A roof as surfaces: slopes, the triangles closing a gable, and a slab that sits on the walls. */
-  buildRoof(g, kind, it) {
+  /**
+   * A rooflight or a dormer: it takes its height and slope from the roof under its middle. Returns false
+   * when there is no roof there (the object then shows as its plain block).
+   */
+  buildOnRoof(g, what, it, li, all) {
+    const elev = levelElevation(all, li);
+    let host = null;
+    all.levels.forEach((l, lj) => {
+      for (const r of l.items) {
+        const kind = CATALOG[r.type]?.roof;
+        if (!kind) continue;
+        const a = (r.rot * Math.PI) / 180, cs = Math.cos(a), sn = Math.sin(a);
+        const lx = (it.x - r.x) * cs + (it.y - r.y) * sn, ly = -(it.x - r.x) * sn + (it.y - r.y) * cs;
+        for (const f of roofShape(kind, r.w, r.d, r.pitch, r.eave ?? EAVE, r.ends).faces) {
+          let inside = false;
+          for (let i = 0, j = f.length - 1; i < f.length; j = i++) if ((f[i][1] > ly) !== (f[j][1] > ly) && lx < ((f[j][0] - f[i][0]) * (ly - f[i][1])) / (f[j][1] - f[i][1]) + f[i][0]) inside = !inside;
+          if (!inside) continue;
+          const u = [f[1][0] - f[0][0], f[1][1] - f[0][1], f[1][2] - f[0][2]], v = [f[2][0] - f[0][0], f[2][1] - f[0][1], f[2][2] - f[0][2]];
+          let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+          if (n[2] < 0) n = n.map((k) => -k);
+          if (n[2] < 1e-6) continue;
+          const z = levelElevation(all, lj) + (r.z || 0) + roofThick(r) + f[0][2] - (n[0] * (lx - f[0][0]) + n[1] * (ly - f[0][1])) / n[2] - elev;
+          // The slope in plan: how much the roof rises per metre, toward +x and +y.
+          const gx = -(n[0] * cs - n[1] * sn) / n[2], gy = -(n[0] * sn + n[1] * cs) / n[2];
+          if (!host || z > host.z) host = { z, gx, gy, roof: r };
+        }
+      }
+    });
+    if (!host) return false;
+    g.position.set(0, 0, 0); g.rotation.y = 0;
+    this.layer = 'ROOF';
+    const at = (x, y) => host.z + host.gx * (x - it.x) + host.gy * (y - it.y);   // the roof's surface, carried on as a plane
+    const mesh = (quads, material, tile) => {
+      const pos = [], uv = [];
+      for (const q of quads) {
+        // Laid out in metres: across along the quad's far edge, up along its first edge (the slope).
+        const d3 = (a, b) => [b[0] - a[0], b[1] - a[1], b[2] - a[2]], unit = (v) => { const l = Math.hypot(...v) || 1; return v.map((k) => k / l); };
+        const up = unit(d3(q[0], q[1])), across = unit(d3(q[0], q[q.length - 1])), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        for (const k of q.length === 3 ? [0, 1, 2] : [0, 1, 2, 0, 2, 3]) { pos.push(q[k][0], q[k][2], q[k][1]); const r = d3(q[0], q[k]); uv.push(dot(r, across) / (tile?.[0] ?? 1), dot(r, up) / (tile?.[1] ?? 1)); }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      geo.computeVertexNormals();
+      const m = new THREE.Mesh(geo, material);
+      m.userData.layer = 'ROOF'; m.castShadow = true; m.receiveShadow = true;
+      g.add(m);
+    };
+    const side = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, side: THREE.DoubleSide });
+    const frame = this.roofFrame ??= side('#4f565e'), wall = this.dormerWall ??= side('#f1eee8');
+    if (what === 'light') {
+      // A pane lying on the slope, in a dark frame that stands a little proud of the covering.
+      const a = (it.rot * Math.PI) / 180, cs = Math.cos(a), sn = Math.sin(a);
+      const rect = (w, d, up) => [[-w, -d], [w, -d], [w, d], [-w, d]].map(([x, y]) => { const X = it.x + x * cs - y * sn, Y = it.y + x * sn + y * cs; return [X, Y, at(X, Y) + up]; });
+      const outer = rect(it.w / 2, it.d / 2, 0.06), low = rect(it.w / 2, it.d / 2, -0.05);
+      mesh([outer, ...outer.map((p, i) => [low[i], low[(i + 1) % 4], outer[(i + 1) % 4], p])], frame);
+      mesh([rect(it.w / 2 - 0.06, it.d / 2 - 0.06, 0.075)], this.glassMat);
+      return true;
+    }
+    // A dormer faces down the slope, whichever way the object is turned.
+    const m = Math.hypot(host.gx, host.gy);
+    if (m < 0.05) return false;   // nothing to stand out of on a flat roof
+    const f = [-host.gx / m, -host.gy / m], s = [-f[1], f[0]], W = it.w / 2, ov = 0.18, pitch = 0.62;
+    const P = (along, across, z) => [it.x + f[0] * along + s[0] * across, it.y + f[1] * along + s[1] * across, z];
+    const front = it.d / 2, zF = at(...P(front, 0, 0)), eave = zF + it.h * 0.62, ridge = eave + W * pitch;
+    const back = (z) => front - Math.min(9, (z - zF) / m + 0.1);   // where the main roof has risen to height z
+    // Front and cheeks, standing through the main roof (which hides what is below it).
+    const b = back(eave), foot = zF - 0.5;
+    mesh([
+      [P(front, -W, foot), P(front, W, foot), P(front, W, eave), P(front, -W, eave)],
+      [P(front, -W, foot), P(b, -W, foot), P(b, -W, eave), P(front, -W, eave)],
+      [P(front, W, foot), P(b, W, foot), P(b, W, eave), P(front, W, eave)],
+      [P(front, -W, eave), P(front, W, eave), P(front, 0, ridge)],
+    ], wall);
+    // Its own little gable roof, in the covering of the roof it stands on.
+    const cover = COVERINGS[host.roof.cover] ?? COVERINGS.tile, tiles = this.surfaceMat(cover[4], host.roof.color ?? cover[1], cover[2], cover[3]);
+    const lip = front + ov, low = eave - ov * pitch, far = back(ridge);
+    mesh([-1, 1].map((k) => [P(lip, k * (W + ov), low), P(lip, 0, ridge), P(far, 0, ridge), P(far, k * (W + ov), low)]), tiles, tiles.userData.tile);
+    mesh([-1, 1].map((k) => [P(lip, k * (W + ov), low), P(lip, 0, ridge), P(lip, 0, ridge - 0.12), P(lip, k * (W + ov), low - 0.12)]), frame);
+    // A window in the front.
+    const ww = W * 0.72, sill = zF + Math.min(0.35, (eave - zF) * 0.3), head = eave - 0.12;
+    mesh([[P(front + 0.02, -ww, sill), P(front + 0.02, ww, sill), P(front + 0.02, ww, head), P(front + 0.02, -ww, head)]], frame);
+    mesh([[P(front + 0.035, -ww + 0.06, sill + 0.06), P(front + 0.035, -0.03, sill + 0.06), P(front + 0.035, -0.03, head - 0.06), P(front + 0.035, -ww + 0.06, head - 0.06)], [P(front + 0.035, 0.03, sill + 0.06), P(front + 0.035, ww - 0.06, sill + 0.06), P(front + 0.035, ww - 0.06, head - 0.06), P(front + 0.035, 0.03, head - 0.06)]], this.dormerGlass ??= new THREE.MeshStandardMaterial({ color: '#9fc6da', roughness: 0.1, metalness: 0.2, side: THREE.DoubleSide }));
+    return true;
+  }
+
+  buildRoof(g, kind, it, height = 3) {
     const over = it.eave ?? EAVE;
     const shape = roofShape(kind, it.w, it.d, it.pitch, over, it.ends);
     // Where roofs overlap, each shows only the part above the others.
@@ -524,7 +611,7 @@ export class View3D {
       // verge) are left open, with the roof itself standing out past the wall.
       const seen = new Map(), key = (p) => p.map((n) => n.toFixed(3)).join(',');
       for (const f of shape.faces) f.forEach((p, i) => { const q = f[(i + 1) % f.length], k = [key(p), key(q)].sort().join('|'); seen.set(k, seen.has(k) ? null : [p, q]); });
-      const boards = [];
+      const boards = [], gutters = [];
       for (const e of seen.values()) {
         if (!e || Math.abs(e[0][2]) > 1e-3 || Math.abs(e[1][2]) > 1e-3) continue;
         const [p, q] = e, alongY = Math.abs(p[0] - q[0]) < 1e-6;
@@ -533,8 +620,16 @@ export class View3D {
         const back = ([x, y]) => (alongY ? [inX(x), y, 0] : [x, inY(y), 0]);
         if (Math.hypot(back(p)[0] - p[0], back(p)[1] - p[1]) < 1e-3) continue;   // not out past the wall
         boards.push(...slabOf([p, q, back(q), back(p)], -0.04, 0));
+        if (it.gutter) {
+          // A gutter hung on the fascia, and a downpipe at one end running down the wall to the ground.
+          const G = 0.13, top = Math.max(0.1, t), out = ([x, y]) => (alongY ? [x + Math.sign(x) * G, y] : [x, y + Math.sign(y) * G]);
+          gutters.push(...slabOf([p, q, out(q), out(p)], top - 0.1, top));
+          const w = back(p), s = 0.04, inX2 = alongY ? w[0] + Math.sign(p[0]) * (s + 0.01) : w[0] - Math.sign(w[0] || 1) * 0.25, inY2 = alongY ? w[1] - Math.sign(w[1] || 1) * 0.25 : w[1] + Math.sign(p[1]) * (s + 0.01);
+          gutters.push(...slabOf([[inX2 - s, inY2 - s], [inX2 + s, inY2 - s], [inX2 + s, inY2 + s], [inX2 - s, inY2 + s]], -height, 0));
+        }
       }
       if (boards.length) mesh(boards, under.get(col), clear(boards));
+      if (gutters.length) mesh(gutters, this.gutterMat ??= new THREE.MeshStandardMaterial({ color: '#5d646c', roughness: 0.6, side: THREE.DoubleSide }), clear(gutters));
     }
     if (kind === 'flat') {
       // A parapet round the edge of the deck, standing above the covering.
