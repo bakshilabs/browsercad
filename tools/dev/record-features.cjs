@@ -1,10 +1,12 @@
 // Records the "newer features" help video: units, wall finishes, window types, floors, roofs over
 // parts of the plan (merged, with hip and gable ends) and the Site tool.
 //   node tools/dev/record-features.cjs <output dir> [url]
+// then  python3 tools/dev/narrate.py <output dir> <voice.onnx> models/lib/features.mp4   to add the voice and encode.
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   const ctx = await b.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir: process.argv[2], size: { width: 1280, height: 720 } } });
+  const t0 = Date.now(), marks = [];   // when each caption appears, for the narration (tools/dev/narrate.py)
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(process.argv[3] || 'http://localhost:4173/'); await p.waitForTimeout(2500);
   await p.addStyleTag({ content: `#demo-cur{position:fixed;z-index:99999;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:rgba(0,160,209,.35);border:2px solid #00a0d1;pointer-events:none;transition:transform .08s}#demo-cur.down{transform:scale(.7);background:rgba(0,160,209,.7)}
@@ -17,7 +19,8 @@ const { chromium } = require('playwright');
     window.cap = (t) => { cap.textContent = t; cap.style.display = t ? '' : 'none'; };
   });
   const wait = (ms) => p.waitForTimeout(ms);
-  const cap = async (t, ms = 1900) => { await p.evaluate((t) => cap(t), t); await wait(ms); };
+  // A caption stays long enough to be read aloud.
+  const cap = async (t, ms = 1900) => { await p.evaluate((t) => cap(t), t); if (t) marks.push({ t: (Date.now() - t0) / 1000, text: t }); await wait(t ? Math.max(ms, 75 * t.length + 600) : ms); };
   let cur = [640, 360];
   const move = async (x, y) => { const d = Math.hypot(x - cur[0], y - cur[1]); await p.mouse.move(x, y, { steps: Math.max(8, Math.round(d / 14)) }); cur = [x, y]; await wait(180); };
   const clickAt = async (x, y, pause = 350) => { await move(x, y); await p.mouse.down(); await wait(90); await p.mouse.up(); await wait(pause); };
@@ -105,5 +108,5 @@ const { chromium } = require('playwright');
   await clickSel('#levels button:text-is("Roof")', 3600);
   await cap('', 600);
   console.log('errors', errs, 'state', await p.evaluate(() => JSON.stringify(app.model.data.levels.map((l) => [l.name, l.walls.length, l.openings.length, l.items.length, (l.floors || []).length]))));
-  const v = p.video(); await ctx.close(); console.log(await v.path()); await b.close();
+  const v = p.video(); await ctx.close(); require('fs').writeFileSync(process.argv[2] + '/marks.json', JSON.stringify(marks)); console.log(await v.path()); await b.close();
 })().catch((e) => { console.error('FAILED', e.message.slice(0, 500)); process.exit(1); });
