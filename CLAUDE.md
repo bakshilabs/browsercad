@@ -114,8 +114,9 @@ Built-in objects are lists of parts: `box(x,y,z,w,d,h,c,opts)`, `cyl`, `sph`, pl
   `#lib-cats button`, `.ikea-all`, `#ikea-dlg`, `#viewcube`, `#btn-export`, `#btn-help`.
 - A vite **dev** server reloads pages when `src/` changes, which kills any rendering job using it.
   Do not edit `src/` while `tools/ikea/*.cjs` is running.
-- `tools/dev/narrate.py <dir> <voice.onnx> <out.mp4>` adds the spoken narration (Piper, `pip install piper-tts`,
-  the public-domain ljspeech voice from the `rhasspy/piper-voices` repository on Hugging Face) and encodes under 2 MB.
+- `tools/dev/narrate.py <dir> <kokoro dir> <out.mp4>` adds the spoken narration to either help video and encodes it
+  under 2 MB. Voice: Kokoro `bm_george` (owner's choice; they disliked the Piper ljspeech voice). Needs
+  `pip install kokoro-onnx soundfile` and the model files from the kokoro-onnx GitHub release `model-files-v1.0`.
 - `tools/dev/record-features.cjs <dir> [url]` records the second help video (`features.mp4`, the newer tools);
   both are listed in `upload-assets.py` and shown in `showShortcuts`.
 - `tools/dev/record-demo.cjs` records the captioned help video (then encode with ffmpeg to
