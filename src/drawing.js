@@ -187,7 +187,11 @@ export function drawPrims(ctx, prims, px) {
       ctx.scale(px, px);
       ctx.font = `${p.bold ? 600 : 400} ${Math.max(9, p.h / px)}px system-ui, sans-serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      if (p.halo) { ctx.strokeStyle = p.halo; ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.strokeText(p.text, 0, 0); }
+      if (p.tag) {
+        const w = ctx.measureText(p.text).width + 8, h = Math.max(9, p.h / px) + 5;
+        ctx.fillStyle = '#fff'; ctx.strokeStyle = p.ink ?? '#30343a'; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.roundRect?.(-w / 2, -h / 2, w, h, 3); if (!ctx.roundRect) ctx.rect(-w / 2, -h / 2, w, h); ctx.fill(); ctx.stroke();
+      } else if (p.halo) { ctx.strokeStyle = p.halo; ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.strokeText(p.text, 0, 0); }
       ctx.fillStyle = p.ink ?? '#30343a';
       ctx.fillText(p.text, 0, 0);
       ctx.restore();

@@ -3,11 +3,11 @@ import {
   wallFrame, projectOnWall, wallPolygon, openingSpan, polygonCentroid, same, snapTo, clamp,
   dimGeometry, distToSegment, wallSides, roomFloor, pointInPoly,
 } from './geometry.js';
-import { annotationPrims, guardLines } from './export.js';
+import { annotationPrims, guardLines, shapePrims, wallDimPrims } from './export.js';
 import { drawPrims } from './drawing.js';
 import { CATALOG, itemParts, drawPartsTopDown, roofLines, stairPath, SITE, BAY, FLOORS, FINISHES, windowMarks } from './catalog.js';
 import { modelImage, outlinedPicture } from './models3d.js';
-import { grid, fmtLen, fmtArea } from './units.js';
+import { units, grid, gridStep, fmtLen, fmtArea, fmtDims } from './units.js';
 import { mergeModelRoofs } from './roofmerge.js';
 import { uid, makeItem, OPENING_DEFAULTS, SLAB, storeyWallHeight, syncRoof } from './model.js';
 
@@ -76,6 +76,7 @@ export class Plan2D {
     // With a building drawn, fit to it (and its dimensions) rather than to the grounds around it.
     for (const m of this.model.data.dims) { const g = dimGeometry(m); pts.push(g.A, g.B); }
     if (!pts.length) {
+      for (const l of this.model.data.levels) for (const s of l.shapes ?? []) pts.push(...s.pts);
       for (const l of this.model.data.levels) for (const it of l.items) pts.push(it);
       for (const n of this.model.data.notes) pts.push(n);
       for (const s of this.model.data.sections) pts.push(s.a, s.b);
@@ -193,6 +194,7 @@ export class Plan2D {
       const g = dimGeometry(m);
       if (distToSegment(p, g.A, g.B) < this.tol(7) || Math.hypot(p.x - g.text.p.x, p.y - g.text.p.y) < this.tol(14)) return { kind: 'dim', id: m.id };
     }
+    for (const s of [...(d.shapes ?? [])].reverse()) if (this.onShape(s, p)) return { kind: 'shape', id: s.id };
     // A section line crosses the whole plan, so furniture under it wins; right on the line it still does.
     const section = d.sections.find((s) => distToSegment(p, s.a, s.b) < this.tol(7));
     if (section && distToSegment(p, section.a, section.b) < this.px(4)) return { kind: 'section', id: section.id };
@@ -225,6 +227,15 @@ export class Plan2D {
     return best ? { kind: 'wall', id: best.id } : null;
   }
 
+  /** Whether a point is on a drawn line or shape: on its outline, or anywhere inside one that is filled. */
+  onShape(s, p) {
+    const t = this.tol(6), [a, b] = s.pts;
+    if (s.kind === 'circle') { const r = Math.hypot(b.x - a.x, b.y - a.y), q = Math.hypot(p.x - a.x, p.y - a.y); return s.fill ? q < r + t : Math.abs(q - r) < t; }
+    const pts = s.kind === 'rect' ? [a, { x: b.x, y: a.y }, b, { x: a.x, y: b.y }] : s.pts, closed = s.kind === 'rect' || s.closed;
+    for (let i = 1; i < pts.length + (closed ? 1 : 0); i++) if (distToSegment(p, pts[i - 1], pts[i % pts.length]) < t) return true;
+    return !!(closed && s.fill && inPoly(p, pts));
+  }
+
   /** Endpoints of any wall that coincide with p, so corners stay joined when moved. */
   coincidentEnds(p) {
     const out = [];
@@ -248,6 +259,7 @@ export class Plan2D {
     else if (t === 'note') this.noteClick(p);
     else if (t === 'site') this.siteClick(p, e);
     else if (t === 'floor') this.app.layFloor(p);
+    else if (t === 'draw') this.shapeClick(p, e);
   }
 
   startPinch() {
@@ -286,7 +298,7 @@ export class Plan2D {
       if (e.pointerType === 'touch' && app.tool !== 'roof') { this.down.tap = true; this.startPan(m); return; }
       // The third dimension click is committed on release, so the line can be dragged into place.
       if (app.tool === 'dim' && this.pending.length === 2) { this.down.finishDim = true; this.cursor = p; this.draw(); return; }
-      this.cursor = app.tool === 'wall' ? this.wallCursor(p, e) : p;
+      this.cursor = app.tool === 'wall' ? this.wallCursor(p, e) : app.tool === 'draw' ? this.shapePoint(p, e) : p;
       // A roof is decided on release: a click fits or reshapes one, a drag draws one over part of the plan.
       if (app.tool === 'roof') { this.down.roofStart = this.sitePoint(p, e); this.draw(); return; }
       this.toolClick(p, e);
@@ -314,6 +326,11 @@ export class Plan2D {
       }
     }
 
+    if (sel?.kind === 'shape') {
+      const sh = this.model.find('shape', sel.id);
+      for (const end of sh?.pts ?? []) if (Math.hypot(p.x - end.x, p.y - end.y) < this.tol(9)) { this.drag = { type: 'endpoint', pts: [end] }; return; }
+    }
+
     if (sel?.kind === 'section') {
       const sec = this.model.find('section', sel.id);
       for (const end of sec ? [sec.a, sec.b] : []) {
@@ -329,6 +346,7 @@ export class Plan2D {
       this.drag = { type: 'item', it, dx: p.x - it.x, dy: p.y - it.y };
       return;
     }
+    if (hit.kind === 'shape') { this.drag = { type: 'wall', start: p, pts: this.model.find('shape', hit.id).pts.map((ref) => ({ ref, x: ref.x, y: ref.y })) }; return; }
     if (hit.kind === 'dim') { this.drag = { type: 'dim', dm: this.model.find('dim', hit.id) }; return; }
     if (hit.kind === 'section') {
       const sec = this.model.find('section', hit.id);
@@ -414,7 +432,7 @@ export class Plan2D {
     const t = this.app.tool;
     this.cursor = t === 'wall' ? this.wallCursor(p, e)
       : t === 'dim' && this.pending.length < 2 ? this.snap(p, { free: e.altKey })
-      : t === 'section' ? this.sectionPoint(p, e) : p;
+      : t === 'section' ? this.sectionPoint(p, e) : t === 'draw' ? this.shapePoint(p, e) : p;
     if (dr?.moved) this.model.touch(); else this.draw();
     this.app.setStatusCoords(this.cursor);
   }
@@ -444,7 +462,7 @@ export class Plan2D {
       else if (d.tap) { if (moved < 10) this.toolClick(p, e); }
       else if (d.finishDim) this.dimClick(p, e);
       // Press-drag-release draws a segment in one stroke (natural with the Pencil).
-      else if (moved > 14 && inProgress && ['wall', 'dim', 'section', 'site'].includes(d.tool)) this.toolClick(p, e);
+      else if (moved > 14 && inProgress && ['wall', 'dim', 'section', 'site', 'draw'].includes(d.tool)) this.toolClick(p, e);
     }
     if (e.pointerType !== 'mouse') this.cursor = null; // no hover, so drop the ghost
     this.draw();
@@ -505,6 +523,50 @@ export class Plan2D {
     this.model.commit();
   }
 
+  /** Snapped cursor for the Draw tool; Shift locks to 45° steps from the point before. */
+  shapePoint(p, e) {
+    const a = this.pending.at(-1), kind = this.app.shape.kind;
+    if (e?.shiftKey && a && (kind === 'line' || kind === 'poly')) {
+      const ang = snapTo(Math.atan2(p.y - a.y, p.x - a.x), Math.PI / 4), len = snapTo(Math.hypot(p.x - a.x, p.y - a.y), grid());
+      return { x: a.x + Math.cos(ang) * len, y: a.y + Math.sin(ang) * len, kind: 'grid' };
+    }
+    return this.snap(p, { free: e?.altKey });
+  }
+
+  /** The shape the Draw tool would make from the points so far and the cursor. */
+  shapeFrom(pts, closed = false) {
+    const o = this.app.shape, kind = o.kind;
+    return { id: uid(), kind, pts: pts.map((q) => ({ x: q.x, y: q.y })), ...(kind === 'poly' && closed ? { closed: true } : {}),
+      color: o.color, lw: o.lw, ...(o.dash ? { dash: true } : {}), ...(o.fill && (kind === 'rect' || kind === 'circle' || closed) ? { fill: o.fill } : {}) };
+  }
+
+  addShape(s) {
+    const lv = this.model.data.levels[this.model.level];
+    (lv.shapes ??= []).push(s);
+    this.pending = [];
+    this.model.commit();
+  }
+
+  /** Finish a polyline that is being drawn (Esc, Enter, Done, or another tool). */
+  endShape() {
+    if (this.app.tool === 'draw' && this.app.shape.kind === 'poly' && this.pending.length >= 2) this.addShape(this.shapeFrom(this.pending));
+  }
+
+  shapeClick(p, e) {
+    const pts = this.pending, s = this.shapePoint(p, e), q = { x: s.x, y: s.y }, near = (a) => a && Math.hypot(q.x - a.x, q.y - a.y) < Math.max(0.02, this.tol(7));
+    if (this.app.shape.kind === 'poly') {
+      // A click on the first point closes the outline; a second click on the last point ends it open.
+      if (pts.length >= 3 && near(pts[0])) { this.addShape(this.shapeFrom(pts, true)); return; }
+      if (near(pts.at(-1))) { if (pts.length >= 2) this.addShape(this.shapeFrom(pts)); return; }
+      pts.push(q);
+      this.draw();
+      return;
+    }
+    if (!pts.length) { pts.push(q); this.draw(); return; }
+    if (Math.hypot(q.x - pts[0].x, q.y - pts[0].y) < 0.02) return;
+    this.addShape(this.shapeFrom([pts[0], q]));
+  }
+
   sectionPoint(p, e) {
     const a = this.pending[0];
     if (a && e.shiftKey) {
@@ -541,6 +603,7 @@ export class Plan2D {
   }
 
   cancel() {
+    this.endShape();
     this.pending = [];
     this.wallStart = null;
     this.drag = null;
@@ -772,7 +835,9 @@ export class Plan2D {
     // A room name is shrunk to fit its room, or left out when it cannot, and sits on a pale halo.
     const small = (q) => q.t === 'text' && q.layer !== 'SECTIONS';
     const fitted = [];
-    for (const q of annotationPrims(d)) {
+    // A dimension on every wall, while there is room on screen to read it.
+    const auto = this.scale < 13 ? [] : wallDimPrims(d.walls, this.app.rooms, d.settings.wallDims).filter((q) => q.auto * this.scale > 58);
+    for (const q of [...auto, ...annotationPrims(d)]) {
       if (!small(q)) { fitted.push(q); continue; }
       if (this.scale < 9.5) continue;
       if (q.layer === 'DIMENSIONS') { fitted.push({ ...q, h: Math.max(q.h, this.px(9)), halo: 'rgba(255,255,255,0.8)' }); continue; }
@@ -818,8 +883,12 @@ export class Plan2D {
 
   drawGrid(W, H) {
     const ctx = this.ctx;
-    const ft = grid() !== 0.1, F = 0.3048; // feet-and-inches projects get a grid in feet
-    const steps = ft ? (this.scale > 110 ? [F / 2, 5 * F] : this.scale > 28 ? [F, 5 * F] : this.scale > 11 ? [5 * F, 10 * F] : [10 * F, 50 * F])
+    if (this.model.data.settings.gridShow === false) return;
+    const ft = units.get() === 'ft', F = 0.3048; // feet-and-inches projects get a grid in feet
+    // A grid of the project's own spacing is drawn as it is, doubling while its lines would crowd together.
+    let own = units.step();
+    while (own && own * this.scale < 7) own *= 2;
+    const steps = own ? [own, ft && own < F - 1e-9 && Math.abs(F / own - Math.round(F / own)) < 1e-6 ? F : own * 5] : ft ? (this.scale > 110 ? [F / 2, 5 * F] : this.scale > 28 ? [F, 5 * F] : this.scale > 11 ? [5 * F, 10 * F] : [10 * F, 50 * F])
       : this.scale > 110 ? [0.1, 1] : this.scale > 28 ? [0.5, 1] : this.scale > 11 ? [1, 5] : [5, 10];
     steps.forEach((step, i) => {
       ctx.strokeStyle = i ? 'rgba(60,70,90,0.16)' : 'rgba(60,70,90,0.07)';
@@ -1027,6 +1096,12 @@ export class Plan2D {
       ctx.beginPath(); ctx.moveTo(g.A.x, g.A.y); ctx.lineTo(g.B.x, g.B.y); ctx.stroke();
       ctx.lineWidth = this.px(2);
       handle(m.a); handle(m.b);
+    } else if (sel.kind === 'shape') {
+      const s = this.model.find('shape', sel.id);
+      if (!s) return;
+      drawPrims(ctx, shapePrims([{ ...s, color: ACCENT, fill: undefined, dash: false, lw: (s.lw ?? 1.5) + 1.5 }]), this.px(1));
+      ctx.strokeStyle = ACCENT; ctx.fillStyle = '#fff'; ctx.lineWidth = this.px(2);
+      for (const q of s.pts) handle(q);
     } else if (sel.kind === 'section') {
       const s = this.model.find('section', sel.id);
       if (!s) return;
@@ -1063,6 +1138,7 @@ export class Plan2D {
       ctx.fillStyle = ACCENT;
       for (const q of pts) { ctx.beginPath(); ctx.arc(q.x, q.y, this.px(6), 0, Math.PI * 2); ctx.fill(); }
       if (app.tool === 'dim' && pts.length === 2) drawPrims(ctx, [{ t: 'line', a: pts[0], b: pts[1], ink: ACCENT, lw: 1.5, dash: [5, 4] }], this.px(1));
+      if (app.tool === 'draw' && pts.length > 1) drawPrims(ctx, shapePrims([{ ...this.shapeFrom(pts), color: ACCENT }]), this.px(1));
       return;
     }
     if (this.drag) return;
@@ -1083,6 +1159,19 @@ export class Plan2D {
       if (g) {
         // Temporarily resolve the ghost against its wall without touching the model.
         this.drawOpening(g, 0.75);
+      }
+    } else if (app.tool === 'draw') {
+      const pts = this.pending, kind = app.shape.kind, a = pts.at(-1);
+      if (pts.length) {
+        const ghost = this.shapeFrom(kind === 'poly' ? [...pts, c] : [pts[0], c]);
+        drawPrims(ctx, shapePrims([{ ...ghost, color: ACCENT, fill: ghost.fill ? 'rgba(0,160,209,0.15)' : undefined }]), this.px(1));
+        const L = Math.hypot(c.x - a.x, c.y - a.y);
+        if (L > 0.01) this.pills.push([kind === 'rect' ? fmtDims(Math.abs(c.x - a.x), Math.abs(c.y - a.y)) : kind === 'circle' ? `radius ${fmtLen(L)}` : fmtLen(L), { x: (a.x + c.x) / 2, y: (a.y + c.y) / 2 - this.px(18) }, { bg: ACCENT }]);
+      }
+      for (const q of [...pts, c]) {
+        ctx.beginPath(); ctx.arc(q.x, q.y, this.px(q === c ? 4.5 : 3.5), 0, Math.PI * 2);
+        ctx.fillStyle = q === c && (c.kind === 'end' || c.kind === 'wall') ? '#f08a24' : ACCENT;
+        ctx.fill();
       }
     } else if (app.tool === 'dim' || app.tool === 'section') {
       const pts = this.pending;
@@ -1182,7 +1271,7 @@ export class Plan2D {
     const sel = this.app.selection;
     for (const w of d.walls) {
       const selected = sel?.kind === 'wall' && sel.id === w.id;
-      if (!selected && !(this.showDims && this.scale > 30)) continue;
+      if (!selected) continue;
       const f = wallFrame(w);
       if (f.L * this.scale < 46) continue;
       const off = w.thickness / 2 + this.px(13);

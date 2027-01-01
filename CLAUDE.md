@@ -110,7 +110,7 @@ Built-in objects are lists of parts: `box(x,y,z,w,d,h,c,opts)`, `cyl`, `sph`, pl
   This is the closest thing to testing the live catalogue.
 - Useful hooks: `app.action('new'|'sample'|'help')`, `app.setTool(name)`, `app.model.data`,
   `app.plan.scale`, `app.view`. Selectors: `#view-modes [data-mode="2d"|"split"|"3d"]`,
-  `#levels button`, `[data-tool="select|wall|door|window|roof|stairs|floor|site|dim|note|section"]`,
+  `#levels button`, `[data-tool="select|wall|door|window|roof|stairs|floor|site|draw|dim|note|section"]`,
   `#lib-cats button`, `.ikea-all`, `#ikea-dlg`, `#viewcube`, `#btn-export`, `#btn-help`.
 - A vite **dev** server reloads pages when `src/` changes, which kills any rendering job using it.
   Do not edit `src/` while `tools/ikea/*.cjs` is running.
@@ -199,6 +199,20 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
   room moves to the eave's other end or is left out. Butterfly roofs have no gutter choice (their low edge is a valley).
 - In a feet field a bare number too big for the field is read as inches (`read` in `num`): 6 in a thickness is 6".
 - `SLAB` stays 0.3 m: the example house and saved projects are built on it (a 1 ft slab was tried and broke the test).
+- Draw tool (`[data-tool="draw"]`, key P): lines, polylines, rectangles and circles on the plan. They are
+  `level.shapes` (`{id, kind: line|poly|rect|circle, pts, closed?, color?, lw?, dash?, fill?}`), present only once
+  something is drawn, so read it with `?? []`. `shapePrims` in `export.js` turns them into plan/PDF/DXF primitives
+  (DXF layer `DRAWING`); `Plan2D.shapeClick`, `shapePoint`, `endShape`, `onShape`. Selection kind is `shape`. Not in 3D.
+- Grid: `settings.gridShow` (false hides), `settings.gridStep` (metres, absent = 6 in / 10 cm), `settings.gridSnap`
+  (false = off). `grid()` in `units.js` is the snapping step and returns 1 mm when snap is off; `gridStep()` is the
+  spacing. `#btn-grid` and `#btn-snap` in the status bar, and the Project panel. `App.gridButtons` keeps them in step.
+- Wall dimensions: `settings.wallDims` (`out`, `off`; absent = every wall). `wallDimPrims` in `export.js`: a dimension
+  line outside each outside wall, a tag (`tag: true` text) on inside walls; on the plan they hide when a wall is under
+  about 58 px long. `#btn-dims` cycles the three. (`Plan2D.showDims` and the old per-device switch are gone.)
+- 3D DXF: a library model over 3,000 faces is written as its box (`userData.libraryModel`); the example house went
+  from about 340 MB to 11 MB.
+- A rooflight or dormer overlapping the edge of its slope is moved in until it fits (`syncOnRoof`); one too big for
+  the slope stays where it is.
 - In the brief window a light change must only redraw (`View3D.setLight` calls `draw`): a rebuild drops
   library models from the picture until they load again. Hand-edited instructions are not regenerated.
 - AI render brief (`data-export="brief"`, `App.briefDialog`, `src/brief.js`): the current 3D view plus a prompt
@@ -240,9 +254,8 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
 - In split view a storey pick also opens the building down to it (as in 3D-only mode).
 - View cube: click only (no drag to orbit); elevations there are perspective views.
 - Doors and windows are not resized when a storey is lowered; slab thickness is fixed at 0.3 m.
-- A dormer or rooflight overlapping an eave, ridge or hip is not limited to the slope it is on.
-- In feet, floor to floor reads 9' 11¾" for 9 ft walls (metric slab), and range messages show metric limits in feet.
-- The 3D DXF of the example house is very large (about 340 MB).
+- In feet, floor to floor reads 9' 11¾" for 9 ft walls (metric slab).
+- Drawn shapes cannot be rotated as a whole, and there is no arc, ellipse or freehand line.
 - Catalogue: orientation was fixed by product type, so an odd wall item may still lie flat;
   many near-identical names; some names truncated in the source data.
 - Never verified on a real iPad/Safari or on the live site by a session — only by the owner.

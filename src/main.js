@@ -34,6 +34,7 @@ const HINTS = {
   roof: 'Choose a roof shape on the right · click the house to fit one roof to it, or drag out a rectangle to roof one part · click an existing roof to change its shape',
   place: 'Click to place · snaps flush to walls · R rotates · Alt for free positioning · Esc when done',
   dim: 'Click the two points to measure, then click again to position the dimension line · Esc when done',
+  draw: 'Choose line, polyline, rectangle or circle on the right · click point to point · Shift locks 45° · Esc when done',
   note: 'Click where the text should go, then type it in the panel on the right',
   section: 'Click two points to draw a section line across the plan · Shift locks 45°',
 };
@@ -50,14 +51,20 @@ const TOUCH_HINTS = {
   stairs: 'Choose the stair shape in the panel, then tap where it should go',
   place: 'Tap to place · snaps flush to walls · tap Done when finished',
   dim: 'Drag between the two points to measure, then drag out to position the line',
+  draw: 'Choose a shape in the panel · Pencil: drag it out (or tap point to point) · tap Done to finish a polyline',
   note: 'Tap where the text should go, then type it in the panel',
   section: 'Drag a line across the plan to cut a section',
 };
+
+const SHAPES = { line: 'Line', poly: 'Polyline', rect: 'Rectangle', circle: 'Circle' };
 
 class App {
   constructor() {
     this.model = new Model();
     units.get = () => (this.model.data.settings.units === 'm' ? 'm' : 'ft');
+    units.step = () => this.model.data.settings.gridStep || 0;
+    units.snap = () => this.model.data.settings.gridSnap !== false;
+    this.shape = { kind: 'line', color: '#30343a', lw: 1.5, dash: false, fill: '' };   // what the Draw tool makes next
     // A first visit on this device starts from the sample house, unless the account already has projects.
     this.freshStart = !this.model.loadFromStorage();
     if (this.freshStart) {
@@ -77,6 +84,7 @@ class App {
       const u = units.get();
       if (this.libUnits !== u) { this.libUnits = u; if (this.libReady) this.renderLibrary(); }
       $('#btn-units').textContent = u === 'ft' ? 'ft-in' : 'm';
+      this.gridButtons();
       if (kind === 'replace') {
         // Undo/redo or a different project: keep the selection only if it still exists,
         // and drop any half-drawn wall or dimension that referred to the old state.
@@ -401,6 +409,14 @@ class App {
     this.plan.draw();
   }
 
+  /** Keep the grid, snap and wall-dimension buttons in step with the project. */
+  gridButtons() {
+    const st = this.model.data.settings;
+    $('#btn-grid').setAttribute('aria-pressed', st.gridShow !== false);
+    $('#btn-snap').setAttribute('aria-pressed', st.gridSnap !== false);
+    $('#btn-dims').setAttribute('aria-pressed', st.wallDims !== 'off');
+  }
+
   hint() { return (TOUCH ? TOUCH_HINTS : HINTS)[this.tool]; }
 
   /** Keep the on-screen Done / Finish button in step with the tool (there may be no keyboard). */
@@ -412,7 +428,7 @@ class App {
     const pill = $('#hint-pill');
     pill.hidden = this.tool === 'select';
     if (!pill.hidden) {
-      const name = this.tool === 'place' ? CATALOG[this.placeType]?.name : { wall: 'Wall', door: 'Door', window: 'Window', roof: 'Roof', stairs: 'Stairs', floor: 'Floors', site: SITE.find((x) => x[0] === this.site.type)?.[1] ?? 'Site', dim: 'Measure', note: 'Text', section: 'Section' }[this.tool];
+      const name = this.tool === 'place' ? CATALOG[this.placeType]?.name : { wall: 'Wall', door: 'Door', window: 'Window', roof: 'Roof', stairs: 'Stairs', floor: 'Floors', site: SITE.find((x) => x[0] === this.site.type)?.[1] ?? 'Site', dim: 'Measure', note: 'Text', section: 'Section', draw: SHAPES[this.shape.kind] }[this.tool];
       pill.textContent = '';
       pill.append(Object.assign(document.createElement('b'), { textContent: name }), this.hint());
     }
@@ -447,6 +463,7 @@ class App {
     else if (s.kind === 'wall') p = { x: (o.a.x + o.b.x) / 2, y: (o.a.y + o.b.y) / 2 };
     else if (s.kind === 'opening') { const w = this.model.wall(o.wall); p = w ? { x: w.a.x + (w.b.x - w.a.x) * o.t, y: w.a.y + (w.b.y - w.a.y) * o.t } : null; up = o.width / 2 + 0.2; }
     else if (s.kind === 'note') p = o;
+    else if (s.kind === 'shape') p = { x: o.pts.reduce((t, q) => t + q.x, 0) / o.pts.length, y: Math.min(...o.pts.map((q) => q.y)) };
     else p = { x: (o.a.x + o.b.x) / 2, y: (o.a.y + o.b.y) / 2 };
     if (!p) { bar.hidden = true; return; }
     const sc = plan.toScreen(p), w = plan.canvas.clientWidth;
@@ -898,7 +915,7 @@ class App {
       $('#dlg-list').append(tips);
     }
     const grid = Object.assign(document.createElement('div'), { className: 'keys' });
-    const rows = [['Select and move', 'V'], ['Draw walls', 'W'], ['Door', 'D'], ['Window', 'N'], ['Measure', 'M'], ['Text note', 'T'], ['Section line', 'S'],
+    const rows = [['Select and move', 'V'], ['Draw walls', 'W'], ['Door', 'D'], ['Window', 'N'], ['Measure', 'M'], ['Draw lines and shapes', 'P'], ['Text note', 'T'], ['Section line', 'S'],
       ['Rotate selected object', 'R'], ['Rotate by 15°', 'Shift R'], ['Duplicate', 'Ctrl D'], ['Copy / paste', 'Ctrl C / V'], ['Nudge selected object', '← ↑ → ↓'], ['Delete', 'Del'], ['Undo', 'Ctrl Z'], ['Redo', 'Ctrl Y'],
       ['Fit plan to window', 'F'], ['Pan', 'Space drag'], ['Lock walls to 45°', 'Shift'], ['Place without snapping', 'Alt'], ['Finish / cancel', 'Esc']];
     for (const [label, keys] of rows) {
@@ -942,19 +959,26 @@ class App {
       d.walls = d.walls.filter((w) => w !== s.obj);
       d.openings = d.openings.filter((o) => o.wall !== s.obj.id);
     } else {
-      const list = { opening: 'openings', item: 'items', dim: 'dims', note: 'notes', section: 'sections' }[s.kind];
+      const list = { opening: 'openings', item: 'items', dim: 'dims', note: 'notes', section: 'sections', shape: 'shapes' }[s.kind];
       d[list] = d[list].filter((o) => o !== s.obj);
     }
     this.selection = null;
     if (innerWidth <= 900) document.body.classList.add('hide-props'); // the sheet goes away with the selection
     this.model.commit();
     this.renderProps(true);
-    const what = s.kind === 'item' ? CATALOG[s.obj.type].name : s.kind === 'opening' ? s.obj.type : { dim: 'dimension', note: 'text note' }[s.kind] ?? s.kind;
+    const what = s.kind === 'item' ? CATALOG[s.obj.type].name : s.kind === 'opening' ? s.obj.type : { dim: 'dimension', note: 'text note', shape: SHAPES[s.obj.kind]?.toLowerCase() }[s.kind] ?? s.kind;
     toast(`Deleted ${what}`, { action: ['Undo', () => this.model.undo()] });
   }
 
   duplicateSelection() {
     const s = this.selected();
+    if (s?.kind === 'shape') {
+      const copy = { ...s.obj, id: uid(), pts: s.obj.pts.map((q) => ({ x: q.x + 0.4, y: q.y + 0.4 })) };
+      this.model.data.shapes.push(copy);
+      this.model.commit();
+      this.select({ kind: 'shape', id: copy.id });
+      return;
+    }
     if (!s || (s.kind !== 'item' && s.kind !== 'opening')) return;
     const copy = { ...s.obj, id: uid() };
     if (s.kind === 'item') {
@@ -1185,7 +1209,7 @@ class App {
         // A value outside what the field takes is pulled back, and says so.
         const v = read();
         if (!Number.isFinite(v) && input.value.trim()) toast(`“${input.value.trim().slice(0, 20)}” is not a length. ${feet ? 'Try 12\' 6", 6 3/4" or 12.5' : 'Type a number'}`, { ms: 2600 });
-        if (Number.isFinite(v) && (v < min - 1e-9 || v > max + 1e-9)) toast(`${label.replace(/ \(m\)$/, '')} is kept between ${label.endsWith('(m)') ? fmtLen(min) : min} and ${label.endsWith('(m)') ? fmtLen(max) : max}`, { ms: 2600 });
+        if (Number.isFinite(v) && (v < min - 1e-9 || v > max + 1e-9)) toast(`${label.replace(/ \(m\)$/, '')} is kept between ${label.endsWith('(m)') ? fmtLen(feet ? Math.ceil(min / 0.0254 - 1e-6) * 0.0254 : min) : min} and ${label.endsWith('(m)') ? fmtLen(feet ? Math.floor(max / 0.0254 + 1e-6) * 0.0254 : max) : max}`, { ms: 2600 });
         model.commit(); this.afterTap(() => this.renderProps(true));
       });
       row.append(l, input);
@@ -1196,6 +1220,16 @@ class App {
       for (const [v, text] of options) sel.append(Object.assign(document.createElement('option'), { value: v, textContent: text, selected: v === value }));
       sel.addEventListener('change', () => { set(sel.value); model.commit(); this.plan.draw(); this.renderProps(true); });
       row.append(Object.assign(document.createElement('label'), { textContent: label }), sel);
+    };
+    // Line colour, weight, dashes and fill of a drawn shape (or of the next one the Draw tool makes).
+    const shapeStyle = (o, fillable) => {
+      colour('Line colour', o.color, '#30343a', (v) => (o.color = v));
+      choice('Line weight', String(o.lw ?? 1.5), [['0.75', 'Fine'], ['1.5', 'Medium'], ['3', 'Heavy'], ['5', 'Extra heavy']], (v) => (o.lw = +v));
+      choice('Line type', o.dash ? 'dash' : '', [['', 'Solid'], ['dash', 'Dashed']], (v) => { if (v) o.dash = true; else if (o === this.shape) o.dash = false; else delete o.dash; });
+      if (fillable) {
+        choice('Fill', o.fill ? 'fill' : '', [['', 'None'], ['fill', 'Coloured']], (v) => { if (v) o.fill = o.fill || '#d9e6ee'; else if (o === this.shape) o.fill = ''; else delete o.fill; });
+        if (o.fill) colour('Fill colour', o.fill, '#d9e6ee', (v) => (o.fill = v));
+      }
     };
     const colour = (label, value, fallback, set) => {
       const row = add('div', 'field');
@@ -1415,6 +1449,14 @@ class App {
       add('div', 'note', HOW[SITE.find((x) => x[0] === this.site.type)?.[2] ?? 'area'] + ' Afterwards, click a lawn or paving on its edge to select it, then drag a corner to resize it.');
       return;
     }
+    if (!s && this.tool === 'draw') {
+      add('div', 'title', 'Draw');
+      choice('Shape', this.shape.kind, Object.entries(SHAPES), (v) => { this.plan.endShape(); this.plan.pending = []; this.shape.kind = v; });
+      shapeStyle(this.shape, this.shape.kind !== 'line');
+      add('div', 'note', { line: 'Click the two ends of the line.', poly: 'Click each corner. Click the first point again to close the outline, or press Enter (or Done) to leave it open.', rect: 'Click two opposite corners.', circle: 'Click the centre, then a point on the circle.' }[this.shape.kind] + ' Points snap to the grid and to walls; hold Alt to place them freely.');
+      add('div', 'note', 'These are drawn on the plan of this storey and in the PDF and DXF. They do not show in 3D.');
+      return;
+    }
     if (!s && this.tool === 'stairs') {
       add('div', 'title', 'Stairs');
       add('div', 'note', 'Pick a shape and click on the plan. The stair is made tall enough to reach the storey above, and that floor is opened over it.');
@@ -1444,6 +1486,14 @@ class App {
       row.append(l, name);
       choice('Units', units.get(), [['ft', 'Feet and inches'], ['m', 'Metres']], (v) => { st.units = v === 'm' ? 'm' : 'ft'; });
       add('div', 'note', 'The button at the bottom right of the window switches units too.');
+      add('h3', '', 'Grid and dimensions');
+      choice('Grid', st.gridShow === false ? 'off' : '', [['', 'Shown'], ['off', 'Hidden']], (v) => { if (v) st.gridShow = false; else delete st.gridShow; this.gridButtons(); });
+      choice('Grid spacing', String(st.gridStep ?? 0), units.get() === 'ft'
+        ? [['0', '6 in (usual)'], ['0.0254', '1 in'], ['0.0762', '3 in'], ['0.3048', '1 ft'], ['0.6096', '2 ft'], ['1.2192', '4 ft']]
+        : [['0', '10 cm (usual)'], ['0.01', '1 cm'], ['0.05', '5 cm'], ['0.25', '25 cm'], ['0.5', '50 cm'], ['1', '1 m']], (v) => { if (+v) st.gridStep = +v; else delete st.gridStep; });
+      choice('Snap to grid', st.gridSnap === false ? 'off' : '', [['', 'On'], ['off', 'Off']], (v) => { if (v) st.gridSnap = false; else delete st.gridSnap; this.gridButtons(); });
+      choice('Wall dimensions', st.wallDims ?? 'all', [['all', 'On every wall'], ['out', 'Outside walls only'], ['off', 'Hidden']], (v) => { if (v === 'all') delete st.wallDims; else st.wallDims = v; this.gridButtons(); });
+      add('div', 'note', 'Outside walls get a dimension line, inside walls a tag. They are in the PDF and DXF too. Alt places a point off the grid.');
       {
         const lv = model.data.levels[model.level];
         add('h3', '', 'This storey');
@@ -1533,6 +1583,26 @@ class App {
         buttons([o.glazed ? 'Make solid' : 'Make glazed', () => { o.glazed = !o.glazed; model.commit(); this.renderProps(true); }]);
       }
       buttons(['Duplicate', () => this.duplicateSelection()], ['Delete', () => this.deleteSelection(), 'danger']);
+    } else if (s.kind === 'shape') {
+      add('div', 'title', SHAPES[o.kind]);
+      const stats = add('div', 'stats'), stat = (k, v) => stats.append(Object.assign(document.createElement('span'), { textContent: k }), Object.assign(document.createElement('span'), { textContent: v }));
+      const [a, b] = o.pts, seg = (p, q) => Math.hypot(q.x - p.x, q.y - p.y);
+      if (o.kind === 'circle') { const r = seg(a, b); stat('Radius', fmtLen(r)); stat('Area', fmtArea(Math.PI * r * r)); num('Radius (m)', r, (v) => { const k = v / (seg(o.pts[0], o.pts[1]) || 1); o.pts[1] = { x: a.x + (o.pts[1].x - a.x) * k, y: a.y + (o.pts[1].y - a.y) * k }; }, { min: 0.02, max: 200 }); }
+      else if (o.kind === 'rect') {
+        stat('Size', fmtDims(Math.abs(b.x - a.x), Math.abs(b.y - a.y))); stat('Area', fmtArea(Math.abs((b.x - a.x) * (b.y - a.y))));
+        num('Width (m)', Math.abs(b.x - a.x), (v) => { o.pts[1].x = o.pts[0].x + (o.pts[1].x < o.pts[0].x ? -v : v); }, { min: 0.02, max: 500 });
+        num('Depth (m)', Math.abs(b.y - a.y), (v) => { o.pts[1].y = o.pts[0].y + (o.pts[1].y < o.pts[0].y ? -v : v); }, { min: 0.02, max: 500 });
+      } else {
+        let L = 0, A = 0;
+        o.pts.forEach((q, i) => { const n = o.pts[(i + 1) % o.pts.length]; if (i < o.pts.length - 1 || o.closed) L += seg(q, n); A += q.x * n.y - n.x * q.y; });
+        stat(o.closed ? 'Outline' : 'Length', fmtLen(L));
+        if (o.closed) stat('Area', fmtArea(Math.abs(A) / 2));
+        if (o.kind === 'line') num('Length (m)', L, (v) => { const k = v / (seg(o.pts[0], o.pts[1]) || 1); o.pts[1] = { x: a.x + (o.pts[1].x - a.x) * k, y: a.y + (o.pts[1].y - a.y) * k }; }, { min: 0.02, max: 500 });
+        else choice('Outline', o.closed ? 'closed' : 'open', [['open', 'Open'], ['closed', 'Closed']], (v) => { if (v === 'closed') o.closed = true; else { delete o.closed; delete o.fill; } });
+      }
+      shapeStyle(o, o.kind === 'rect' || o.kind === 'circle' || o.closed);
+      buttons(['Duplicate', () => this.duplicateSelection()], ['Delete', () => this.deleteSelection(), 'danger']);
+      add('div', 'note', 'Drag it to move it, or drag a handle to reshape it.');
     } else if (s.kind === 'dim') {
       add('div', 'title', 'Dimension');
       const stats = add('div', 'stats');
@@ -1745,7 +1815,7 @@ class App {
     const data = this.model.data;
     return data.levels.map((l, i, all) => {
       const rooms = findRooms(l.walls);
-      return { name: l.name, rooms, keep: l.walls.length || l.items.length, prims: planPrimitives({ ...l, settings: data.settings, sections: data.sections }, rooms, { dims: this.plan.showDims, below: all[i - 1] }) };
+      return { name: l.name, rooms, keep: l.walls.length || l.items.length, prims: planPrimitives({ ...l, settings: data.settings, sections: data.sections }, rooms, { dims: true, below: all[i - 1] }) };
     }).filter((s) => s.keep);
   }
 
@@ -1943,6 +2013,9 @@ class App {
     addEventListener('pointerdown', (e) => { clearTimeout(this.pressTimer); this.pressed = true; if (e.target.closest?.('#props input')) this.fieldTap = Date.now(); }, true);
     for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { clearTimeout(this.pressTimer); this.pressTimer = setTimeout(() => { this.pressed = false; }, 160); }, true);
     $('#btn-units').addEventListener('click', () => this.setUnits(units.get() === 'ft' ? 'm' : 'ft'));
+    const flip = (key, on, off) => { const st = this.model.data.settings; if (st[key] === false) delete st[key]; else st[key] = false; this.model.commit(); this.gridButtons(); this.renderProps(true); toast(st[key] === false ? off : on, { ms: 1500 }); };
+    $('#btn-grid').addEventListener('click', () => flip('gridShow', 'Grid shown', 'Grid hidden'));
+    $('#btn-snap').addEventListener('click', () => flip('gridSnap', 'Snapping to the grid', 'Snap off: points go exactly where you click'));
     $('#btn-above').addEventListener('click', () => {
       this.setAbove(!this.showAbove);
       toast(this.showAbove ? 'Showing the whole building' : `Showing up to "${this.model.data.levels[this.model.level].name}"`, { ms: 1800 });
@@ -1994,15 +2067,12 @@ class App {
         await this.createProject(data, data.settings?.name || file.name.replace(/\.json$/i, ''));
       } catch { this.flash('That file is not a BrowserCAD project'); }
     });
-    const dims = $('#btn-dims');
-    this.plan.showDims = localStorage.getItem('browsercad.wallLengths') === '1';
-    dims.setAttribute('aria-pressed', this.plan.showDims);
-    dims.addEventListener('click', () => {
-      this.plan.showDims = !this.plan.showDims;
-      dims.setAttribute('aria-pressed', this.plan.showDims);
-      try { localStorage.setItem('browsercad.wallLengths', this.plan.showDims ? '1' : '0'); } catch { /* optional */ }
-      this.plan.draw();
-      toast(!this.plan.showDims ? 'Wall lengths hidden' : this.plan.scale > 30 ? 'Wall lengths shown' : 'Wall lengths on: zoom in to see them', { ms: 1800 });
+    // One press for each: on every wall, outside walls only, hidden.
+    $('#btn-dims').addEventListener('click', () => {
+      const st = this.model.data.settings, next = { all: 'out', out: 'off', off: 'all' }[st.wallDims ?? 'all'];
+      if (next === 'all') delete st.wallDims; else st.wallDims = next;
+      this.model.commit(); this.gridButtons(); this.renderProps(true);
+      toast({ all: 'Dimensions on every wall', out: 'Dimensions on outside walls only', off: 'Wall dimensions hidden' }[next], { ms: 1800 });
     });
 
     const menus = [...document.querySelectorAll('.menu')];
@@ -2054,6 +2124,8 @@ class App {
       else if (k === 'g') this.setTool('floor');
       else if (k === 'm') this.setTool('dim');
       else if (k === 't') this.setTool('note');
+      else if (k === 'p') this.setTool('draw');
+      else if (e.key === 'Enter' && this.tool === 'draw') { this.plan.endShape(); this.plan.draw(); }
       else if (k === 's') this.setTool('section');
       else if (k === 'f') { this.plan.fit(); this.plan.draw(); }
       else if (e.key === '?') this.showShortcuts();

@@ -2,7 +2,7 @@
 // metres, or feet and inches.
 
 /** Set by the app to read the open project's unit ('m' or 'ft'). */
-export const units = { get: () => 'm' };
+export const units = { get: () => 'm', step: () => 0, snap: () => true };   // `step` 0 means the unit's usual grid
 const FT = 0.3048, IN = 0.0254;
 const imperial = () => units.get() === 'ft';
 const FRAC = { 1: '¼', 2: '½', 3: '¾' };
@@ -40,8 +40,10 @@ export function fmtSmall(m) {
 /** The unit's name for a field label. */
 export const unitLabel = () => (imperial() ? 'ft-in' : 'm');
 
-/** The plan's snapping step: 10 cm, or 6 inches. */
-export const grid = () => (imperial() ? FT / 2 : 0.1);
+/** The grid's spacing: the project's own, or else 10 cm, or 6 inches. */
+export const gridStep = () => units.step() || (imperial() ? FT / 2 : 0.1);
+/** The plan's snapping step: the grid, or a millimetre when snapping is off. */
+export const grid = () => (units.snap() ? gridStep() : 0.001);
 
 const number = (s) => {
   // "6 1/2", "1/2", "6.5", "6½"

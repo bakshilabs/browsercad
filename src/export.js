@@ -12,12 +12,55 @@ import { mergeRoofs, levelBlocks } from './roofmerge.js';
 import { projectOnWall as onWall } from './geometry.js';
 
 const LAYERS = {
-  WALLS: 7, DOORS: 30, WINDOWS: 4, FURNITURE: 8, STAIRS: 3, ROOF: 34, DIMENSIONS: 1, ROOMS: 5, FLOORS: 42, FINISHES: 40, ANNOTATIONS: 2, SECTIONS: 6,
+  DRAWING: 9, WALLS: 7, DOORS: 30, WINDOWS: 4, FURNITURE: 8, STAIRS: 3, ROOF: 34, DIMENSIONS: 1, ROOMS: 5, FLOORS: 42, FINISHES: 40, ANNOTATIONS: 2, SECTIONS: 6,
 };
+
+/** Lines and 2D shapes drawn with the Draw tool. */
+export function shapePrims(shapes) {
+  const prims = [];
+  for (const s of shapes ?? []) {
+    const st = { layer: 'DRAWING', ink: s.color ?? '#30343a', lw: s.lw ?? 1.5, ...(s.dash ? { dash: [7, 5] } : {}) };
+    const [a, b] = s.pts;
+    if (s.kind === 'circle') prims.push({ t: 'circle', ...st, c: a, r: Math.hypot(b.x - a.x, b.y - a.y), fill: s.fill ?? null });
+    else if (s.kind === 'rect') prims.push({ t: 'poly', ...st, pts: [a, { x: b.x, y: a.y }, b, { x: a.x, y: b.y }], fill: s.fill });
+    else if (s.kind === 'poly' && s.closed && s.pts.length > 2) prims.push({ t: 'poly', ...st, pts: s.pts, fill: s.fill });
+    else for (let i = 1; i < s.pts.length; i++) prims.push({ t: 'line', ...st, a: s.pts[i - 1], b: s.pts[i] });
+  }
+  return prims;
+}
+
+/**
+ * A dimension for every wall: a dimension line outside each outside wall, and (mode 'all') a tag on each
+ * inside wall. Lengths are centre to centre, as in the wall's panel.
+ */
+export function wallDimPrims(walls, rooms, mode = 'all') {
+  const prims = [];
+  if (mode === 'off') return prims;
+  const DIM = '#1f5fbf';
+  for (const w of walls) {
+    const f = wallFrame(w);
+    if (f.L < 0.3) continue;
+    const s = wallSides(w, rooms), outside = s.plus !== s.minus || (s.plus && s.minus);
+    if (outside) {
+      const g = dimGeometry({ a: w.a, b: w.b, offset: (s.plus && !s.minus ? 1 : -1) * (w.thickness / 2 + 0.55) });
+      for (const [a, b] of g.lines) prims.push({ t: 'line', layer: 'DIMENSIONS', a, b, ink: DIM, lw: 1, auto: f.L });
+      for (const [a, b] of g.ticks) prims.push({ t: 'line', layer: 'DIMENSIONS', a, b, ink: DIM, lw: 1.8, auto: f.L });
+      prims.push({ t: 'text', layer: 'DIMENSIONS', ...g.text, h: 0.17, ink: DIM, auto: f.L });
+    } else if (mode === 'all' && f.L > 0.6) {
+      // A tag lying along the wall, just off its face.
+      let rot = f.ang;
+      if (rot > Math.PI / 2 + 1e-6) rot -= Math.PI;
+      if (rot <= -Math.PI / 2 + 1e-6) rot += Math.PI;
+      const k = w.thickness / 2 + 0.17, m = { x: (w.a.x + w.b.x) / 2 + Math.sin(rot) * k, y: (w.a.y + w.b.y) / 2 - Math.cos(rot) * k };
+      prims.push({ t: 'text', layer: 'DIMENSIONS', p: m, rot, text: fmtLen(f.L, { unit: false }), h: 0.14, ink: DIM, tag: true, auto: f.L });
+    }
+  }
+  return prims;
+}
 
 /** User-placed dimensions, text notes and section lines (shared by the plan view and exports). */
 export function annotationPrims(data) {
-  const prims = [];
+  const prims = shapePrims(data.shapes);
   const DIM = '#1f5fbf', SEC = '#c0392b';
   for (const dm of data.dims ?? []) {
     const g = dimGeometry(dm);
@@ -154,15 +197,12 @@ export function planPrimitives(data, rooms, { dims = true, below = null } = {}) 
       const s = wallSides(w, (bayRooms ??= findRooms(data.walls)));
       for (const k of [s.plus ? 1 : 0, s.minus ? -1 : 0]) if (k) prims.push({ t: 'line', layer: 'FINISHES', a: P(-ea, k * (h + 0.05)), b: P(f.L + eb, k * (h + 0.05)) });
     }
-    if (dims && f.L > 0.8) {
-      const off = h + 0.22;
-      prims.push({ t: 'text', layer: 'DIMENSIONS', p: P(f.L / 2, -off), text: fmtLen(f.L, { unit: false }), h: 0.14 });
-    }
   }
 
   for (const r of rooms) {
     prims.push({ t: 'text', layer: 'ROOMS', p: polygonCentroid(r.poly), text: fmtArea(r.area), h: 0.2 });
   }
+  if (dims) prims.push(...wallDimPrims(data.walls, rooms, data.settings?.wallDims));
   prims.push(...annotationPrims(data));
   return prims;
 }
@@ -239,8 +279,20 @@ export function modelDxf(root, THREE) {
   const e = [];
   const v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   root.updateMatrixWorld(true);
-  root.traverse((mesh) => {
-    if (!mesh.isMesh || !mesh.visible) return;
+  const tris = (o) => { let n = 0; o.traverse((m) => { if (m.isMesh) n += (m.geometry.index ?? m.geometry.attributes.position).count / 3; }); return n; };
+  const face = (layer, pts) => { e.push('0', '3DFACE', '8', layer); [0, 1, 2, 2].forEach((k, j) => e.push(String(10 + j), n6(pts[k].x), String(20 + j), n6(-pts[k].z), String(30 + j), n6(pts[k].y))); };
+  const walk = (o) => {
+    if (!o.visible) return;
+    // A detailed library model (a tree can be 100,000 faces) goes in as its box: the file stays a size CAD can open.
+    if (o.userData.libraryModel && tris(o) > 3000) {
+      const b = new THREE.Box3().setFromObject(o), c = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z));
+      for (const [p, q, r, s] of [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]) { face('FURNITURE', [c[p], c[q], c[r]]); face('FURNITURE', [c[p], c[r], c[s]]); }
+      return;
+    }
+    if (o.isMesh) each(o);
+    for (const k of o.children) walk(k);
+  };
+  const each = (mesh) => {
     const layer = mesh.userData.layer ?? 'FURNITURE';
     const pos = mesh.geometry.attributes.position;
     const idx = mesh.geometry.index;
@@ -249,17 +301,17 @@ export function modelDxf(root, THREE) {
       for (let k = 0; k < 3; k++) {
         v[k].fromBufferAttribute(pos, idx ? idx.getX(i + k) : i + k).applyMatrix4(mesh.matrixWorld);
       }
-      e.push('0', '3DFACE', '8', layer);
-      [0, 1, 2, 2].forEach((k, j) => e.push(String(10 + j), n6(v[k].x), String(20 + j), n6(-v[k].z), String(30 + j), n6(v[k].y)));
+      face(layer, v);
     }
-  });
+  };
+  walk(root);
   return dxfDocument(e);
 }
 
 // ---- PDF ------------------------------------------------------------------
 
 const SCALES = [20, 25, 50, 75, 100, 125, 150, 200, 250, 500, 1000];
-const PDF_STYLE = { WALLS: [0.1, 40], DOORS: [0.18, 40], WINDOWS: [0.18, 40], FURNITURE: [0.1, 120], STAIRS: [0.12, 90], DIMENSIONS: [0.12, 110], ROOMS: [0.12, 50] };
+const PDF_STYLE = { DRAWING: [0.18, 40], WALLS: [0.1, 40], DOORS: [0.18, 40], WINDOWS: [0.18, 40], FURNITURE: [0.1, 120], STAIRS: [0.12, 90], DIMENSIONS: [0.12, 110], ROOMS: [0.12, 50] };
 
 /**
  * A3 landscape drawing set. Each sheet is { title, info, prims } and is fitted at
@@ -321,7 +373,7 @@ export function drawingsPdf(jsPDF, sheets, { name, image, imageAspect }) {
         for (const h of p.holes ?? []) path(h, true);
         if (p.fill) { doc.setFillColor(p.fill); doc.fillStrokeEvenOdd(); } else doc.stroke();
       }
-      else if (p.t === 'circle') { doc.setFillColor(p.fill ?? '#ffffff'); doc.circle(X(p.c), Y(p.c), p.r * k, 'FD'); }
+      else if (p.t === 'circle') { if (p.fill === null) doc.circle(X(p.c), Y(p.c), p.r * k, 'S'); else { doc.setFillColor(p.fill ?? '#ffffff'); doc.circle(X(p.c), Y(p.c), p.r * k, 'FD'); } }
       else if (p.t === 'arc') { doc.setLineDashPattern([0.8, 0.6], 0); path(arcPoints(p), false); doc.stroke(); }
       else if (p.t === 'text') {
         const pt = Math.max(5, Math.min(16, p.h * k * 2.83));

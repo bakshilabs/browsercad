@@ -148,3 +148,9 @@ Export → AI render brief saves the 3D view as a picture and writes instruction
 ## Roof details
 
 A pitched roof can have gutters with downpipes (roof panel). Rooflights and dormers are in the library under Structure: place one over a roof and it sits on the slope; a dormer faces down the slope.
+
+## Drawing, grid and dimensions
+
+- **Draw** (P): lines, polylines, rectangles and circles on the plan, with colour, weight, dashes and fill. They are in the PDF and DXF.
+- **Grid**: show or hide it, choose its spacing, and turn snapping on or off (status bar, or the Project panel).
+- **Wall dimensions**: every wall is dimensioned in the project's unit, with dimension lines outside and tags inside; the ruler button cycles all walls, outside walls only, hidden.

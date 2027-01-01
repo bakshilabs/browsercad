@@ -405,6 +405,7 @@ export class View3D {
             const c = object.clone();
             c.scale.set(it.w / size.x, it.h / size.y, it.d / size.z);
             c.traverse((o) => { if (o.isMesh) o.userData.layer = 'FURNITURE'; });
+            c.userData.libraryModel = true;
             g.add(c);
             this.selKey = null; // redraw the selection outline around the real model
             this.needsRender = true;

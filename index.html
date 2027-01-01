@@ -38,7 +38,7 @@
       <button id="btn-undo" class="icon ghost" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7L4 12l5 5"/><path d="M4 12h11a5 5 0 010 10h-2"/></svg></button>
       <button id="btn-redo" class="icon ghost" title="Redo (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7l5 5-5 5"/><path d="M20 12H9a5 5 0 000 10h2"/></svg></button>
     </div>
-    <button id="btn-dims" class="icon ghost" title="Show wall lengths on the plan and in exports" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16L16 3l5 5L8 21z"/><path d="M7.5 12.5l2 2M10.5 9.5l2 2M13.5 6.5l2 2"/></svg></button>
+    <button id="btn-dims" class="icon ghost" title="Wall dimensions: on every wall, outside walls only, or hidden" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16L16 3l5 5L8 21z"/><path d="M7.5 12.5l2 2M10.5 9.5l2 2M13.5 6.5l2 2"/></svg></button>
     <div class="spacer"></div>
     <div class="group seg" id="view-modes">
       <button data-mode="2d">Plan</button>
@@ -77,6 +77,7 @@
         <button data-tool="site" title="Land and landscape: lawns, driveways, paths, hedges and trees (L)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-7"/><path d="M12 14a5 5 0 0 1-5-5 5 5 0 0 1 10 0 5 5 0 0 1-5 5z"/><path d="M3 21h18"/></svg><span>Site</span></button>
       </div>
       <div class="tools" id="tools-annotate">
+        <button data-tool="draw" title="Draw lines and shapes on the plan (P)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 10 6"/><rect x="12" y="4" width="8" height="6" rx="0.5"/><circle cx="16" cy="17" r="3.5"/></svg><span>Draw</span></button>
         <button data-tool="dim" title="Dimension: click two points, then place the line (M)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6v12M20 6v12M4 12h16"/><path d="M7 9l-3 3 3 3M17 9l3 3-3 3"/></svg><span>Measure</span></button>
         <button data-tool="note" title="Text note (T)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span>Text</span></button>
         <button data-tool="section" title="Section line: click two points to cut a section drawing (S)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4M10 12h4M17 12h4"/><path d="M5 12V5M19 12V5"/><path d="M3 7l2-2 2 2M17 7l2-2 2 2"/></svg><span>Section</span></button>
@@ -146,6 +147,8 @@
     <span id="hint"></span>
     <span class="spacer"></span>
     <span id="coords"></span>
+    <button id="btn-snap" title="Snap to the grid, on or off" aria-pressed="true">Snap</button>
+    <button id="btn-grid" title="Show or hide the grid" aria-pressed="true">Grid</button>
     <button id="btn-units" title="Switch between metres and feet and inches">m</button>
   </footer>
 
