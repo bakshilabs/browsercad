@@ -119,6 +119,9 @@ Built-in objects are lists of parts: `box(x,y,z,w,d,h,c,opts)`, `cyl`, `sph`, pl
   `pip install kokoro-onnx soundfile` and the model files from the kokoro-onnx GitHub release `model-files-v1.0`.
 - `tools/dev/record-features.cjs <dir> [url]` records the second help video (`features.mp4`, the newer tools);
   both are listed in `upload-assets.py` and shown in `showShortcuts`.
+- `tools/dev/record-latest.cjs <dir> [url]` records the third help video (`latest.mp4`: door and window lists, fixtures,
+  rugs, roof thickness, status bar switches); narrate it the same way. A placed object sold by size is named by its
+  current size once resized (`itemName` in `main.js`).
 - `tools/dev/record-demo.cjs` records the captioned help video (then encode with ffmpeg to
   under 2 MB so it fits one D1 row, and upload with `upload-assets.py`).
 

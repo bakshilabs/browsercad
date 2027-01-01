@@ -56,6 +56,14 @@ const TOUCH_HINTS = {
   section: 'Drag a line across the plan to cut a section',
 };
 
+/** What to call a placed object: one sold by size ("Vanity 48 in") gives the size it has now once it is resized. */
+const SIZED = /,?\s+[\d½.]+(\s*×\s*[\d½.]+)?\s*(in|ft)(\s+base)?$/;
+function itemName(it) {
+  const def = CATALOG[it.type];
+  if (!SIZED.test(def.name) || (Math.abs(it.w - def.w) < 0.005 && Math.abs(it.d - def.d) < 0.005)) return def.name;
+  return `${def.name.replace(SIZED, '')} ${fmtDims(it.w, it.d)}`;
+}
+
 // Pictures of each window type for the menus.
 const WICON = { double: 'M5 3h14v18H5zM5 12h14', single: 'M5 3h14v18H5zM5 12h14M9 16h6', casement: 'M5 3h14v18H5zM5 3l14 9-14 9', awning: 'M4 6h16v12H4zM4 18l8-12 8 12', hopper: 'M4 6h16v12H4zM4 6l8 12 8-12',
         slider: 'M3 6h18v12H3zM12 6v12M6 12h3M15 12h3', picture: 'M3 5h18v14H3z', twin: 'M2 4h9v16H2zM13 4h9v16h-9zM2 12h9M13 12h9', transom: 'M2 9h20v6H2z', egress: 'M6 3h12v18H6zM6 3l12 9-12 9M9 12h1', garden: 'M3 7h18v11H3zM8 7v11M16 7v11M3 7l3-3h12l3 3', bay: 'M2 9l5-3h10l5 3M2 9v9l5 2h10l5-2V9M7 6v14M17 6v14' };
@@ -748,7 +756,7 @@ class App {
     const s = this.selected();
     if (!s || (s.kind !== 'item' && s.kind !== 'opening')) return;
     this.clip = { kind: s.kind, obj: JSON.parse(JSON.stringify(s.obj)), n: 0 };
-    toast(`Copied ${s.kind === 'item' ? CATALOG[s.obj.type].name : s.obj.type}`, { ms: 1400 });
+    toast(`Copied ${s.kind === 'item' ? itemName(s.obj) : s.obj.type}`, { ms: 1400 });
   }
 
   paste() {
@@ -956,7 +964,11 @@ class App {
     const more = Object.assign(document.createElement('video'), { className: 'help-video', controls: true, preload: 'none', playsInline: true, poster: 'lib/features.poster.webp', src: 'lib/features.mp4' });
     more.setAttribute('aria-label', 'Demonstration: units, wall finishes, window types, floors, roofs and the site tools');
     $('#dlg-list').append(video, Object.assign(document.createElement('div'), { className: 'help-caption', textContent: 'The newer tools: units, wall finishes, window types, floors, roofs over each part of the house, and the site' }), more);
-    $('#dlg').addEventListener('close', () => { video.pause(); more.pause(); }, { once: true });
+    // A third film: the door and window lists, fixtures, rugs, roof thickness and the status bar switches.
+    const latest = Object.assign(document.createElement('video'), { className: 'help-video', controls: true, preload: 'none', playsInline: true, poster: 'lib/latest.poster.webp', src: 'lib/latest.mp4' });
+    latest.setAttribute('aria-label', 'Demonstration: door and window types and sizes, bathroom and kitchen fixtures, rugs, roof thickness and gutters');
+    $('#dlg-list').append(Object.assign(document.createElement('div'), { className: 'help-caption', textContent: 'The latest tools: door and window types with sizes, tubs, vanities and sinks, rugs, roof thickness and gutters, wall dimensions and the grid' }), latest);
+    $('#dlg').addEventListener('close', () => { video.pause(); more.pause(); latest.pause(); }, { once: true });
     if (touch) {
       const tips = Object.assign(document.createElement('div'), { className: 'keys' });
       for (const [a, b] of [['Pan the plan', 'drag with two fingers'], ['Zoom', 'pinch'], ['Select', 'tap'], ['Move', 'drag the selection'], ['Draw a wall', 'Wall tool, then tap each corner'],
@@ -1016,7 +1028,7 @@ class App {
     if (innerWidth <= 900) document.body.classList.add('hide-props'); // the sheet goes away with the selection
     this.model.commit();
     this.renderProps(true);
-    const what = s.kind === 'item' ? CATALOG[s.obj.type].name : s.kind === 'opening' ? s.obj.type : { dim: 'dimension', note: 'text note', shape: SHAPES[s.obj.kind]?.toLowerCase() }[s.kind] ?? s.kind;
+    const what = s.kind === 'item' ? itemName(s.obj) : s.kind === 'opening' ? s.obj.type : { dim: 'dimension', note: 'text note', shape: SHAPES[s.obj.kind]?.toLowerCase() }[s.kind] ?? s.kind;
     toast(`Deleted ${what}`, { action: ['Undo', () => this.model.undo()] });
   }
 
@@ -1745,7 +1757,7 @@ class App {
       const def = CATALOG[o.type], site = SITE.find((x) => x[0] === o.type);
       // A hedge or fence is a run of pieces: its type and height are set for the whole run at once.
       const row = site?.[2] === 'line' ? this.siteRow(o) : [o];
-      add('div', 'title', site?.[1] ?? def.name);
+      add('div', 'title', site?.[1] ?? itemName(o));
       num('X (m)', o.x, (v) => (o.x = v), { min: -500, max: 500 });
       num('Y (m)', o.y, (v) => (o.y = v), { min: -500, max: 500 });
       num('Rotation (°)', o.rot, (v) => (o.rot = v), { min: 0, max: 360, step: 15, digits: 0 });
