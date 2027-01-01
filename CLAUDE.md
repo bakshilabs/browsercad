@@ -209,6 +209,13 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
 - Wall dimensions: `settings.wallDims` (`out`, `off`; absent = every wall). `wallDimPrims` in `export.js`: a dimension
   line outside each outside wall, a tag (`tag: true` text) on inside walls; on the plan they hide when a wall is under
   about 58 px long. `#btn-dims` cycles the three. (`Plan2D.showDims` and the old per-device switch are gone.)
+- Shapes are drawn under doors and furniture (`Plan2D.draw`, and first in `planPrimitives`), not with the other
+  annotations. Hit order: a shape's outline first unless it lies on a wall, its filled inside last. `App.setTool`
+  calls `plan.endShape()` before changing `this.tool`, so a polyline in progress is kept. A rectangle has four corner
+  handles (drag type `corner`); a circle's centre handle moves it. Undo while drawing takes back the last point.
+- Wall dimensions run between wall centre lines (the same figure as the wall's Length), one per wall; there are no
+  overall or chained dimensions. Upright dimension text reads bottom to top. Switching units resets `gridStep`.
+- The 3D DXF export waits for library models (`View3D.modelsReady`).
 - 3D DXF: a library model over 3,000 faces is written as its box (`userData.libraryModel`); the example house went
   from about 340 MB to 11 MB.
 - A rooflight or dormer overlapping the edge of its slope is moved in until it fits (`syncOnRoof`); one too big for

@@ -190,8 +190,9 @@ export function dimGeometry(dm) {
   };
   // Keep the label upright and on the upper side of the dimension line.
   let rot = f.ang;
-  if (rot > Math.PI / 2 + 1e-6) rot -= Math.PI;
-  if (rot <= -Math.PI / 2 + 1e-6) rot += Math.PI;
+  // (An upright dimension reads from the right-hand side of the sheet, bottom to top.)
+  if (rot >= Math.PI / 2 - 1e-6) rot -= Math.PI;
+  if (rot < -Math.PI / 2 - 1e-6) rot += Math.PI;
   const mid = { x: (A.x + B.x) / 2 + Math.sin(rot) * 0.14, y: (A.y + B.y) / 2 - Math.cos(rot) * 0.14 };
   return {
     A, B,

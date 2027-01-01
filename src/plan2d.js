@@ -74,9 +74,14 @@ export class Plan2D {
     // Every storey counts, so the view does not jump when switching between them.
     for (const l of this.model.data.levels) for (const wl of l.walls) pts.push(wl.a, wl.b);
     // With a building drawn, fit to it (and its dimensions) rather than to the grounds around it.
+    // Room for the dimension lines outside the walls.
+    if (pts.length && this.model.data.settings.wallDims !== 'off') { const k = 0.9; for (const q of [...pts]) pts.push({ x: q.x - k, y: q.y - k }, { x: q.x + k, y: q.y + k }); }
     for (const m of this.model.data.dims) { const g = dimGeometry(m); pts.push(g.A, g.B); }
+    for (const s of this.model.data.shapes ?? []) {
+      if (s.kind === 'circle') { const [c, q] = s.pts, r = Math.hypot(q.x - c.x, q.y - c.y); pts.push({ x: c.x - r, y: c.y - r }, { x: c.x + r, y: c.y + r }); }
+      else pts.push(...s.pts);
+    }
     if (!pts.length) {
-      for (const l of this.model.data.levels) for (const s of l.shapes ?? []) pts.push(...s.pts);
       for (const l of this.model.data.levels) for (const it of l.items) pts.push(it);
       for (const n of this.model.data.notes) pts.push(n);
       for (const s of this.model.data.sections) pts.push(s.a, s.b);
@@ -194,7 +199,10 @@ export class Plan2D {
       const g = dimGeometry(m);
       if (distToSegment(p, g.A, g.B) < this.tol(7) || Math.hypot(p.x - g.text.p.x, p.y - g.text.p.y) < this.tol(14)) return { kind: 'dim', id: m.id };
     }
-    for (const s of [...(d.shapes ?? [])].reverse()) if (this.onShape(s, p)) return { kind: 'shape', id: s.id };
+    // A drawn line is picked by its outline, unless it lies on a wall (which hides it); a filled shape's inside is tried last.
+    const onWall = d.walls.some((w) => projectOnWall(p, w).dist <= w.thickness / 2);
+    const picked = this.app.selection?.kind === 'shape' ? this.app.selection.id : null;
+    for (const s of [...(d.shapes ?? [])].reverse()) if ((!onWall || s.id === picked) && this.onShape(s, p, false)) return { kind: 'shape', id: s.id };
     // A section line crosses the whole plan, so furniture under it wins; right on the line it still does.
     const section = d.sections.find((s) => distToSegment(p, s.a, s.b) < this.tol(7));
     if (section && distToSegment(p, section.a, section.b) < this.px(4)) return { kind: 'section', id: section.id };
@@ -224,16 +232,18 @@ export class Plan2D {
       const pr = projectOnWall(p, w);
       if (pr.dist <= w.thickness / 2 + this.tol(5) && (!best || pr.dist < best.dist)) best = { dist: pr.dist, id: w.id };
     }
-    return best ? { kind: 'wall', id: best.id } : null;
+    if (best) return { kind: 'wall', id: best.id };
+    for (const s of [...(d.shapes ?? [])].reverse()) if (this.onShape(s, p)) return { kind: 'shape', id: s.id };
+    return null;
   }
 
   /** Whether a point is on a drawn line or shape: on its outline, or anywhere inside one that is filled. */
-  onShape(s, p) {
+  onShape(s, p, inside = true) {
     const t = this.tol(6), [a, b] = s.pts;
-    if (s.kind === 'circle') { const r = Math.hypot(b.x - a.x, b.y - a.y), q = Math.hypot(p.x - a.x, p.y - a.y); return s.fill ? q < r + t : Math.abs(q - r) < t; }
+    if (s.kind === 'circle') { const r = Math.hypot(b.x - a.x, b.y - a.y), q = Math.hypot(p.x - a.x, p.y - a.y); return s.fill && inside ? q < r + t : Math.abs(q - r) < t; }
     const pts = s.kind === 'rect' ? [a, { x: b.x, y: a.y }, b, { x: a.x, y: b.y }] : s.pts, closed = s.kind === 'rect' || s.closed;
     for (let i = 1; i < pts.length + (closed ? 1 : 0); i++) if (distToSegment(p, pts[i - 1], pts[i % pts.length]) < t) return true;
-    return !!(closed && s.fill && inPoly(p, pts));
+    return !!(inside && closed && s.fill && inPoly(p, pts));
   }
 
   /** Endpoints of any wall that coincide with p, so corners stay joined when moved. */
@@ -328,7 +338,15 @@ export class Plan2D {
 
     if (sel?.kind === 'shape') {
       const sh = this.model.find('shape', sel.id);
-      for (const end of sh?.pts ?? []) if (Math.hypot(p.x - end.x, p.y - end.y) < this.tol(9)) { this.drag = { type: 'endpoint', pts: [end] }; return; }
+      const grab = (q) => Math.hypot(p.x - q.x, p.y - q.y) < this.tol(9);
+      if (sh?.kind === 'rect') {
+        // Each corner takes its x from one stored point and its y from one (they may be the same point).
+        const [a, b] = sh.pts;
+        for (const [xr, yr] of [[a, a], [b, a], [b, b], [a, b]]) if (grab({ x: xr.x, y: yr.y })) { this.drag = { type: 'corner', xr, yr }; return; }
+      } else if (sh?.kind === 'circle') {
+        if (grab(sh.pts[1])) { this.drag = { type: 'endpoint', pts: [sh.pts[1]] }; return; }
+        if (grab(sh.pts[0])) { this.drag = { type: 'wall', start: p, pts: sh.pts.map((ref) => ({ ref, x: ref.x, y: ref.y })) }; return; }
+      } else for (const end of sh?.pts ?? []) if (grab(end)) { this.drag = { type: 'endpoint', pts: [end] }; return; }
     }
 
     if (sel?.kind === 'section') {
@@ -422,6 +440,10 @@ export class Plan2D {
       dr.moved = true;
     } else if (dr?.type === 'dim') {
       dr.dm.offset = this.dimOffset(dr.dm.a, dr.dm.b, p);
+      dr.moved = true;
+    } else if (dr?.type === 'corner') {
+      const s = this.snap(p, { free: e.altKey });
+      dr.xr.x = s.x; dr.yr.y = s.y;
       dr.moved = true;
     } else if (dr?.type === 'endpoint') {
       const s = dr.gridOnly ? { x: snapTo(p.x, g), y: snapTo(p.y, g) } : this.snap(p, { exclude: dr.exclude, free: e.altKey });
@@ -557,13 +579,14 @@ export class Plan2D {
     if (this.app.shape.kind === 'poly') {
       // A click on the first point closes the outline; a second click on the last point ends it open.
       if (pts.length >= 3 && near(pts[0])) { this.addShape(this.shapeFrom(pts, true)); return; }
-      if (near(pts.at(-1))) { if (pts.length >= 2) this.addShape(this.shapeFrom(pts)); return; }
+      if (near(pts.at(-1)) || (pts.length === 2 && near(pts[0]))) { if (pts.length >= 2) this.addShape(this.shapeFrom(pts)); return; }
       pts.push(q);
       this.draw();
       return;
     }
     if (!pts.length) { pts.push(q); this.draw(); return; }
     if (Math.hypot(q.x - pts[0].x, q.y - pts[0].y) < 0.02) return;
+    if (this.app.shape.kind === 'rect' && (Math.abs(q.x - pts[0].x) < 0.02 || Math.abs(q.y - pts[0].y) < 0.02)) return;   // no width or no depth
     this.addShape(this.shapeFrom([pts[0], q]));
   }
 
@@ -828,6 +851,7 @@ export class Plan2D {
     }
     ctx.lineCap = 'butt';
 
+    drawPrims(ctx, shapePrims(d.shapes), this.px(1));   // under doors and furniture, so a filled shape does not hide them
     for (const op of d.openings) this.drawOpening(op);
     for (const it of d.items) if (!CATALOG[it.type]?.flat) this.drawItem(it);
     // Zoomed far out, names and dimension figures would pile up: keep the lines, drop the text.
@@ -836,11 +860,11 @@ export class Plan2D {
     const small = (q) => q.t === 'text' && q.layer !== 'SECTIONS';
     const fitted = [];
     // A dimension on every wall, while there is room on screen to read it.
-    const auto = this.scale < 13 ? [] : wallDimPrims(d.walls, this.app.rooms, d.settings.wallDims).filter((q) => q.auto * this.scale > 58);
+    const auto = this.scale < 13 ? [] : wallDimPrims(d.walls, this.app.rooms, d.settings.wallDims).filter((q) => q.auto * this.scale > (q.tag ? 110 : 58) && !(q.tag && this.scale < 34));
     for (const q of [...auto, ...annotationPrims(d)]) {
       if (!small(q)) { fitted.push(q); continue; }
       if (this.scale < 9.5) continue;
-      if (q.layer === 'DIMENSIONS') { fitted.push({ ...q, h: Math.max(q.h, this.px(9)), halo: 'rgba(255,255,255,0.8)' }); continue; }
+      if (q.layer === 'DIMENSIONS') { fitted.push({ ...q, h: Math.max(q.h, this.px(10.5)), halo: 'rgba(255,255,255,0.8)' }); continue; }
       let h = Math.max(q.h * this.scale, 10.5);
       const room = this.app.rooms.find((r) => inPoly(q.p, r.poly));
       if (room) {
@@ -1101,7 +1125,7 @@ export class Plan2D {
       if (!s) return;
       drawPrims(ctx, shapePrims([{ ...s, color: ACCENT, fill: undefined, dash: false, lw: (s.lw ?? 1.5) + 1.5 }]), this.px(1));
       ctx.strokeStyle = ACCENT; ctx.fillStyle = '#fff'; ctx.lineWidth = this.px(2);
-      for (const q of s.pts) handle(q);
+      for (const q of s.kind === 'rect' ? [s.pts[0], { x: s.pts[1].x, y: s.pts[0].y }, s.pts[1], { x: s.pts[0].x, y: s.pts[1].y }] : s.pts) handle(q);
     } else if (sel.kind === 'section') {
       const s = this.model.find('section', sel.id);
       if (!s) return;

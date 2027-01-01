@@ -203,6 +203,7 @@ kbd { font: 11px ui-monospace, monospace; padding: 1px 5px; border: 1px solid va
 #hint { overflow: hidden; text-overflow: ellipsis; }
 #hint.flash { color: #b45d00; font-weight: 600; }
 #coords { font-variant-numeric: tabular-nums; }
+#btn-dims[aria-pressed="mixed"] { color: var(--accent); }
 #btn-grid, #btn-snap { padding: 2px 10px; font-size: 12px; font-weight: 600; color: var(--muted); }
 #btn-grid[aria-pressed="true"], #btn-snap[aria-pressed="true"] { color: var(--accent); }
 #btn-units { min-width: 44px; padding: 2px 10px; font-size: 12px; font-weight: 600; color: var(--accent); }

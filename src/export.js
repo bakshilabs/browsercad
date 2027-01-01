@@ -49,8 +49,8 @@ export function wallDimPrims(walls, rooms, mode = 'all') {
     } else if (mode === 'all' && f.L > 0.6) {
       // A tag lying along the wall, just off its face.
       let rot = f.ang;
-      if (rot > Math.PI / 2 + 1e-6) rot -= Math.PI;
-      if (rot <= -Math.PI / 2 + 1e-6) rot += Math.PI;
+      if (rot >= Math.PI / 2 - 1e-6) rot -= Math.PI;
+      if (rot < -Math.PI / 2 - 1e-6) rot += Math.PI;
       const k = w.thickness / 2 + 0.17, m = { x: (w.a.x + w.b.x) / 2 + Math.sin(rot) * k, y: (w.a.y + w.b.y) / 2 - Math.cos(rot) * k };
       prims.push({ t: 'text', layer: 'DIMENSIONS', p: m, rot, text: fmtLen(f.L, { unit: false }), h: 0.14, ink: DIM, tag: true, auto: f.L });
     }
@@ -60,7 +60,7 @@ export function wallDimPrims(walls, rooms, mode = 'all') {
 
 /** User-placed dimensions, text notes and section lines (shared by the plan view and exports). */
 export function annotationPrims(data) {
-  const prims = shapePrims(data.shapes);
+  const prims = [];
   const DIM = '#1f5fbf', SEC = '#c0392b';
   for (const dm of data.dims ?? []) {
     const g = dimGeometry(dm);
@@ -103,7 +103,7 @@ export function guardLines(st, level) {
 export function planPrimitives(data, rooms, { dims = true, below = null } = {}) {
   bayRooms = null;
   let roofCuts = null;
-  const prims = [];
+  const prims = shapePrims(data.shapes);   // drawn lines and shapes lie under the plan's own linework
   // Stairs arriving from the storey below: the stairwell, outlined and crossed.
   for (const it of below?.items ?? []) {
     if (!CATALOG[it.type]?.stair || it.z) continue;

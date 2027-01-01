@@ -400,7 +400,8 @@ export class View3D {
           // Swap the placeholder box for the real model when it arrives. The box stays (hidden) as the
           // item's stand-in for elevation and section drawings.
           for (const m of proxies) m.visible = false;
-          loadModel(def.model).then(({ object, size }) => {
+          this.loading = (this.loading ?? 0) + 1;
+          loadModel(def.model).finally(() => { this.loading--; }).then(({ object, size }) => {
             if (build !== this.buildId) return; // the scene was rebuilt meanwhile
             const c = object.clone();
             c.scale.set(it.w / size.x, it.h / size.y, it.d / size.z);
@@ -459,6 +460,11 @@ export class View3D {
    * A rooflight or a dormer: it takes its height and slope from the roof under its middle. Returns false
    * when there is no roof there (the object then shows as its plain block).
    */
+  /** Resolves once the library models in the scene have arrived (or after ten seconds). */
+  async modelsReady() {
+    for (let i = 0; i < 100 && this.loading > 0; i++) await new Promise((r) => setTimeout(r, 100));
+  }
+
   buildOnRoof(g, what, it, li, all) {
     const host = roofHost(all, li, it);
     if (!host) return false;

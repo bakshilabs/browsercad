@@ -6,7 +6,7 @@ import { View3D } from './view3d.js';
 import { initViewCube } from './viewcube.js';
 import { startIkea, showIkea } from './ikea.js';
 import { renderBrief, TIMES, PEOPLE } from './brief.js';
-import { units, fmtLen, fmtDims, fmtArea, fmtSmall, unitLabel, parseLen, feetInches } from './units.js';
+import { units, gridStep, fmtLen, fmtDims, fmtArea, fmtSmall, unitLabel, parseLen, feetInches } from './units.js';
 import { sampleProject } from './houses.js';
 import { initUserModels, importModel, renameUserModel, deleteUserModel } from './usermodels.js';
 import { modelImage, forgetModel } from './models3d.js';
@@ -379,12 +379,13 @@ class App {
   // ---- tools & selection ------------------------------------------------
 
   setTool(tool, placeType = null) {
+    this.plan.endShape();   // a polyline being drawn is kept, whichever way its tool is left
     this.tool = tool;
     this.placeType = tool === 'roof' ? ROOFS[this.roof.kind] : tool === 'stairs' ? STAIRS[this.stair.kind] : tool === 'site' ? this.site.type : placeType;
     if (tool !== 'select') this.selection = null;
     this.plan.cancel();
     // On a narrow screen the panel is a drawer; these tools keep all their choices there, so it opens with them.
-    if (innerWidth <= 900 && ['floor', 'site', 'roof'].includes(tool) && tool !== this.lastTool) document.body.classList.remove('hide-props');
+    if (innerWidth <= 900 && ['floor', 'site', 'roof', 'draw'].includes(tool) && tool !== this.lastTool) document.body.classList.remove('hide-props');
     this.lastTool = tool;
     document.body.className = document.body.className.replace(/\btool-\S+/g, '').trim() + ' tool-' + tool;
     document.querySelectorAll('.tools button').forEach((b) => { b.classList.toggle('active', b.dataset.tool === tool); b.setAttribute('aria-pressed', b.dataset.tool === tool); });
@@ -414,7 +415,7 @@ class App {
     const st = this.model.data.settings;
     $('#btn-grid').setAttribute('aria-pressed', st.gridShow !== false);
     $('#btn-snap').setAttribute('aria-pressed', st.gridSnap !== false);
-    $('#btn-dims').setAttribute('aria-pressed', st.wallDims !== 'off');
+    $('#btn-dims').setAttribute('aria-pressed', st.wallDims === 'off' ? 'false' : st.wallDims === 'out' ? 'mixed' : 'true');
   }
 
   hint() { return (TOUCH ? TOUCH_HINTS : HINTS)[this.tool]; }
@@ -443,7 +444,7 @@ class App {
     $('#scalebar i').style.width = nice * k * plan.scale + 'px';
     $('#scalebar span').textContent = ft ? (nice < 1 ? '6 in' : nice + ' ft') : nice < 1 ? nice * 100 + ' cm' : nice + ' m';
     const d = this.model.data;
-    const empty = d.levels.every((l) => !l.walls.length && !l.items.length) && this.tool === 'select' && !this.plan.drag;
+    const empty = d.levels.every((l) => !l.walls.length && !l.items.length && !l.shapes?.length) && this.tool === 'select' && !this.plan.drag;
     $('#empty').hidden = !empty;
     $('#empty-3d').hidden = d.levels.some((l) => l.walls.length || l.items.length) || this.drawingKey !== '3d';
     this.placeSelBar();
@@ -505,7 +506,13 @@ class App {
     contextMenu(e.clientX, e.clientY, items);
   }
 
-  undo() { if (this.model.undoStack.length) { this.model.undo(); clearToasts(); toast('Undone', { ms: 1400 }); } }
+  undo() {
+    // While a shape is being drawn, undo takes back its last point.
+    if (this.tool === 'draw' && this.plan.pending.length) { this.plan.pending.pop(); this.plan.draw(); return; }
+    this.undoNow();
+  }
+
+  undoNow() { if (this.model.undoStack.length) { this.model.undo(); clearToasts(); toast('Undone', { ms: 1400 }); } }
   redo() { if (this.model.redoStack.length) { this.model.redo(); clearToasts(); toast('Redone', { ms: 1400 }); } }
 
   /** A click on something in the 3D view selects it, exactly as a click in the plan would. */
@@ -560,6 +567,7 @@ class App {
   setUnits(u) {
     const st = this.model.data.settings;
     st.units = u === 'm' ? 'm' : 'ft';
+    delete st.gridStep;   // a spacing in the other unit would be an odd one here: back to the usual grid
     this.model.commit();
     this.renderProps(true);
     this.plan.draw();
@@ -686,8 +694,9 @@ class App {
   /** Arrow keys move the selected object one grid step (a centimetre with Alt). */
   nudge(dx, dy, fine) {
     const s = this.selected();
-    if (s?.kind !== 'item' && s?.kind !== 'note') return false;
     const step = fine ? 0.01 : 0.05;
+    if (s?.kind === 'shape') { for (const q of s.obj.pts) { q.x = +(q.x + dx * step).toFixed(3); q.y = +(q.y + dy * step).toFixed(3); } this.model.commit(); this.renderProps(true); return true; }
+    if (s?.kind !== 'item' && s?.kind !== 'note') return false;
     s.obj.x = +(s.obj.x + dx * step).toFixed(3);
     s.obj.y = +(s.obj.y + dy * step).toFixed(3);
     this.model.commit();
@@ -973,7 +982,7 @@ class App {
   duplicateSelection() {
     const s = this.selected();
     if (s?.kind === 'shape') {
-      const copy = { ...s.obj, id: uid(), pts: s.obj.pts.map((q) => ({ x: q.x + 0.4, y: q.y + 0.4 })) };
+      const copy = { ...s.obj, id: uid(), pts: s.obj.pts.map((q) => ({ x: q.x + 2 * gridStep(), y: q.y + 2 * gridStep() })) };
       this.model.data.shapes.push(copy);
       this.model.commit();
       this.select({ kind: 'shape', id: copy.id });
@@ -1701,7 +1710,7 @@ class App {
     setTimeout(() => {
       const el = $('#prop-focus');
       if (el) { el.focus(); el.select(); }
-    }, 60);
+    }, 260);   // after the panel has been rebuilt, which waits for the tap to finish
   }
 
   // ---- elevation / section drawings -------------------------------------
@@ -1955,6 +1964,7 @@ class App {
         download(base + '-plan.dxf', planDxf(data, this.rooms, { prims }), 'application/dxf');
       } else if (kind === 'model-dxf') {
         this.view.snapshot(); // make sure the scene reflects the latest edits
+        await this.view.modelsReady();   // library models still on their way would be missing from the file
         download(base + '-3d.dxf', modelDxf(this.view.root, THREE), 'application/dxf');
       } else if (kind === 'glb') {
         this.view.snapshot();
