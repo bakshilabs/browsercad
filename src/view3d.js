@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { wallFrame, wallExtensions, openingSpan, findRooms, projectOnWall, wallSides, roomFloor } from './geometry.js';
 import { surface } from './textures.js';
 import { mergeModelRoofs } from './roofmerge.js';
-import { CATALOG, itemParts, roofShape, stairGuard, COVERINGS, FINISHES, FLOORS, BAY, EAVE, roofThick } from './catalog.js';
+import { CATALOG, itemParts, roofShape, stairGuard, COVERINGS, FINISHES, FLOORS, BAY, EAVE, roofThick, DOORS } from './catalog.js';
 import { SLAB, levelElevation, roofHost } from './model.js';
 import { loadModel } from './models3d.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -651,8 +651,9 @@ export class View3D {
   }
 
   buildDoor(g, o, x0, x1, top, T) {
-    const frame = this.mat(o.color ?? '#8a6a4c');
-    const leafMat = this.mat(o.color ?? '#c79a6b');
+    const usual = DOORS[o.style]?.color;   // a type's own colour, unless the door has been given one
+    const frame = this.mat(o.color ?? (usual ? '#fafafa' : '#8a6a4c'));
+    const leafMat = this.mat(o.color ?? usual ?? '#c79a6b');
     const depth = T + 0.03;
     this.box(g, FRAME, top, depth, x0 + FRAME / 2, top / 2, 0, frame);
     this.box(g, FRAME, top, depth, x1 - FRAME / 2, top / 2, 0, frame);
@@ -661,26 +662,100 @@ export class View3D {
     const dir = o.flip ? -1 : 1;
     const s = o.swing ? 1 : -1;
     const lw = x1 - x0 - 2 * FRAME, lh = top - FRAME - 0.01;
-    const pivot = new THREE.Group();
-    pivot.position.set(o.flip ? x1 - FRAME : x0 + FRAME, 0, s * (T / 2 - 0.02));
-    pivot.rotation.y = (-s * dir * (o.open ?? 0) * Math.PI) / 180;
-    g.add(pivot);
-    if (o.glazed) {
-      // A glazed door: stiles and rails round a pane, in leaves no wider than 1.1 m.
-      const n = Math.max(1, Math.ceil(lw / 1.1)), w1 = lw / n, st = 0.07;
-      for (let i = 0; i < n; i++) {
-        const cx = dir * (i + 0.5) * w1;
-        this.box(pivot, st, lh, 0.05, cx - (w1 - st) / 2, lh / 2, 0, frame);
-        this.box(pivot, st, lh, 0.05, cx + (w1 - st) / 2, lh / 2, 0, frame);
-        this.box(pivot, w1 - 2 * st, st, 0.05, cx, st / 2, 0, frame);
-        this.box(pivot, w1 - 2 * st, st, 0.05, cx, lh - st / 2, 0, frame);
-        this.box(pivot, w1 - 2 * st, lh - 2 * st, 0.012, cx, lh / 2, 0, this.glassMat, false);
+    const type = DOORS[o.style], op = type?.op ?? 'swing', look = o.glazed ? 'glass' : type?.look ?? 'panel';   // (a glass type is saved glazed)
+    const open = (o.open ?? 0) / 90;   // 0 shut, 1 fully open
+    const steel = this.mat('#9aa0a8'), dark = this.mat(o.color ?? '#2f3338');
+    // One leaf, w wide and h high, standing on the floor with its middle at cx (in `parent`'s own frame).
+    const leaf = (parent, cx, w, h, y0 = 0.005, z = 0) => {
+      const st = 0.07;
+      const rim = (m, t = 0.05) => {
+        this.box(parent, st, h, t, cx - (w - st) / 2, y0 + h / 2, z, m); this.box(parent, st, h, t, cx + (w - st) / 2, y0 + h / 2, z, m);
+        this.box(parent, w - 2 * st, st, t, cx, y0 + st / 2, z, m); this.box(parent, w - 2 * st, st, t, cx, y0 + h - st / 2, z, m);
+      };
+      if (look === 'glass') { rim(frame); this.box(parent, w - 2 * st, h - 2 * st, 0.012, cx, y0 + h / 2, z, this.glassMat, false); }
+      else if (look === 'screen') { rim(frame, 0.03); this.box(parent, w - 2 * st, h - 2 * st, 0.006, cx, y0 + h / 2, z, this.screenMat ??= new THREE.MeshStandardMaterial({ color: '#4a4f55', transparent: true, opacity: 0.35, side: THREE.DoubleSide }), false); this.box(parent, w - 2 * st, 0.05, 0.03, cx, y0 + h * 0.42, z, frame); }
+      else if (look === 'grille' || look === 'gate') {
+        const m = look === 'gate' ? frame : dark, t = look === 'gate' ? 0.025 : 0.03, n = Math.max(3, Math.round(w / (look === 'gate' ? 0.075 : 0.12)));
+        this.box(parent, t * 1.4, h, t * 1.4, cx - w / 2 + t, y0 + h / 2, z, m); this.box(parent, t * 1.4, h, t * 1.4, cx + w / 2 - t, y0 + h / 2, z, m);
+        for (const y of look === 'gate' ? [0.06, h - 0.03] : [0.1, h * 0.5, h - 0.1]) this.box(parent, w, t * 1.4, t, cx, y0 + y, z, m);
+        for (let i = 1; i < n; i++) this.box(parent, t * 0.6, h, t * 0.6, cx - w / 2 + (w * i) / n, y0 + h / 2, z, m);
+      } else if (look === 'sections') {
+        // A sectional garage door: horizontal panels with a shadow line between them.
+        const n = Math.max(3, Math.round(h / 0.53));
+        this.box(parent, w, h, 0.03, cx, y0 + h / 2, z, frame);   // backing, so no light shows between sections
+        for (let i = 0; i < n; i++) this.box(parent, w - 0.02, h / n - 0.02, 0.05, cx, y0 + (h * (i + 0.5)) / n, z, leafMat);
+      } else if (look === 'plank') {
+        const n = Math.max(3, Math.round(w / 0.16));
+        for (let i = 0; i < n; i++) this.box(parent, w / n - 0.006, h, 0.035, cx - w / 2 + (w * (i + 0.5)) / n, y0 + h / 2, z, leafMat);
+        for (const y of [0.12, h - 0.12]) this.box(parent, w, 0.1, 0.02, cx, y0 + y, z + 0.027, frame);
+      } else if (look === 'louvre') {
+        rim(leafMat, 0.035);
+        const n = Math.max(6, Math.round((h - 2 * st) / 0.09));
+        for (let i = 0; i < n; i++) this.box(parent, w - 2 * st, 0.05, 0.012, cx, y0 + st + ((h - 2 * st) * (i + 0.5)) / n, z, leafMat);
+      } else {
+        this.box(parent, w, h, 0.04, cx, y0 + h / 2, z, leafMat);
+        // Raised panels, so a door does not read as a blank slab.
+        if (look !== 'none' && w > 0.4 && h > 1.2) for (const [py, ph] of look === 'entry' ? [[0.16, h * 0.28], [h * 0.42, h * 0.5]] : [[0.16, h * 0.36], [h * 0.5, h * 0.42]]) for (const zz of [-0.022, 0.022]) this.box(parent, w - 0.26, ph, 0.006, cx, y0 + py + ph / 2, z + zz, frame);
+        if (look === 'entry') this.box(parent, w - 0.34, h * 0.2, 0.05, cx, y0 + h * 0.8, z, this.glassMat, false);
       }
-    } else this.box(pivot, lw, lh, 0.04, (dir * lw) / 2, lh / 2 + 0.005, 0, leafMat);
-    const steel = this.mat('#9aa0a8');
-    for (const side of [-1, 1]) {
-      this.box(pivot, 0.12, 0.02, 0.02, dir * (lw - 0.1), 1.0, side * 0.05, steel);
-      this.box(pivot, 0.02, 0.02, 0.05, dir * (lw - 0.05), 1.0, side * 0.035, steel);
+    };
+    const handle = (parent, x, z = 0) => { for (const side of [-1, 1]) { this.box(parent, 0.12, 0.02, 0.02, x, 1.0, z + side * 0.05, steel); this.box(parent, 0.02, 0.02, 0.05, x + Math.sign(x || 1) * 0.05, 1.0, z + side * 0.035, steel); } };
+    // A hinged leaf: a pivot at the jamb, turned by the door's open angle.
+    const hinged = (hx, d, w, h, y0 = 0.005, turn = (o.open ?? 0)) => {
+      const pivot = new THREE.Group();
+      pivot.position.set(hx, 0, s * (T / 2 - 0.02));
+      pivot.rotation.y = (-s * d * turn * Math.PI) / 180;
+      g.add(pivot);
+      leaf(pivot, (d * w) / 2, w, h, y0);
+      return pivot;
+    };
+    if (op === 'none') return;
+    if (op === 'swing') {
+      const hx = o.flip ? x1 - FRAME : x0 + FRAME;
+      if (look === 'dutch') {
+        // Two halves on the same hinges; the top stands further open.
+        const low = Math.min(lh * 0.5, 1.02);
+        handle(hinged(hx, dir, lw, low, 0.005), dir * (lw - 0.1));
+        hinged(hx, dir, lw, lh - low - 0.012, low + 0.012, Math.min(120, (o.open ?? 0) + 40));
+        return;
+      }
+      if (look === 'gate') { hinged(hx, dir, lw, Math.min(0.76, lh)); return; }
+      handle(hinged(hx, dir, lw, lh), dir * (lw - 0.1));
+    } else if (op === 'double') {
+      handle(hinged(x0 + FRAME, 1, lw / 2, lh), lw / 2 - 0.1);
+      handle(hinged(x1 - FRAME, -1, lw / 2, lh), -(lw / 2 - 0.1));
+    } else if (op === 'slide' || op === 'bypass') {
+      // Panels on two tracks; the moving ones slide across the fixed one as the door opens.
+      const n = op === 'bypass' && lw > 2.1 ? 3 : 2, pw = lw / n + 0.03;
+      for (let i = 0; i < n; i++) {
+        const home = x0 + FRAME + (lw * (i + 0.5)) / n, moves = op === 'bypass' ? i > 0 : i === (o.flip ? 0 : n - 1);
+        leaf(g, home + (moves ? (o.flip ? 1 : -1) * Math.min(1, open) * (lw / n - 0.06) * (op === 'bypass' ? (i === 2 ? 0.5 : 1) : 1) : 0), pw, lh, 0.005, (i % 2 ? 1 : -1) * 0.03);
+      }
+    } else if (op === 'pocket') {
+      // Slides into the wall on the hinge side; what is left in the opening is all that shows.
+      const shown = lw * (1 - Math.min(0.95, open));
+      if (shown > 0.03) leaf(g, (o.flip ? x0 + FRAME + shown / 2 : x1 - FRAME - shown / 2), shown, lh);
+    } else if (op === 'barn') {
+      const z = s * (T / 2 + 0.035), w = lw + 0.12, cx = (x0 + x1) / 2 - dir * Math.min(1, open) * (w - 0.04);
+      leaf(g, cx, w, lh + 0.06, 0.02, z);
+      this.box(g, w * 2 + 0.1, 0.045, 0.02, (x0 + x1) / 2 - dir * (w / 2), top + 0.1, s * (T / 2 + 0.02), dark);   // the rail it hangs from
+      for (const k of [-1, 1]) this.box(g, 0.04, 0.16, 0.012, cx + k * (w / 2 - 0.12), top + 0.05, z + s * 0.02, dark);
+    } else if (op === 'bifold') {
+      // Pairs of narrow panels: the first hinged at the jamb, the second folding back on it.
+      const sides = lw > 1.1 ? [[x0 + FRAME, 1, lw / 2], [x1 - FRAME, -1, lw / 2]] : [[o.flip ? x1 - FRAME : x0 + FRAME, dir, lw]];
+      const a = (Math.min(1, open) * 80 * Math.PI) / 180;
+      for (const [hx, d, w] of sides) {
+        const p1 = new THREE.Group();
+        p1.position.set(hx, 0, 0); p1.rotation.y = -s * d * a;
+        g.add(p1);
+        leaf(p1, (d * w) / 4, w / 2 - 0.004, lh);
+        const p2 = new THREE.Group();
+        p2.position.set((d * w) / 2, 0, 0); p2.rotation.y = s * d * 2 * a;
+        p1.add(p2);
+        leaf(p2, (d * w) / 4, w / 2 - 0.004, lh);
+      }
+    } else if (op === 'overhead') {
+      leaf(g, (x0 + x1) / 2, lw, lh, 0.005, -s * (T / 2 - 0.03));
     }
   }
 
@@ -709,7 +784,12 @@ export class View3D {
       this.box(g, w, FRAME, depth, cx, top - FRAME / 2, 0, frame);
       this.box(g, FRAME, ih, depth, x0 + FRAME / 2, bottom + h / 2, 0, frame);
       this.box(g, FRAME, ih, depth, x1 - FRAME / 2, bottom + h / 2, 0, frame);
-      if (style === 'double' || style === 'single') {
+      if (style === 'twin') {
+        // Two double-hung windows side by side with a post between them.
+        const half = (iw - FRAME) / 2;
+        this.box(g, FRAME, ih, depth, cx, bottom + h / 2, 0, frame);
+        for (const sx of [ix, ix + half + FRAME]) { sash(g, sx, iy, half, ih / 2 + 0.02, -s); sash(g, sx, iy + ih / 2 - 0.02, half, ih / 2 + 0.02, s); }
+      } else if (style === 'double' || style === 'single') {
         // Two sashes one above the other; the upper sits outside the lower.
         sash(g, ix, iy, iw, ih / 2 + 0.02, -s);
         // A single-hung's upper light is fixed glass in the frame, with only a slim bead round it.
@@ -717,10 +797,11 @@ export class View3D {
       } else if (style === 'slider') {
         const n = iw > 2.4 ? 3 : 2;
         for (let i = 0; i < n; i++) sash(g, ix + (iw * i) / n - (i ? 0.02 : 0), iy, iw / n + (i ? 0.02 : 0), ih, i % 2 ? -s : s);
-      } else if (style === 'picture') sash(g, ix, iy, iw, ih, 0, 0.012);
+      } else if (style === 'picture' || style === 'transom') sash(g, ix, iy, iw, ih, 0, 0.012);
+      else if (style === 'garden') { sash(g, ix, iy, iw / 4, ih, s, 0.05); sash(g, ix + iw / 4, iy, iw / 2, ih, 0, 0.012); sash(g, ix + (iw * 3) / 4, iy, iw / 4, ih, s, 0.05); }
       else {
         // Casement, awning, hopper: hinged sashes side by side, a little proud of the frame.
-        const n = Math.max(1, Math.round(iw / (style === 'casement' ? 0.75 : 1.1)));
+        const n = Math.max(1, Math.round(iw / (style === 'casement' || style === 'egress' ? 0.8 : 1.1)));
         for (let i = 0; i < n; i++) sash(g, ix + (iw * i) / n, iy, iw / n, ih, s, 0.05);
       }
       if (bottom > 0.2) this.box(g, w + 0.08, 0.03, T + 0.08, cx, bottom - 0.015, 0, frame); // sill board

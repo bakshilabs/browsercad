@@ -1,5 +1,5 @@
 // Document model: plain JSON data plus undo/redo and change notification.
-import { CATALOG, PITCH, EAVE, COVERINGS, RAIL_MATS, FINISHES, WINDOWS, FLOORS, roofRise, roofThick, roofShape, userPlaceholder } from './catalog.js';
+import { CATALOG, PITCH, EAVE, COVERINGS, RAIL_MATS, FINISHES, WINDOWS, DOORS, FLOORS, roofRise, roofThick, roofShape, userPlaceholder } from './catalog.js';
 
 const MIRROR_KEY = 'browsercad.current.v2';
 const LEGACY_KEY = 'browsercad.project.v1';
@@ -286,6 +286,7 @@ export function normalize(d) {
         ...(o.type === 'door' ? { flip: !!o.flip, swing: !!o.swing, open: num(o.open, def.open), ...(o.glazed ? { glazed: true } : {}) } : {}),
         ...(HEX.test(o.color) ? { color: o.color } : {}),
         ...(o.type === 'window' && WINDOWS[o.style] ? { style: o.style } : {}),
+        ...(o.type === 'door' && DOORS[o.style] ? { style: o.style } : {}),
         ...(o.type === 'window' && o.grille ? { grille: true } : {}),
       });
     }

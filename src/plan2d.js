@@ -5,7 +5,7 @@ import {
 } from './geometry.js';
 import { annotationPrims, guardLines, shapePrims, wallDimPrims } from './export.js';
 import { drawPrims } from './drawing.js';
-import { CATALOG, itemParts, drawPartsTopDown, roofLines, stairPath, SITE, BAY, FLOORS, FINISHES, windowMarks } from './catalog.js';
+import { CATALOG, itemParts, drawPartsTopDown, roofLines, stairPath, SITE, BAY, FLOORS, FINISHES, windowMarks, doorMarks } from './catalog.js';
 import { modelImage, outlinedPicture } from './models3d.js';
 import { units, grid, gridStep, fmtLen, fmtArea, fmtDims } from './units.js';
 import { mergeModelRoofs } from './roofmerge.js';
@@ -638,7 +638,7 @@ export class Plan2D {
     const near = this.nearestWall(p, 0.8);
     if (!near) return null;
     return {
-      id: 'ghost', type, wall: near.wall.id, ...OPENING_DEFAULTS[type], ...(type === 'window' ? this.app.windowOptions() : {}),
+      id: 'ghost', type, wall: near.wall.id, ...OPENING_DEFAULTS[type], ...(type === 'window' ? this.app.windowOptions() : this.app.doorOptions()),
       t: clamp(snapTo(near.pr.sc, grid() / 2), 0, near.pr.L) / near.pr.L,
       ...(type === 'door' ? { swing: near.pr.off >= 0 } : {}),
     };
@@ -647,7 +647,12 @@ export class Plan2D {
   placeOpening(p) {
     const g = this.openingGhost(p);
     if (!g) { this.app.flash('Click on a wall to place a ' + this.app.tool); return; }
-    const op = { ...g, id: uid() }, wall = this.model.wall(op.wall), sp = openingSpan(op, wall);
+    const op = { ...g, id: uid() }, wall = this.model.wall(op.wall), L = Math.hypot(wall.b.x - wall.a.x, wall.b.y - wall.a.y), asked = [op.width, op.height];
+    const what = op.type === 'door' ? 'door' : 'window';
+    if (op.width > L - 0.05) { this.app.flash(`This wall is ${fmtLen(L)} long: too short for a ${fmtLen(op.width)} ${what}`); return; }
+    // Kept clear of the wall's ends, so where it is stored is where it is drawn.
+    op.t = Math.min(1 - op.width / 2 / L, Math.max(op.width / 2 / L, op.t));
+    const sp = openingSpan(op, wall);
     // Two openings in the same piece of wall, or a bay facing into another room, cannot be built.
     if (this.model.data.openings.some((o) => { const q = o.wall === wall.id && openingSpan(o, wall); return q && q.x0 < sp.x1 - 0.01 && q.x1 > sp.x0 + 0.01; })) { this.app.flash('There is already a door or window here'); return; }
     const side = wallSides(wall, this.app.rooms);
@@ -655,6 +660,7 @@ export class Plan2D {
     // Kept under the top of the wall, so the sizes in the panel are the ones that are built.
     if (op.type === 'window') { op.sill = Math.min(op.sill, Math.max(0, wall.height - 0.5)); op.height = Math.max(0.2, Math.min(op.height, wall.height - op.sill - 0.1)); }
     else op.height = Math.min(op.height, wall.height);
+    if (op.height < asked[1] - 0.005) this.app.flash(`Made ${fmtLen(op.height)} high to fit under the top of the wall`);
     this.model.data.openings.push(op);
     this.model.commit();
   }
@@ -948,22 +954,21 @@ export class Plan2D {
     ctx.strokeStyle = WALL;
     ctx.lineWidth = this.px(1.4);
     if (op.type === 'door') {
-      const dir = op.flip ? -1 : 1;
-      const s = op.swing ? 1 : -1;
-      const hx = op.flip ? sp.x1 : sp.x0;
-      ctx.beginPath();
-      ctx.moveTo(sp.x0, -t / 2); ctx.lineTo(sp.x0, t / 2);
-      ctx.moveTo(sp.x1, -t / 2); ctx.lineTo(sp.x1, t / 2);
-      ctx.stroke();
-      ctx.lineWidth = this.px(2.2);
-      ctx.beginPath();
-      ctx.moveTo(hx, 0); ctx.lineTo(hx, s * sp.width);
-      ctx.stroke();
+      const mk = doorMarks(op, sp.x0, sp.x1, t);
+      for (const [p, q, kind] of mk.lines) {
+        const save = ctx.strokeStyle;
+        if (kind === 'pocket') ctx.strokeStyle = '#ffffff';   // inside the dark wall
+        ctx.lineWidth = this.px(kind === 'leaf' ? 2.2 : kind === 'thin' ? 1.4 : 1.2);
+        ctx.setLineDash(kind === 'dash' || kind === 'pocket' ? [this.px(4), this.px(3)] : []);
+        ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q); ctx.stroke();
+        ctx.strokeStyle = save;
+      }
       ctx.lineWidth = this.px(1);
       ctx.setLineDash([this.px(4), this.px(3)]);
-      ctx.beginPath();
-      ctx.arc(hx, 0, sp.width, dir > 0 ? 0 : Math.PI, (s * Math.PI) / 2, dir * s < 0);
-      ctx.stroke();
+      for (const [cx, cy, r, a0, a1] of mk.arcs) {
+        // The short way round from shut to open.
+        ctx.beginPath(); ctx.arc(cx, cy, r, a0, a1, ((a1 - a0 + 4 * Math.PI) % (2 * Math.PI)) > Math.PI); ctx.stroke();
+      }
       ctx.setLineDash([]);
     } else {
       if (op.style === 'bay') {

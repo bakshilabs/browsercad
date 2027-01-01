@@ -10,7 +10,7 @@ import { units, gridStep, fmtLen, fmtDims, fmtArea, fmtSmall, unitLabel, parseLe
 import { sampleProject } from './houses.js';
 import { initUserModels, importModel, renameUserModel, deleteUserModel } from './usermodels.js';
 import { modelImage, forgetModel } from './models3d.js';
-import { CATALOG, CATEGORIES, drawPartsTopDown, ROOFS, roofEnds, ROOF_THICK, COVERINGS, FINISHES, WINDOWS, SITE, FLOORS, EAVE, PITCH, STAIRS, RAIL_MATS, stairSteps } from './catalog.js';
+import { CATALOG, CATEGORIES, drawPartsTopDown, ROOFS, roofEnds, ROOF_THICK, COVERINGS, FINISHES, WINDOWS, WINDOW_SIZES, DOORS, SITE, FLOORS, EAVE, PITCH, STAIRS, RAIL_MATS, stairSteps } from './catalog.js';
 import { findRooms, wallFrame, openingSpan, same, clamp, sectionView, wallSides, pointInside, pointInPoly } from './geometry.js';
 import { planDxf, modelDxf, drawingsPdf, planPrimitives, shiftPrims, download } from './export.js';
 import { DrawingView, ELEVATIONS, projectScene, primsExtent } from './drawing.js';
@@ -54,6 +54,20 @@ const TOUCH_HINTS = {
   draw: 'Choose a shape in the panel · Pencil: drag it out (or tap point to point) · tap Done to finish a polyline',
   note: 'Tap where the text should go, then type it in the panel',
   section: 'Drag a line across the plan to cut a section',
+};
+
+// Pictures of each window type for the menus.
+const WICON = { double: 'M5 3h14v18H5zM5 12h14', single: 'M5 3h14v18H5zM5 12h14M9 16h6', casement: 'M5 3h14v18H5zM5 3l14 9-14 9', awning: 'M4 6h16v12H4zM4 18l8-12 8 12', hopper: 'M4 6h16v12H4zM4 6l8 12 8-12',
+        slider: 'M3 6h18v12H3zM12 6v12M6 12h3M15 12h3', picture: 'M3 5h18v14H3z', twin: 'M2 4h9v16H2zM13 4h9v16h-9zM2 12h9M13 12h9', transom: 'M2 9h20v6H2z', egress: 'M6 3h12v18H6zM6 3l12 9-12 9M9 12h1', garden: 'M3 7h18v11H3zM8 7v11M16 7v11M3 7l3-3h12l3 3', bay: 'M2 9l5-3h10l5 3M2 9v9l5 2h10l5-2V9M7 6v14M17 6v14' };
+
+// Plan-style pictures of each door type for the menus.
+const DOOR_ICON = {
+  interior: 'M4 20h3M17 20h3M7 20V6M7 6a14 14 0 0 1 10 14', entry: 'M4 20h3M17 20h3M7 20V6M7 6a14 14 0 0 1 10 14M9 9h2',
+  double: 'M3 20h2M19 20h2M5 20v-7M19 20v-7M5 13a7 7 0 0 1 7 7M19 13a7 7 0 0 0-7 7', french: 'M3 20h2M19 20h2M5 20v-7M19 20v-7M5 13a7 7 0 0 1 7 7M19 13a7 7 0 0 0-7 7M3 8h18',
+  slider: 'M2 12h3M19 12h3M5 10h8M11 14h8M14 10l-2-2M14 10l-2 2', pocket: 'M2 12h6M18 12h4M8 12h6M14 9v6', bifold: 'M3 18h2M19 18h2M5 18l4-7 4 7M13 18l3-5 3 5',
+  bypass: 'M2 12h2M20 12h2M4 10h7M9 14h7M14 10h6', barn: 'M2 14h8M16 14h6M6 11h12M3 8h18', dutch: 'M6 3h12v18H6zM6 12h12M15 8h1M15 16h1',
+  storm: 'M6 3h12v18H6zM8 5h8v8H8zM8 15h8v4H8z', grille: 'M6 3h12v18H6zM9 3v18M12 3v18M15 3v18M6 9h12M6 15h12', gate: 'M4 6v14M20 6v14M4 10h16M4 19h16M8 10v9M12 10v9M16 10v9',
+  garage: 'M3 20V6h18v14M3 10h18M3 14h18M3 18h18', cased: 'M5 20V5h14v15',
 };
 
 const SHAPES = { line: 'Line', poly: 'Polyline', rect: 'Rectangle', circle: 'Circle' };
@@ -111,7 +125,8 @@ class App {
     this.buildLibrary();
     this.roof = { kind: 'hip', pitch: PITCH, eave: EAVE, cover: 'tile' };
     this.stair = { kind: 'straight', rail: 'both' };
-    this.win = { style: 'double' };      // the Window tool's next window
+    this.win = { style: 'double' };
+    this.door = { style: 'interior' };   // the Door tool's next door      // the Window tool's next window
     this.wall = {};                      // the Wall tool's outside finish for new walls
     this.site = { type: 'lawn' };        // the Site tool's current choice
     this.floor = { finish: 'oak' };      // the Floors tool's finish for the next room
@@ -379,13 +394,14 @@ class App {
   // ---- tools & selection ------------------------------------------------
 
   setTool(tool, placeType = null) {
+    $('#tool-menu').hidden = true;
     this.plan.endShape();   // a polyline being drawn is kept, whichever way its tool is left
     this.tool = tool;
     this.placeType = tool === 'roof' ? ROOFS[this.roof.kind] : tool === 'stairs' ? STAIRS[this.stair.kind] : tool === 'site' ? this.site.type : placeType;
     if (tool !== 'select') this.selection = null;
     this.plan.cancel();
     // On a narrow screen the panel is a drawer; these tools keep all their choices there, so it opens with them.
-    if (innerWidth <= 900 && ['floor', 'site', 'roof', 'draw'].includes(tool) && tool !== this.lastTool) document.body.classList.remove('hide-props');
+    if (innerWidth <= 900 && ['floor', 'site', 'roof', 'draw', 'door', 'window'].includes(tool) && tool !== this.lastTool) document.body.classList.remove('hide-props');
     this.lastTool = tool;
     document.body.className = document.body.className.replace(/\btool-\S+/g, '').trim() + ' tool-' + tool;
     document.querySelectorAll('.tools button').forEach((b) => { b.classList.toggle('active', b.dataset.tool === tool); b.setAttribute('aria-pressed', b.dataset.tool === tool); });
@@ -408,6 +424,30 @@ class App {
     }
     if (changed) this.renderProps(true);
     this.plan.draw();
+  }
+
+  /** The list of door or window types, opened beside the tool bar from its Door or Window button. */
+  toolMenu(tool, anchor) {
+    const m = $('#tool-menu'), door = tool === 'door', now = door ? this.door.style : this.win.style;
+    m.textContent = '';
+    m.append(Object.assign(document.createElement('h3'), { textContent: door ? 'Doors' : 'Windows' }));
+    for (const [k, t] of Object.entries(door ? DOORS : WINDOWS)) {
+      const b = document.createElement('button');
+      b.className = k === now ? 'active' : '';
+      b.innerHTML = `<svg viewBox="0 0 24 24" width="26" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${(door ? DOOR_ICON : WICON)[k]}"/></svg>`;
+      b.append(Object.assign(document.createElement('span'), { textContent: door ? t.name : `${t.name} window` }), Object.assign(document.createElement('small'), { textContent: fmtDims(t.width, t.height) }));
+      b.addEventListener('click', () => {
+        if (door) this.door = { style: k }; else this.win = { style: k, grille: this.win.grille };
+        this.setTool(tool);   // also puts the list away and shows the type's settings
+      });
+      m.append(b);
+    }
+    m.hidden = false;
+    // Beside an upright bar, or above one that lies along the bottom of a narrow screen.
+    const rail = $('#rail').getBoundingClientRect(), a = anchor.getBoundingClientRect(), upright = rail.height > rail.width;
+    m.style.maxHeight = `${innerHeight - 24}px`;
+    if (upright) { m.style.maxHeight = `${innerHeight - rail.top - 16}px`; m.style.left = `${rail.right + 6}px`; m.style.top = `${Math.max(rail.top + 4, Math.min(a.top - 8, innerHeight - m.offsetHeight - 12))}px`; m.style.bottom = 'auto'; }
+    else { m.style.left = `${Math.max(8, Math.min(a.left, innerWidth - m.offsetWidth - 8))}px`; m.style.top = 'auto'; m.style.bottom = `${innerHeight - rail.top + 6}px`; m.style.maxHeight = `${rail.top - 24}px`; }
   }
 
   /** Keep the grid, snap and wall-dimension buttons in step with the project. */
@@ -907,6 +947,7 @@ class App {
   }
 
   showShortcuts() {
+    $('#tool-menu').hidden = true;
     const touch = matchMedia('(pointer: coarse)').matches;
     this.showDialog('Help', 'Watch a house being built from an empty project, then the ' + (touch ? 'gestures' : 'keyboard shortcuts') + ' below.');
     const video = Object.assign(document.createElement('video'), { className: 'help-video', controls: true, preload: 'none', playsInline: true, poster: 'lib/demo.poster.webp', src: 'lib/demo.mp4' });
@@ -1098,7 +1139,7 @@ class App {
       if (!q && !brand && this.libCat !== 'All' && cat !== this.libCat) continue;
       // Textured models first, then the plain built-in shapes.
       const entries = Object.entries(CATALOG)
-        .filter(([, def]) => !def.hidden && def.cat === cat && (!brand || def.brand === 'IKEA') && (!q || q.split(/\s+/).every((word) => (def.name + ' ' + def.cat).toLowerCase().includes(word))))
+        .filter(([, def]) => !def.hidden && def.cat === cat && (!brand || def.brand === 'IKEA') && (!q || q.split(/\s+/).every((word) => (def.name + ' ' + def.cat + ' ' + (def.also ?? '')).toLowerCase().includes(word))))
         // Names that match the search come before those found only through their category.
         .sort(([, a], [, b]) => (q ? rank(a.name, q) - rank(b.name, q) : 0) || (b.brand ? 1 : 0) - (a.brand ? 1 : 0) || (cat === 'Structure' ? -1 : 1) * ((a.model ? 0 : 1) - (b.model ? 0 : 1)));
       if (!entries.length) continue;
@@ -1345,9 +1386,28 @@ class App {
       colour('Outside colour', r.outColor, r.finish ? FINISHES[r.finish][1] : r.color ?? '#f1eee8', (v) => (r.outColor = v));
       if (all) buttons(['Use on all outside walls', () => this.finishOutside(r.finish, r.outColor)]);
     };
+    // A list of the sizes a door or window is sold in (inches in the catalogue), plus whatever size it has now.
+    const sizes = (label, list, w, h, set) => {
+      const IN = 0.0254, key = (a, b) => `${Math.round(a / IN)}x${Math.round(b / IN)}`, now = key(w, h);
+      const rows = list.map(([a, b]) => [`${a}x${b}`, fmtDims(a * IN, b * IN)]);
+      if (!rows.some(([k]) => k === now)) rows.unshift([now, `${fmtDims(w, h)} (as set)`]);
+      choice(label, now, rows, (v) => { const [a, b] = v.split('x').map(Number); set(a * IN, b * IN); });
+    };
+    const doorKinds = (style, pick) => {
+      const grid = add('div', 'roof-kinds stair-kinds door-kinds');
+      for (const [k, t] of Object.entries(DOORS)) {
+        const b = document.createElement('button');
+        b.className = k === style ? 'active' : '';
+        b.setAttribute('aria-pressed', k === style);
+        b.title = `${t.name}, usually ${fmtLen(t.width)} wide by ${fmtLen(t.height)} high`;
+        b.innerHTML = `<svg viewBox="0 0 24 24" width="30" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${DOOR_ICON[k]}"/></svg>`;
+        b.append(Object.assign(document.createElement('span'), { textContent: t.name.replace(/ door$| closet door$/, '') }));
+        b.addEventListener('click', () => pick(k));
+        grid.appendChild(b);
+      }
+    };
     const windowKinds = (style, pick) => {
-      const WICON = { double: 'M5 3h14v18H5zM5 12h14', single: 'M5 3h14v18H5zM5 12h14M9 16h6', casement: 'M5 3h14v18H5zM5 3l14 9-14 9', awning: 'M4 6h16v12H4zM4 18l8-12 8 12', hopper: 'M4 6h16v12H4zM4 6l8 12 8-12',
-        slider: 'M3 6h18v12H3zM12 6v12M6 12h3M15 12h3', picture: 'M3 5h18v14H3z', bay: 'M2 9l5-3h10l5 3M2 9v9l5 2h10l5-2V9M7 6v14M17 6v14' };
+
       const grid = add('div', 'roof-kinds stair-kinds');
       for (const [k, w] of Object.entries(WINDOWS)) {
         const b = document.createElement('button');
@@ -1360,7 +1420,7 @@ class App {
         grid.appendChild(b);
       }
     };
-    const WINDOW_NOTE = { double: 'Two sashes that both slide up and down. The most common window in U.S. houses.', single: 'Looks like a double-hung, but only the lower sash moves.',
+    const WINDOW_NOTE = { twin: 'Two double-hung windows joined side by side: the usual wide window in a bedroom or living room.', transom: 'A short fixed light set above a door or another window.', egress: 'A casement big enough to climb out of, as bedrooms and finished basements need for escape.', garden: 'Over the kitchen sink: a fixed middle light with an opening sash each side.', double: 'Two sashes that both slide up and down. The most common window in U.S. houses.', single: 'Looks like a double-hung, but only the lower sash moves.',
       casement: 'Hinged at the side and cranked outwards. Wide ones are split into several sashes.', awning: 'Hinged at the top and opens outwards; often set high, or above another window.',
       hopper: 'Hinged at the bottom and tips inwards; usual in basements and bathrooms.', slider: 'Sashes slide sideways. Wider than it is tall.',
       picture: 'A large fixed pane that does not open.', bay: 'Stands out from the wall: a centre window with an angled one each side, on a seat.' };
@@ -1375,9 +1435,27 @@ class App {
       add('div', 'note', 'The finish shows on the side of a wall that faces outdoors, once its rooms are closed. Select a wall afterwards to change its thickness or finish.');
       return;
     }
+    if (!s && this.tool === 'door') {
+      const t = DOORS[this.door.style], d = this.door;
+      add('div', 'title', 'Door');
+      doorKinds(d.style, (k) => { this.door = { style: k }; this.renderProps(true); this.plan.draw(); });
+      add('div', 'note', t.note);
+      sizes('Common sizes', t.sizes, d.width ?? t.width, d.height ?? t.height, (w, h) => { d.width = w; d.height = h; });
+      num('Width (m)', d.width ?? t.width, (v) => (d.width = v), { min: 0.3, max: 6 });
+      num('Height (m)', d.height ?? t.height, (v) => (d.height = v), { min: 0.3, max: 4 });
+      add('div', 'note', 'Click a wall to place it; the side you click from is the side it opens to. Select a door afterwards to change its type, size, colour or how far it stands open.');
+      return;
+    }
     if (!s && this.tool === 'window') {
       add('div', 'title', 'Window');
-      windowKinds(this.win.style, (k) => { this.win.style = k; this.renderProps(true); this.plan.draw(); });
+      windowKinds(this.win.style, (k) => { this.win = { style: k, grille: this.win.grille }; this.renderProps(true); this.plan.draw(); });
+      {
+        const u = WINDOWS[this.win.style], d = this.win;
+        sizes('Common sizes', WINDOW_SIZES[d.style], d.width ?? u.width, d.height ?? u.height, (w, h) => { d.width = w; d.height = h; });
+        num('Width (m)', d.width ?? u.width, (v) => (d.width = v), { min: 0.3, max: 6 });
+        num('Height (m)', d.height ?? u.height, (v) => (d.height = v), { min: 0.2, max: 4 });
+        num('Sill height (m)', d.sill ?? u.sill, (v) => (d.sill = v), { min: 0, max: 4 });
+      }
       add('div', 'note', WINDOW_NOTE[this.win.style]);
       const w = WINDOWS[this.win.style], stats = add('div', 'stats');
       stats.append(Object.assign(document.createElement('span'), { textContent: 'Usual size' }), Object.assign(document.createElement('span'), { textContent: `${fmtLen(w.width)} × ${fmtLen(w.height)}` }));
@@ -1563,7 +1641,20 @@ class App {
     } else if (s.kind === 'opening') {
       const wall = model.wall(o.wall);
       const door = o.type === 'door';
-      add('div', 'title', door ? 'Door' : 'Window');
+      add('div', 'title', door ? DOORS[o.style]?.name ?? 'Door' : 'Window');
+      if (door) {
+        doorKinds(o.style ?? 'interior', (k) => {
+          // A door still at its old type's usual size takes the new type's; a size someone set is kept if it suits.
+          const was = DOORS[o.style ?? 'interior'], t = DOORS[k], own = Math.abs(o.width - was.width) > 0.005 && o.width >= t.width * 0.6 && o.width <= t.width * 1.7;
+          o.style = k;
+          if (!own) { o.width = Math.min(t.width, Math.max(0.3, Math.hypot(wall.b.x - wall.a.x, wall.b.y - wall.a.y) - 0.1)); o.height = Math.min(t.height, wall.height); }
+          if (t.look === 'glass') o.glazed = true; else delete o.glazed;
+          if (t.color) delete o.color;
+          model.commit(); this.renderProps(true);
+        });
+        if (o.style) add('div', 'note', DOORS[o.style].note);
+        sizes('Common sizes', DOORS[o.style ?? 'interior'].sizes, o.width, o.height, (w, h) => { o.width = w; o.height = Math.min(h, wall.height); });
+      }
       if (!door) {
         windowKinds(o.style, (k) => {
           const side = wallSides(wall, this.rooms);
@@ -1575,6 +1666,7 @@ class App {
           const u = WINDOWS[o.style];
           buttons([`Usual size (${fmtLen(u.width)} × ${fmtLen(u.height)})`, () => { o.width = u.width; o.height = u.height; o.sill = u.sill; model.commit(); this.renderProps(true); }]);
           choice('Glazing bars', o.grille ? '1' : '', [['', 'None'], ['1', 'Colonial grid']], (v) => { if (v) o.grille = true; else delete o.grille; });
+          sizes('Common sizes', WINDOW_SIZES[o.style], o.width, o.height, (w, h) => { o.width = w; o.height = Math.min(h, wall.height - o.sill); });
         }
       }
       num('Width (m)', o.width, (v) => (o.width = v), { min: 0.3, max: 6 });
@@ -1582,14 +1674,14 @@ class App {
       num('Height (m)', o.height, (v) => (o.height = v), { min: 0.3, max: Math.max(0.3, wall.height - (door ? 0 : o.sill)) });
       if (!door) num('Sill height (m)', o.sill, (v) => (o.sill = v), { min: 0, max: Math.max(0, wall.height - o.height) });
       num('Position (m)', openingSpan(o, wall).c, (v) => (o.t = clamp(v / wallFrame(wall).L, 0, 1)), { min: 0, max: 200 });
-      colour(door ? 'Door colour' : 'Frame colour', o.color, door ? '#c79a6b' : '#fafafa', (v) => (o.color = v));
+      colour(door ? 'Door colour' : 'Frame colour', o.color, door ? DOORS[o.style]?.color ?? '#c79a6b' : '#fafafa', (v) => (o.color = v));
       if (door) {
         num('Open angle (°)', o.open ?? 0, (v) => (o.open = v), { min: 0, max: 120, step: 5, digits: 0 });
         buttons(
           ['Flip hinge', () => { o.flip = !o.flip; model.commit(); }],
           ['Flip swing', () => { o.swing = !o.swing; model.commit(); }],
         );
-        buttons([o.glazed ? 'Make solid' : 'Make glazed', () => { o.glazed = !o.glazed; model.commit(); this.renderProps(true); }]);
+        if (['panel', 'entry', 'plank', 'louvre'].includes(DOORS[o.style]?.look ?? 'panel')) buttons([o.glazed ? 'Make solid' : 'Make glazed', () => { o.glazed = !o.glazed; model.commit(); this.renderProps(true); }]);
       }
       buttons(['Duplicate', () => this.duplicateSelection()], ['Delete', () => this.deleteSelection(), 'danger']);
     } else if (s.kind === 'shape') {
@@ -1796,8 +1888,14 @@ class App {
 
   /** Type, usual size and glazing bars of the Window tool's next window. */
   windowOptions() {
-    const { name, ...size } = WINDOWS[this.win.style];
-    return { ...size, style: this.win.style, ...(this.win.grille ? { grille: true } : {}) };
+    const { name, ...size } = WINDOWS[this.win.style], own = this.win;
+    return { ...size, ...(own.width ? { width: own.width } : {}), ...(own.height ? { height: own.height } : {}), ...(own.sill != null ? { sill: own.sill } : {}), style: own.style, ...(own.grille ? { grille: true } : {}) };
+  }
+
+  /** What the Door tool places next: the chosen type, at its usual size unless another was set. */
+  doorOptions() {
+    const t = DOORS[this.door.style], own = this.door;
+    return { width: own.width ?? t.width, height: own.height ?? t.height, style: own.style, ...(t.look === 'glass' ? { glazed: true } : {}), ...(['slide', 'bypass', 'pocket', 'barn', 'bifold'].includes(t.op) ? { open: 30 } : {}) };
   }
 
   wallOptions() { return structuredClone(this.wall); }
@@ -2009,7 +2107,14 @@ class App {
   }
 
   bindUI() {
-    document.querySelectorAll('.tools button').forEach((b) => b.addEventListener('click', () => this.setTool(b.dataset.tool)));
+    document.querySelectorAll('.tools button').forEach((b) => b.addEventListener('click', () => {
+      const again = this.tool === b.dataset.tool && !$('#tool-menu').hidden;
+      this.setTool(b.dataset.tool);
+      // Doors and windows open their list of types beside the bar; a second press puts it away.
+      if ((b.dataset.tool === 'door' || b.dataset.tool === 'window') && !again) this.toolMenu(b.dataset.tool, b);
+    }));
+    // One listener for the life of the page: a press anywhere else puts the list away.
+    document.addEventListener('pointerdown', (e) => { const m = $('#tool-menu'); if (!m.hidden && !m.contains(e.target) && !e.target.closest('.tools button')) m.hidden = true; }, true);
     // Blur afterwards so letter shortcuts go to the tools, not the dropdown.
     $('#drawing-select').addEventListener('change', (e) => { this.openDrawing(e.target.value); e.target.blur(); });
     $('#btn-fit-plan').addEventListener('click', () => { this.plan.fit(); this.plan.draw(); });
@@ -2099,7 +2204,7 @@ class App {
     // Safari's page pinch-zoom would magnify the whole interface; the canvases handle pinches themselves.
     for (const g of ['gesturestart', 'gesturechange']) document.addEventListener(g, (e) => e.preventDefault());
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') this.closeMenus();
+      if (e.key === 'Escape') { this.closeMenus(); if (!$('#tool-menu').hidden) { $('#tool-menu').hidden = true; return; } }
       if (document.querySelector('dialog[open]')) return; // shortcuts belong to the drawing, not to a window over it
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') { if (e.key === 'Escape' || e.key === 'Enter') e.target.blur(); return; }
       const mod = e.ctrlKey || e.metaKey;

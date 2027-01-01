@@ -21,6 +21,34 @@ const COL = {
   pot: '#c0714d', rug: '#b5624d', rugLight: '#e0c9a6', blanket: '#5f7fa8',
 };
 
+// A mixer tap standing at (x, y) on a surface at height z, its spout pointing to the front (+y).
+const tap = (x, y, z) => [cyl(x, y, z, 0.016, 0.2, COL.steel), box(x, y + 0.07, z + 0.18, 0.024, 0.15, 0.024, COL.steel)];
+const rugOf = (name, wFt, dFt, c, inner) => ({
+  name, cat: 'Decor', w: +(wFt * 0.3048).toFixed(3), d: +(dFt * 0.3048).toFixed(3), h: 0.015, flat: true, tint: 'first',
+  parts: (w, d, h) => [box(0, 0, 0, w, d, h, c), box(0, 0, h, Math.max(0.05, w - 0.3), Math.max(0.05, d - 0.3), 0.002, inner)],
+});
+// A built-in tub: apron, rim and water, with the taps at one end.
+const tub = (w, d, h) => [box(0, 0, 0, w, d, h, COL.white), box(0, 0, h, w - 0.18, d - 0.18, 0.004, COL.water), cyl(-w / 2 + 0.06, 0, h, 0.018, 0.14, COL.steel), box(-w / 2 + 0.11, 0, h + 0.12, 0.12, 0.025, 0.025, COL.steel)];
+// A shower: a low tray, glass on the two open sides, and a head on the back wall.
+const shower = (w, d, h) => [box(0, 0, 0, w, d, 0.08, COL.white), box(0, 0, 0.08, w - 0.12, d - 0.12, 0.003, '#dfe7ea'), cyl(0, 0, 0.083, 0.04, 0.003, COL.steel),
+  box(0, d / 2 - 0.01, 0.08, w, 0.012, h - 0.08, COL.glass, { op: 0.3 }), box(w / 2 - 0.01, 0, 0.08, 0.012, d, h - 0.08, COL.glass, { op: 0.3 }),
+  cyl(-w / 2 + 0.05, -d / 2 + 0.05, 0.08, 0.012, h - 0.18, COL.steel), box(-w / 2 + 0.14, -d / 2 + 0.05, h - 0.12, 0.2, 0.025, 0.025, COL.steel)];
+// A bathroom vanity: cabinet, top, and one basin, or two once it is 5 ft wide.
+const vanityParts = (w, d, h) => {
+  const n = w >= 1.45 ? 2 : 1, r = Math.min(0.2, d * 0.34, w / n * 0.36);
+  return [box(0, 0.01, 0.1, w - 0.03, d - 0.05, h - 0.14, COL.woodLight), box(0, 0.02, 0, w - 0.1, d - 0.12, 0.1, COL.plinth), box(0, 0, h - 0.04, w, d, 0.04, COL.white),
+    ...Array.from({ length: n }, (_, i) => { const x = n === 1 ? 0 : (i ? 1 : -1) * w / 4; return [cyl(x, 0.03, h, r, 0.004, '#cfd9df'), ...tap(x, -d / 2 + 0.06, h)]; }).flat()];
+};
+const vanityOf = (name, inches) => ({ name, cat: 'Bathroom', w: +(inches * 0.0254).toFixed(3), d: 0.533, h: 0.864, parts: vanityParts });
+// A kitchen sink in its base cabinet: one bowl or two, and optionally a farmhouse apron front.
+const ksink = (w, d, h, bowls, apron) => {
+  const sw = Math.min(w - 0.12, bowls === 2 ? 0.8 : 0.62), sd = Math.min(d - 0.2, 0.46), y = apron ? d / 2 - sd / 2 : 0.03;
+  return [...cabinetBase(w, d, h), box(0, y, h, sw, sd, 0.008, apron ? COL.white : COL.steel),
+    ...(bowls === 2 ? [-1, 1].map((k) => box(k * sw / 4, y, h + 0.008, sw / 2 - 0.05, sd - 0.07, 0.002, '#858b92')) : [box(0, y, h + 0.008, sw - 0.07, sd - 0.07, 0.002, apron ? '#d9dee1' : '#858b92')]),
+    ...(apron ? [box(0, d / 2 + 0.005, h - 0.22, sw, 0.02, 0.23, COL.white)] : []), ...tap(0, -d / 2 + 0.07, h)];
+};
+const ksinkOf = (name, inches, bowls, apron) => ({ name, cat: 'Kitchen', w: +(inches * 0.0254).toFixed(3), d: 0.635, h: 0.914, parts: (w, d, h) => ksink(w, d, h, bowls, apron) });
+
 function legs(w, d, h, t, c, inset = 0.05) {
   const lx = w / 2 - inset - t / 2, ly = d / 2 - inset - t / 2;
   return [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => box(sx * lx, sy * ly, 0, t, t, h, c));
@@ -437,8 +465,53 @@ export const CATALOG = {
     },
   },
   rug: {
-    name: 'Rug', cat: 'Decor', w: 2.4, d: 1.6, h: 0.015, flat: true,
+    name: 'Rug', cat: 'Decor', w: 2.4, d: 1.6, h: 0.015, flat: true, tint: 'first',
     parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.rug), box(0, 0, h, w - 0.3, d - 0.3, 0.002, COL.rugLight)],
+  },
+  // Area rugs in the sizes they are sold in (feet). Drag a corner on the plan, or type a size, to change one.
+  rug5x8: rugOf('Area rug 5 × 8 ft', 8, 5, '#7d8fa3', '#e6e1d6'),
+  rug8x10: rugOf('Area rug 8 × 10 ft', 10, 8, '#a8624f', '#e8d5b5'),
+  rug9x12: rugOf('Area rug 9 × 12 ft', 12, 9, '#6d7f6a', '#e3dcc8'),
+  rugRunner: rugOf('Runner 2½ × 8 ft', 8, 2.5, '#8a5a52', '#e2cdb0'),
+  bathMat: rugOf('Bath mat 20 × 30 in', 2.5, 1.67, '#9fb4c2', '#dfe8ee'),
+  rugRound: {
+    name: 'Round rug 6 ft', cat: 'Decor', w: 1.83, d: 1.83, h: 0.015, flat: true, tint: 'first',
+    parts: (w, d, h) => [cyl(0, 0, 0, Math.min(w, d) / 2, h, '#b08a5c'), cyl(0, 0, h, Math.max(0.05, Math.min(w, d) / 2 - 0.15), 0.002, '#ead9bd')],
+  },
+  // Bathroom and kitchen fixtures in U.S. sizes; each follows the width and depth it is given.
+  tubAlcove: { name: 'Alcove bathtub 60 × 30 in', cat: 'Bathroom', w: 1.524, d: 0.762, h: 0.51, parts: (w, d, h) => tub(w, d, h) },
+  tubSoaking: { name: 'Soaking tub 66 × 36 in', also: 'bathtub bath', cat: 'Bathroom', w: 1.676, d: 0.914, h: 0.58, parts: (w, d, h) => tub(w, d, h) },
+  tubFree: {
+    name: 'Freestanding tub 67 × 32 in', also: 'bathtub bath', cat: 'Bathroom', w: 1.7, d: 0.81, h: 0.6,
+    parts: (w, d, h) => { const r = d / 2, L = Math.max(0.02, w - d); return [
+      box(0, 0, 0.03, L, d, h - 0.03, COL.white), cyl(-L / 2, 0, 0.03, r, h - 0.03, COL.white), cyl(L / 2, 0, 0.03, r, h - 0.03, COL.white),
+      box(0, 0, h, L, d - 0.14, 0.004, COL.water), cyl(-L / 2, 0, h, r - 0.07, 0.004, COL.water), cyl(L / 2, 0, h, r - 0.07, 0.004, COL.water),
+      cyl(0, -d / 2 - 0.08, 0, 0.02, h + 0.25, COL.steel), box(0, -d / 2 + 0.02, h + 0.23, 0.03, 0.2, 0.03, COL.steel)]; },
+  },
+  tubCorner: {
+    name: 'Corner tub 60 × 60 in', also: 'bathtub bath', cat: 'Bathroom', w: 1.524, d: 1.524, h: 0.56,
+    parts: (w, d, h) => [box(0, 0, 0, w, d, h, COL.white), cyl(0.04, 0.04, h, Math.min(w, d) / 2 - 0.16, 0.004, COL.water), cyl(-w / 2 + 0.14, -d / 2 + 0.14, h, 0.02, 0.14, COL.steel)],
+  },
+  shower36: { name: 'Shower stall 36 × 36 in', cat: 'Bathroom', w: 0.914, d: 0.914, h: 2.0, parts: (w, d, h) => shower(w, d, h) },
+  shower60: { name: 'Walk-in shower 60 × 32 in', cat: 'Bathroom', w: 1.524, d: 0.813, h: 2.0, parts: (w, d, h) => shower(w, d, h) },
+  sinkPedestal: {
+    name: 'Pedestal sink 24 in', cat: 'Bathroom', w: 0.61, d: 0.48, h: 0.86,
+    parts: (w, d, h) => [cyl(0, -0.04, 0, 0.09, h - 0.18, COL.white), box(0, 0, h - 0.18, w, d, 0.18, COL.white), cyl(0, 0.03, h, Math.min(w, d) * 0.36, 0.004, '#cfd9df'), ...tap(0, -d / 2 + 0.06, h)],
+  },
+  sinkWall: {
+    name: 'Wall-mounted sink 20 in', cat: 'Bathroom', w: 0.51, d: 0.43, h: 0.86,
+    parts: (w, d, h) => [box(0, 0, h - 0.16, w, d, 0.16, COL.white), cyl(0, 0.03, h, Math.min(w, d) * 0.36, 0.004, '#cfd9df'), cyl(0, -d / 2 + 0.1, h - 0.5, 0.025, 0.34, COL.steel), ...tap(0, -d / 2 + 0.06, h)],
+  },
+  vanity24: vanityOf('Vanity 24 in', 24), vanity36: vanityOf('Vanity 36 in', 36), vanity48: vanityOf('Vanity 48 in', 48),
+  vanity60: vanityOf('Double vanity 60 in', 60), vanity72: vanityOf('Double vanity 72 in', 72),
+  ksinkSingle: ksinkOf('Kitchen sink, single bowl, 30 in base', 30, 1),
+  ksinkDouble: ksinkOf('Kitchen sink, double bowl, 36 in base', 36, 2),
+  ksinkFarm: ksinkOf('Farmhouse sink, 36 in base', 36, 1, true),
+  ksinkBar: ksinkOf('Bar or prep sink, 18 in base', 18, 1),
+  ksinkIsland: { name: 'Island with sink 72 × 36 in', cat: 'Kitchen', w: 1.829, d: 0.914, h: 0.914, parts: (w, d, h) => ksink(w, d, h, 2) },
+  sinkUtility: {
+    name: 'Laundry sink 24 in', cat: 'Kitchen', w: 0.61, d: 0.61, h: 0.86,
+    parts: (w, d, h) => [...legs(w, d, h - 0.33, 0.04, COL.steel), box(0, 0, h - 0.33, w, d, 0.33, COL.white), box(0, 0.01, h, w - 0.1, d - 0.12, 0.004, '#cfd9df'), ...tap(0, -d / 2 + 0.05, h)],
   },
   floorLamp: {
     name: 'Floor lamp', cat: 'Decor', w: 0.4, d: 0.4, h: 1.6,
@@ -452,6 +525,10 @@ const RECAT = {
   diningTable: 'Tables', roundTable: 'Tables', chair: 'Chairs & stools', desk: 'Desks & office',
   bedDouble: 'Beds', bedSingle: 'Beds', nightstand: 'Tables', wardrobe: 'Wardrobes & storage',
   plant: 'Rugs & plants', rug: 'Rugs & plants', floorLamp: 'Lighting',
+  rug5x8: 'Rugs & plants', rug8x10: 'Rugs & plants', rug9x12: 'Rugs & plants', rugRunner: 'Rugs & plants', rugRound: 'Rugs & plants', bathMat: 'Rugs & plants',
+  tubAlcove: 'Bathroom', tubSoaking: 'Bathroom', tubFree: 'Bathroom', tubCorner: 'Bathroom', shower36: 'Bathroom', shower60: 'Bathroom',
+  sinkPedestal: 'Bathroom', sinkWall: 'Bathroom', vanity24: 'Bathroom', vanity36: 'Bathroom', vanity48: 'Bathroom', vanity60: 'Bathroom', vanity72: 'Bathroom',
+  ksinkSingle: 'Kitchen units', ksinkDouble: 'Kitchen units', ksinkFarm: 'Kitchen units', ksinkBar: 'Kitchen units', ksinkIsland: 'Kitchen units', sinkUtility: 'Kitchen units',
 };
 for (const [type, cat] of Object.entries(RECAT)) { CATALOG[type].cat = cat; CATALOG[type].basic = true; }
 for (const def of Object.values(CATALOG)) {
@@ -542,7 +619,8 @@ export function itemParts(item) {
   const def = CATALOG[item.type];
   if (!def) return [];
   const parts = def.parts(item.w, item.d, item.h, item);
-  return def.tint && item.color ? parts.map((p) => ({ ...p, c: item.color })) : parts;
+  // A rug keeps its border: only its ground takes the colour.
+  return def.tint && item.color ? parts.map((p, i) => (def.tint === 'first' && i ? p : { ...p, c: item.color })) : parts;
 }
 
 /** Draw parts top-down, lowest first. The context must already be in item-local metres. */
@@ -602,7 +680,74 @@ export const FLOORS = {
 export const WINDOWS = {
   double: win('Double-hung', 36, 60, 24), single: win('Single-hung', 36, 60, 24), casement: win('Casement', 30, 48, 36), awning: win('Awning', 36, 24, 54),
   hopper: win('Hopper', 32, 18, 63), slider: win('Sliding', 60, 36, 42), picture: win('Picture', 60, 48, 30), bay: win('Bay', 72, 54, 24),
+  twin: win('Twin double-hung', 72, 60, 24), transom: win('Transom', 36, 14, 84), egress: win('Egress casement', 30, 54, 30), garden: win('Kitchen', 36, 36, 42),
 };
+/** Sizes these windows are commonly sold in, width x height in inches (the first is the usual one). */
+export const WINDOW_SIZES = {
+  double: [[36, 60], [24, 36], [28, 54], [30, 60], [32, 48], [36, 48], [36, 72], [48, 60]], single: [[36, 60], [24, 36], [30, 48], [30, 60], [36, 48], [36, 72]],
+  casement: [[30, 48], [24, 36], [24, 48], [30, 60], [36, 60], [48, 48], [60, 48]], awning: [[36, 24], [24, 18], [30, 24], [48, 24], [48, 36]],
+  hopper: [[32, 18], [32, 14], [32, 24], [36, 24]], slider: [[60, 36], [36, 24], [48, 36], [48, 48], [60, 48], [72, 48], [96, 48]],
+  picture: [[60, 48], [36, 36], [48, 48], [60, 60], [72, 60], [96, 60]], bay: [[72, 54], [60, 48], [84, 54], [96, 60]],
+  twin: [[72, 60], [48, 48], [60, 60], [64, 60], [72, 72]], transom: [[36, 14], [30, 12], [48, 14], [60, 18], [72, 18]],
+  egress: [[30, 54], [28, 48], [30, 60], [36, 60]], garden: [[36, 36], [30, 36], [48, 36], [48, 42]],
+};
+
+/**
+ * Door types common in U.S. houses. `op` is how the door works (swing, double, slide, bypass, pocket, bifold,
+ * barn, overhead, none); `look` is what its leaf is made of. Sizes in inches, as doors are sold.
+ */
+export const DOORS = {
+  interior: door('Interior door', 30, 80, 'swing', 'panel', 'Hinged, one leaf. Bedrooms are usually 30 or 32 in wide, bathrooms and closets 24 to 28 in.', [[30, 80], [24, 80], [28, 80], [32, 80], [36, 80], [30, 96], [36, 96]]),
+  entry: door('Entry door', 36, 80, 'swing', 'entry', 'The front door: 36 in wide by 6 ft 8 in is the standard; a taller 8 ft door suits high ceilings.', [[36, 80], [32, 80], [42, 80], [36, 96], [42, 96]], '#6b4a34'),
+  double: door('Double door', 60, 80, 'double', 'panel', 'Two hinged leaves meeting in the middle: a study, a primary bedroom or a double front door.', [[60, 80], [48, 80], [64, 80], [72, 80], [72, 96]]),
+  french: door('French patio door', 72, 80, 'double', 'glass', 'Two glazed leaves that swing; needs clear floor to open into.', [[72, 80], [60, 80], [64, 80], [72, 96], [96, 80]], '#fafafa'),
+  slider: door('Sliding patio door', 72, 80, 'slide', 'glass', 'Glazed panels, one sliding past the other: no floor space is lost. 6 ft wide is the most common.', [[72, 80], [60, 80], [96, 80], [108, 80], [144, 80], [72, 96], [96, 96]], '#fafafa'),
+  pocket: door('Pocket door', 30, 80, 'pocket', 'panel', 'Slides into the wall, so it needs no room to swing: small bathrooms, pantries, closets.', [[30, 80], [24, 80], [28, 80], [32, 80], [36, 80]]),
+  bifold: door('Bifold closet door', 36, 80, 'bifold', 'louvre', 'Folds back on itself: closets and laundry. Wide ones fold from both sides.', [[36, 80], [24, 80], [30, 80], [48, 80], [60, 80], [72, 80]], '#f3f2ee'),
+  bypass: door('Sliding closet door', 60, 80, 'bypass', 'panel', 'Two or three panels sliding past each other across a closet.', [[60, 80], [48, 80], [72, 80], [96, 80]], '#f3f2ee'),
+  barn: door('Barn door', 36, 84, 'barn', 'plank', 'Hangs from a rail on the face of the wall and slides along it; leave that much clear wall beside it.', [[36, 84], [30, 84], [42, 84], [48, 84], [60, 84]], '#8a6a4c'),
+  dutch: door('Dutch door', 36, 80, 'swing', 'dutch', 'Split across the middle so the top can open while the bottom stays shut.', [[36, 80], [32, 80], [30, 80]]),
+  storm: door('Screen or storm door', 36, 80, 'swing', 'screen', 'A light outer door with a screen or glass, hung outside an entry door.', [[36, 80], [32, 80], [30, 80]], '#fafafa'),
+  grille: door('Security grille door', 36, 80, 'swing', 'grille', 'A steel gate door outside an entry: air passes through its bars.', [[36, 80], [32, 80], [42, 80], [72, 80]], '#2f3338'),
+  gate: door('Child safety gate', 36, 80, 'swing', 'gate', 'A low gate across a doorway or at the head of the stairs. The opening stays clear above it.', [[36, 80], [30, 80], [42, 80], [48, 80]], '#fafafa'),
+  garage: door('Garage door', 108, 84, 'overhead', 'sections', 'Sectional overhead door. 9 ft wide takes one car, 16 ft takes two; 7 ft high is usual, 8 ft for trucks.', [[108, 84], [96, 84], [120, 84], [192, 84], [216, 84], [108, 96], [192, 96]], '#c9ccd0'),
+  cased: door('Cased opening', 36, 80, 'none', 'none', 'A framed opening with no door in it.', [[36, 80], [30, 80], [48, 80], [60, 80], [72, 80], [96, 80]], '#fafafa'),
+};
+function door(name, w, h, op, look, note, sizes, color) { return { name, width: w * 0.0254, height: h * 0.0254, op, look, note, sizes, ...(color ? { color } : {}) }; }
+/** How a door works: its own type's way, or an ordinary swing for doors made before there were types. */
+export const doorOp = (o) => DOORS[o.style]?.op ?? 'swing';
+
+/**
+ * The plan symbol of a door: lines and arcs in the wall's own frame (x along the wall from x0 to x1, y across it).
+ * `dir` is +1 when hinged at x0, `s` the side it opens to. Lines are [p, q, kind] with kind 'leaf' (heavy), 'thin'
+ * or 'dash'; arcs are [cx, cy, r, from, to] in radians.
+ */
+export function doorMarks(o, x0, x1, t) {
+  const op = doorOp(o), W = x1 - x0, m = (x0 + x1) / 2, dir = o.flip ? -1 : 1, s = o.swing ? 1 : -1, hx = o.flip ? x1 : x0, q = t / 5;
+  const lines = [[[x0, -t / 2], [x0, t / 2], 'thin'], [[x1, -t / 2], [x1, t / 2], 'thin']], arcs = [];
+  const swing = (h, d, w) => { lines.push([[h, 0], [h, s * w], 'leaf']); arcs.push([h, 0, w, d > 0 ? 0 : Math.PI, (s * Math.PI) / 2]); };
+  if (op === 'swing') swing(hx, dir, W);
+  else if (op === 'double') { swing(x0, 1, W / 2); swing(x1, -1, W / 2); }
+  else if (op === 'slide' || op === 'bypass') {
+    const lap = Math.min(0.06, W / 10), n = op === 'bypass' && W > 2.1 ? 3 : 2;
+    for (let i = 0; i < n; i++) lines.push([[x0 + (W * i) / n - (i ? lap : 0), i % 2 ? q : -q], [x0 + (W * (i + 1)) / n + (i < n - 1 ? lap : 0), i % 2 ? q : -q], 'leaf']);
+  } else if (op === 'pocket') {
+    // Half open: the leaf runs from the middle of the opening into the wall on the hinge side.
+    lines.push([[m, 0], [hx, 0], 'leaf'], [[hx, 0], [hx - dir * W / 2, 0], 'pocket']);
+  } else if (op === 'bifold') {
+    const fold = (h, d, w) => lines.push([[h, 0], [h + d * w / 4, s * w / 4], 'leaf'], [[h + d * w / 4, s * w / 4], [h + d * w / 2, 0], 'leaf']);
+    if (W > 1.1) { fold(x0, 1, W / 2 * 0.9); fold(x1, -1, W / 2 * 0.9); } else fold(hx, dir, W * 0.9);
+  } else if (op === 'barn') {
+    // Half open, on the face of the wall, overlapping it on the side it slides to.
+    const y = s * (t / 2 + 0.04);
+    lines.push([[hx - dir * W * 0.5, y], [hx + dir * W * 0.55, y], 'leaf']);
+  } else if (op === 'overhead') {
+    // The door's position when open, overhead inside the garage.
+    const depth = s * Math.min(2.1, Math.max(1.2, o.height ?? 2.1));
+    lines.push([[x0, 0], [x1, 0], 'leaf'], [[x0, 0], [x0, depth], 'dash'], [[x1, 0], [x1, depth], 'dash'], [[x0, depth], [x1, depth], 'dash']);
+  }
+  return { lines, arcs };
+}
 // Sizes are whole inches, as these windows are sold.
 function win(name, w, h, sill) { return { name, width: w * 0.0254, height: h * 0.0254, sill: sill * 0.0254 }; }
 /**
@@ -611,14 +756,15 @@ function win(name, w, h, sill) { return { name, width: w * 0.0254, height: h * 0
  */
 export function windowMarks(style, x0, x1, t, out = 1) {
   const W = x1 - x0, m = (x0 + x1) / 2, q = t / 5, face = (out * t) / 2, lines = [];
-  if (style === 'double' || style === 'single') {
-    // Two sashes, one behind the other.
+  if (style === 'double' || style === 'single' || style === 'twin') {
+    // Two sashes, one behind the other (a twin is two such windows with a post between).
     lines.push([[x0, -q], [x1, -q]], [[x0, q], [x1, q]]);
+    if (style === 'twin') lines.push([[m, -t / 2], [m, t / 2]]);
   } else if (style === 'slider') {
     // Two panels that pass each other.
     const lap = Math.min(0.08, W / 8);
     lines.push([[x0, -q], [m + lap, -q]], [[m - lap, q], [x1, q]]);
-  } else if (style === 'casement') {
+  } else if (style === 'casement' || style === 'egress') {
     // Each leaf shown part open, hinged at the jamb and swinging outdoors.
     const n = W > 1 ? 2 : 1, leaf = W / n, c = Math.cos(Math.PI / 6), s = Math.sin(Math.PI / 6);
     lines.push([[x0, 0], [x1, 0]], [[x0, face], [x0 + leaf * c, face + out * leaf * s]]);

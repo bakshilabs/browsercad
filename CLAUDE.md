@@ -239,6 +239,16 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
 - In 3D-only mode, picking a storey opens the building down to it (`pickLevel`, `setAbove`).
 - `#btn-units` in the status bar switches units, as does the Project panel.
 
+- Door types: `DOORS` in `catalog.js` (`op` = how it works: swing, double, slide, bypass, pocket, bifold, barn,
+  overhead, none; `look` = what the leaf is made of; `sizes` in inches). A door's `style` is saved; doors without
+  one are older plain swing doors. `doorMarks` gives the plan symbol (used by the plan and by PDF/DXF),
+  `View3D.buildDoor` the 3D. `WINDOW_SIZES` lists the sizes each window type is sold in.
+- `#tool-menu` is the list of door or window types that opens beside the left bar (`App.toolMenu`); it has one
+  page-wide closing listener. `app.door` / `app.win` hold the next door or window (`doorOptions`, `windowOptions`),
+  including a size typed before placing.
+- Built-in rugs, tubs, showers, bathroom sinks/vanities and kitchen sinks are parts-based catalogue items in U.S.
+  sizes (`rugOf`, `tub`, `shower`, `vanityOf`, `ksinkOf` in `catalog.js`). `tint: 'first'` recolours only a rug's ground.
+
 ## Things that have bitten before
 
 - Two wrangler configs (above).

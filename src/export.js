@@ -3,7 +3,7 @@
 // the DXF and PDF writers consume, so the two always show the same drawing.
 import { wallFrame, wallExtensions, openingSpan, polygonCentroid, dimGeometry, sectionView, findRooms, wallSides } from './geometry.js';
 import { units, fmtLen, fmtArea } from './units.js';
-import { roofLines, CATALOG, itemParts, stairPath, stairGuard, BAY, SITE, FINISHES, windowMarks, roofThick } from './catalog.js';
+import { roofLines, CATALOG, itemParts, stairPath, stairGuard, BAY, SITE, FINISHES, windowMarks, doorMarks, roofThick } from './catalog.js';
 
 const PLANTS = new Set(SITE.filter((x) => x[2] === 'point').map((x) => x[0]));
 
@@ -173,14 +173,9 @@ export function planPrimitives(data, rooms, { dims = true, below = null } = {}) 
       solid(cursor, x0);
       cursor = sp.x1;
       if (o.type === 'door') {
-        const dir = o.flip ? -1 : 1, s = o.swing ? 1 : -1;
-        const hx = o.flip ? sp.x1 : x0, width = sp.x1 - x0;
-        prims.push({ t: 'line', layer: 'DOORS', a: P(x0, -h), b: P(x0, h) });
-        prims.push({ t: 'line', layer: 'DOORS', a: P(sp.x1, -h), b: P(sp.x1, h) });
-        prims.push({ t: 'line', layer: 'DOORS', a: P(hx, 0), b: P(hx, s * width), heavy: true });
-        const closed = Math.atan2(f.u.y * dir, f.u.x * dir);
-        const open = Math.atan2(f.n.y * s, f.n.x * s);
-        prims.push({ t: 'arc', layer: 'DOORS', c: P(hx, 0), r: width, a0: closed, a1: open });
+        const mk = doorMarks(o, x0, sp.x1, 2 * h);
+        for (const [p, q, kind] of mk.lines) prims.push({ t: 'line', layer: 'DOORS', a: P(...p), b: P(...q), ...(kind === 'leaf' ? { heavy: true } : kind === 'dash' ? { dash: [4, 3] } : kind === 'pocket' ? { dash: [4, 3], ink: '#ffffff' } : {}) });
+        for (const [cx, cy, r, a0, a1] of mk.arcs) prims.push({ t: 'arc', layer: 'DOORS', c: P(cx, cy), r, a0: a0 + f.ang, a1: a1 + f.ang });
       } else {
         prims.push({ t: 'poly', layer: 'WINDOWS', fill: '#ffffff', pts: [P(x0, h), P(sp.x1, h), P(sp.x1, -h), P(x0, -h)] });
         const side = o.style ? wallSides(w, (bayRooms ??= findRooms(data.walls))).out : 1;
