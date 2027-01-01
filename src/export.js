@@ -246,6 +246,7 @@ export function planDxf(data, rooms, opts) {
     if (p.t === 'line') {
       e.push('0', 'LINE', '8', p.layer, ...xy(p.a), ...xy(p.b, 1));
     } else if (p.t === 'poly') {
+      if (p.stroke === false) continue;   // a fill laid over an outline already written
       e.push('0', 'POLYLINE', '8', p.layer, '66', '1', '70', '1');
       for (const q of p.pts) e.push('0', 'VERTEX', '8', p.layer, ...xy(q));
       e.push('0', 'SEQEND', '8', p.layer);
@@ -366,7 +367,7 @@ export function drawingsPdf(jsPDF, sheets, { name, image, imageAspect }) {
       else if (p.t === 'poly') {
         path(p.pts, true);
         for (const h of p.holes ?? []) path(h, true);
-        if (p.fill) { doc.setFillColor(p.fill); doc.fillStrokeEvenOdd(); } else doc.stroke();
+        if (p.fill) { doc.setFillColor(p.fill); if (p.stroke === false) doc.fillEvenOdd(); else doc.fillStrokeEvenOdd(); } else doc.stroke();
       }
       else if (p.t === 'circle') { if (p.fill === null) doc.circle(X(p.c), Y(p.c), p.r * k, 'S'); else { doc.setFillColor(p.fill ?? '#ffffff'); doc.circle(X(p.c), Y(p.c), p.r * k, 'FD'); } }
       else if (p.t === 'arc') { doc.setLineDashPattern([0.8, 0.6], 0); path(arcPoints(p), false); doc.stroke(); }

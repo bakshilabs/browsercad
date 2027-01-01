@@ -286,6 +286,8 @@ export class View3D {
         floor.castShadow = li > 0;
         floor.position.y = 0.012;
         floor.userData.layer = 'FLOORS';
+        // For drawings: the slab's outline and the openings cut in it, so a section shows it cut and shows its holes.
+        if (li) floor.userData.slab = { loops: [r.poly.map((p) => [p.x, p.y]), ...shape.holes.map((h) => h.getPoints().map((p) => [p.x, p.y]))], depth: SLAB };
         floor.receiveShadow = true;
         root.add(floor);
       }
@@ -426,6 +428,7 @@ export class View3D {
     if (p.s === 'box') {
       mesh = this.box(g, p.w, p.h, p.d, p.x, p.z + p.h / 2, p.y, material, !p.op);
       if (mesh && p.a != null) mesh.rotation.y = -p.a;
+      if (mesh && p.step) mesh.userData.step = p.step;
     } else if (p.s === 'pane') {
       // A pane of glass standing under the handrail.
       const v = p.pts.map(([x, y, z]) => [x, z, y]);
@@ -434,6 +437,7 @@ export class View3D {
       geo.computeVertexNormals();
       this.paneMats ??= {};
       mesh = new THREE.Mesh(geo, this.paneMats[p.c] ??= new THREE.MeshStandardMaterial({ color: p.c, transparent: true, opacity: p.op, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false }));
+      mesh.userData.polys = [v];   // drawings show the pane as a sheet of glass
       g.add(mesh);
     } else if (p.s === 'rail') {
       // A handrail: one tube along the whole run, curved on a spiral.
@@ -473,7 +477,9 @@ export class View3D {
     g.position.set(0, 0, 0); g.rotation.y = 0;
     this.layer = 'ROOF';
     const at = (x, y) => host.z + host.gx * (x - it.x) + host.gy * (y - it.y);   // the roof's surface, carried on as a plane
-    const mesh = (quads, material, tile) => {
+    // `outline` is what drawings show of the piece: the part of it standing above the roof.
+    const hostPoly = host.poly.map((p) => [p.x, at(p.x, p.y), p.y]);
+    const mesh = (quads, material, tile, outline = quads) => {
       const pos = [], uv = [];
       for (const q of quads) {
         // Laid out in metres: across along the quad's far edge, up along its first edge (the slope).
@@ -487,6 +493,8 @@ export class View3D {
       geo.computeVertexNormals();
       const m = new THREE.Mesh(geo, material);
       m.userData.layer = 'ROOF'; m.castShadow = true; m.receiveShadow = true;
+      m.userData.polys = outline.map((q) => q.map((p) => [p[0], p[2], p[1]]));
+      m.userData.onPoly = hostPoly;   // drawn after the slope it stands on
       g.add(m);
     };
     const side = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, side: THREE.DoubleSide });
@@ -512,11 +520,16 @@ export class View3D {
       [P(front, -W, foot), P(b, -W, foot), P(b, -W, eave), P(front, -W, eave)],
       [P(front, W, foot), P(b, W, foot), P(b, W, eave), P(front, W, eave)],
       [P(front, -W, eave), P(front, W, eave), P(front, 0, ridge)],
-    ], wall);
+    ], wall, null, [
+      [P(front, -W, zF), P(front, W, zF), P(front, W, eave), P(front, 0, ridge), P(front, -W, eave)],
+      [P(front, -W, zF), P(b, -W, eave), P(front, -W, eave)],
+      [P(front, W, zF), P(b, W, eave), P(front, W, eave)],
+    ]);
     // Its own little gable roof, in the covering of the roof it stands on.
     const cover = COVERINGS[host.roof.cover] ?? COVERINGS.tile, tiles = this.surfaceMat(cover[4], host.roof.color ?? cover[1], cover[2], cover[3]);
     const lip = front + ov, low = eave - ov * pitch, far = back(ridge);
-    mesh([-1, 1].map((k) => [P(lip, k * (W + ov), low), P(lip, 0, ridge), P(far, 0, ridge), P(far, k * (W + ov), low)]), tiles, tiles.userData.tile);
+    mesh([-1, 1].map((k) => [P(lip, k * (W + ov), low), P(lip, 0, ridge), P(far, 0, ridge), P(far, k * (W + ov), low)]), tiles, tiles.userData.tile,
+      [-1, 1].map((k) => [P(lip, k * (W + ov), low), P(lip, 0, ridge), P(far, 0, ridge), P(back(low), k * (W + ov), low)]));
     mesh([-1, 1].map((k) => [P(lip, k * (W + ov), low), P(lip, 0, ridge), P(lip, 0, ridge - 0.12), P(lip, k * (W + ov), low - 0.12)]), frame);
     // A window in the front.
     const ww = W * 0.72, sill = zF + Math.min(0.35, (eave - zF) * 0.3), head = eave - 0.12;

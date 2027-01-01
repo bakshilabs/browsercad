@@ -43,7 +43,7 @@ const { chromium } = require('playwright');
   const menu = (text, pause = 800) => clickSel(`#tool-menu button:has(span:text-is("${text}"))`, pause);
   const input = (label) => `#props .field:has(label:text-is("${label}")) input`;
   const type = async (label, text, pause = 1100) => { const r = await box(input(label)); await clickAt(r.x + r.width / 2, r.y + r.height / 2, 200); await p.keyboard.press('Control+A'); await p.keyboard.type(text, { delay: 90 }); await p.keyboard.press('Enter'); await wait(pause); };
-  const lib = async (q, t, x, y, pause = 700) => { const r = await box('#lib-search'); await clickAt(r.x + r.width / 2, r.y + r.height / 2, 150); await p.keyboard.press('Control+A'); await p.keyboard.type(q, { delay: 70 }); await wait(700); await clickSel(`.lib button[data-type="${t}"]`, 500); await plan(x, y, pause); };
+  const lib = async (q, t, x, y, pause = 700) => { if (await p.evaluate(() => document.body.classList.contains('hide-side') || document.querySelector('#lib-view').hidden)) await clickSel('#btn-library', 900); const r = await box('#lib-search'); await clickAt(r.x + r.width / 2, r.y + r.height / 2, 150); await p.keyboard.press('Control+A'); await p.keyboard.type(q, { delay: 70 }); await wait(700); await clickSel(`.lib button[data-type="${t}"]`, 500); await plan(x, y, pause); };
 
   await cap('BrowserCAD — the latest tools', 2400);
   await clickSel('#project-menu .menu-toggle', 800); await clickSel('#project-menu [data-action="new"]', 1100);
@@ -58,25 +58,25 @@ const { chromium } = require('playwright');
   await plan(8, 4); await plan(12, 4, 500);
   await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await wait(400);
 
-  await cap('1. Doors: the Door button opens a list of fifteen door types');
+  await cap('1. Doors: the Door button opens a list of fifteen door types, which stays open');
   await tool('door', 1600);
   await menu('Entry door'); await plan(3, 8.12, 700);
-  await tool('door', 700); await menu('Sliding patio door');
+  await menu('Sliding patio door');
   await cap('Pick a common size, or type a width and height, before placing it', 900);
   await choose('Common sizes', '96x80', 1100); await plan(4, 0.1, 800);
-  await tool('door', 700); await menu('Pocket door'); await plan(7.9, 6, 700);
-  await tool('door', 700); await menu('Double door'); await plan(7.9, 2, 700);
-  await tool('door', 700); await menu('Garage door'); await p.keyboard.press('Escape'); await wait(500);
+  await menu('Pocket door'); await plan(7.9, 6, 700);
+  await menu('Double door'); await plan(7.9, 2, 700);
+  await menu('Garage door'); await p.keyboard.press('Escape'); await wait(500);
 
   await cap('2. Windows: twelve types, each with its usual sizes and sill height');
   await tool('window', 1600);
   await menu('Twin double-hung window'); await plan(0, 2.2); await plan(0, 5.8, 600);
-  await tool('window', 700); await menu('Kitchen window'); await plan(10, 0, 600);
-  await tool('window', 700); await menu('Picture window'); await choose('Common sizes', '72x60', 900); await plan(5.5, 8, 600);
-  await tool('window', 700); await menu('Awning window'); await type('Sill height (ft-in)', "5'", 700); await plan(12, 6, 700);
+  await menu('Kitchen window'); await plan(10, 0, 600);
+  await menu('Picture window'); await choose('Common sizes', '72x60', 900); await plan(5.5, 8, 600);
+  await menu('Awning window'); await type('Sill height (ft-in)', "5'", 700); await plan(12, 6, 700);
   await p.keyboard.press('Escape'); await p.keyboard.press('Escape');
 
-  await cap('3. Bathtubs, showers, vanities and kitchen sinks in standard sizes');
+  await cap('3. The Library button: bathtubs, vanities and kitchen sinks in standard sizes');
   await lib('tub', 'tubAlcove', 10, 4.55, 700);
   await lib('vanity', 'vanity36', 10.6, 7.6, 700);
   await lib('kitchen sink', 'ksinkDouble', 10, 0.45, 700);

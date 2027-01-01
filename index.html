@@ -65,7 +65,6 @@
   </header>
 
   <aside id="sidebar">
-    <div id="tool-menu" class="tool-menu" hidden></div>
     <nav id="rail">
       <div class="tools" id="tools">
         <button data-tool="select" title="Select and move (V)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5l13.5 7.2-5.9 1.7-1.9 5.9z"/></svg><span>Select</span></button>
@@ -76,6 +75,7 @@
         <button data-tool="stairs" title="Stairs: choose a shape, then click on the plan (U)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h4.5v-4.5H12V11h4.5V6.5H21"/></svg><span>Stairs</span></button>
         <button data-tool="floor" title="Floors: switch and add storeys, and lay floor finishes in rooms (G)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 3 8.5l9 4.5 9-4.5z"/><path d="M3 12.5 12 17l9-4.5"/><path d="M3 16.5 12 21l9-4.5"/></svg><span>Floors</span></button>
         <button data-tool="site" title="Land and landscape: lawns, driveways, paths, hedges and trees (L)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-7"/><path d="M12 14a5 5 0 0 1-5-5 5 5 0 0 1 10 0 5 5 0 0 1-5 5z"/><path d="M3 21h18"/></svg><span>Site</span></button>
+        <button id="btn-library" title="Library: furniture, fixtures and other objects to place (B)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4"/><path d="M3 12a2 2 0 0 1 4 0v3h10v-3a2 2 0 0 1 4 0v5H3z"/><path d="M6 17v2M18 17v2"/></svg><span>Library</span></button>
       </div>
       <div class="tools" id="tools-annotate">
         <button data-tool="draw" title="Draw lines and shapes on the plan (P)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 10 6"/><rect x="12" y="4" width="8" height="6" rx="0.5"/><circle cx="16" cy="17" r="3.5"/></svg><span>Draw</span></button>
@@ -85,10 +85,13 @@
       </div>
     </nav>
     <div id="libpanel">
+      <div id="tool-menu" class="tool-menu" hidden></div>
+      <div id="lib-view">
       <div class="lib-head">Library <small id="lib-count"></small><button id="lib-import" title="Add your own 3D models (.glb files)">Import</button><input id="lib-file" type="file" accept=".glb,model/gltf-binary" multiple hidden /></div>
       <label class="search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="lib-search" type="search" placeholder="Search the library" aria-label="Search the library" autocomplete="off" /></label>
       <div class="chips" id="lib-cats"></div>
       <div id="library"></div>
+      </div>
     </div>
   </aside>
 

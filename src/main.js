@@ -402,7 +402,10 @@ class App {
   // ---- tools & selection ------------------------------------------------
 
   setTool(tool, placeType = null) {
-    $('#tool-menu').hidden = true;
+    // Safari leaves a typed-in field focused when a button is pressed, and a focused field holds its panel
+    // as it is. Picking a tool is a fresh start: let go of the field so the tool's own panel can show.
+    const held = document.activeElement;
+    if (held?.tagName === 'INPUT' && $('#props').contains(held)) held.blur();
     this.plan.endShape();   // a polyline being drawn is kept, whichever way its tool is left
     this.tool = tool;
     this.placeType = tool === 'roof' ? ROOFS[this.roof.kind] : tool === 'stairs' ? STAIRS[this.stair.kind] : tool === 'site' ? this.site.type : placeType;
@@ -412,6 +415,9 @@ class App {
     if (innerWidth <= 900 && ['floor', 'site', 'roof', 'draw', 'door', 'window'].includes(tool) && tool !== this.lastTool) document.body.classList.remove('hide-props');
     this.lastTool = tool;
     document.body.className = document.body.className.replace(/\btool-\S+/g, '').trim() + ' tool-' + tool;
+    // With the side panel open, the Door or Window tool brings its own list into it, however the tool was picked.
+    if ((tool === 'door' || tool === 'window') && !document.body.classList.contains('hide-side') && this.panel !== tool) { this.panel = tool; }
+    if (this.panel === tool) this.renderPanel();
     document.querySelectorAll('.tools button').forEach((b) => { b.classList.toggle('active', b.dataset.tool === tool); b.setAttribute('aria-pressed', b.dataset.tool === tool); });
     clearToasts();
     document.querySelectorAll('#library button').forEach((b) => b.classList.toggle('active', tool === 'place' && b.dataset.type === placeType));
@@ -434,28 +440,48 @@ class App {
     this.plan.draw();
   }
 
-  /** The list of door or window types, opened beside the tool bar from its Door or Window button. */
-  toolMenu(tool, anchor) {
-    const m = $('#tool-menu'), door = tool === 'door', now = door ? this.door.style : this.win.style;
+  /**
+   * The panel beside the tool bar shows one thing at a time: the library, or the list of door or window types.
+   * Whatever was opened last stays until something else is opened; pressing its button again puts the panel away.
+   */
+  showPanel(name, toggle = false) {
+    const body = document.body.classList, shown = !body.contains('hide-side');
+    if (toggle && shown && this.panel === name) body.add('hide-side');
+    else { this.panel = name; body.remove('hide-side'); }
+    this.renderPanel();
+    // The drawing area changed size: keep the plan centred in it.
+    if (shown === body.contains('hide-side') && innerWidth > 900) requestAnimationFrame(() => { this.plan.fit(); this.plan.draw(); });
+  }
+
+  renderPanel() {
+    const name = this.panel ?? 'library', shown = !document.body.classList.contains('hide-side'), list = name === 'door' || name === 'window';
+    $('#lib-view').hidden = list;
+    const m = $('#tool-menu');
+    m.hidden = !list;
+    $('#btn-library').classList.toggle('open', shown && !list);
+    $('#btn-library').setAttribute('aria-expanded', shown && !list);
+    for (const t of ['door', 'window']) $(`[data-tool="${t}"]`).classList.toggle('open', shown && name === t);
+    if (!list) return;
+    const door = name === 'door', now = door ? this.door.style : this.win.style, at = m.dataset.kind === name ? m.scrollTop : 0;
     m.textContent = '';
+    m.dataset.kind = name;
     m.append(Object.assign(document.createElement('h3'), { textContent: door ? 'Doors' : 'Windows' }));
     for (const [k, t] of Object.entries(door ? DOORS : WINDOWS)) {
       const b = document.createElement('button');
       b.className = k === now ? 'active' : '';
+      b.setAttribute('aria-pressed', k === now);
       b.innerHTML = `<svg viewBox="0 0 24 24" width="26" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${(door ? DOOR_ICON : WICON)[k]}"/></svg>`;
       b.append(Object.assign(document.createElement('span'), { textContent: door ? t.name : `${t.name} window` }), Object.assign(document.createElement('small'), { textContent: fmtDims(t.width, t.height) }));
       b.addEventListener('click', () => {
         if (door) this.door = { style: k }; else this.win = { style: k, grille: this.win.grille };
-        this.setTool(tool);   // also puts the list away and shows the type's settings
+        this.setTool(name);   // shows the type's settings; the list stays open
+        // On a narrow screen the panel floats over the plan, so it steps aside for the wall to be tapped.
+        if (innerWidth <= 900) { document.body.classList.add('hide-side'); this.renderPanel(); }
       });
       m.append(b);
     }
-    m.hidden = false;
-    // Beside an upright bar, or above one that lies along the bottom of a narrow screen.
-    const rail = $('#rail').getBoundingClientRect(), a = anchor.getBoundingClientRect(), upright = rail.height > rail.width;
-    m.style.maxHeight = `${innerHeight - 24}px`;
-    if (upright) { m.style.maxHeight = `${innerHeight - rail.top - 16}px`; m.style.left = `${rail.right + 6}px`; m.style.top = `${Math.max(rail.top + 4, Math.min(a.top - 8, innerHeight - m.offsetHeight - 12))}px`; m.style.bottom = 'auto'; }
-    else { m.style.left = `${Math.max(8, Math.min(a.left, innerWidth - m.offsetWidth - 8))}px`; m.style.top = 'auto'; m.style.bottom = `${innerHeight - rail.top + 6}px`; m.style.maxHeight = `${rail.top - 24}px`; }
+    m.append(Object.assign(document.createElement('p'), { className: 'note', textContent: `Pick a type, then click a wall. Its sizes are in the panel on the right.` }));
+    m.scrollTop = at;
   }
 
   /** Keep the grid, snap and wall-dimension buttons in step with the project. */
@@ -955,7 +981,6 @@ class App {
   }
 
   showShortcuts() {
-    $('#tool-menu').hidden = true;
     const touch = matchMedia('(pointer: coarse)').matches;
     this.showDialog('Help', 'Watch a house being built from an empty project, then the ' + (touch ? 'gestures' : 'keyboard shortcuts') + ' below.');
     const video = Object.assign(document.createElement('video'), { className: 'help-video', controls: true, preload: 'none', playsInline: true, poster: 'lib/demo.poster.webp', src: 'lib/demo.mp4' });
@@ -2120,13 +2145,13 @@ class App {
 
   bindUI() {
     document.querySelectorAll('.tools button').forEach((b) => b.addEventListener('click', () => {
-      const again = this.tool === b.dataset.tool && !$('#tool-menu').hidden;
+      if (!b.dataset.tool) return;
+      const again = this.tool === b.dataset.tool;
       this.setTool(b.dataset.tool);
-      // Doors and windows open their list of types beside the bar; a second press puts it away.
-      if ((b.dataset.tool === 'door' || b.dataset.tool === 'window') && !again) this.toolMenu(b.dataset.tool, b);
+      // Doors and windows open their list of types in the panel beside the bar; a second press puts it away.
+      if (b.dataset.tool === 'door' || b.dataset.tool === 'window') this.showPanel(b.dataset.tool, again);
     }));
-    // One listener for the life of the page: a press anywhere else puts the list away.
-    document.addEventListener('pointerdown', (e) => { const m = $('#tool-menu'); if (!m.hidden && !m.contains(e.target) && !e.target.closest('.tools button')) m.hidden = true; }, true);
+    $('#btn-library').addEventListener('click', () => this.showPanel('library', true));
     // Blur afterwards so letter shortcuts go to the tools, not the dropdown.
     $('#drawing-select').addEventListener('change', (e) => { this.openDrawing(e.target.value); e.target.blur(); });
     $('#btn-fit-plan').addEventListener('click', () => { this.plan.fit(); this.plan.draw(); });
@@ -2137,8 +2162,10 @@ class App {
     presets.forEach((b) => b.addEventListener('click', () => { this.view.frameView(b.dataset.view); markPreset(b.dataset.view); }));
     this.view.onUserMove = () => markPreset(null); // orbiting leaves the preset
     // "Pressed" lasts a moment past the release: on a touch screen the field's change and the click both come after it.
-    addEventListener('pointerdown', (e) => { clearTimeout(this.pressTimer); this.pressed = true; if (e.target.closest?.('#props input')) this.fieldTap = Date.now(); }, true);
-    for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { clearTimeout(this.pressTimer); this.pressTimer = setTimeout(() => { this.pressed = false; }, 160); }, true);
+    // A release that never arrives (a pencil lifted outside the window, a system gesture) must not leave the
+    // panels waiting for ever: the press also ends on any other kind of release, and after 2.5 s at the latest.
+    addEventListener('pointerdown', (e) => { clearTimeout(this.pressTimer); this.pressed = true; this.pressTimer = setTimeout(() => { this.pressed = false; }, 2500); if (e.target.closest?.('#props input')) this.fieldTap = Date.now(); }, true);
+    for (const t of ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'mouseup']) addEventListener(t, () => { clearTimeout(this.pressTimer); this.pressTimer = setTimeout(() => { this.pressed = false; }, 160); }, true);
     $('#btn-units').addEventListener('click', () => this.setUnits(units.get() === 'ft' ? 'm' : 'ft'));
     const flip = (key, on, off) => { const st = this.model.data.settings; if (st[key] === false) delete st[key]; else st[key] = false; this.model.commit(); this.gridButtons(); this.renderProps(true); toast(st[key] === false ? off : on, { ms: 1500 }); };
     $('#btn-grid').addEventListener('click', () => flip('gridShow', 'Grid shown', 'Grid hidden'));
@@ -2167,9 +2194,12 @@ class App {
     name.addEventListener('change', () => { this.model.data.settings.name = name.value.trim() || 'Untitled'; this.model.commit(); name.blur(); });
     initTooltips();
     $('#btn-done').addEventListener('click', () => this.finishTool());
-    $('#btn-toggle-side').addEventListener('click', () => this.togglePanel('hide-side'));
+    $('#btn-toggle-side').addEventListener('click', () => this.showPanel(this.panel ?? 'library', true));
     $('#btn-toggle-props').addEventListener('click', () => this.togglePanel('hide-props'));
-    if (innerWidth <= 900) document.body.classList.add('hide-props', 'hide-side');
+    // The panel beside the tool bar starts shut: the Library, Door and Window buttons open it.
+    document.body.classList.add('hide-side');
+    if (innerWidth <= 900) document.body.classList.add('hide-props');
+    this.renderPanel();
     if (innerWidth <= 1250) this.setMode('2d'); // not enough room for plan and 3D side by side
     $('#save-status').addEventListener('click', () => {
       if (this.saveState === 'error') this.downloadBackup();
@@ -2216,7 +2246,7 @@ class App {
     // Safari's page pinch-zoom would magnify the whole interface; the canvases handle pinches themselves.
     for (const g of ['gesturestart', 'gesturechange']) document.addEventListener(g, (e) => e.preventDefault());
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { this.closeMenus(); if (!$('#tool-menu').hidden) { $('#tool-menu').hidden = true; return; } }
+      if (e.key === 'Escape') this.closeMenus();
       if (document.querySelector('dialog[open]')) return; // shortcuts belong to the drawing, not to a window over it
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') { if (e.key === 'Escape' || e.key === 'Enter') e.target.blur(); return; }
       const mod = e.ctrlKey || e.metaKey;
@@ -2243,6 +2273,7 @@ class App {
       else if (k === 'r') this.rotateSelection(e.shiftKey ? 15 : 90);
       else if (k === 'v') this.setTool('select');
       else if (k === 'w') this.setTool('wall');
+      else if (k === 'b') this.showPanel('library', true);
       else if (k === 'd') this.setTool('door');
       else if (k === 'n') this.setTool('window');
       else if (k === 'o') this.setTool('roof');

@@ -462,13 +462,18 @@ body:not(.tool-select) #hint { visibility: hidden; }
 /* In 3D-only mode the storey list shares the top edge with the view's controls: they start beside it and wrap. */
 .mode-3d #pane-3d .overlay { left: 176px; flex-wrap: wrap; }
 .door-kinds button span { line-height: 1.15; text-align: center; }
-/* The list of door or window types that opens beside the tool bar. */
-.tool-menu { position: fixed; z-index: 30; width: 268px; overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 1px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(20, 30, 45, 0.18); }
+/* The list of door or window types, shown in the panel beside the tool bar. */
+#lib-view { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+#lib-view[hidden] { display: none; }
+.tool-menu { flex: 1; min-height: 0; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 1px; }
 .tool-menu[hidden] { display: none; }
-.tool-menu h3 { margin: 4px 8px 6px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.tool-menu button { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 8px; border: 0; background: none; text-align: left; padding: 7px 8px; border-radius: 8px; font-size: 13px; min-height: 36px; }
-.tool-menu button:hover { background: var(--bg); }
-.tool-menu button.active { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.tool-menu h3 { margin: 4px 6px 8px; font-size: 14px; font-weight: 650; }
+.tool-menu button { flex: none; display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 8px; border: 0; background: none; text-align: left; padding: 7px 8px; border-radius: 8px; font-size: 13px; min-height: 38px; }
+.tool-menu button:hover { background: var(--hover); }
+.tool-menu button.active { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent-ink); font-weight: 600; }
 .tool-menu button small { color: var(--muted); font-size: 11px; font-weight: 400; white-space: nowrap; }
+.tool-menu .note { margin: 10px 8px; }
+.tools button.open:not(.active) { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent-ink); }
 @media (pointer: coarse) { .tool-menu button { min-height: 44px; } }
 @media (max-width: 1279px) { .stair-kinds { gap: 4px; } .stair-kinds button { padding-left: 0; padding-right: 0; min-width: 0; font-size: 11px; } }
+.hide-side .tools button.open:not(.active) { background: none; color: var(--muted); }

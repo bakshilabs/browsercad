@@ -111,7 +111,7 @@ Built-in objects are lists of parts: `box(x,y,z,w,d,h,c,opts)`, `cyl`, `sph`, pl
 - Useful hooks: `app.action('new'|'sample'|'help')`, `app.setTool(name)`, `app.model.data`,
   `app.plan.scale`, `app.view`. Selectors: `#view-modes [data-mode="2d"|"split"|"3d"]`,
   `#levels button`, `[data-tool="select|wall|door|window|roof|stairs|floor|site|draw|dim|note|section"]`,
-  `#lib-cats button`, `.ikea-all`, `#ikea-dlg`, `#viewcube`, `#btn-export`, `#btn-help`.
+  `#btn-library` (open it before using `#lib-search` or `.lib button[data-type]`), `#lib-cats button`, `.ikea-all`, `#ikea-dlg`, `#viewcube`, `#btn-export`, `#btn-help`.
 - A vite **dev** server reloads pages when `src/` changes, which kills any rendering job using it.
   Do not edit `src/` while `tools/ikea/*.cjs` is running.
 - `tools/dev/narrate.py <dir> <kokoro dir> <out.mp4>` adds the spoken narration to either help video and encodes it
@@ -246,9 +246,18 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
   overhead, none; `look` = what the leaf is made of; `sizes` in inches). A door's `style` is saved; doors without
   one are older plain swing doors. `doorMarks` gives the plan symbol (used by the plan and by PDF/DXF),
   `View3D.buildDoor` the 3D. `WINDOW_SIZES` lists the sizes each window type is sold in.
-- `#tool-menu` is the list of door or window types that opens beside the left bar (`App.toolMenu`); it has one
-  page-wide closing listener. `app.door` / `app.win` hold the next door or window (`doorOptions`, `windowOptions`),
-  including a size typed before placing.
+- The panel beside the left bar (`#libpanel`) shows one thing at a time: the library (`#lib-view`, opened by
+  `#btn-library`, key B) or the list of door or window types (`#tool-menu`). `App.showPanel(name, toggle)` /
+  `renderPanel`; it starts shut, and what was opened last stays until another is opened (the owner asked for this:
+  lists that closed after each pick annoyed them). On screens up to 900 px it floats, so a pick puts it away.
+  `app.door` / `app.win` hold the next door or window (`doorOptions`, `windowOptions`), including a typed size.
+- `setTool` blurs a focused panel field first: Safari leaves a field focused when a button is pressed, and a focused
+  field holds its panel as it is (this showed the Project panel under the Door tool). `app.pressed` also ends after 2.5 s.
+- Sections (`projectScene` in `drawing.js`): what is cut is outlined heavily, what is beyond is thin and light (`FAR`).
+  Stair steps carry `userData.step` (`[rise, way up]`) and are drawn as treads on a sloping waist slab, the cut ones
+  outlined together then filled (`stroke: false` prims, skipped in DXF); stairs on the viewer's side of the cut are
+  dashed. Floor slabs carry `userData.slab` (outline and openings) and are cut with a gap at each opening. Dormers
+  and rooflights carry `userData.polys` (the part above the roof) and `onPoly` (painted after their slope).
 - Built-in rugs, tubs, showers, bathroom sinks/vanities and kitchen sinks are parts-based catalogue items in U.S.
   sizes (`rugOf`, `tub`, `shower`, `vanityOf`, `ksinkOf` in `catalog.js`). `tint: 'first'` recolours only a rug's ground.
 
@@ -270,7 +279,6 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
 - Only hip and gable roofs have the per-end choice.
 - Each roof is a rectangle; L/T/U roofs are made from several merged rectangles. Dormers and rooflights sit on the roof without cutting it.
 - Stair openings are the stair's whole rectangle; L and U handrails turn sharply at landings.
-- Glass balustrade panes are not drawn in elevations or sections.
 - In split view a storey pick also opens the building down to it (as in 3D-only mode).
 - View cube: click only (no drag to orbit); elevations there are perspective views.
 - Doors and windows are not resized when a storey is lowered; slab thickness is fixed at 0.3 m.
