@@ -109,8 +109,17 @@ export function planPrimitives(data, rooms, { dims = true, below = null } = {}) 
     if (!CATALOG[it.type]?.stair || it.z) continue;
     const a = (it.rot * Math.PI) / 180, cs = Math.cos(a), sn = Math.sin(a), hw = it.w / 2, hd = it.d / 2;
     const P = (x, y) => ({ x: it.x + x * cs - y * sn, y: it.y + x * sn + y * cs });
-    prims.push({ t: 'poly', layer: 'STAIRS', fill: '#ffffff', pts: [P(-hw, -hd), P(hw, -hd), P(hw, hd), P(-hw, hd)] },
-      { t: 'line', layer: 'STAIRS', a: P(-hw, -hd), b: P(hw, hd) }, { t: 'line', layer: 'STAIRS', a: P(hw, -hd), b: P(-hw, hd) });
+    prims.push({ t: 'poly', layer: 'STAIRS', fill: '#ffffff', pts: [P(-hw, -hd), P(hw, -hd), P(hw, hd), P(-hw, hd)] });
+    // The stair seen down the opening: its treads, lighter than this storey's own lines, and the walking line.
+    const faint = { layer: 'STAIRS', ink: '#8a8f98', lw: 0.6 };
+    for (const p of itemParts(it)) {
+      if (p.s !== 'box') continue;
+      const pw = p.w / 2, pd = p.d / 2, c = Math.cos(p.a ?? 0), s = Math.sin(p.a ?? 0);
+      prims.push({ t: 'poly', ...faint, pts: [[-pw, -pd], [pw, -pd], [pw, pd], [-pw, pd]].map(([x, y]) => P(p.x + x * c - y * s, p.y + x * s + y * c)) });
+    }
+    const path = stairPath(it), [e, f] = path.slice(-2), k = 0.18, u = Math.hypot(e[0] - f[0], e[1] - f[1]) || 1, ux = (e[0] - f[0]) / u, uy = (e[1] - f[1]) / u;
+    for (let n = 1; n < path.length; n++) prims.push({ t: 'line', ...faint, a: P(...path[n - 1]), b: P(...path[n]) });
+    for (const sd of [-1, 1]) prims.push({ t: 'line', ...faint, a: P(f[0] + (ux - sd * uy) * k, f[1] + (uy + sd * ux) * k), b: P(...f) });
     for (const [p, q] of guardLines(it, data)) prims.push({ t: 'line', layer: 'STAIRS', a: p, b: q, w: 2.2 });
   }
 
@@ -246,7 +255,7 @@ export function planDxf(data, rooms, opts) {
     if (p.t === 'line') {
       e.push('0', 'LINE', '8', p.layer, ...xy(p.a), ...xy(p.b, 1));
     } else if (p.t === 'poly') {
-      if (p.stroke === false) continue;   // a fill laid over an outline already written
+      if (p.stroke === false || p.seam) continue;   // a fill laid over an outline already written
       e.push('0', 'POLYLINE', '8', p.layer, '66', '1', '70', '1');
       for (const q of p.pts) e.push('0', 'VERTEX', '8', p.layer, ...xy(q));
       e.push('0', 'SEQEND', '8', p.layer);

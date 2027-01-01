@@ -56,13 +56,14 @@ function clip(poly) {
  */
 export function projectScene(root, { origin, v, cut = false }) {
   const r = { x: -v.y, y: v.x };
-  const P = (p) => ({
-    x: (p.x - origin.x) * r.x + (p.z - origin.y) * r.y,
-    y: -p.y,
-    d: (p.x - origin.x) * v.x + (p.z - origin.y) * v.y,
-  });
+  // A point lying exactly on the cut plane counts as just in front of it, so that a solid with a face on
+  // the plane is either wholly cut or wholly gone, the same whichever way the section looks.
+  const P = (p) => {
+    const d = (p.x - origin.x) * v.x + (p.z - origin.y) * v.y;
+    return { x: (p.x - origin.x) * r.x + (p.z - origin.y) * r.y, y: -p.y, d: cut && Math.abs(d) < 1e-4 ? -1e-4 : d };
+  };
   const faces = [];
-  const cuts = [], stairCuts = [], hidden = [], flights = {};
+  const cuts = [], stairCuts = [], hidden = [], flights = {}, landings = [], stairNear = {}, roofCuts = new Map();
   const dashed = (a, b) => { if (Math.hypot(a.x - b.x, a.y - b.y) > 1e-3) hidden.push({ t: 'line', a: { x: a.x, y: a.y }, b: { x: b.x, y: b.y }, ink: FAR, lw: 0.8, dash: [5, 3], layer: 'STAIRS' }); };
   const tmp = new THREE.Vector3();
   const depth = (pts) => pts.reduce((s, q) => s + q.d, 0) / pts.length;
@@ -73,6 +74,9 @@ export function projectScene(root, { origin, v, cut = false }) {
     faces.push({ d: depth(pts), prim: { t: 'poly', pts, holes, ink: INK, ...style } });
   };
 
+  // Doors are drawn shut, whatever angle they stand at in 3D.
+  const ajar = [];
+  root.traverse((o) => { if (o.userData.ajar) { ajar.push([o, o.rotation.y]); o.rotation.y = 0; } });
   root.updateMatrixWorld(true);
   const onSite = (o) => { for (; o; o = o.parent) if (o.userData.site) return true; return false; };
   root.traverse((mesh) => {
@@ -81,7 +85,7 @@ export function projectScene(root, { origin, v, cut = false }) {
     const wallish = mesh.userData.layer === 'WALLS';
     const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
     const glass = material.transparent;
-    const fill = glass ? '#dcedf5' : wallish ? '#f6f3ec' : '#' + material.color.clone().lerp(WHITE, 0.55).getHexString();
+    const fill = glass ? '#dcedf5' : wallish ? '#f6f3ec' : '#' + new THREE.Color(material.userData.colour ?? material.color).lerp(WHITE, 0.55).getHexString();
     const cutFill = wallish ? '#3b4048' : '#a9aeb6';
     const style = { fill, lw: wallish ? 1.3 : 0.8, layer: mesh.userData.layer };
 
@@ -104,18 +108,33 @@ export function projectScene(root, { origin, v, cut = false }) {
         for (let k = 0; k + 1 < at.length; k += 2) if (at[k + 1] - at[k] > 0.01) cuts.push({ t: 'poly', pts: [{ x: at[k], y: top }, { x: at[k + 1], y: top }, { x: at[k + 1], y: bot }, { x: at[k], y: bot }], fill: cutFill, ink: INK, lw: 1.6, layer: 'FLOORS' });
       }
     } else if (mesh.userData.polys) {
-      // Roof surfaces, each drawn whole.
+      // Roof surfaces, each drawn whole. Where the cut passes through one, the line of the cut is kept: the
+      // lines of a roof's top, underside and edges join into its cut thickness (below).
+      let faceOn = true;
+      if (mesh.userData.onPoly) {
+        // A dormer or rooflight is painted after the slope it stands on, wherever on the slope it is, but only
+        // when that slope faces the viewer: on a slope facing away it is behind the roof.
+        const [p0, p1, p2] = mesh.userData.onPoly.map(([x, y, z]) => new THREE.Vector3(x, y, z).applyMatrix4(mesh.matrixWorld));
+        const n = p1.clone().sub(p0).cross(p2.clone().sub(p0));
+        if (n.y < 0) n.negate();
+        faceOn = n.x * v.x + n.z * v.y < 1e-6;
+        if (cut && !faceOn) return;
+      }
       for (const poly of mesh.userData.polys) {
         const pts = poly.map(([x, y, z]) => P(tmp.set(x, y, z).applyMatrix4(mesh.matrixWorld)));
         if (cut && pts.every((q) => q.d < 0)) continue;
+        if (cut && pts.some((q) => q.d < 0)) {
+          const at = [];
+          pts.forEach((a, k) => { const b = pts[(k + 1) % pts.length]; if ((a.d >= 0) !== (b.d >= 0)) { const t = a.d / (a.d - b.d); at.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }); } });
+          if (at.length === 2 && !glass) { const key = mesh.parent ?? mesh; if (!roofCuts.has(key)) roofCuts.set(key, []); roofCuts.get(key).push(at); }
+        }
         const had = faces.length;
         addFace(pts, style);
-        // A dormer or rooflight is painted after the slope it stands on, wherever on the slope it is.
-        if (mesh.userData.onPoly && faces.length > had) {
+        if (mesh.userData.onPoly && faceOn && faces.length > had) {
           let hp = mesh.userData.onPoly.map(([x, y, z]) => P(tmp.set(x, y, z).applyMatrix4(mesh.matrixWorld)));
           if (cut) hp = clip(hp);
           const f = faces[had];
-          if (hp.length >= 3) f.d = Math.min(f.d, depth(hp) - 0.02 - (glass ? 0.02 : 0));
+          if (hp.length >= 3) f.d = Math.min(f.d, depth(hp) - 0.02) - (glass ? 0.5 : 0);   // its glass last, over its frame
         }
       }
     } else if (g.type === 'BoxGeometry') {
@@ -124,16 +143,19 @@ export function projectScene(root, { origin, v, cut = false }) {
         // A stair step is a block down to the floor in 3D. Drawn, it is a tread on a waist slab whose underside
         // slopes with the flight, so that the steps of a flight join into one stair.
         let low = -par.height / 2;
-        if (st) low = Math.max(low, par.height / 2 - WAIST - ((i & 4 ? 1 : -1) * st[1] + (i & 1 ? 1 : -1) * st[2] < 0 ? st[0] : 0));
+        if (st && !st[3]) low = Math.max(low, par.height / 2 - WAIST - ((i & 4 ? 1 : -1) * st[1] + (i & 1 ? 1 : -1) * st[2] < 0 ? st[0] : 0));
         tmp.set(((i & 4 ? 1 : -1) * par.width) / 2, i & 2 ? par.height / 2 : low, ((i & 1 ? 1 : -1) * par.depth) / 2);
         c.push(P(tmp.applyMatrix4(mesh.matrixWorld)));
       }
       if (cut && c.every((q) => q.d < 0)) {
         // A stair on the viewer's side of the cut is gone from the section and is shown dashed: a flight as one
-        // outline (below), a landing as its slab.
-        if (st && c.every((q) => q.d > -8)) {
-          if (st[0]) (flights[`${mesh.parent?.id}|${st[1]}|${st[2]}`] ??= []).push(mesh);
-          else { const h = hull(c); h.forEach((a, k) => dashed(a, h[(k + 1) % h.length])); }
+        // outline (below), a landing or an open tread as its own outline. Only for a stair that is cut or
+        // stands close in front of the cut: one across the house has nothing to do with this section.
+        if (st) {
+          const id = mesh.parent?.id;
+          stairNear[id] = Math.max(stairNear[id] ?? -Infinity, ...c.map((q) => q.d));
+          if (st[0] && !st[3]) (flights[`${id}|${st[1]}|${st[2]}`] ??= []).push(mesh);
+          else landings.push([id, hull(c)]);
         }
         return;
       }
@@ -143,7 +165,8 @@ export function projectScene(root, { origin, v, cut = false }) {
         if (mesh.userData.wallPiece && fi >= 4) return; // drawn as one face per wall, below
         const pts = idx.map((i) => c[i]);
         const fd = depth(pts) - centre.d;
-        if (fd < -1e-5) addFace(pts, style);
+        // (the sloping underside of a step has the depth of its middle: kept, so a flight seen from its high end is solid)
+        if (fd < -1e-5 || (st && st[0] && !st[3] && fd < 1e-5)) addFace(pts, style);
       });
       if (cut && c.some((q) => q.d < 0)) {
         const pts = [];
@@ -155,7 +178,8 @@ export function projectScene(root, { origin, v, cut = false }) {
           }
         }
         const h = hull(pts);
-        if (h.length >= 3) (st ? stairCuts : cuts).push({ t: 'poly', pts: h, fill: cutFill, ink: INK, lw: 1.6, layer: mesh.userData.layer });
+        if (st) stairNear[mesh.parent?.id] = 0;
+        if (h.length >= 3) (st && !st[3] ? stairCuts : cuts).push({ t: 'poly', pts: h, fill: cutFill, ink: INK, lw: 1.6, layer: mesh.userData.layer });
       }
     } else if (g.type === 'CylinderGeometry' || g.type === 'SphereGeometry') {
       const c = P(mesh.getWorldPosition(tmp));
@@ -192,7 +216,10 @@ export function projectScene(root, { origin, v, cut = false }) {
 
   // Each hidden flight: its two sides as stepped outlines (treads and risers above, the sloping underside of
   // the waist below) and a line across at every nosing, so it reads as a stair from the side and from the end.
-  for (const steps of Object.values(flights)) {
+  const shownDashed = (id) => stairNear[id] > -2;
+  for (const [id, h] of landings) if (shownDashed(id)) h.forEach((a, k) => dashed(a, h[(k + 1) % h.length]));
+  for (const [key, steps] of Object.entries(flights)) {
+    if (!shownDashed(key.split('|')[0])) continue;
     const W3 = (m, s, a, y) => {   // a point of a step: s = -1 low end / +1 high end of the tread, a = side, y = local height
       const { width, depth } = m.geometry.parameters, [, ux, uz] = m.userData.step, uh = (ux ? width : depth) / 2, ah = (ux ? depth : width) / 2;
       return new THREE.Vector3(ux * s * uh - uz * a * ah, y, uz * s * uh + ux * a * ah).applyMatrix4(m.matrixWorld);
@@ -219,13 +246,40 @@ export function projectScene(root, { origin, v, cut = false }) {
     dashed(sides[0][sides[0].length - 3], sides[1][sides[1].length - 3]);
   }
 
+  // A roof's cut lines: where they close into a ring (top, edge, underside) the ring is the roof's cut
+  // thickness and is filled; otherwise each is a heavy line.
+  for (let segs of roofCuts.values()) {
+    const key = (q) => `${Math.round(q.x * 500)},${Math.round(q.y * 500)}`, at = new Map();
+    segs = segs.filter(([a, b]) => key(a) !== key(b));
+    segs.forEach((sg, i) => sg.forEach((q, e) => { const k = key(q); if (!at.has(k)) at.set(k, []); at.get(k).push([i, e]); }));
+    const used = new Set();
+    segs.forEach((sg, i) => {
+      if (used.has(i)) return;
+      const ring = [sg[0]], mine = [i];
+      let cur = sg[1], closed = false;
+      for (let guard = 0; guard < segs.length + 1; guard++) {
+        const ends = at.get(key(cur));
+        if (ends.length !== 2) break;
+        if (key(cur) === key(sg[0])) { closed = true; break; }
+        ring.push(cur);
+        const next = ends.find(([j]) => !mine.includes(j));
+        if (!next || used.has(next[0])) break;
+        mine.push(next[0]); cur = segs[next[0]][1 - next[1]];
+      }
+      if (closed && at.get(key(sg[0])).length === 2 && ring.length >= 3) { mine.forEach((j) => used.add(j)); cuts.push({ t: 'poly', pts: ring, fill: '#a9aeb6', layer: 'ROOF' }); }
+    });
+    segs.forEach(([a, b], i) => { if (!used.has(i)) cuts.push({ t: 'line', a, b, layer: 'ROOF' }); });
+  }
+  for (const [o, y] of ajar) o.rotation.y = y;
+  if (ajar.length) root.updateMatrixWorld(true);
+
   faces.sort((a, b) => b.d - a.d);
   // The cut steps of a stair are outlined together and then filled, so that no lines show between them.
   // In a section, what the cut passes through is outlined heavily and everything seen beyond it is drawn in
   // thinner, lighter lines, as on a drafted section.
   const beyond = (p) => (cut ? { ...p, lw: Math.min(p.lw ?? 0.8, p.layer === 'WALLS' ? 0.7 : 0.5), ink: FAR } : p);
   const heavy = (p) => ({ ...p, lw: 2.6, ink: '#14171c' });
-  const prims = [...faces.map((f) => beyond(f.prim)), ...cuts.map(heavy), ...stairCuts.map((p) => ({ ...heavy(p), lw: 5.2 })), ...stairCuts.map((p) => ({ ...p, stroke: false })), ...hidden];
+  const prims = [...faces.map((f) => beyond(f.prim)), ...cuts.map(heavy), ...stairCuts.map((p) => ({ ...heavy(p), lw: 5.2 })), ...stairCuts.map((p) => ({ ...p, ink: p.fill, lw: 0.6, seam: true })), ...hidden];
   let x0 = Infinity, x1 = -Infinity;
   for (const p of prims) for (const q of p.pts ?? (p.t === 'line' ? [p.a, p.b] : [{ x: p.c.x - p.r }, { x: p.c.x + p.r }])) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); }
   if (Number.isFinite(x0)) prims.push({ t: 'line', a: { x: x0 - 1.2, y: 0 }, b: { x: x1 + 1.2, y: 0 }, ink: INK, lw: 2.4, layer: 'WALLS' });

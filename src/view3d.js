@@ -213,6 +213,7 @@ export class View3D {
       const s = surface(pattern, colour);
       const m = new THREE.MeshStandardMaterial({ color: s ? '#ffffff' : colour, map: s?.map ?? null, roughness: rough, metalness: metal, side: THREE.DoubleSide });
       m.userData.tile = s?.size ?? [1, 1];
+      m.userData.colour = colour;
       this.materials.set(key, m);
     }
     return this.materials.get(key);
@@ -717,7 +718,7 @@ export class View3D {
     const hinged = (hx, d, w, h, y0 = 0.005, turn = (o.open ?? 0)) => {
       const pivot = new THREE.Group();
       pivot.position.set(hx, 0, s * (T / 2 - 0.02));
-      pivot.rotation.y = (-s * d * turn * Math.PI) / 180;
+      pivot.rotation.y = (-s * d * turn * Math.PI) / 180; pivot.userData.ajar = true;
       g.add(pivot);
       leaf(pivot, (d * w) / 2, w, h, y0);
       return pivot;
@@ -759,11 +760,11 @@ export class View3D {
       const a = (Math.min(1, open) * 80 * Math.PI) / 180;
       for (const [hx, d, w] of sides) {
         const p1 = new THREE.Group();
-        p1.position.set(hx, 0, 0); p1.rotation.y = -s * d * a;
+        p1.position.set(hx, 0, 0); p1.rotation.y = -s * d * a; p1.userData.ajar = true;
         g.add(p1);
         leaf(p1, (d * w) / 4, w / 2 - 0.004, lh);
         const p2 = new THREE.Group();
-        p2.position.set((d * w) / 2, 0, 0); p2.rotation.y = s * d * 2 * a;
+        p2.position.set((d * w) / 2, 0, 0); p2.rotation.y = s * d * 2 * a; p2.userData.ajar = true;
         p1.add(p2);
         leaf(p2, (d * w) / 4, w / 2 - 0.004, lh);
       }

@@ -148,7 +148,7 @@ function stair(w, d, h, it = {}, kind = 'straight') {
   const step = (x, y, sw, sd, i, along, sides = [], keys = ['a', 'b'], up = [0, 0]) => {
     const top = (i + 1) * rise;
     // `step` ([rise, way up]) lets drawings show the block as a stair is built: a tread on a sloping waist slab.
-    parts.push(open ? box(x, y, top - 0.05, sw, sd, 0.05, tone(i)) : box(x, y, 0, sw, sd, top, tone(i), { step: [up[0] || up[1] ? rise : 0, ...up] }));
+    parts.push(open ? box(x, y, top - 0.05, sw, sd, 0.05, tone(i), kind === 'spiral' ? {} : { step: [up[0] || up[1] ? rise : 0, ...up, 1] }) : box(x, y, 0, sw, sd, top, tone(i), { step: [up[0] || up[1] ? rise : 0, ...up] }));
     sides.forEach((s, k) => {
       const [px, py] = along === 'y' ? [x + s * (sw / 2 - 0.03), y] : [x, y + s * (sd / 2 - 0.03)];
       // Balusters: a post on each step, or a glass panel the length of the tread.

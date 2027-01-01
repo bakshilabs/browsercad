@@ -822,7 +822,14 @@ export class Plan2D {
       ctx.fillStyle = 'rgba(255,255,255,0.75)';
       ctx.fillRect(-it.w / 2, -it.d / 2, it.w, it.d);
       ctx.strokeRect(-it.w / 2, -it.d / 2, it.w, it.d);
-      ctx.beginPath(); ctx.moveTo(-it.w / 2, -it.d / 2); ctx.lineTo(it.w / 2, it.d / 2); ctx.moveTo(it.w / 2, -it.d / 2); ctx.lineTo(-it.w / 2, it.d / 2); ctx.stroke();
+      // The stair itself, seen down the opening: its treads, faint, with the walking line to its top.
+      ctx.setLineDash([]);
+      drawPartsTopDown(ctx, itemParts(it).filter((p) => p.s === 'box'), this.px(1), 0.4);
+      const path = stairPath(it), [e, f] = path.slice(-2), k = 0.18, u = Math.hypot(e[0] - f[0], e[1] - f[1]) || 1, ux = (e[0] - f[0]) / u, uy = (e[1] - f[1]) / u;
+      ctx.lineWidth = this.px(1.1);
+      ctx.beginPath(); path.forEach(([x, y], n) => (n ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      for (const sd of [-1, 1]) { ctx.moveTo(f[0] + (ux - sd * uy) * k, f[1] + (uy + sd * ux) * k); ctx.lineTo(f[0], f[1]); }
+      ctx.stroke();
       ctx.restore();
       // The balustrade round the opening: a solid double line, open where the stair arrives.
       ctx.save();
