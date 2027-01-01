@@ -1856,7 +1856,7 @@ class App {
     const root = this.view.ensureBuilt();
     if (key.startsWith('sec:')) {
       const s = this.model.find('section', key.slice(4));
-      return s ? projectScene(root, { origin: s.a, v: sectionView(s).v, cut: true }) : null;
+      return s ? projectScene(root, { origin: s.a, to: s.b, v: sectionView(s).v, cut: true }) : null;
     }
     const c = this.view.bounds().getCenter(new THREE.Vector3());
     return ELEVATIONS[key] ? projectScene(root, { origin: { x: c.x, y: c.z }, v: ELEVATIONS[key].v }) : null;

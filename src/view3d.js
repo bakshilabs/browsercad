@@ -546,7 +546,7 @@ export class View3D {
     const cut = mergeModelRoofs(this.model.data).get(it.id);
     const V = ([x, y, up]) => [x, up, y];
     // Each surface as triangles for the mesh and as an outline for elevation drawings.
-    const mesh = (whole, material, faces = whole) => {
+    const mesh = (whole, material, faces = whole, shell = false) => {
       if (!faces.length) return;
       const polys = faces.map((f) => f.map(V)), tris = [];
       for (const f of polys) for (let n = 1; n < f.length - 1; n++) tris.push(f[0], f[n], f[n + 1]);
@@ -567,7 +567,8 @@ export class View3D {
       geo.computeVertexNormals();
       const m = new THREE.Mesh(geo, material);
       m.userData.layer = 'ROOF';
-      m.userData.polys = whole.map((f) => f.map(V));   // drawings outline the untrimmed surface and hide the rest by depth
+      m.userData.polys = whole.map((f) => f.map(V));
+      if (shell) m.userData.shell = polys;   // the surfaces as built (trimmed): a section cuts these   // drawings outline the untrimmed surface and hide the rest by depth
       m.castShadow = true; m.receiveShadow = true;
       g.add(m);
     };
@@ -584,7 +585,7 @@ export class View3D {
     ];
     // A flat four-cornered plate with thickness: top, bottom and sides.
     const slabOf = (pts, h0, h1) => [pts.map(([x, y]) => [x, y, h1]), pts.map(([x, y]) => [x, y, h0]), ...pts.map(([x, y], i) => { const [u, v] = pts[(i + 1) % pts.length]; return [[x, y, h0], [u, v, h0], [u, v, h1], [x, y, h1]]; })];
-    mesh(lift(shape.faces), this.surfaceMat(cover[4], it.color ?? cover[1], cover[2], cover[3]), lift(shown));
+    mesh(lift(shape.faces), this.surfaceMat(cover[4], it.color ?? cover[1], cover[2], cover[3]), lift(shown), true);
     const under = this.roofUnder ??= new Map(), col = it.soffit ?? '#e9e6df';
     if (!under.has(col)) under.set(col, new THREE.MeshStandardMaterial({ color: col, roughness: 0.85, side: THREE.DoubleSide }));
     if (t > 0 && kind !== 'flat') {
@@ -593,7 +594,7 @@ export class View3D {
       for (const f of shape.faces) f.forEach((p, i) => { const q = f[(i + 1) % f.length], k = [key(p), key(q)].sort().join('|'); seen.set(k, seen.has(k) ? null : [p, q]); });
       const rim = [...seen.values()].filter(Boolean).map(([p, q]) => [p, q, [q[0], q[1], q[2] + t], [p[0], p[1], p[2] + t]]);
       // The underside is cut where the covering is (other roofs, taller rooms); the rim only by rooms.
-      mesh([...shape.faces, ...rim], under.get(col), [...shown, ...clear(rim)]);
+      mesh([...shape.faces, ...rim], under.get(col), [...shown, ...clear(rim)], true);
     }
     // Gable ends and the like stand on the walls, set back from the edge of the roof.
     mesh(shape.walls, this.gableMat ??= new THREE.MeshStandardMaterial({ color: '#f1eee8', roughness: 0.8, side: THREE.DoubleSide }), cut?.merged ? cut.walls : undefined);

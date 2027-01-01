@@ -179,7 +179,7 @@ function stair(w, d, h, it = {}, kind = 'straight') {
     parts.push(cyl(0, 0, 0, 0.07, h + RAIL, glass ? RAIL_MATS.steel[1] : bal[1], glass ? {} : B));
     for (let i = 0; i < q.n; i++) {
       const a = Math.PI / 2 - (i + 0.5) * da, top = (i + 1) * rise, c = Math.cos(a), sn = Math.sin(a);
-      parts.push(box((c * (R + 0.06)) / 2, (sn * (R + 0.06)) / 2, top - 0.05, len, 2 * R * 0.62 * Math.tan(da / 2) + 0.06, 0.05, tone(i), { a }));
+      parts.push(box((c * (R + 0.06)) / 2, (sn * (R + 0.06)) / 2, top - 0.05, len, 2 * R * 0.62 * Math.tan(da / 2) + 0.06, 0.05, tone(i), { a, step: [0, 0, 0, 1] }));
       if (rail !== 'none') {
         if (!glass) parts.push(box(c * (R - 0.03), sn * (R - 0.03), top, 0.035, 0.035, RAIL, bal[1], B));
         railAt('a', c * (R - 0.03), sn * (R - 0.03), top + RAIL);

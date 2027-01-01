@@ -109,7 +109,7 @@ export function planPrimitives(data, rooms, { dims = true, below = null } = {}) 
     if (!CATALOG[it.type]?.stair || it.z) continue;
     const a = (it.rot * Math.PI) / 180, cs = Math.cos(a), sn = Math.sin(a), hw = it.w / 2, hd = it.d / 2;
     const P = (x, y) => ({ x: it.x + x * cs - y * sn, y: it.y + x * sn + y * cs });
-    prims.push({ t: 'poly', layer: 'STAIRS', fill: '#ffffff', pts: [P(-hw, -hd), P(hw, -hd), P(hw, hd), P(-hw, hd)] });
+    prims.push({ t: 'poly', layer: 'STAIRS', fill: '#ffffff', ink: '#8a8f98', dash: [6, 4], pts: [P(-hw, -hd), P(hw, -hd), P(hw, hd), P(-hw, hd)] });
     // The stair seen down the opening: its treads, lighter than this storey's own lines, and the walking line.
     const faint = { layer: 'STAIRS', ink: '#8a8f98', lw: 0.6 };
     for (const p of itemParts(it)) {
@@ -231,8 +231,9 @@ const n6 = (v) => (Math.abs(v) < 5e-7 ? '0' : (+v.toFixed(6)).toString());
 function dxfDocument(entities) {
   const out = ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1009', '0', 'ENDSEC',
     '0', 'SECTION', '2', 'TABLES',
-    '0', 'TABLE', '2', 'LTYPE', '70', '1',
+    '0', 'TABLE', '2', 'LTYPE', '70', '2',
     '0', 'LTYPE', '2', 'CONTINUOUS', '70', '0', '3', 'Solid line', '72', '65', '73', '0', '40', '0.0',
+    '0', 'LTYPE', '2', 'DASHED', '70', '0', '3', 'Dashed __ __ __', '72', '65', '73', '2', '40', '0.15', '49', '0.1', '49', '-0.05',
     '0', 'ENDTAB',
     '0', 'TABLE', '2', 'LAYER', '70', String(Object.keys(LAYERS).length)];
   for (const [name, color] of Object.entries(LAYERS)) out.push('0', 'LAYER', '2', name, '70', '0', '62', String(color), '6', 'CONTINUOUS');
@@ -252,11 +253,12 @@ export function planDxf(data, rooms, opts) {
   const e = [];
   const xy = (p, i = 0) => [String(10 + i), n6(p.x), String(20 + i), n6(-p.y)];
   for (const p of opts?.prims ?? planPrimitives(data, rooms, opts)) {
+    const lt = p.dash || p.t === 'arc' ? ['6', 'DASHED'] : [];   // what is dashed on screen is dashed here
     if (p.t === 'line') {
-      e.push('0', 'LINE', '8', p.layer, ...xy(p.a), ...xy(p.b, 1));
+      e.push('0', 'LINE', '8', p.layer, ...lt, ...xy(p.a), ...xy(p.b, 1));
     } else if (p.t === 'poly') {
       if (p.stroke === false || p.seam) continue;   // a fill laid over an outline already written
-      e.push('0', 'POLYLINE', '8', p.layer, '66', '1', '70', '1');
+      e.push('0', 'POLYLINE', '8', p.layer, ...lt, '66', '1', '70', '1');
       for (const q of p.pts) e.push('0', 'VERTEX', '8', p.layer, ...xy(q));
       e.push('0', 'SEQEND', '8', p.layer);
     } else if (p.t === 'circle') {
@@ -266,7 +268,7 @@ export function planDxf(data, rooms, opts) {
       const deg = (a) => (((-a * 180) / Math.PI) % 360 + 360) % 360;
       let b0 = deg(p.a0), b1 = deg(p.a1);
       if ((b1 - b0 + 360) % 360 > 180) [b0, b1] = [b1, b0];
-      e.push('0', 'ARC', '8', p.layer, ...xy(p.c), '40', n6(p.r), '50', n6(b0), '51', n6(b1));
+      e.push('0', 'ARC', '8', p.layer, ...lt, ...xy(p.c), '40', n6(p.r), '50', n6(b0), '51', n6(b1));
     } else if (p.t === 'text') {
       // Plain ASCII, which every CAD program reads: m2, and 6 1/4" for 6¼".
       const text = p.text.replace('²', '2').replace(/[¼½¾]/g, (c) => ' ' + { '¼': '1/4', '½': '1/2', '¾': '3/4' }[c]);

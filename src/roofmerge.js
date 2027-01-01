@@ -44,23 +44,23 @@ function clip(poly, n, d, side) {
 }
 
 /** A convex polygon with the part inside a convex solid cut away: a few convex pieces. */
-function polyMinus(poly, planes) {
+function polyMinus(poly, planes, e = -EPS) {
   let rest = poly;
   const out = [];
   for (const { n, d } of planes) {
-    const o = clip(rest, n, d - EPS, 1);
+    const o = clip(rest, n, d + e, 1);
     if (area(o) > 1e-5) out.push(o);
-    rest = clip(rest, n, d - EPS, -1);
+    rest = clip(rest, n, d + e, -1);
     if (area(rest) < 1e-5) return [poly];   // nothing of it is inside: leave it whole
   }
   return out;
 }
 
 /** A segment with the part inside a convex solid cut away: none, one or two pieces. */
-function segMinus([a, b], planes) {
+function segMinus([a, b], planes, e = -EPS) {
   let t0 = 0, t1 = 1;
   for (const { n, d } of planes) {
-    const sa = dot(n, a) - (d - EPS), sb = dot(n, b) - (d - EPS);
+    const sa = dot(n, a) - (d + e), sb = dot(n, b) - (d + e);
     if (sa > 0 && sb > 0) return [[a, b]];
     if (sa > 0) t0 = Math.max(t0, sa / (sa - sb));
     else if (sb > 0) t1 = Math.min(t1, sa / (sa - sb));
@@ -205,8 +205,12 @@ function merge(roofs, blocks) {
       if (left < 0.15 * whole) walls = [];   // it would all but vanish: this roof stands inside the rooms, so leave it
     }
     const solids = [...others.flatMap((o) => o.solids), ...walls.map((b) => b.planes)];
+    // Where two roofs have a slope in the same plane, the earlier roof keeps that part and the later one
+    // gives it up (its solid counts as a hair bigger), so the shared part is not drawn twice.
+    const first = new Set(others.filter((o) => roofs.indexOf(o) < roofs.indexOf(r)).flatMap((o) => o.solids));
     const trim = (polys) => solids.reduce((ps, s) => ps.flatMap((p) => polyMinus(p, s)), polys);
-    const cut = (segs) => solids.reduce((ss, s) => ss.flatMap((g) => segMinus(g, s)), segs);
+    const trimTop = (polys) => solids.reduce((ps, s) => ps.flatMap((p) => polyMinus(p, s, first.has(s) ? EPS : -EPS)), polys);
+    const cut = (segs) => solids.reduce((ss, s) => ss.flatMap((g) => segMinus(g, s, first.has(s) ? EPS : -EPS)), segs);
     // Every edge of every surface, once.
     const seen = new Set(), edges = [];
     for (const f of r.faces) for (let i = 0; i < f.length; i++) {
@@ -225,7 +229,7 @@ function merge(roofs, blocks) {
         if (seg) lines.push(...rest.reduce((ss, s) => ss.flatMap((g) => segMinus(g, s)), [seg]));
       }
     }
-    const shown = trim(r.faces);
+    const shown = trimTop(r.faces);
     out.set(r.it.id, {
       merged: others.length > 0 || walls.length > 0,
       // Other parts of the roof (its edge, its soffit) are cut by the rooms in its way, in the roof's own frame.

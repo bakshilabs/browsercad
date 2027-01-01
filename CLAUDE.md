@@ -263,6 +263,12 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
   within 2 m in front of the cut (`stairNear`). Open treads carry `step[3] = 1` (no waist slab). Door pivots
   carry `userData.ajar` and are drawn shut in every elevation and section. A dormer or rooflight on a slope
   facing away is left out of a section. Textured materials keep their real colour in `material.userData.colour`.
+- A roof's covering and underside meshes carry `userData.shell` (the trimmed surfaces); a section joins their cut
+  lines, across merged roofs, into rings that are filled (`shellCuts`). A section is clipped to the two ends of its
+  line (`to` in `projectScene`). Library models up to `MODEL_FACES` are drawn from their own triangles (fills with
+  `seam: true`, plus crease lines); heavier ones as their stand-in box. Spiral treads are open steps (dashed too).
+- Where two merged roofs have slopes in one plane, the earlier roof keeps the shared part (`first` in `roofmerge.js`).
+- DXF has a `DASHED` line type: anything dashed on screen, and door swings, use it.
 - An upper-floor plan shows the stair below inside its opening (faint treads and walking line), in PDF/DXF too.
 - Built-in rugs, tubs, showers, bathroom sinks/vanities and kitchen sinks are parts-based catalogue items in U.S.
   sizes (`rugOf`, `tub`, `shower`, `vanityOf`, `ksinkOf` in `catalog.js`). `tint: 'first'` recolours only a rug's ground.
@@ -283,7 +289,7 @@ All need `CF_ACC` (Cloudflare account id) and a vite dev server on port 5199.
 
 - Wall finishes are a coloured band on the plan and a line in DXF, not a hatch; elevations and sections show a colour tone only.
 - Only hip and gable roofs have the per-end choice.
-- Sections: merged roofs are cut as whole untrimmed roofs, so their cut lines can cross; a section ignores the length of its line; spiral stairs in front of a cut are not dashed; library models are drawn as boxes.
+- Sections: a library model over 6,000 faces is still drawn as its box; a roof cut where rooms block it may show lines without a fill.
 - Each roof is a rectangle; L/T/U roofs are made from several merged rectangles. Dormers and rooflights sit on the roof without cutting it.
 - Stair openings are the stair's whole rectangle; L and U handrails turn sharply at landings.
 - In split view a storey pick also opens the building down to it (as in 3D-only mode).
